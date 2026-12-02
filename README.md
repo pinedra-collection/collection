@@ -1,7 +1,7 @@
 # Pinedra Collection
 
-Pinedra Collection is the game launcher of [Pinedra GPU](https://pinedra.ai), a 3D GPU core for the
-MiSTer FPGA. It lists the games, installs their files from what you own, downloads the free ones,
+Pinedra Collection is a collection of games, apps and demos using Pinedra GPU, a 3D GPU core for the
+MiSTer FPGA. It lists the titles, installs their files from game data you own, downloads the free ones,
 keeps their settings, plays their music, and starts them on the Pinedra GPU.
 
 This repository holds the parts of Pinedra GPU that are not the GPU itself:
