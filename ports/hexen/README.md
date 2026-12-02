@@ -60,9 +60,11 @@ package folder). `deathkings.sh` loads `hexdd.wad` over `hexen.wad` (`PND_PWAD`)
 first of its WADs found (`PND_IWADS`) and passes `-heretic`, since the engine knows the game only by the
 name `heretic.wad`. Saved games go to `home/save-GAME/`, an add-on's to `home/save-GAME-addons/NAME/`.
 
-- **The first configuration** binds the next and previous weapon to `]` and `[` and sets the OPL gain
-  (`mus_opl_gain`) to 200, four times the engine's: at its own gain the music lies about 20 dB under
-  the effects.
+- **The first configuration** binds the next and previous weapon to `]` and `[`, sets the OPL gain
+  (`mus_opl_gain`) to 200, four times the engine's (at its own gain the music lies about 20 dB under
+  the effects), and the brightness (`usegamma`) to level 2 of 0 to 4. F11 steps through the levels. A
+  configuration from before that default gets level 2 once, in place of its 0 (`home/.usegamma2`
+  marks it).
 - **Every start** (`-assign`): the left stick as the engine's game controller, the menu's video mode
   OpenGL and Pinedra Collection's size, and Show FPS as the engine's counter. The gamepad's buttons in
   the engine's bindings are cleared (the buttons come as keys), and the arrows are added to forward,

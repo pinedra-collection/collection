@@ -91,11 +91,22 @@ CFG="$HOME/dsda-doom.cfg"
 #     with the music volume at 15 its peaks are where the effects' are, without clipping. The
 #     music volume itself stays at the engine's 8 (the first version of this script wrote the
 #     Doom port's 2 here, which is for the runtime's instruments).
+#   - the brightness at level 2 of the engine's 0 to 4 (usegamma, F11 steps through them): at 0 the
+#     three games' dark maps are hard to see. Without a gamma ramp in the video output the engine
+#     brightens its light table instead (its OpenGL light mode falls back to that without shaders).
 if [ ! -f "$CFG" ]; then
     printf '%s\n' 'input_nextweapon 93 -1 -1 | 93 -1 -1 | 93 -1 -1' 'input_prevweapon 91 -1 -1 | 91 -1 -1 | 91 -1 -1' \
-        'mus_opl_gain 200' > "$CFG"
+        'mus_opl_gain 200' 'usegamma 2' > "$CFG"
 fi
 cfg() { sed -n "s/^$1  *\([0-9]*\).*/\1/p" "$CFG" 2> /dev/null | head -1; }
+# A configuration from before level 2 was the default: its 0 (the engine's default then) becomes 2,
+# once (home/.usegamma2 marks it): a level picked with F11 afterwards stays, 0 too.
+if [ ! -f "$HOME/.usegamma2" ]; then
+    if [ "$(cfg usegamma)" = 0 ]; then
+        sed 's/^\(usegamma  *\)0$/\12/' "$CFG" > "$CFG.gamma" && mv "$CFG.gamma" "$CFG"
+    fi
+    : > "$HOME/.usegamma2"
+fi
 # The gamepad: the runtime's SDL presses keys and moves the mouse for it (PND_PAD_KEYS,
 # PND_PAD_MOUSE), the keys the engine has by default and the two above. A key bound anew in the
 # engine's menu does not take its button along (the Doom port's script reads the bindings; this
