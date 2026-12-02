@@ -23,7 +23,13 @@ URL=https://github.com/$REPO/releases/download/$V/$PKG
 O=$W/super-geometry-dust-mister
 rm -rf "$O"
 mkdir -p "$O"
-read -r DIGEST SIZE < <(curl -fsSL "https://api.github.com/repos/$REPO/releases/tags/$V" | python3 -c '
+# GitHub's API: with a token when there is one (GITHUB_TOKEN; CI has its own), whose limit is far above the
+# 60 calls an hour GitHub allows an address without one (shared runners run out of those)
+API=(curl -fsSL -H "Accept: application/vnd.github+json")
+[ -z "${GITHUB_TOKEN:-}" ] || API+=(-H "Authorization: Bearer $GITHUB_TOKEN")
+REL=$("${API[@]}" "https://api.github.com/repos/$REPO/releases/tags/$V") ||
+    { echo "$PKG: GitHub's API gave no answer for $REPO's release $V (its limit without a token? GITHUB_TOKEN=...)"; exit 1; }
+read -r DIGEST SIZE < <(printf '%s' "$REL" | python3 -c '
 import json, sys
 for a in json.load(sys.stdin)["assets"]:
     if a["name"] == sys.argv[1]:

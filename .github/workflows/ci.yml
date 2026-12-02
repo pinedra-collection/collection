@@ -49,6 +49,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build (Pinedra Collection, and the title)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ matrix.title }}" = none ]; then ./build.sh work; else ./build.sh work "${{ matrix.title }}"; fi
       - name: Pack the build
