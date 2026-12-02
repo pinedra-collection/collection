@@ -1,0 +1,83 @@
+# The ports by others (ports/*/upstream: gibletto's, Turbochop's): every 10 minutes, and whenever an author's
+# release workflow starts it (workflow_dispatch: CONTRIBUTING.md, "Ports by others"), their latest releases
+# against our pins (tools/pin_update.py). A new release gets a pull request with its pin (the tag, the file's
+# SHA-256 from GitHub's digest) and the CI run on it. When the setup script Pinedra Collection runs on the
+# MiSTer is the same file as in the pinned release, the pull request merges by itself once CI is green; when
+# it changed, it waits for a review (label "needs review"). Players get it with the next Pinedra GPU release.
+name: Third-party pins
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      port:
+        description: "A port's folder (mvc2, cvs2, super-geometry-dust); empty: all"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: third-party-pins
+  cancel-in-progress: false
+
+jobs:
+  pins:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: New releases, their pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          PORT: ${{ inputs.port }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 tools/pin_update.py $PORT | tee plan.txt
+          gh label create "needs review" --color D93F0B --description "A new release's setup script changed" --force > /dev/null
+          gh label create "pin update" --color 0E8A16 --description "A third-party port's new release" --force > /dev/null
+          while read -r port state tag gate; do
+            [ "$state" = new ] || continue
+            branch="pins/$port-$tag"
+            if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+              echo "$branch: its pull request is there already"
+              continue
+            fi
+            title=$(sed -n 's/^TITLE=//p' "ports/$port/upstream")
+            author=$(sed -n 's/^AUTHOR=//p' "ports/$port/upstream")
+            repo=$(sed -n 's/^REPO=//p' "ports/$port/upstream")
+            setup=$(sed -n 's/^SETUP=//p' "ports/$port/upstream")
+            old=$(cat "ports/$port/VERSION")
+            git checkout -q -B "$branch" origin/main
+            python3 tools/pin_update.py --update "$port" > /dev/null
+            git add "ports/$port"
+            git commit -q -m "$title $tag pinned ($author's release)" \
+              -m "https://github.com/$repo/releases/tag/$tag; the file's SHA-256 from GitHub's digest. The setup script ($setup): $([ "$gate" = ok ] && echo "the same as $old's" || echo "changed since $old, to be reviewed")."
+            git push -q origin "$branch"
+            if [ "$gate" = ok ]; then
+              gatetext="The setup script Pinedra Collection runs on the MiSTer ($setup) is the same file as in $old: this merges by itself once CI is green."
+            else
+              gatetext="The setup script Pinedra Collection runs on the MiSTer ($setup) changed since $old: [compare]($(printf 'https://github.com/%s/compare/%s...%s' "$repo" "$old" "$tag")). It waits for a review."
+            fi
+            url=$(gh pr create --base main --head "$branch" --label "pin update" \
+              --title "$title $tag ($author's release)" \
+              --body "$author released [$title $tag](https://github.com/$repo/releases/tag/$tag). This pins it: \`ports/$port/VERSION\` and the file's SHA-256 in \`ports/$port/build.sh\`, from GitHub's digest.
+
+          $gatetext
+
+          Players get it with the next Pinedra GPU release.")
+            gh workflow run ci.yml --ref "$branch"
+            if [ "$gate" = ok ]; then
+              gh pr merge "$url" --auto --rebase
+            else
+              gh pr edit "$url" --add-label "needs review"
+            fi
+            git checkout -q origin/main
+          done < plan.txt

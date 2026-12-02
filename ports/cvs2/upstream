@@ -1,0 +1,9 @@
+# The upstream release this folder pins, for tools/pin_update.py (the third-party pins workflow): the
+# author's repository, the release file (with {V}: the release's tag), the setup script Pinedra Collection
+# runs on the MiSTer (the gate: a new release whose setup script changed waits for review), and the names
+# its pull requests use
+TITLE=Capcom vs. SNK 2
+AUTHOR=gibletto
+REPO=gibletto/cvs2-naomi-dc
+ASSET=cvs2-mister-{V}.tar.gz
+SETUP=ports/tools/mister/cvs2_setup.sh

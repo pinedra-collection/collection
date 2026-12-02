@@ -1,0 +1,9 @@
+# The upstream release this folder pins, for tools/pin_update.py (the third-party pins workflow): the
+# author's repository, the release file (with {V}: the release's tag), the setup script Pinedra Collection
+# runs on the MiSTer (the gate: a new release whose setup script changed waits for review), and the names
+# its pull requests use
+TITLE=Marvel vs. Capcom 2
+AUTHOR=gibletto
+REPO=gibletto/mvc2-naomi-dc
+ASSET=mvc2-mister-{V}.tar.gz
+SETUP=ports/tools/mister/mvc2_setup.sh

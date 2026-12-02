@@ -1,0 +1,9 @@
+# The upstream release this folder pins, for tools/pin_update.py (the third-party pins workflow): the
+# author's repository, the release file (with {V}: the release's tag), the setup script Pinedra Collection
+# runs on the MiSTer (the gate: a new release whose setup script changed waits for review), and the names
+# its pull requests use
+TITLE=Super Geometry Dust
+AUTHOR=Turbochop
+REPO=Turbochop/super-geometry-dust-pinedra
+ASSET=Super-Geometry-Dust-Pinedra-{V}.zip
+SETUP=release/install_super_geometry_dust.sh

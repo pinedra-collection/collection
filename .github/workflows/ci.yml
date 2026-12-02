@@ -1,5 +1,6 @@
-# Every pull request and every push to main: the host tests, the ARM build of Pinedra Collection and each
-# title, a secret scan and a check that no game data came in. A tag vX.Y.Z also publishes the builds as a
+# Every pull request and every push to main (and a branch on request: the third-party pins' pull requests):
+# the host tests, the ARM build of Pinedra Collection and each title, a secret scan and a check that no game
+# data came in. A tag vX.Y.Z also publishes the builds as a
 # release's files (each title's folder as it goes into /media/fat/pinedra/, and SHA256SUMS).
 name: CI
 
@@ -8,6 +9,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # the third-party pins' pull requests (opened by a workflow, which starts no other workflow): CI on their branch
+  workflow_dispatch:
 
 permissions:
   contents: read
