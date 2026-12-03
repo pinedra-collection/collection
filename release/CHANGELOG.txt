@@ -3,6 +3,12 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-03
+Netplay for Capcom vs. SNK 2
+
+- Capcom vs. SNK 2 0.6: netplay! Play against another MiSTer or a Windows or Linux PC over your home network or the internet, with rollback. Host or join from the Netplay page in the OSD. Both players need 0.6 and the same game data. Only play with people you trust. Update it from the game's page in Pinedra Collection. Your saves are kept.
+- Marvel vs. Capcom 2 0.8.2: after a rollback in netplay, the music could start over or get quieter and sound effects could go missing. That's fixed, and both players need 0.8.2. It also runs faster on busy stages. Update it from the game's page in Pinedra Collection. Your saves are kept.
+
 2026-12-02
 Marvel vs. Capcom 2 0.8.1
 
