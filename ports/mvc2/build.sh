@@ -16,5 +16,5 @@ mkdir -p "$1"
 W=$(cd "$1" && pwd)
 NAME=mvc2 REPO=gibletto/mvc2-naomi-dc
 V=$(cat "$HERE/VERSION")
-SHA=375fce241760aa6a9647e26f18ff14a0d241b7d7d3d39c1afe84d71b015110b0      # mvc2-mister-0.8.1.tar.gz
+SHA=89b4c09a900f005dadca17c94a1fb61a046d2f41f6875c1892717ae553cfa4b3      # mvc2-mister-0.8.2.tar.gz
 . "$HERE/../mvc2/fetch.sh"
