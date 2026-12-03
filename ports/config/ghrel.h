@@ -128,6 +128,59 @@ static int gh_is_version(const char *s)
     return digits > 0 && parts >= 1 && parts <= 3;
 }
 
+/* the release's notes (its body: Markdown, as its author wrote them), the escapes undone into UTF-8 (\n, \",
+ * \uXXXX and its surrogate pairs; \r left out): a string of its own (malloc), NULL when there is none */
+static char *gh_body(const char *json)
+{
+    const char *v = json ? gh_member(json, "body") : NULL;
+    if (!v || *v != '"')
+        return NULL;
+    const char *e = gh_strend(v + 1);
+    char *out = e ? malloc((size_t)(e - v)) : NULL, *o = out;
+    if (!out)
+        return NULL;
+    for (const char *p = v + 1; p < e - 1; p++) {
+        if (*p != '\\') {
+            *o++ = *p;
+            continue;
+        }
+        p++;
+        if (*p == 'n')
+            *o++ = '\n';
+        else if (*p == 't')
+            *o++ = '\t';
+        else if (*p == 'r' || *p == 'b' || *p == 'f')
+            ;
+        else if (*p == 'u') {
+            unsigned u = 0, lo = 0;
+            int k;
+            for (k = 1; k <= 4 && isxdigit((unsigned char)p[k]); k++)
+                u = u * 16 + (unsigned)(isdigit((unsigned char)p[k]) ? p[k] - '0' : (tolower((unsigned char)p[k]) - 'a' + 10));
+            if (k != 5)
+                continue;                   /* (not four hex digits: left out) */
+            p += 4;
+            if (u >= 0xD800 && u < 0xDC00 && p[1] == '\\' && p[2] == 'u') {
+                for (k = 3; k <= 6 && isxdigit((unsigned char)p[k]); k++)
+                    lo = lo * 16 + (unsigned)(isdigit((unsigned char)p[k]) ? p[k] - '0' : (tolower((unsigned char)p[k]) - 'a' + 10));
+                if (k == 7 && lo >= 0xDC00 && lo < 0xE000)
+                    u = 0x10000 + ((u - 0xD800) << 10) + (lo - 0xDC00), p += 6;
+            }
+            if (u < 0x80)
+                *o++ = (char)u;
+            else if (u < 0x800)
+                *o++ = (char)(0xC0 | u >> 6), *o++ = (char)(0x80 | (u & 0x3F));
+            else if (u < 0x10000)
+                *o++ = (char)(0xE0 | u >> 12), *o++ = (char)(0x80 | (u >> 6 & 0x3F)), *o++ = (char)(0x80 | (u & 0x3F));
+            else
+                *o++ = (char)(0xF0 | u >> 18), *o++ = (char)(0x80 | (u >> 12 & 0x3F)),
+                *o++ = (char)(0x80 | (u >> 6 & 0x3F)), *o++ = (char)(0x80 | (u & 0x3F));
+        } else
+            *o++ = *p;                      /* \" \\ \/ */
+    }
+    *o = 0;
+    return out;
+}
+
 /* the latest release in JSON: its tag, a version, and its file named PREFIX TAG SUFFIX (cvs2-mister-,
  * .tar.gz) with the SHA-256 GitHub names for it, a size and an address on github.com. 1 when all of that is
  * there, else 0 (A cleared) */

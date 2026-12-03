@@ -24,8 +24,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   each of gibletto's ports (`ghrel.h`, in the background, a call each, only with the MiSTer's
   certificates). A newer one than the version installed puts UPDATE on the game's picture and an
   Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
-  names for it and installs it with his own setup, without a new Pinedra release. Launch stays as it
-  was, for a player who keeps a netplay partner's version. An install, and the update a newer pinned
+  names for it and installs it with his own setup, without a new Pinedra release. A popup then says
+  so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
+  Launch on the page stays as it was, for a player who keeps a netplay partner's version. An install, and the update a newer pinned
   version brings, take the latest release too when it is newer than the pinned one.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
@@ -79,7 +80,7 @@ all games and the installed ones.
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
-| `ghrel.h` | GitHub's answer for a latest release: its tag, and of one file the SHA-256, size and address |
+| `ghrel.h` | GitHub's answer for a latest release: its tag, its notes, and of one file the SHA-256, size and address |
 | `build.sh`, `run.sh`, `VERSION` | The build, the start on the MiSTer, Collection's own version (SemVer) |
 | `tests/` | The host tests |
 

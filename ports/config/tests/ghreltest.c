@@ -99,6 +99,30 @@ int main(void)
           0, "", 0);
     check("nothing", "", 0, "", 0);
 
+    /* the notes: the escapes undone into UTF-8 (a right single quote, an emoji's surrogate pair, \r out) */
+    char *body = gh_body("{\"tag_name\": \"0.7\", \"body\": \"**New:**\\r\\n- a \\\"word\\\", it\\u2019s \\\\ \\ud83c\\udfae end\"}");
+    const char *body_want = "**New:**\n- a \"word\", it\xE2\x80\x99s \\ \xF0\x9F\x8E\xAE end";
+    if (!body || strcmp(body, body_want)) {
+        printf("FAILED  the notes: %s\n", body ? body : "(none)");
+        bad++;
+    } else
+        printf("ok      the notes\n");
+    free(body);
+    body = gh_body("{\"tag_name\": \"0.7\", \"body\": null}");
+    if (body) {
+        printf("FAILED  no notes: %s\n", body);
+        bad++;
+    } else
+        printf("ok      no notes\n");
+    free(body);
+    body = gh_body(release("0.7", assets));
+    if (!body || strcmp(body, "**New:** a \"quoted\" word, braces { [ and a backslash \\ in the text.")) {
+        printf("FAILED  the notes after the files: %s\n", body ? body : "(none)");
+        bad++;
+    } else
+        printf("ok      the notes after the files\n");
+    free(body);
+
     printf(bad ? "FAIL\n" : "PASS\n");
     return bad != 0;
 }

@@ -364,6 +364,7 @@ static unsigned gmask[NGAMES];          /* gibletto's ports: the versions whose 
  * and size, whether or not it is newer than the one Pinedra carries; gl_ok once that is known */
 static gh_asset gl[NGAMES];
 static _Atomic int gl_ok[NGAMES];
+static char *gl_notes[NGAMES];          /* his notes for that release (gh_body: Markdown), NULL for none */
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
@@ -4011,9 +4012,11 @@ static void *gl_thread(void *arg)
         snprintf(prefix, sizeof prefix, "%s-mister-", GAMES[g].dir);
         snprintf(want, sizeof want, "https://github.com/%s/releases/download/", repo);
         if (buf && gh_latest(buf, prefix, ".tar.gz", &a) && !strncmp(a.url, want, strlen(want))) {
+            char *notes = gh_body(buf);         /* (kept for good: shown after an update, notes_show) */
             for (int h = 0; h < NGAMES; h++)
                 if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir) && !atomic_load(&gl_ok[h])) {
                     gl[h] = a;
+                    gl_notes[h] = notes;
                     atomic_store(&gl_ok[h], 1);
                 }
             printf("%s: his latest release on GitHub is %s\n", GAMES[g].dir, a.tag);
@@ -4161,6 +4164,10 @@ static void *eng_thread(void *arg)
 
 /* gibletto's ports: the player's yes to MiSTer.ini's section (ini_dialog), for this run of Collection */
 static int ini_g = -1, ini_next, ini_btn = 1, ini_yes[NGAMES];
+/* after the page's Update went well (ENG_UPDATE): "Update to 0.7 was successful", Launch and Release Notes
+ * (his notes for that release from GitHub, in What's new's sheet: notes_show) */
+static int upd_g = -1, upd_btn;
+static float t_upd;
 static float t_ini;
 
 static void eng_start(int g, int next)
@@ -5329,6 +5336,7 @@ static void mu_action(int a)
 
 static void news_show(int unseen);
 static void news_close(void);
+static void notes_show(int g);
 static int clk_mode;
 static void clk_action(int a);
 static void clk_hints(float *x, float y);
@@ -5448,6 +5456,22 @@ static void action(int a)
             int g = ini_g;
             ini_yes[g] = 1, ini_g = -1;
             eng_start(g, ini_next);
+        }
+        return;
+    }
+    if (upd_g >= 0) {
+        /* the update's popup: Launch, or Release Notes (the popup stays under them); Back closes it */
+        int ok = a == A_OK || a == A_PLAY, notes = gl_notes[upd_g] != NULL;
+        if ((a == A_LEFT || a == A_RIGHT) && notes)
+            upd_btn = a == A_LEFT ? 0 : 1;
+        else if (a == A_BACK)
+            upd_g = -1;
+        else if (ok && upd_btn == 1 && notes)
+            notes_show(upd_g);
+        else if (ok) {
+            int g = upd_g;
+            upd_g = -1;
+            play(g);
         }
         return;
     }
@@ -7619,6 +7643,10 @@ static void guide_clean(char *d, const char *s, size_t n)
             d[o++] = '(', d[o++] = 'C', d[o++] = ')';
             continue;
         }
+        if (u == 0x2026 && o + 3 < n) {    /* (an ellipsis, in an author's release notes) */
+            d[o++] = '.', d[o++] = '.', d[o++] = '.';
+            continue;
+        }
         d[o++] = u == 0xD7 ? 'x' : u == 0x2013 || u == 0x2014 ? '-' : u == 0x2018 || u == 0x2019 ? '\''
                : u == 0x201C || u == 0x201D ? '"' : u == 0xA0 ? ' ' : '?';
     }
@@ -7981,6 +8009,103 @@ static void news_close(void)
     }
 }
 
+/* gibletto's release notes in What's new's sheet (after an update: upd_dialog's Release Notes): his Markdown
+ * as its blocks, headings as titles, "- " lines as items, the rest as paragraphs; the changelog's blocks set
+ * aside until the sheet has rolled up again (notes_end) */
+static const char *news_title = "What's new";
+static nblock *nb_keep;
+static int nnb_keep, notes_on;
+
+/* a line of his notes for the screen: guide_clean's (the marks out, UTF-8 to ASCII), and of Markdown's links
+ * their text alone, its pictures left out */
+static void notes_clean(char *d, const char *s, size_t n)
+{
+    char c[1024];
+    guide_clean(c, s, sizeof c);
+    size_t o = 0;
+    for (const char *p = c; *p && o + 1 < n; ) {
+        int img = p[0] == '!' && p[1] == '[';
+        const char *t = p + img, *te = *t == '[' ? strstr(t, "](") : NULL, *ue = te ? strchr(te + 2, ')') : NULL;
+        if (te && ue) {
+            if (!img)
+                for (const char *q = t + 1; q < te && o + 1 < n; q++)
+                    d[o++] = *q;
+            p = ue + 1;
+            continue;
+        }
+        d[o++] = *p++;
+    }
+    d[o] = 0;
+}
+
+static void notes_end(void)
+{
+    for (int i = 0; i < nnb; i++)
+        free(nb[i].text);
+    free(nb);
+    nb = nb_keep, nnb = nnb_keep, nb_keep = NULL, nnb_keep = 0, notes_on = 0;
+    news_title = "What's new";
+    nb_w = -1;                          /* measured again */
+}
+
+static void notes_show(int g)
+{
+    const char *md = gl_notes[g];
+    if (!md || notes_on || news_open)
+        return;
+    nb_keep = nb, nnb_keep = nnb, nb = NULL, nnb = 0, notes_on = 1;
+    char line[1024], c[1024], text[4096] = "";
+    int kind = -1;
+#define FLUSH() do { if (kind >= 0 && text[0]) news_add(kind, "", text); kind = -1; text[0] = 0; } while (0)
+    for (const char *p = md; *p; ) {
+        size_t len = strcspn(p, "\n");
+        snprintf(line, sizeof line, "%.*s", (int)(len < sizeof line - 1 ? len : sizeof line - 1), p);
+        p += len + (p[len] == '\n');
+        notes_clean(c, line, sizeof c);
+        for (char *e = c + strlen(c); e > c && (e[-1] == ' ' || e[-1] == '\t'); )
+            *--e = 0;
+        const char *t = c;
+        while (*t == ' ' || *t == '\t')
+            t++;
+        if (!*t || !strncmp(t, "```", 3)) {
+            FLUSH();
+            continue;
+        }
+        if (t[0] == '#') {
+            FLUSH();
+            while (*t == '#')
+                t++;
+            while (*t == ' ')
+                t++;
+            if (*t)
+                news_add(NB_TITLE, "", t);
+            continue;
+        }
+        if ((t[0] == '-' || t[0] == '*') && t[1] == ' ') {
+            FLUSH();
+            kind = NB_ITEM;
+            snprintf(text, sizeof text, "%s", t + 2);
+            continue;
+        }
+        if (kind < 0)
+            kind = NB_TEXT;
+        snprintf(text + strlen(text), sizeof text - strlen(text), "%s%s", text[0] ? " " : "", t);
+    }
+    FLUSH();
+#undef FLUSH
+    if (!nnb) {
+        notes_end();
+        return;
+    }
+    for (int i = 0; i < nnb; i++)
+        nb[i].fresh = 1;
+    static char title[160];
+    snprintf(title, sizeof title, "Release notes: %s %s", GAMES[g].name, gl[g].tag);
+    news_title = title;
+    nb_w = -1;
+    news_show(0);
+}
+
 static int nb_font(int kind) { return kind == NB_DATE ? F_ROW : kind == NB_TITLE ? F_HEAD : F_BODY; }
 
 static void news_measure(float w)
@@ -8043,6 +8168,8 @@ static void news_dialog(float dt)
         float u = (now - t_news_close) / (0.34f * NEWS_ANIM);
         if (u >= 1) {
             news_open = news_closing = 0;
+            if (notes_on)
+                notes_end();            /* the changelog's blocks back */
             return;
         }
         p = 1 - u * u;
@@ -8061,7 +8188,7 @@ static void news_dialog(float dt)
     panel(x, y, w, hv, 1);
     ui_rect_outline(x, y, w, hv, 2, C(P_ACCENT, 1));
     if (news_clip(x, w, y, y + h, edge))
-        ui_text(tf, x + pad, y + pad * 0.7f, "What's new", C(P_TEXT, 1), 0);
+        ui_text(tf, x + pad, y + pad * 0.7f, fit(tf, news_title, w - 2 * pad), C(P_TEXT, 1), 0);
     float top = y + pad * 0.7f + ui_line_height(tf) + (compact ? 12 : 16);
     float view = y + h - pad * 0.7f - bh - (compact ? 12 : 16) - top;
     float tx = x + pad, tw = w - 2 * pad - 18;
@@ -8455,6 +8582,32 @@ static void ini_dialog(void)
     float bw = fminf(compact ? 200 : 240, (iw - gap) / 2);
     button(x + pad, yy, bw, bh, "Back", a, ini_btn == 1);
     button(x + pad + bw + gap, yy, bw, bh, "Add", a, ini_btn == 2);
+}
+
+/* after the page's Update: the version it brought, Launch and Release Notes (none without his notes) */
+static void upd_dialog(void)
+{
+    float a = fminf(1, (now - t_upd) / 0.2f);
+    int g = upd_g, notes = gl_notes[g] != NULL;
+    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
+    int tf = compact ? F_HEAD : F_TITLE;
+    float w = fminf(ui_w - 2 * M, compact ? 660 : 780), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
+    float iw = w - 2 * pad, bh = compact ? 44 : 56, gap = compact ? 24 : 36;
+    char t[200], b[300];
+    snprintf(t, sizeof t, "Update to %s was successful", gs[g].hver);
+    snprintf(b, sizeof b, "%s %s is installed, with your saves and settings.%s", GAMES[g].name, gs[g].hver,
+             notes ? " Release Notes shows gibletto's notes for this version." : "");
+    float h = 2 * pad + ui_line_height(tf) + 12 + ui_text_wrap_height(F_BODY, b, iw) + 22 + bh;
+    float y = (ui_h - h) / 2, yy = y + pad;
+    panel(x, y, w, h, a);
+    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
+    ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
+    yy += ui_line_height(tf) + 12;
+    yy += ui_text_wrap(F_BODY, x + pad, yy, b, C(P_TEXT, 0.9f * a), iw) + 22;
+    float bw = fminf(compact ? 200 : 240, (iw - gap) / 2);
+    button(x + pad, yy, bw, bh, "Launch", a, upd_btn == 0);
+    if (notes)
+        button(x + pad + bw + gap, yy, bw, bh, "Release Notes", a, upd_btn == 1);
 }
 
 /* the value before back (B, or the time up): saved, and held in the core again */
@@ -8893,7 +9046,7 @@ static void footer(void)
             hint(&x, y, "...", "Downloading: keep Pinedra Collection open until it's done");
         return;
     }
-    if (warn_g >= 0 || ini_g >= 0) {
+    if (warn_g >= 0 || ini_g >= 0 || upd_g >= 0) {
         hint(&x, y, "Left Right", "Choose");
         hint(&x, y, "A", "OK");
         hint(&x, y, "B", "Back");
@@ -9173,6 +9326,8 @@ static void draw(float t, float dt)
         warn_dialog();
     if (ini_g >= 0)
         ini_dialog();
+    if (upd_g >= 0)
+        upd_dialog();
     if (mv_g >= 0)
         move_dialog();
     if (del_g >= 0)
@@ -9196,10 +9351,9 @@ static void draw(float t, float dt)
             say("The engine data is incomplete: try again");
         else if (next == ENG_PLAY)
             play(g);
-        else if (next == ENG_UPDATE) {
-            snprintf(m, sizeof m, "Updated to %s", gs[g].hver);
-            say(m);
-        } else
+        else if (next == ENG_UPDATE)
+            upd_g = g, upd_btn = 0, t_upd = now;
+        else
             say("Installed");
     }
     {
