@@ -4,6 +4,12 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-03
+Capcom vs. SNK 2 0.7
+
+- Capcom vs. SNK 2 0.7: you can now also play netplay against a New 3DS. A coin you put in while the game waits for the other player is no longer lost. Both players need 0.7, it won't play against 0.6. Update it from the game's page in Pinedra Collection. Your saves are kept.
+- Pinedra Collection 0.30.0: when gibletto releases a new version of Marvel vs. Capcom 2 or Capcom vs. SNK 2, Collection finds it by itself, without waiting for a new Pinedra release. The game's picture says UPDATE, and its page gets an Update button. Afterwards you can launch the game right away or read gibletto's release notes. Your saves are kept.
+
+2026-12-03
 Netplay for Capcom vs. SNK 2
 
 - Capcom vs. SNK 2 0.6: netplay! Play against another MiSTer or a Windows or Linux PC over your home network or the internet, with rollback. Host or join from the Netplay page in the OSD. Both players need 0.6 and the same game data. Only play with people you trust. Update it from the game's page in Pinedra Collection. Your saves are kept.
