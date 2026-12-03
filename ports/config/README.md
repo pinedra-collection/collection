@@ -20,6 +20,13 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   hosts and check each file's SHA-256 (the shareware episodes of Quake, Doom, Heretic and Duke Nukem 3D,
   the Quake III Arena demo, Cave Story, GLExcess's textures and soundtrack). Ports by others are
   downloaded from their authors' GitHub at the pinned release and installed by the author's own setup.
+- **gibletto's new releases.** At its start Collection asks GitHub's API for the latest release of
+  each of gibletto's ports (`ghrel.h`, in the background, a call each, only with the MiSTer's
+  certificates). A newer one than the version installed puts UPDATE on the game's picture and an
+  Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
+  names for it and installs it with his own setup, without a new Pinedra release. Launch stays as it
+  was, for a player who keeps a netplay partner's version. An install, and the update a newer pinned
+  version brings, take the latest release too when it is newer than the pinned one.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
 - **Per-game settings**, saved at once into `settings/GAME.cfg`: Resolution (480 x 360 to 1920 x 1080,
@@ -72,6 +79,7 @@ all games and the installed ones.
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
+| `ghrel.h` | GitHub's answer for a latest release: its tag, and of one file the SHA-256, size and address |
 | `build.sh`, `run.sh`, `VERSION` | The build, the start on the MiSTer, Collection's own version (SemVer) |
 | `tests/` | The host tests |
 
@@ -162,5 +170,6 @@ The host tests build with a plain C compiler and include the source they test:
 | `artfmt.c` | The picture containers and formats on files made by the test |
 | `hztest.c` | The Frame rate options offered for each kind of TV |
 | `restest.c` | The Resolution menu with its 640 x 240 entry |
+| `ghreltest.c` | GitHub's answers for a latest release, read by `ghrel.h`: the package among the files, and what it refuses |
 | `musictest.c` | The music lists and the MUS to MIDI converter (`list`, `mid`, `wav`; `play` on a MiSTer) |
 | `arttest.c`, `gdtest.c` | Tools on real files: the pictures from a tree of Pinedra's files, a disc folder's files |

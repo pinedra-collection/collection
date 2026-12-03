@@ -1,6 +1,6 @@
 #!/bin/bash
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
-# the Resolution's offers (hztest, restest), the add-on lists (addons_test), the install rules for GOG's
+# the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the add-on lists (addons_test), the install rules for GOG's
 # Heretic + Hexen (hh_install), and the picture formats (artfmt, which needs stb: STB=DIR with
 # stb_image.h and stb_image_write.h, else a checkout at build.sh's pin, which needs git). Status 0 when
 # every test passes.
@@ -24,6 +24,7 @@ run() {
 }
 run hztest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/hztest' tests/hztest.c && '$T/hztest'"
 run restest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/restest' tests/restest.c && '$T/restest'"
+run ghreltest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/ghreltest' tests/ghreltest.c && '$T/ghreltest'"
 run addons_test bash tests/addons_test.sh
 run hh_install bash tests/hh_install.sh
 if [ -z "${STB:-}" ]; then

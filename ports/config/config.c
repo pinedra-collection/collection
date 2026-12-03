@@ -84,6 +84,7 @@
 #include "art.h"
 #include "gdrom.h"
 #include "gamecfg.h"
+#include "ghrel.h"
 #include "hz.h"
 #include "res.h"
 #include "pinedra_area.h"                 /* the driver's (the runtime's include/) */
@@ -266,6 +267,7 @@ static int ver_cmp(const char *a, const char *b);
 static unsigned main_versions(const char *id, const char *dir);
 static const char *fat_base(void);
 static int main_installed(const char *dir, const char *section, const char *pkgver);
+static int main_newer(int g);
 static const char *main_path(int g);
 static char gdata[NGAMES][512];
 
@@ -358,6 +360,10 @@ static int in_release(int g)
 }
 
 static unsigned gmask[NGAMES];          /* gibletto's ports: the versions whose data is there (main_versions) */
+/* gibletto's ports: his latest release on GitHub (gl_thread, once at the start): its version, address, SHA-256
+ * and size, whether or not it is newer than the one Pinedra carries; gl_ok once that is known */
+static gh_asset gl[NGAMES];
+static _Atomic int gl_ok[NGAMES];
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
@@ -1128,7 +1134,8 @@ static void data_settle(void)
 static float now;                       /* (the clock, defined with the pages' state below) */
 static void say(const char *msg);
 static void mu_stop(void);              /* the music player (below) */
-enum { ENG_NONE, ENG_PLAY };             /* what follows a game's engine installed (eng_start) */
+enum { ENG_NONE, ENG_PLAY, ENG_UPDATE };   /* what follows a game's engine installed (eng_start); ENG_UPDATE: his
+                                           latest release from the page's Update (main_newer), nothing after */
 static void eng_start(int g, int next);
 typedef struct {
     _Atomic int state;                  /* 0 idle, 1 running, 2 done, 3 failed */
@@ -3889,6 +3896,13 @@ static int main_setup(int g)
         return 0;
     }
     fclose(f);
+    /* his latest release on GitHub when it is newer than the one Pinedra carries (gl_thread): its own
+     * address, and the SHA-256 GitHub names for it to check the download */
+    if (atomic_load(&gl_ok[g]) && ver_cmp(gl[g].tag, gs[g].pver) > 0) {
+        snprintf(url, sizeof url, "%s", gl[g].url);
+        snprintf(sha, sizeof sha, "%s", gl[g].sha);
+        size = gl[g].size;
+    }
     /* the dialog names the repository: github.com/OWNER/REPO */
     const char *gh = strstr(url, "github.com/"), *rel = gh ? strstr(gh, "/releases/") : NULL;
     snprintf(eng_from, sizeof eng_from, "%.*s", rel ? (int)(rel - gh) : 60, gh ? gh : url);
@@ -3952,6 +3966,61 @@ static int main_setup(int g)
     }
     eng_run(rm, NULL, NULL);
     return ok;
+}
+
+/* gibletto's ports: his latest release, asked of GitHub's API once at the start, in the background (a call a
+ * game; GitHub allows an address 60 an hour). His repository is the one the package's address names
+ * (source.txt), the file NAME-mister-TAG.tar.gz (ports/mvc2/fetch.sh's), its address in that repository.
+ * Only with the MiSTer's certificates (update_all's): the SHA-256 that checks the download comes from this
+ * answer. Offline or without an answer, nothing: the page offers the version Pinedra carries */
+static void *gl_thread(void *arg)
+{
+    (void)arg;
+    const char *pem = "/media/fat/Scripts/.config/downloader/cacert.pem";
+    if (access(pem, R_OK) != 0)
+        return NULL;
+    for (int g = 0; g < NGAMES; g++) {
+        if (!main_game(g) || atomic_load(&gl_ok[g]))
+            continue;
+        char src[1100], url[600] = "", repo[200], api[300], out[300], prefix[64], want[300];
+        snprintf(src, sizeof src, "%s/%s/source.txt", root, GAMES[g].dir);
+        FILE *f = fopen(src, "r");
+        if (!f)
+            continue;
+        int n = fscanf(f, "%599s", url);
+        fclose(f);
+        const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
+        if (!rel || rel - url - 19 >= (long)sizeof repo)
+            continue;
+        snprintf(repo, sizeof repo, "%.*s", (int)(rel - url - 19), url + 19);      /* OWNER/REPO */
+        snprintf(api, sizeof api, "https://api.github.com/repos/%s/releases/latest", repo);
+        snprintf(out, sizeof out, "/tmp/pinedra-latest-%s.json", GAMES[g].dir);
+        char *get[] = { "curl", "-fsSL", "--connect-timeout", "8", "--max-time", "20", "--cacert", (char *)pem, "-H",
+                        "Accept: application/vnd.github+json", "-o", out, api, NULL };
+        int ok = eng_run(get, NULL, NULL) == 0;
+        char *buf = NULL;
+        if (ok && (f = fopen(out, "r")) != NULL) {
+            buf = malloc(1 << 20);
+            size_t len = buf ? fread(buf, 1, (1 << 20) - 1, f) : 0;
+            if (buf)
+                buf[len] = 0;
+            fclose(f);
+        }
+        unlink(out);
+        gh_asset a;
+        snprintf(prefix, sizeof prefix, "%s-mister-", GAMES[g].dir);
+        snprintf(want, sizeof want, "https://github.com/%s/releases/download/", repo);
+        if (buf && gh_latest(buf, prefix, ".tar.gz", &a) && !strncmp(a.url, want, strlen(want))) {
+            for (int h = 0; h < NGAMES; h++)
+                if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir) && !atomic_load(&gl_ok[h])) {
+                    gl[h] = a;
+                    atomic_store(&gl_ok[h], 1);
+                }
+            printf("%s: his latest release on GitHub is %s\n", GAMES[g].dir, a.tag);
+        }
+        free(buf);
+    }
+    return NULL;
 }
 
 /* an author's port (ext_game): his release downloaded from his GitHub (DIR/source.txt: the address, its
@@ -5540,13 +5609,20 @@ static void action(int a)
         return;
     }
     if (gmode == 1) {
-        /* the game's page: Launch (or an install) and Settings */
-        if (a == A_LEFT)
+        /* the game's page: Launch (or an install), Update (gibletto's newer release: main_newer) and Settings */
+        int upd = main_newer(g);
+        if (gbtn == 2 && !upd)
             gbtn = 0;
+        if (a == A_LEFT)
+            gbtn = gbtn == 1 && upd ? 2 : 0;
         else if (a == A_RIGHT && gbtn == 0)
+            gbtn = upd ? 2 : 1;
+        else if (a == A_RIGHT && gbtn == 2)
             gbtn = 1;
         else if (gbtn == 1 && (a == A_OK || a == A_RIGHT))
             gmode = 2, row = 0, sm_row = 0, fbtn = 0;
+        else if (gbtn == 2 && a == A_OK)
+            eng_start(g, ENG_UPDATE);   /* his release and his setup (main_setup), the game not started */
         else if (a == A_OK || a == A_PLAY)
             play(g);                    /* also opens the install dialog of a game without its files */
         else if ((a == A_UP || a == A_DOWN) && desc_most > 0)
@@ -5990,6 +6066,23 @@ static int main_older(int g)
            ver_cmp(gs[g].hver, gs[g].pver) < 0;
 }
 
+/* the version an install or an update of a port brings: gibletto's latest release on GitHub when it is newer
+ * than the one Pinedra carries (gl_thread, main_setup), else that one */
+static const char *main_target(int g)
+{
+    return main_game(g) && atomic_load(&gl_ok[g]) && ver_cmp(gl[g].tag, gs[g].pver) > 0 ? gl[g].tag : gs[g].pver;
+}
+
+/* gibletto's port ready to play, his latest release on GitHub newer than the one set up (his own setup's or
+ * an earlier update's): the page's Update beside Launch, which updates it without starting it (a player
+ * may keep the version a netplay partner has: Launch stays as it was), and UPDATE in the picture's corner.
+ * Without a new Pinedra release (0.30.0) */
+static int main_newer(int g)
+{
+    return main_game(g) && atomic_load(&gl_ok[g]) && gs[g].installed && gs[g].hver[0] &&
+           ver_cmp(gl[g].tag, gs[g].hver) > 0;
+}
+
 /* the state a picture's corner names: "" for a game ready to play */
 static const char *game_state(int i, int *style)
 {
@@ -5999,7 +6092,7 @@ static const char *game_state(int i, int *style)
                      : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : "NO DATA")
                      : !base_ok(i) ? "NEEDS GAME"
                      : (GAMES[i].kind[gs[i].data] && !strcmp(GAMES[i].kind[gs[i].data], "Demo"))
-                         ? (found_inst[i] ? "INSTALL" : "DEMO") : "";
+                         ? (found_inst[i] ? "INSTALL" : "DEMO") : main_newer(i) ? "UPDATE" : "";
     *style = ready(i) ? 1 : found_inst[i] ? 1 : 2;
     return st;
 }
@@ -6093,7 +6186,7 @@ static const char *primary_label(int g, int *active, int *kind)
             static char upd[48];
             /* (and launch: the line below says it, with both versions; "Update to 0.7.4 and launch" was
              * cut at 1280 x 720, "Update to 0.7.4" at 640 x 480's narrower button) */
-            snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", gs[g].pver);
+            snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", main_target(g));
             return upd;
         }
         return "Install and launch";
@@ -6112,9 +6205,17 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
     int active, kind;
     const char *lab = primary_label(g, &active, &kind);
     float bh = compact ? 44 : 54, gap = compact ? 10 : 14;
-    float w0 = (w - gap) * 0.6f, w1 = w - gap - w0, x1 = x + w0 + gap;
+    /* Launch (or an install) and Settings; with gibletto's newer release on GitHub, Update between them */
+    int upd = main_newer(g);
+    if (gbtn == 2 && !upd)
+        gbtn = 0;
+    float w0 = upd ? (w - 2 * gap) * 0.40f : (w - gap) * 0.6f;
+    float wu = upd ? (w - 2 * gap) * 0.27f : 0, xu = x + w0 + gap;
+    float x1 = upd ? xu + wu + gap : x + w0 + gap, w1 = x + w - x1;
     int f = compact ? F_BODY : F_ROW;
-    sm_btn = sm(sm_btn, (float)gbtn, dt, 20);
+    /* the focus's place: Launch 0, Update 1 (where it is), Settings the last */
+    int pos = gbtn == 0 ? 0 : gbtn == 2 ? 1 : upd ? 2 : 1;
+    sm_btn = sm(sm_btn, (float)pos, dt, 20);
     /* the primary: yellow, glowing, an icon before its label */
     if (active) {
         float glow = 0.5f + 0.5f * sinf(now * 3);
@@ -6149,8 +6250,24 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
         ui_rect(gx + (i == 0 ? 9 : i < 0 ? 3 : 6) - 1.5f, gy + i * 6 - 3, 3, 6, ic);
     }
     ui_text(f, gx + 24, y + (bh - ui_line_height(f)) / 2 - 1, "Settings", open ? C(P_BACKGROUND, a) : C(P_TEXT, a), 0);
+    if (upd) {
+        /* Update: yellow on near black, the install's arrow into a tray */
+        ui_rect(xu, y, wu, bh, C(P_PANEL, 0.9f * a));
+        ui_rect_outline(xu, y, wu, bh, 2, C(P_ACCENT, 0.85f * a));
+        const char *ul = fit(f, "Update", wu - 34);
+        float tw = ui_text_width(f, ul), ix = xu + wu / 2 - (tw + 24) / 2, my = y + bh / 2, ax = ix + 8;
+        col uc = C(P_ACCENT, a);
+        ui_rect(ax - 2, my - 11, 4, 11, uc);
+        ui_tri(ax - 7, my - 2, ax + 7, my - 2, ax, my + 6, uc);
+        ui_rect(ax - 9, my + 8, 18, 3, uc);
+        ui_text(f, ix + 24, y + (bh - ui_line_height(f)) / 2 - 1, ul, uc, 0);
+    }
     if (gmode == 1) {
-        float fx = x + (x1 - x) * sm_btn, fw = w0 + (w1 - w0) * sm_btn;
+        /* between the buttons' places as sm_btn moves */
+        float bx[3] = { x, upd ? xu : x1, x1 }, bw[3] = { w0, upd ? wu : w1, w1 };
+        int k = sm_btn < 1 ? 0 : 1;
+        float t = fminf(1, fmaxf(0, sm_btn - k));
+        float fx = bx[k] + (bx[k + 1] - bx[k]) * t, fw = bw[k] + (bw[k + 1] - bw[k]) * t;
         focus_box(fx - 4, y - 4, fw + 8, bh + 8, a, 0);
     }
     /* what the chosen button does */
@@ -6158,6 +6275,9 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
         char help[200], sz[32];
         if (gbtn == 1)
             snprintf(help, sizeof help, "Resolution, vsync, FPS counter and frame rate for this game.");
+        else if (gbtn == 2)
+            snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
+                     "stay).", GAMES[g].port, gl[g].tag, gs[g].hver);
         else if (kind == 0)
             snprintf(help, sizeof help, "%s", input_v[0] ? "Launches the game (Start on the controller does it too, "
                                                          "here and in the grid)." : "Launches the game (P on the keyboard does "
@@ -6166,10 +6286,10 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Installs it from the Pinedra release, then starts it.");
         else if (kind == 1 && main_older(g))
             snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
-                     "stay), then starts the game.", GAMES[g].port, gs[g].pver, gs[g].hver);
+                     "stay), then starts the game.", GAMES[g].port, main_target(g), gs[g].hver);
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Downloads %s %s from his GitHub and installs it, then starts the game.",
-                     GAMES[g].port, gs[g].pver);
+                     GAMES[g].port, main_target(g));
         else if (kind == 1 && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Installs its program from the Pinedra release, then starts it.");
         else if (kind == 1 && demo_shipped(g) && !found_inst[g])
@@ -6209,7 +6329,10 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
      * onto a line of its own) */
     char line[256];
     int two = 0;
-    if (gs[g].pver[0] && (main_game(g) || ext_game(g)))
+    if (main_game(g) && (gs[g].hver[0] || main_target(g)[0]))
+        snprintf(line, sizeof line, "Engine: %s %s", GAMES[g].port,  /* (his version: the one set up, else the one */
+                 gs[g].hver[0] ? gs[g].hver : main_target(g));         /* an install brings) */
+    else if (gs[g].pver[0] && ext_game(g))
         snprintf(line, sizeof line, "Engine: %s %s", GAMES[g].port, gs[g].pver);    /* (his version) */
     else if (gs[g].pver[0])
         snprintf(line, sizeof line, "Engine: %s (p-mod %s)", GAMES[g].port, gs[g].pver);
@@ -8035,7 +8158,7 @@ static void engine_dialog(void)
     float y = (ui_h - h) / 2, yy = y + pad;
     panel(x, y, w, h, a);
     ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    snprintf(t, sizeof t, "Installing %s", GAMES[g].name);
+    snprintf(t, sizeof t, eng_next == ENG_UPDATE || main_older(g) ? "Updating %s" : "Installing %s", GAMES[g].name);
     ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
     yy += ui_line_height(tf) + 12;
     if (st == 3) {
@@ -9073,7 +9196,10 @@ static void draw(float t, float dt)
             say("The engine data is incomplete: try again");
         else if (next == ENG_PLAY)
             play(g);
-        else
+        else if (next == ENG_UPDATE) {
+            snprintf(m, sizeof m, "Updated to %s", gs[g].hver);
+            say(m);
+        } else
             say("Installed");
     }
     {
@@ -9326,6 +9452,11 @@ int main(int argc, char **argv)
     games_scan();
     if (!err_mode)
         main_sync();                    /* the rows gibletto's files hold (0.24.0) */
+    if (!err_mode) {
+        pthread_t th;                   /* gibletto's latest releases on GitHub (0.30.0) */
+        if (pthread_create(&th, NULL, gl_thread, NULL) == 0)
+            pthread_detach(th);
+    }
     area_games();
     if (!err_mode) {
         osd_settle(all_held);   /* the analog video settings (0.14.0): the first start's, the files */
