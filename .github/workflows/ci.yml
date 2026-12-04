@@ -1,6 +1,9 @@
-# Every pull request and every push to main: the host tests, the ARM build of Pinedra Collection and each
-# title, a secret scan and a check that no game data came in. A tag vX.Y.Z also publishes the builds as a
-# release's files (each title's folder as it goes into /media/fat/pinedra/, and SHA256SUMS).
+# Every pull request and every push to main: the host tests, a secret scan, a check that no game data came in,
+# and the ARM builds. A pull request builds what it changes (tools/ci_plan.sh: Pinedra Collection, the titles
+# whose folders it changes, everything when it changes what the builds share, such as runtime.lock, and nothing
+# for text alone); a push to main, a tag and a run started by hand build everything. "CI result" sums it up:
+# the check that main's protection asks for. A tag vX.Y.Z also publishes the builds as a release's files (each
+# title's folder as it goes into /media/fat/pinedra/, and SHA256SUMS).
 name: CI
 
 on:
@@ -8,11 +11,33 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      titles: ${{ steps.plan.outputs.titles }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: What to build
+        id: plan
+        run: |
+          # a pull request's checkout is its merge into the base: the first parent is the base
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            git diff --name-only HEAD^1 HEAD | tee changed.txt | tools/ci_plan.sh > titles.json
+            echo "changed:"; sed 's/^/  /' changed.txt
+          else
+            tools/ci_plan.sh --all > titles.json
+          fi
+          echo "builds: $(cat titles.json)"
+          echo "titles=$(cat titles.json)" >> "$GITHUB_OUTPUT"
+
   host-tests:
     runs-on: ubuntu-24.04
     steps:
@@ -40,19 +65,20 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 detect --source /repo --redact --verbose
 
   arm-build:
+    needs: plan
+    if: needs.plan.outputs.titles != '[]'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        title: [none, quake, quake2, quake3, doom, hexen, duke3d, openlara, cavestory, glexcess, projectm, mvc2,
-                cvs2, super-geometry-dust]
+        title: ${{ fromJSON(needs.plan.outputs.titles) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build (Pinedra Collection, and the title)
+      - name: Build (Pinedra Collection, or the title)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ matrix.title }}" = none ]; then ./build.sh work; else ./build.sh work "${{ matrix.title }}"; fi
+          if [ "${{ matrix.title }}" = none ]; then ./build.sh work; else PND_NO_COLLECTION=1 ./build.sh work "${{ matrix.title }}"; fi
       - name: Pack the build
         run: |
           mkdir -p out
@@ -63,9 +89,25 @@ jobs:
           name: build-${{ matrix.title }}
           path: out/*.tar.gz
 
+  result:
+    name: CI result
+    if: always()
+    needs: [plan, host-tests, no-game-data, secret-scan, arm-build]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Everything planned passed
+        run: |
+          echo "plan ${{ needs.plan.result }}, host tests ${{ needs.host-tests.result }}, no game data ${{ needs.no-game-data.result }}, secret scan ${{ needs.secret-scan.result }}, builds ${{ needs.arm-build.result }} (${{ needs.plan.outputs.titles }})"
+          for r in "${{ needs.plan.result }}" "${{ needs.host-tests.result }}" "${{ needs.no-game-data.result }}" "${{ needs.secret-scan.result }}"; do
+            [ "$r" = success ] || exit 1
+          done
+          [ "${{ needs.arm-build.result }}" = success ] && exit 0
+          [ "${{ needs.arm-build.result }}" = skipped ] && [ '${{ needs.plan.outputs.titles }}' = '[]' ] && exit 0
+          exit 1
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [host-tests, no-game-data, secret-scan, arm-build]
+    needs: [plan, host-tests, no-game-data, secret-scan, arm-build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

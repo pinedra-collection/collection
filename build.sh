@@ -11,7 +11,8 @@
 # The runtime dev bundle that runtime.lock pins is downloaded into WORKDIR and checked by its SHA-256
 # (PND_RUNTIME_BUNDLE=FILE takes a local copy instead); its runtime/ goes to WORKDIR/runtime, where the
 # build scripts look for it, and the container image pinedra-arm is built from its Dockerfile when Docker
-# has none of that name.
+# has none of that name. PND_NO_COLLECTION=1 leaves Pinedra Collection out (the CI's title builds: no title
+# needs it).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 [ $# -ge 1 ] || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
@@ -41,7 +42,7 @@ fi
 docker image inspect pinedra-arm > /dev/null 2>&1 || docker build -t pinedra-arm "$W/$B/toolchain"
 
 # Pinedra Collection, then the titles
-bash "$HERE/ports/config/build.sh" "$W"
+[ "${PND_NO_COLLECTION:-0}" = 1 ] || bash "$HERE/ports/config/build.sh" "$W"
 [ "${1:-}" = all ] && set -- $(cd "$HERE/ports" && for d in */build.sh; do d=${d%/build.sh}; [ "$d" = config ] || echo "$d"; done)
 for t in "$@"; do
     [ -f "$HERE/ports/$t/build.sh" ] || { echo "build.sh: no title $t in ports/"; exit 2; }

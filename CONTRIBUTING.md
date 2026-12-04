@@ -5,7 +5,9 @@ Thank you for helping. Bug reports, fixes, new titles and better patches are all
 ## How changes get in
 
 - Every change, ours included, comes in as a pull request against `main`. A pull request needs the CI to
-  pass: the ARM build, the host tests and the secret scan.
+  pass ("CI result"): the host tests, the secret scan and the ARM builds of what it changes, Pinedra
+  Collection or the titles whose folders it touches, all of them when it changes what the builds share
+  (`runtime.lock`, `build.sh`, `tools/`, the workflows), none for text alone (`tools/ci_plan.sh`).
 - A pull request that changes a title's engine or patch is built and tested on a MiSTer before it is
   merged. Say what you tested and on which release of Pinedra GPU.
 - Contributions are under the repository's licences (GitHub's terms: what you contribute is under the
