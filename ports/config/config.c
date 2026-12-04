@@ -267,6 +267,7 @@ static int ver_cmp(const char *a, const char *b);
 static unsigned main_versions(const char *id, const char *dir);
 static const char *fat_base(void);
 static int main_installed(const char *dir, const char *section, const char *pkgver);
+static int main_older(int g);
 static int main_newer(int g);
 static const char *main_path(int g);
 static char gdata[NGAMES][512];
@@ -4534,7 +4535,9 @@ static void keep_back(void);
 static void play(int g)
 {
     if (!gs[g].installed && gs[g].avail && (gs[g].data >= 0 || data_free(g))) {
-        eng_start(g, ENG_PLAY);             /* its program first, then this again */
+        /* its program first, then this again; an update of a port set up in an older version than the
+         * pinned one ends as the Update button's does: the popup, with Launch and Release Notes */
+        eng_start(g, main_older(g) ? ENG_UPDATE : ENG_PLAY);
         return;
     }
     if (data_gone(g)) {
@@ -6208,8 +6211,8 @@ static const char *primary_label(int g, int *active, int *kind)
         *active = 1, *kind = 1;
         if (main_older(g)) {
             static char upd[48];
-            /* (and launch: the line below says it, with both versions; "Update to 0.7.4 and launch" was
-             * cut at 1280 x 720, "Update to 0.7.4" at 640 x 480's narrower button) */
+            /* (the line below says it with both versions; then the update's popup, as after the Update
+             * button. "Update to 0.7.4" is cut at 640 x 480's narrower button) */
             snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", main_target(g));
             return upd;
         }
@@ -6310,7 +6313,7 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Installs it from the Pinedra release, then starts it.");
         else if (kind == 1 && main_older(g))
             snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
-                     "stay), then starts the game.", GAMES[g].port, main_target(g), gs[g].hver);
+                     "stay).", GAMES[g].port, main_target(g), gs[g].hver);
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Downloads %s %s from his GitHub and installs it, then starts the game.",
                      GAMES[g].port, main_target(g));

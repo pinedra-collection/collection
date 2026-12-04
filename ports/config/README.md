@@ -27,7 +27,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   names for it and installs it with his own setup, without a new Pinedra release. A popup then says
   so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
   Launch on the page stays as it was, for a player who keeps a netplay partner's version. An install, and the update a newer pinned
-  version brings, take the latest release too when it is newer than the pinned one.
+  version brings, take the latest release too when it is newer than the pinned one. That update (the
+  page's first button, "Update to X", when the version set up is older than the pinned one) ends with
+  the same popup, not with the game started.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
 - **Per-game settings**, saved at once into `settings/GAME.cfg`: Resolution (480 x 360 to 1920 x 1080,
