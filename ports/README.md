@@ -47,3 +47,4 @@ this repository or in Pinedra GPU's package.
 | `run.sh` | The start script on the MiSTer (the data's folder, the settings, the pad's keys) |
 | `VERSION` | The port's own version, which Pinedra Collection shows and compares for its updates |
 | `README.md` | What the port changes and why |
+
