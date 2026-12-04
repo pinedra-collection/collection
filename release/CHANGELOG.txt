@@ -4,6 +4,11 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-04
+Game files off the SD card
+
+- Pinedra Collection 0.30.2: if your games folder is on a USB drive and a game you installed before November 21 still keeps its files on the SD card, "Move game files" in its settings can now take them to the USB drive. Thanks to GreyAreaUK for reporting it.
+
+2026-12-04
 Brighter Heretic and Hexen
 
 - Heretic, Hexen and Hexen Deathkings were rather dark, so they now start at brightness level 2. If you already picked a different level with F11, it stays.
