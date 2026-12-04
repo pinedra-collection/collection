@@ -4,6 +4,11 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-04
+Fixed frame rates keep your video mode
+
+- A game with a fixed frame rate, like Marvel vs. Capcom 2 and Capcom vs. SNK 2 with their 59.79 Hz, switched HDMI to 1080p whatever video mode you had set in MiSTer.ini. Now it does that only when your screen supports 1080p. Other screens, such as a VGA monitor behind an HDMI adapter, keep your video mode and show the game at their own refresh rate.
+
+2026-12-04
 Game files off the SD card
 
 - Pinedra Collection 0.30.2: if your games folder is on a USB drive and a game you installed before November 21 still keeps its files on the SD card, "Move game files" in its settings can now take them to the USB drive. Thanks to GreyAreaUK for reporting it.
