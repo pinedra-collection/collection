@@ -4,6 +4,11 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-04
+Lightning in Tomb Raider
+
+- Tomb Raider (OpenLara) 0.3.1, more improvements by Turbochop: the lightning bolts in Thor's room in St. Francis' Folly and in the Great Pyramid can be seen again, not just the room's flash.
+
+2026-12-04
 Fixed frame rates keep your video mode
 
 - A game with a fixed frame rate, like Marvel vs. Capcom 2 and Capcom vs. SNK 2 with their 59.79 Hz, switched HDMI to 1080p whatever video mode you had set in MiSTer.ini. Now it does that only when your screen supports 1080p. Other screens, such as a VGA monitor behind an HDMI adapter, keep your video mode and show the game at their own refresh rate.
