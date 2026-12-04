@@ -49,7 +49,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 - **Data folders.** Each game's own files and everything it writes (configuration, saves, screenshots)
   live in `games/pinedra/<dir>/` on the SD card, a USB drive or the network share (`/media/fat/cifs`);
   the package's files (engine, scripts) stay in `/media/fat/pinedra/<dir>/`. Default games folder says
-  where new installs go; Move takes one game's folder elsewhere.
+  where new installs go; Move takes one game's folder elsewhere. A game whose files the update to
+  data folders left in Pinedra's folder (they are renamed on their own drive only, so with the games
+  folder on a USB drive they stayed) moves its own files from there, the package's staying.
 - **MiSTer's menu.** A folder "_Pinedra GPU" (shown as "Pinedra GPU"; at the menu's top, or inside one of the menu's own folders:
   General, Menu folder) with Collection's shortcut and one `.mgl` shortcut per game whose data is there.
   Every game runs on Collection's core, loaded under the game's own core name (the shortcut's

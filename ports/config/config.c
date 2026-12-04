@@ -932,8 +932,8 @@ static long long room_at(const char *path)
  * at the same path (the same drive, the SD card: nothing is copied), whole folders where none of the
  * package's lie in them; then data.DIR= names that folder. The package's files are pinedra/FILES's (the
  * package's list, from the release scripts; KEEP's, the player's own of it, not in it). Executable code
- * (*.so) is never moved (Quake III's libraries, which run.sh copies beside the data: a USB drive does not
- * run code), nor is a file put over one that is there. Without FILES (a card set up by hand) nothing is
+ * (is_code: *.so, ELF files, scripts; Quake III's libraries, which run.sh copies beside the data: a USB
+ * drive does not run code) is never moved, nor is a file put over one that is there. Without FILES (a card set up by hand) nothing is
  * moved and data.DIR= names the package's folder where the game's files are there: it runs as before. */
 static char **pkg_files;                /* FILES's paths below root, sorted */
 static int npkg;
@@ -942,11 +942,15 @@ static int str_cmp(const void *a, const void *b) { return strcmp(*(char *const *
 
 static int pkg_load(void)
 {
+    static int loaded = -1;             /* (once: the update's move and Move game files both ask) */
+    if (loaded >= 0)
+        return loaded;
     char p[1100], line[1200];
     snprintf(p, sizeof p, "%s/FILES", root);
     FILE *f = fopen(p, "r");
     if (!f)
-        return 0;
+        return loaded = 0;
+    loaded = 1;
     int cap = 0;
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\r\n")] = 0;
@@ -987,12 +991,28 @@ static int pkg_has(const char *rel, int prefix)
     return 0;
 }
 
+/* a program or a library: *.so, an ELF file, a script (#!). Never moved out of the package's folder: a USB
+ * drive does not run code, and a package list that misses one of its files (a card set up by hand) must
+ * not take an engine along (0.30.2) */
+static int is_code(const char *path)
+{
+    const char *b = strrchr(path, '/');
+    size_t n = strlen(b = b ? b + 1 : path);
+    if (n > 3 && !strcmp(b + n - 3, ".so"))
+        return 1;
+    unsigned char h[4] = { 0 };
+    FILE *f = fopen(path, "rb");
+    size_t k = f ? fread(h, 1, sizeof h, f) : 0;
+    if (f)
+        fclose(f);
+    return (k == 4 && !memcmp(h, "\177ELF", 4)) || (k >= 2 && h[0] == '#' && h[1] == '!');
+}
+
 static int so_found;
 static int so_seen(const char *p, const struct stat *st, int flag, struct FTW *f)
 {
     (void)st, (void)f;
-    size_t n = strlen(p);
-    if (flag == FTW_F && n > 3 && !strcmp(p + n - 3, ".so"))
+    if (flag == FTW_F && is_code(p))
         so_found = 1;
     return so_found;
 }
@@ -1056,8 +1076,7 @@ static int move_own(const char *dir, const char *rel, const char *dst)
             moved += move_own(dir, r, dst);
             continue;
         }
-        size_t n = strlen(e->d_name);
-        if (pkg_has(prel, 0) || (n > 3 && !strcmp(e->d_name + n - 3, ".so")))
+        if (pkg_has(prel, 0) || is_code(from))
             continue;
         struct stat t;
         if (stat(to, &t) == 0) {
@@ -1130,9 +1149,14 @@ static void data_settle(void)
  * A game folder's data folder to another drive's games/pinedra/DIR: on the same drive renamed, else
  * copied into DIR.moving there (times kept), counted against the original (files and bytes), then
  * renamed to DIR, recorded (data.DIR=), and only then the original removed. A failed copy leaves the
- * original as it was and takes the partial copy away. Never into a folder that holds anything, nor
- * out of the package's folder (a game whose files are still there has nothing of its own to move
- * apart from the package's). The games of one folder move together (Quake with its mission packs). */
+ * original as it was and takes the partial copy away. Never into a folder that holds anything. The
+ * games of one folder move together (Quake with its mission packs).
+ * A game whose files are still in the package's folder (0.30.2: the update's move renames on its own
+ * drive only, so with the games folder on a USB drive they stayed there, data.DIR= naming root/DIR)
+ * moves its own files alone, as the update's move picks them (move_own: not FILES's, no program or
+ * library, is_code): on the same drive renamed as there, else each copied into DIR.moving,
+ * the copy counted against them, renamed and recorded, then they are removed and the folders they
+ * leave empty. The package's files stay where they are. Without FILES nothing moves (mv_open). */
 static float now;                       /* (the clock, defined with the pages' state below) */
 static void say(const char *msg);
 static void mu_stop(void);              /* the music player (below) */
@@ -1143,6 +1167,8 @@ typedef struct {
     _Atomic int state;                  /* 0 idle, 1 running, 2 done, 3 failed */
     _Atomic long long done, total;
     char src[600], dst[600], key[64], err[200];
+    int own;                            /* src the package's folder: the game's own files alone */
+    char dir[64];                       /* (its game folder, DIR) */
 } mv_job;
 static mv_job mv;
 static float mv_t0 = -1;                /* when the move's first bytes came, and how many: its rate since */
@@ -1188,6 +1214,7 @@ static int tree_remove(const char *dir)
 
 static const char *mv_base;             /* the copy's: src, dst.moving */
 static char mv_to[700];
+static int copy_file(const char *p, const char *to, const struct stat *st);
 static int mv_copy(const char *p, const struct stat *st, int flag, struct FTW *f)
 {
     (void)f;
@@ -1202,6 +1229,12 @@ static int mv_copy(const char *p, const struct stat *st, int flag, struct FTW *f
                                                                     to, strerror(errno)), -1) : 0;
     if (flag != FTW_F)
         return 0;
+    return copy_file(p, to, st);
+}
+
+/* a file copied (its times kept), its bytes counted into the move's progress; -1 with mv.err */
+static int copy_file(const char *p, const char *to, const struct stat *st)
+{
     FILE *in = fopen(p, "rb"), *out = in ? fopen(to, "wb") : NULL;
     if (!out) {
         snprintf(mv.err, sizeof mv.err, "Couldn't copy %.120s: %s", p, strerror(errno));
@@ -1231,6 +1264,138 @@ static int mv_copy(const char *p, const struct stat *st, int flag, struct FTW *f
     return 0;
 }
 
+/* the game's own files in the package's folder root/DIR, as move_own takes them, and its folders (those
+ * without a file of the package's below them, empty ones too: dsda-doom's autoload/): paths below root/DIR */
+typedef struct {
+    char **rel;
+    int n, cap;
+} rel_list;
+static rel_list own_f, own_d;
+static long long own_bytes;
+static size_t own_base;
+
+static int rel_add(rel_list *l, const char *r)
+{
+    if (l->n == l->cap) {
+        int cap = l->cap ? l->cap * 2 : 256;
+        char **t = realloc(l->rel, (size_t)cap * sizeof *t);
+        if (!t)
+            return 0;
+        l->rel = t, l->cap = cap;
+    }
+    return (l->rel[l->n] = strdup(r)) ? (l->n++, 1) : 0;
+}
+
+static int own_add(const char *p, const struct stat *st, int flag, struct FTW *f)
+{
+    (void)f;
+    if (strlen(p) <= own_base)
+        return 0;
+    const char *r = p + own_base;
+    char prel[4096];
+    if (!join(prel, sizeof prel, mv.dir, r))
+        return 0;
+    if (flag == FTW_D)
+        return pkg_has(prel, 1) || rel_add(&own_d, r) ? 0 : -1;
+    if (flag != FTW_F || !S_ISREG(st->st_mode) || pkg_has(prel, 0) || is_code(p))
+        return 0;
+    if (!rel_add(&own_f, r))
+        return -1;
+    own_bytes += st->st_size;
+    return 0;
+}
+
+static void own_clear(void)
+{
+    for (int i = 0; i < own_f.n; i++)
+        free(own_f.rel[i]);
+    for (int i = 0; i < own_d.n; i++)
+        free(own_d.rel[i]);
+    own_f.n = 0, own_d.n = 0, own_bytes = 0;
+}
+
+static int len_desc(const void *a, const void *b)
+{
+    size_t x = strlen(*(char *const *)a), y = strlen(*(char *const *)b);
+    return x < y ? 1 : x > y ? -1 : 0;
+}
+
+/* the move out of the package's folder (mv.own): to DST's parent's drive */
+static int mv_own(int same)
+{
+    char from[4096], to[4096];
+    own_clear();
+    own_base = strlen(mv.src) + 1;
+    if (nftw(mv.src, own_add, 16, FTW_PHYS) != 0) {
+        snprintf(mv.err, sizeof mv.err, "Couldn't read %.150s", mv.src);
+        return 0;
+    }
+    atomic_store(&mv.total, own_bytes);
+    if (!own_f.n) {
+        snprintf(mv.err, sizeof mv.err, "Nothing of its own to move: only Pinedra's files are there");
+        return 0;
+    }
+    if (same) {
+        /* the same drive: renamed, as the update's move does */
+        move_own(mv.dir, "", mv.dst);
+        atomic_store(&mv.done, own_bytes);
+        if (!paths_put(mv.key, mv.dst)) {
+            snprintf(mv.err, sizeof mv.err, "Couldn't save the new location: the files are in %.120s", mv.dst);
+            return 0;
+        }
+        return 1;
+    }
+    snprintf(mv_to, sizeof mv_to, "%s.moving", mv.dst);
+    tree_remove(mv_to);
+    for (int i = 0; i < own_d.n; i++)
+        if (join(to, sizeof to, mv_to, own_d.rel[i])) {
+            mkparents(to);
+            mkdir(to, 0755);
+        }
+    for (int i = 0; i < own_f.n; i++) {
+        struct stat st;
+        if (!join(from, sizeof from, mv.src, own_f.rel[i]) || !join(to, sizeof to, mv_to, own_f.rel[i])) {
+            snprintf(mv.err, sizeof mv.err, "Path too long: %.120s", own_f.rel[i]);
+            tree_remove(mv_to);
+            return 0;
+        }
+        mkparents(to);
+        if (stat(from, &st) != 0 || copy_file(from, to, &st) != 0) {
+            if (!mv.err[0])
+                snprintf(mv.err, sizeof mv.err, "Couldn't copy %.120s", from);
+            tree_remove(mv_to);
+            return 0;
+        }
+    }
+    long long bytes1;
+    int files1;
+    if (!tree_size(mv_to, &bytes1, &files1) || bytes1 != own_bytes || files1 != own_f.n) {
+        snprintf(mv.err, sizeof mv.err, "Copy incomplete (%d of %d files): the files stay where they were",
+                 files1, own_f.n);
+        tree_remove(mv_to);
+        return 0;
+    }
+    if (rename(mv_to, mv.dst) != 0) {
+        snprintf(mv.err, sizeof mv.err, "Couldn't rename the copy: %s", strerror(errno));
+        tree_remove(mv_to);
+        return 0;
+    }
+    if (!paths_put(mv.key, mv.dst)) {
+        snprintf(mv.err, sizeof mv.err, "Couldn't save the new location: the copy is in %.120s", mv.dst);
+        return 0;
+    }
+    /* the originals, then the game's folders, the deepest first (one that still holds something, a
+     * program left behind, stays; root/DIR stays: the package's) */
+    for (int i = 0; i < own_f.n; i++)
+        if (join(from, sizeof from, mv.src, own_f.rel[i]))
+            unlink(from);
+    qsort(own_d.rel, (size_t)own_d.n, sizeof *own_d.rel, len_desc);
+    for (int i = 0; i < own_d.n; i++)
+        if (join(from, sizeof from, mv.src, own_d.rel[i]))
+            rmdir(from);
+    return 1;
+}
+
 static void *mv_thread(void *arg)
 {
     (void)arg;
@@ -1240,6 +1405,12 @@ static void *mv_thread(void *arg)
     *strrchr(parent, '/') = 0;
     mkparents(mv.dst);
     mkdir(parent, 0755);
+    if (mv.own) {
+        int same = stat(mv.src, &a) == 0 && stat(parent, &b) == 0 && a.st_dev == b.st_dev;
+        atomic_store(&mv.state, mv_own(same) ? 2 : 3);
+        own_clear();
+        return NULL;
+    }
     long long bytes0;
     int files0;
     if (!tree_size(mv.src, &bytes0, &files0)) {
@@ -1341,8 +1512,8 @@ static void mv_open(int g)
 {
     if (atomic_load(&mv.state) == 1)
         return;
-    if (!strncmp(gdata[g], root, strlen(root))) {
-        say("Can't move yet: its files are still in Pinedra's folder");
+    if (!strncmp(gdata[g], root, strlen(root)) && !pkg_load()) {
+        say("Can't move: Pinedra's list of its own files is missing");
         return;
     }
     if (data_gone(g)) {
@@ -1369,6 +1540,8 @@ static void mv_start(void)
     snprintf(mv.src, sizeof mv.src, "%s", gdata[g]);
     snprintf(mv.dst, sizeof mv.dst, "%.400s/games/pinedra/%s", stores[mv_sel].mount, GAMES[g].dir);
     snprintf(mv.key, sizeof mv.key, "data.%s", GAMES[g].dir);
+    snprintf(mv.dir, sizeof mv.dir, "%s", GAMES[g].dir);
+    mv.own = !strncmp(gdata[g], root, strlen(root));
     atomic_store(&mv.done, 0);
     atomic_store(&mv.total, 0);
     mv_t0 = -1;
@@ -8370,8 +8543,9 @@ static void move_dialog(void)
     yy += ui_line_height(tf) + 10;
     long long b = atomic_load(&gs[g].bytes);
     bytes_text(bt, sizeof bt, b);
-    snprintf(t, sizeof t, "Currently on %s: %s%s%s%s", files_where(g), gdata[g], b > 0 ? " (" : "", b > 0 ? bt : "",
-             b > 0 ? ")" : "");
+    int inpkg = !strncmp(gdata[g], root, strlen(root));
+    snprintf(t, sizeof t, inpkg ? "Currently in %s: %s%s%s%s. Pinedra's own files stay there." : "Currently on %s: %s%s%s%s",
+             files_where(g), gdata[g], b > 0 ? " (" : "", b > 0 ? bt : "", b > 0 ? ")" : "");
     yy += ui_text_wrap(F_BODY, x + pad, yy, t, C(P_TEXT, 0.85f * a), iw) + 4;
     /* the games of the same folder move with it */
     char others[200] = "";
