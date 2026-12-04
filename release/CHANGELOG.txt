@@ -3,6 +3,13 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-04
+Up to six players, and a better Tomb Raider
+
+- Pinedra now passes all of MiSTer's controllers to the games, up to six players. A game sees them as "MiSTer gamepad 2" to "MiSTer gamepad 6", and each one shows up as soon as its player presses a button.
+- Tomb Raider (OpenLara) 0.3.0, thanks to Turbochop: water fog and the shimmer of wet rooms, the reflections of the save crystals and Midas, the muzzle flash lighting up the room, the coloured health bar and much more of the original look. A second player joins in split-screen with Start on the second controller.
+- Scenes with lighting and fog draw faster.
+
 2026-12-03
 Capcom vs. SNK 2 0.7
 
