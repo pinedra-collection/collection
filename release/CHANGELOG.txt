@@ -4,6 +4,11 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-04
+Brighter Heretic and Hexen
+
+- Heretic, Hexen and Hexen Deathkings were rather dark, so they now start at brightness level 2. If you already picked a different level with F11, it stays.
+
+2026-12-04
 Up to six players, and a better Tomb Raider
 
 - Pinedra now passes all of MiSTer's controllers to the games, up to six players. A game sees them as "MiSTer gamepad 2" to "MiSTer gamepad 6", and each one shows up as soon as its player presses a button.
