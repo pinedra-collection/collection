@@ -18,9 +18,11 @@ This repository holds the parts of Pinedra GPU that are not the GPU itself:
 
 Not in this repository:
 
-- **The GPU core and the driver.** They are separate and stay closed for now. Players install them with
-  Pinedra GPU; for building, the runtime dev bundle (`runtime.lock`) brings the headers, the open
-  libraries and a link stub of the driver.
+- **The GPU core and the driver.** They have repositories of their own:
+  [pinedra-gpu](https://github.com/catallo/pinedra-gpu) (the core, GPL 3) and
+  [pinedra-driver](https://github.com/catallo/pinedra-driver) (the driver and the runtime, LGPL 3).
+  Players install them with Pinedra GPU. For building, the runtime dev bundle (`runtime.lock`) brings
+  the headers, the open libraries and a link stub of the driver.
 - **The engines' source trees.** Each recipe clones its upstream at a pinned commit and applies our
   patches. Independently maintained ports (gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2,
   Turbochop's Super Geometry Dust) stay in their own repositories: the catalogue names their tested

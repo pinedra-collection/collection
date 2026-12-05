@@ -23,8 +23,8 @@ folder. The patches are changes to those projects and are under the same licence
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
 | The music player's visualizer | projectM 2.2.1 and its presets | github.com/projectM-visualizer/projectm | LGPL 2.1 (the presets come with projectM; their individual authors' terms are not all stated) |
 
-The engines link against the Pinedra driver's OpenGL library (`libGL.so.1`), which is not open source.
-As with a graphics card's own OpenGL driver, it is the platform's system library.
+The engines link against the Pinedra driver's OpenGL library (`libGL.so.1`), the platform's system
+library, under the GNU Lesser General Public License, version 3 (github.com/catallo/pinedra-driver).
 
 ## Ports by others (referenced, not included)
 
