@@ -1,0 +1,92 @@
+diff --git a/src/ffp_model_lighting.h b/src/ffp_model_lighting.h
+index 3641f9f..85f5a2c 100644
+--- a/src/ffp_model_lighting.h
++++ b/src/ffp_model_lighting.h
+@@ -10,6 +10,10 @@ namespace FFPModelLighting {
+     // authored shade here, leaving the ordinary triangle/quad values intact.
+     enum { ShadeMax = 8191, NeutralShade = 4096 };
+ 
++    inline int combineShade(int meshShade, int placementShade) {
++        return clamp(meshShade + placementShade - NeutralShade, 0, int(ShadeMax));
++    }
++
+     struct Range {
+         MeshRange meshRange;
+         std::vector<Index> indices;
+@@ -62,7 +66,7 @@ namespace FFPModelLighting {
+ 
+         static int shade(const Vertex &vertex, int instanceShade, bool baked) {
+             const int meshShade = baked ? -1 - vertex.normal.w : NeutralShade;
+-            return clamp(meshShade + instanceShade - NeutralShade, 0, int(ShadeMax));
++            return combineShade(meshShade, instanceShade);
+         }
+ 
+         static ubyte4 color(const Vertex &vertex, int value, const vec3 *tint) {
+diff --git a/src/format.h b/src/format.h
+index e625f9c..eb6b0cc 100644
+--- a/src/format.h
++++ b/src/format.h
+@@ -1901,6 +1901,7 @@ namespace TR {
+             uint16  meshID;
+             Color32 color;
+             uint32  meshIndex; // index into static meshes array
++            uint16  placementShade = 0xFFFF;
+         } *meshes;
+ 
+         bool contains(const vec3 &p) const {
+@@ -5556,6 +5557,8 @@ namespace TR {
+ 
+                     uint16 intensity;
+                     stream.read(intensity);
++                    if (version == VER_TR1_PC)
++                        m.placementShade = intensity;
+                     if ((version & VER_VERSION) < VER_TR3) {
+                         int value = clamp((intensity > 0x1FFF) ? 255 : (255 - (intensity >> 5)), 0, 255);
+                         m.color.r = m.color.g = m.color.b = value;
+diff --git a/src/mesh.h b/src/mesh.h
+index dc18697..071b441 100644
+--- a/src/mesh.h
++++ b/src/mesh.h
+@@ -552,7 +552,8 @@ struct MeshBuilder {
+                     int y = m.y;
+                     int z = m.z - room.info.z;
+                     int d = m.rotation.value / 0x4000;
+-                    buildMesh(geom, blendMask, mesh, level, indices, vertices, iCount, vCount, vStartRoom, 0, x, y, z, d, m.color, true, false);
++                    buildMesh(geom, blendMask, mesh, level, indices, vertices, iCount, vCount,
++                              vStartRoom, 0, x, y, z, d, m.color, true, false, false, false, m.placementShade);
+                 }
+ 
+                 geom.finish(iCount);
+@@ -1534,7 +1535,14 @@ struct MeshBuilder {
+     }
+ #endif
+ 
+-    bool buildMesh(Geometry &geom, int blendMask, const TR::Mesh &mesh, TR::Level *level, Index *indices, Vertex *vertices, int &iCount, int &vCount, int vStart, int16 joint, int x, int y, int z, int dir, const Color32 &light, bool useRoomTex, bool forceOpaque, bool guardLaraHair = false, bool guardModelTextures = false) {
++    bool buildMesh(Geometry &geom, int blendMask, const TR::Mesh &mesh, TR::Level *level, Index *indices,
++                   Vertex *vertices, int &iCount, int &vCount, int vStart, int16 joint, int x, int y, int z,
++                   int dir, const Color32 &light, bool useRoomTex, bool forceOpaque, bool guardLaraHair = false,
++                   bool guardModelTextures = false, uint16 placementShade = 0xFFFF) {
++    #if defined(FFP) && defined(_SDL2_OPENGL) && defined(_GAPI_GL)
++        const bool bakeStaticShade = useRoomTex && level->version == TR::VER_TR1_PC &&
++                                     mesh.hasBakedVertexShades && placementShade <= FFPModelLighting::ShadeMax;
++    #endif
+         bool isOpaque = true;
+ 
+         for (int j = 0; j < mesh.fCount; j++) {
+@@ -1584,7 +1592,15 @@ struct MeshBuilder {
+             #ifdef FFP
+                 // Pinedra: GL takes one colour, the light: the palette's of an untextured face times it,
+                 // as the shaders multiply the two (white for a textured face)
+-                vertices[vCount].light  = ubyte4( light.r * c.r / 255, light.g * c.g / 255, light.b * c.b / 255, 255 );
++                Color32 vertexLight = light;
++            #if defined(_SDL2_OPENGL) && defined(_GAPI_GL)
++                if (bakeStaticShade) {
++                    const int shade = FFPModelLighting::combineShade(v.coord.w, placementShade);
++                    vertexLight.r = vertexLight.g = vertexLight.b = 255 - (shade >> 5);
++                }
++            #endif
++                vertices[vCount].light  = ubyte4(vertexLight.r * c.r / 255, vertexLight.g * c.g / 255,
++                                                 vertexLight.b * c.b / 255, 255);
+             #else
+                 vertices[vCount].light  = ubyte4( light.r, light.g, light.b, 255 );
+             #endif

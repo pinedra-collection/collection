@@ -1,0 +1,22 @@
+--- a/src/controller.h
++++ b/src/controller.h
+@@ -1537,10 +1537,15 @@
+             (entity.isLara() || FFPWorldLighting::roomTouchesWater(*level, getRoomIndex())))
+             waterRoom = getRoomIndex();
+         if (Core::pass == Core::passCompose && level->version == TR::VER_TR1_PC &&
+-            type == Shader::ENTITY && !entity.isLara() && entity.type != TR::Entity::CRYSTAL) {
+-            instanceShade = entity.intensity;
+-            worldPickup = entity.isPickup();
+-            useRoomAmbient = instanceShade == -1 && !worldPickup && entity.type != TR::Entity::MIDAS_HAND;
++            type == Shader::ENTITY && entity.type != TR::Entity::CRYSTAL) {
++            if (entity.isLara()) {
++                // Keep Lara's room shading when no fixed-function light is active.
++                useRoomAmbient = entity.intensity == -1 && !level->isCutsceneLevel();
++            } else {
++                instanceShade = entity.intensity;
++                worldPickup = entity.isPickup();
++                useRoomAmbient = instanceShade == -1 && !worldPickup && entity.type != TR::Entity::MIDAS_HAND;
++            }
+         }
+     #endif
+ 

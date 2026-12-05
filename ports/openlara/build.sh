@@ -40,6 +40,8 @@ PATCHES=(
     openlara-npc-followup.patch
     openlara-shimmy.patch
     openlara-glyph-texel-centers.patch
+    openlara-lara-room-ambient.patch
+    openlara-static-baked-shading.patch
 )
 
 [ -d "$W/OpenLara" ] || git clone -q https://github.com/XProger/OpenLara.git "$W/OpenLara"
