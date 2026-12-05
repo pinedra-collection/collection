@@ -2376,6 +2376,12 @@ static setting ASETTINGS[] = {
      * splash=1 is the driver's own way, once after a core load (not PND_SPLASH=1, every context) */
     { "Start animation", "splash", "The Pinedra logo's seven seconds when a game starts. The game loads meanwhile. "
       "Off shows the game as soon as it's ready.", 2, 1, { "Off", "On" }, { "0", "1" } },
+    /* the TV's game mode (0.31.0): all.cfg's tv_game=, which the driver reads itself for every program that
+     * draws with it (0.5.72; settings.sh turns tv_game=0 into PND_TV_GAME=0 as well) */
+    { "TV game mode", "tv_game", "Asks a TV that has a game mode (Auto Low Latency Mode on HDMI) to switch to it while "
+      "Pinedra Collection and the games run, for the shortest delay from controller to screen. Off leaves the TV's picture "
+      "mode as you set it. Takes effect from the next start of a game. For all games.", 2, 1, { "Off", "On" },
+      { "0", "1" } },
 };
 #define NASET ((int)(sizeof ASETTINGS / sizeof ASETTINGS[0]))
 static int asetv[NASET];
@@ -2383,7 +2389,9 @@ static int asetv[NASET];
 #define ASET_CPU 9                      /* Processor clock's */
 #define ASET_OVERLAY 10                 /* Performance overlay's */
 #define ASET_SPLASH 11                  /* Start animation's */
-_Static_assert(ASET_SPLASH == NASET - 1 && ASET_OVERLAY == ASET_SPLASH - 1, "Start animation is ASETTINGS' last row");
+#define ASET_TVGAME 12                  /* TV game mode's (0.31.0) */
+_Static_assert(ASET_TVGAME == NASET - 1 && ASET_SPLASH == ASET_TVGAME - 1 && ASET_OVERLAY == ASET_SPLASH - 1,
+               "TV game mode is ASETTINGS' last row, Start animation the one before");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
 #define NSROW (NCSET + NASET + NPSET)
 #define AREA_ROW NCSET                  /* the visible area's row on the settings page */
@@ -2394,6 +2402,7 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define CPU_ROW (NCSET + ASET_CPU)      /* Processor clock's */
 #define OVERLAY_ROW (NCSET + ASET_OVERLAY)
 #define SPLASH_ROW (NCSET + ASET_SPLASH)
+#define TVGAME_ROW (NCSET + ASET_TVGAME)
 #define ASET_OSD 4                      /* the analog video settings' places, four from here (0.14.0) */
 #define OSD_ROW(i) (NCSET + ASET_OSD + (i))
 #define OSD_KEYS (0xFu << ASET_OSD)     /* their bits in load_file's answer */
@@ -2458,7 +2467,7 @@ static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
-    { "Display", 10, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW,
+    { "Display", 11, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
                        AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW } },
     { "Storage", 1, { GAMES_ROW } },
     /* the games' music (0.20.0: a music player for the installed games' music files): no rows of

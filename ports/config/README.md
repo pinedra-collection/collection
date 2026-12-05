@@ -39,8 +39,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   Delete. The resolution goes into the game's own configuration file once it has one (`gamecfg.c`).
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
   kept), Performance overlay, Start animation. Display: Collection's own screen, the analog video
-  settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, and the CRT's
-  visible area, picture position and flicker filter. Storage: Default games folder. Music Player.
+  settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
+  TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
+  program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI

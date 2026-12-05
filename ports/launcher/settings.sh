@@ -58,7 +58,8 @@
 #   splash=0         no start animation (PND_SPLASH=0): Pinedra Collection's Settings, General, Start
 #                    animation (splash=1 its On: the driver's own way, once after a core load)
 #   tv_game=0        the TV is not asked for its game mode (PND_TV_GAME=0; the driver asks a TV that
-#                    names such a mode at every start, driver 0.5.13; no Config row)
+#                    names such a mode at every start, driver 0.5.13): Pinedra Collection's Settings,
+#                    Display, TV game mode (0.31.0), which the driver reads itself too (0.5.72)
 #   crt_area=N       a CRT's visible area (Config's Settings page: 99 to 80), for 640 x 480 only:
 #                    PND_SAFE for the driver, and the window the game is told (pnd_w, pnd_h) 640 x 480
 #                    N percent each way, as the driver rounds it (pinedra_area.h),
