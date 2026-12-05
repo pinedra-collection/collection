@@ -1,5 +1,5 @@
 # The runtime dev bundle this repository builds against (build.sh): the Pinedra driver's version, where
 # the bundle is published, its SHA-256
-RUNTIME_VERSION=0.5.71
-RUNTIME_URL=https://github.com/pinedra-collection/collection/releases/download/runtime-0.5.71/pinedra-runtime-dev-0.5.71.tar.gz
-RUNTIME_SHA256=439407e79b53d060b33d699867f12bdede57dd0d0883589a7df881a183b36d69
+RUNTIME_VERSION=0.5.72
+RUNTIME_URL=https://github.com/pinedra-collection/collection/releases/download/runtime-0.5.72/pinedra-runtime-dev-0.5.72.tar.gz
+RUNTIME_SHA256=a218da1bf93e8c71f518b8c20cebe413465b645ef36d35ee4cc3d73bab42d281
