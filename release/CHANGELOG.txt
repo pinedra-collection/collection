@@ -3,6 +3,13 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-05
+Sound on the A/V Pro, a TV game mode switch, and Tomb Raider's campaign
+
+- Sound improvements on I/O boards like the A/V Pro 9.2, whose own DAC plays the analog audio. Thanks to ThrillhoLTC for reporting it.
+- Settings, Display, TV game mode: Pinedra asks a TV with a game mode (Auto Low Latency Mode on HDMI) to switch to it for the shortest delay. You can now turn that off, for Pinedra Collection and all games.
+- Tomb Raider (OpenLara) 0.4.0, more improvements by Turbochop: the Damocles swords swing and only hurt where the blade falls, bears and the T. rex find their way around obstacles, and Pierre retreats as in the original. Water bends the view at its surface and casts caustics on what's under it. Rooms and props are shaded better, and muzzle flashes light doors and models. Missing bat and trap sounds play again, Lara shimmies along uneven ledges, and the thin lines beside letters in menus and captions are gone.
+
 2026-12-04
 Lightning in Tomb Raider
 
