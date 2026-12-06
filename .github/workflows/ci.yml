@@ -2,8 +2,8 @@
 # and the ARM builds. A pull request builds what it changes (tools/ci_plan.sh: Pinedra Collection, the titles
 # whose folders it changes, everything when it changes what the builds share, such as runtime.lock, and nothing
 # for text alone); a push to main, a tag and a run started by hand build everything. "CI result" sums it up:
-# the check that main's protection asks for. A tag vX.Y.Z also publishes the builds as a release's files (each
-# title's folder as it goes into /media/fat/pinedra/, and SHA256SUMS).
+# the check that main's protection asks for. A tag's GitHub release is the players' (Pinedra Collection DATE:
+# the offline package, the installer, the sources), made by the release scripts: CI only checks the tag.
 name: CI
 
 on:
@@ -104,21 +104,3 @@ jobs:
           [ "${{ needs.arm-build.result }}" = success ] && exit 0
           [ "${{ needs.arm-build.result }}" = skipped ] && [ '${{ needs.plan.outputs.titles }}' = '[]' ] && exit 0
           exit 1
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [plan, host-tests, no-game-data, secret-scan, arm-build]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          merge-multiple: true
-      - name: SHA256SUMS
-        run: cd artifacts && sha256sum *.tar.gz | sort -k2 -u > SHA256SUMS && cat SHA256SUMS
-      - name: The tag's release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" artifacts/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes "Builds of ${{ github.ref_name }} (commit ${{ github.sha }})."
