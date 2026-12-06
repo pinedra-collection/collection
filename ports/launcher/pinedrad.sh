@@ -270,7 +270,7 @@ last_game() {
 main_program() {
     local p c
     for p in /proc/[0-9]*; do
-        read -r c < "$p/comm" 2> /dev/null || continue
+        read -r c 2> /dev/null < "$p/comm" || continue    # stderr first: a process gone meanwhile says nothing
         case "$c" in MiSTer*) readlink "$p/exe" 2> /dev/null && return 0 ;; esac
     done
     return 1
