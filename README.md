@@ -1,8 +1,32 @@
+<p align="center"><img src="assets/branding/png/pinedra-banner.png" alt="Pinedra" width="100%"></p>
+
 # Pinedra Collection
 
-Pinedra Collection is a collection of games, apps and demos using Pinedra GPU, a 3D GPU core for the
-MiSTer FPGA. It lists the titles, installs their files from game data you own, downloads the free ones,
-keeps their settings, plays their music, and starts them on the Pinedra GPU.
+Pinedra Collection is a collection of games, apps and demos for the MiSTer FPGA, drawn by
+[Pinedra GPU](https://github.com/catallo/pinedra-gpu), a 3D GPU core. It lists the titles, installs their
+files from game data you own, downloads the free ones, keeps their settings, plays their music, and starts
+them.
+
+## Installing
+
+**With update_all** (your MiSTer on the network):
+
+1. Download [downloader_pinedra_gpu.ini](https://raw.githubusercontent.com/pinedra-collection/db/main/downloader_pinedra_gpu.ini)
+   and put it into your SD card's top folder, next to `downloader.ini`.
+2. Run `update_all`. It fetches Pinedra's files, and keeps them up to date every time you run it again.
+3. Once: in MiSTer's menu, Scripts, then `pinedra_setup`.
+4. Start **Pinedra Collection** from the "Pinedra Collection" folder in MiSTer's menu. It shows every title,
+   installs the ones you pick from your own copy of the game, and downloads the free ones.
+
+**Offline:** download `pinedra_install.sh` and `pinedra-gpu-DATE.tar.gz` from the
+[latest release](https://github.com/pinedra-collection/collection/releases/latest), copy both into your
+SD card's `Scripts` folder, then run `pinedra_install` from MiSTer's Scripts menu.
+
+Installed from pinedra.ai before? Nothing to change: it mirrors these releases. The
+[player's guide](release/README.md) has the rest: the games, their settings, CRTs, updates and removing
+Pinedra again.
+
+## For developers
 
 This repository holds Pinedra Collection, everything a Pinedra Collection release has except the GPU's core
 and driver:
@@ -22,7 +46,7 @@ Not in this repository:
 - **The GPU core and the driver.** They have repositories of their own:
   [pinedra-gpu](https://github.com/catallo/pinedra-gpu) (the core, GPL 3) and
   [pinedra-driver](https://github.com/catallo/pinedra-driver) (the driver and the runtime, LGPL 3).
-  Players install them with Pinedra GPU. For building, the runtime dev bundle (`runtime.lock`) brings
+  Each Pinedra Collection release ships them. For building, the runtime dev bundle (`runtime.lock`) brings
   the headers, the open libraries and a link stub of the driver.
 - **The engines' source trees.** Each recipe clones its upstream at a pinned commit and applies our
   patches. Independently maintained ports (gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2,
