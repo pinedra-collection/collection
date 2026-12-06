@@ -37,7 +37,12 @@ import zipfile
 FAT = os.environ.get("PND_FAT", "/media/fat")
 PND = os.path.join(FAT, "pinedra")
 DROPIN = os.path.join(FAT, "downloader_pinedra_gpu.ini")
+# the certificate list: update_all's (its downloader keeps it current), else the one Pinedra ships
+# (pinedra/cacert.pem: the MiSTer's Linux has none of its own, so a card where update_all never ran
+# could not check any host)
 CACERT = os.path.join(FAT, "Scripts/.config/downloader/cacert.pem")
+if not os.path.exists(CACERT):
+    CACERT = os.path.join(PND, "cacert.pem")
 SECTION = "pinedra_gpu"
 
 # The MIDI instruments: EAWPats 12, Eric A. Welsh's patch set for the Gravis UltraSound and

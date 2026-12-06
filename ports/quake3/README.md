@@ -73,8 +73,8 @@ Collection's settings:
 - **Frame rate** of 75 and up: `com_maxfps 125`, so the engine's own cap of 85 does not hold the game
   under the screen's rate; the earlier value is noted beside the configuration and restored later.
 - **Textures**: `r_texturebits 16` unless the game's own menu chose 16 or 32 bits (lightmaps stay 32-bit).
-- `CURL_CA_BUNDLE` is update_all's certificate list (`/media/fat/Scripts/.config/downloader/cacert.pem`)
-  unless already set.
+- `CURL_CA_BUNDLE` is update_all's certificate list (`/media/fat/Scripts/.config/downloader/cacert.pem`),
+  else the one Pinedra ships (`/media/fat/pinedra/cacert.pem`), unless already set.
 
 ## The gamepad
 

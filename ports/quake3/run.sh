@@ -68,6 +68,7 @@ elif [ -f "$was" ]; then
     set -- +set com_maxfps "${v:-85}" "$@"
 fi
 pem=/media/fat/Scripts/.config/downloader/cacert.pem
+[ -f "$pem" ] || pem=/media/fat/pinedra/cacert.pem     # (update_all's, else Pinedra's)
 [ -n "${CURL_CA_BUNDLE+x}" ] || [ ! -f "$pem" ] || export CURL_CA_BUNDLE="$pem"
 # 16-bit textures (RGB565, RGBA4444; lightmaps stay 32-bit) unless the game's own menu chose 16 or 32
 # bits (Setup, System, Texture Quality): the core reads half the bytes, the census timedemo at

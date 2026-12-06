@@ -361,11 +361,17 @@ static int in_release(int g)
 }
 
 static unsigned gmask[NGAMES];          /* gibletto's ports: the versions whose data is there (main_versions) */
-/* gibletto's ports: his latest release on GitHub (gl_thread, once at the start): its version, address, SHA-256
- * and size, whether or not it is newer than the one Pinedra carries; gl_ok once that is known */
-static gh_asset gl[NGAMES];
-static _Atomic int gl_ok[NGAMES];
-static char *gl_notes[NGAMES];          /* his notes for that release (gh_body: Markdown), NULL for none */
+/* gibletto's ports: his latest release on GitHub (gl_thread): its version, address, SHA-256 and size, whether
+ * or not it is newer than the one Pinedra carries, and his notes for it (gh_body: Markdown, NULL for none);
+ * NULL until GitHub has answered. The check asks again while Collection runs (0.32.1) and puts a newer
+ * release in place with one store: the page reads a record whole (gl_of), and a record once put in place
+ * stays as it is and is never freed (a few hundred bytes a release) */
+typedef struct {
+    gh_asset a;
+    char *notes;
+} gl_rel;
+static _Atomic(gl_rel *) gl_cur[NGAMES];
+static const gl_rel *gl_of(int g) { return atomic_load(&gl_cur[g]); }
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
@@ -4114,10 +4120,11 @@ static int main_setup(int g)
     fclose(f);
     /* his latest release on GitHub when it is newer than the one Pinedra carries (gl_thread): its own
      * address, and the SHA-256 GitHub names for it to check the download */
-    if (atomic_load(&gl_ok[g]) && ver_cmp(gl[g].tag, gs[g].pver) > 0) {
-        snprintf(url, sizeof url, "%s", gl[g].url);
-        snprintf(sha, sizeof sha, "%s", gl[g].sha);
-        size = gl[g].size;
+    const gl_rel *r = gl_of(g);
+    if (r && ver_cmp(r->a.tag, gs[g].pver) > 0) {
+        snprintf(url, sizeof url, "%s", r->a.url);
+        snprintf(sha, sizeof sha, "%s", r->a.sha);
+        size = r->a.size;
     }
     /* the dialog names the repository: github.com/OWNER/REPO */
     const char *gh = strstr(url, "github.com/"), *rel = gh ? strstr(gh, "/releases/") : NULL;
@@ -4128,11 +4135,11 @@ static int main_setup(int g)
     mkdir(tmp, 0755);
     snprintf(pkg, sizeof pkg, "%s/%s", tmp, strrchr(url, '/') + 1);
     atomic_store(&eng_total, size), atomic_store(&eng_done, 0), atomic_store(&eng_phase, 1);
-    const char *pem = "/media/fat/Scripts/.config/downloader/cacert.pem";
+    const char *pem = install_cacert();
     char *get[12];
     int a = 0;
     get[a++] = "curl", get[a++] = "-fsSL", get[a++] = "--retry", get[a++] = "2";
-    if (access(pem, R_OK) == 0)
+    if (pem)
         get[a++] = "--cacert", get[a++] = (char *)pem;
     else
         get[a++] = "-k";                /* (no certificates on the MiSTer: the SHA-256 checks it) */
@@ -4184,61 +4191,129 @@ static int main_setup(int g)
     return ok;
 }
 
-/* gibletto's ports: his latest release, asked of GitHub's API once at the start, in the background (a call a
- * game; GitHub allows an address 60 an hour). His repository is the one the package's address names
- * (source.txt), the file NAME-mister-TAG.tar.gz (ports/mvc2/fetch.sh's), its address in that repository.
- * Only with the MiSTer's certificates (update_all's): the SHA-256 that checks the download comes from this
- * answer. Offline or without an answer, nothing: the page offers the version Pinedra carries */
+/* why curl did not bring GitHub's answer, by its exit status, for the log */
+static const char *curl_why(int rc)
+{
+    switch (rc) {
+    case 6: return "the address not found: no network yet";
+    case 7: return "no connection";
+    case 22: return "GitHub refused (it answers an address 60 times an hour)";
+    case 28: return "no answer in time";
+    case 35: return "the secure connection failed";
+    case 60: return "GitHub's certificate not accepted: the MiSTer's clock not set yet, or an old certificate list";
+    case -1: return "curl did not start";
+    default: return "curl failed";
+    }
+}
+
+/* gibletto's ports: his latest release, asked of GitHub's API in the background (a call a game; GitHub
+ * answers an address 60 such calls an hour without a login). His repository is the one the package's
+ * address names (source.txt), the file NAME-mister-TAG.tar.gz (ports/mvc2/fetch.sh's), its address in that
+ * repository. Only with a certificate list (install_cacert: update_all's, else Pinedra's): the SHA-256 that
+ * checks the download comes from this answer. Without an answer the page offers the version Pinedra carries.
+ * Asked at the start, then (0.32.1) once a minute until GitHub answers, then every 15 minutes while
+ * Collection runs (8 calls an hour for two ports): a MiSTer just switched on may have no network yet, or no
+ * clock (no battery: its date comes from the network a while after the boot, and GitHub's certificate is
+ * refused until then), and asked only once Collection showed no new release for the whole session. A
+ * newer release than the one known goes in place for the page (gl_cur); the log says why a call failed
+ * (curl_why), once a cause, and each release learnt */
+#define GL_RETRY 60.0
+#define GL_AGAIN 900.0
+static double gl_clock(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
+}
+
 static void *gl_thread(void *arg)
 {
     (void)arg;
-    const char *pem = "/media/fat/Scripts/.config/downloader/cacert.pem";
-    if (access(pem, R_OK) != 0)
-        return NULL;
-    for (int g = 0; g < NGAMES; g++) {
-        if (!main_game(g) || atomic_load(&gl_ok[g]))
-            continue;
-        char src[1100], url[600] = "", repo[200], api[300], out[300], prefix[64], want[300];
-        snprintf(src, sizeof src, "%s/%s/source.txt", root, GAMES[g].dir);
-        FILE *f = fopen(src, "r");
-        if (!f)
-            continue;
-        int n = fscanf(f, "%599s", url);
-        fclose(f);
-        const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
-        if (!rel || rel - url - 19 >= (long)sizeof repo)
-            continue;
-        snprintf(repo, sizeof repo, "%.*s", (int)(rel - url - 19), url + 19);      /* OWNER/REPO */
-        snprintf(api, sizeof api, "https://api.github.com/repos/%s/releases/latest", repo);
-        snprintf(out, sizeof out, "/tmp/pinedra-latest-%s.json", GAMES[g].dir);
-        char *get[] = { "curl", "-fsSL", "--connect-timeout", "8", "--max-time", "20", "--cacert", (char *)pem, "-H",
-                        "Accept: application/vnd.github+json", "-o", out, api, NULL };
-        int ok = eng_run(get, NULL, NULL) == 0;
-        char *buf = NULL;
-        if (ok && (f = fopen(out, "r")) != NULL) {
-            buf = malloc(1 << 20);
-            size_t len = buf ? fread(buf, 1, (1 << 20) - 1, f) : 0;
-            if (buf)
-                buf[len] = 0;
-            fclose(f);
+    double next[NGAMES];
+    int last_rc[NGAMES];
+    for (int g = 0; g < NGAMES; g++)
+        next[g] = 0, last_rc[g] = 0;
+    for (;;) {
+        const char *pem = install_cacert();
+        if (!pem) {
+            printf("gibletto's ports: no certificate list (update_all's or Pinedra's), GitHub not asked\n");
+            fflush(stdout);
+            return NULL;
         }
-        unlink(out);
-        gh_asset a;
-        snprintf(prefix, sizeof prefix, "%s-mister-", GAMES[g].dir);
-        snprintf(want, sizeof want, "https://github.com/%s/releases/download/", repo);
-        if (buf && gh_latest(buf, prefix, ".tar.gz", &a) && !strncmp(a.url, want, strlen(want))) {
-            char *notes = gh_body(buf);         /* (kept for good: shown after an update, notes_show) */
-            for (int h = 0; h < NGAMES; h++)
-                if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir) && !atomic_load(&gl_ok[h])) {
-                    gl[h] = a;
-                    gl_notes[h] = notes;
-                    atomic_store(&gl_ok[h], 1);
+        double t = gl_clock(), soon = t + GL_AGAIN;
+        for (int g = 0; g < NGAMES; g++) {
+            if (!main_game(g) || next[g] < 0)
+                continue;
+            if (next[g] > t) {
+                soon = fmin(soon, next[g]);
+                continue;
+            }
+            char src[1100], url[600] = "", repo[200], api[300], out[300], prefix[64], want[300];
+            snprintf(src, sizeof src, "%s/%s/source.txt", root, GAMES[g].dir);
+            FILE *f = fopen(src, "r");
+            int n = f ? fscanf(f, "%599s", url) : 0;
+            if (f)
+                fclose(f);
+            const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
+            if (!rel || rel - url - 19 >= (long)sizeof repo) {
+                next[g] = -1;                   /* no GitHub address: never asked */
+                continue;
+            }
+            snprintf(repo, sizeof repo, "%.*s", (int)(rel - url - 19), url + 19);      /* OWNER/REPO */
+            snprintf(api, sizeof api, "https://api.github.com/repos/%s/releases/latest", repo);
+            snprintf(out, sizeof out, "/tmp/pinedra-latest-%s.json", GAMES[g].dir);
+            char *get[] = { "curl", "-fsSL", "--connect-timeout", "8", "--max-time", "20", "--cacert", (char *)pem,
+                            "-H", "Accept: application/vnd.github+json", "-o", out, api, NULL };
+            int rc = eng_run(get, NULL, NULL);
+            char *buf = NULL;
+            if (rc == 0 && (f = fopen(out, "r")) != NULL) {
+                buf = malloc(1 << 20);
+                size_t len = buf ? fread(buf, 1, (1 << 20) - 1, f) : 0;
+                if (buf)
+                    buf[len] = 0;
+                fclose(f);
+            }
+            unlink(out);
+            gh_asset a;
+            snprintf(prefix, sizeof prefix, "%s-mister-", GAMES[g].dir);
+            snprintf(want, sizeof want, "https://github.com/%s/releases/download/", repo);
+            double when = t + GL_AGAIN;
+            if (buf && gh_latest(buf, prefix, ".tar.gz", &a) && !strncmp(a.url, want, strlen(want))) {
+                const gl_rel *cur = gl_of(g);
+                if (!cur || strcmp(cur->a.tag, a.tag)) {
+                    gl_rel *r = malloc(sizeof *r);
+                    if (r) {
+                        r->a = a;
+                        r->notes = gh_body(buf);
+                        for (int h = 0; h < NGAMES; h++)
+                            if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                                atomic_store(&gl_cur[h], r);
+                        printf("%s: his latest release on GitHub is %s%s\n", GAMES[g].dir, a.tag,
+                               cur ? " (new while Collection runs)" : last_rc[g] > 0 ? " (GitHub answered on a later try)" : "");
+                    }
                 }
-            printf("%s: his latest release on GitHub is %s\n", GAMES[g].dir, a.tag);
+                last_rc[g] = 0;
+            } else if (rc == 0) {
+                if (last_rc[g] != -2)
+                    printf("%s: his latest release on GitHub has no MiSTer package\n", GAMES[g].dir);
+                last_rc[g] = -2;
+            } else {
+                if (rc != last_rc[g])
+                    printf("%s: no answer from GitHub on his latest release (curl %d: %s), asked again in a minute\n",
+                           GAMES[g].dir, rc, curl_why(rc));
+                last_rc[g] = rc;
+                when = t + GL_RETRY;
+            }
+            fflush(stdout);
+            free(buf);
+            for (int h = 0; h < NGAMES; h++)    /* a game of the same folder: the same answer */
+                if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                    next[h] = when, last_rc[h] = last_rc[g];
+            soon = fmin(soon, when);
         }
-        free(buf);
+        double d = soon - gl_clock();
+        sleep((unsigned)(d < 1 ? 1 : d + 0.5));
     }
-    return NULL;
 }
 
 /* an author's port (ext_game): his release downloaded from his GitHub (DIR/source.txt: the address, its
@@ -4278,11 +4353,11 @@ static int ext_setup(int g)
     mkdir(tmp, 0755);
     snprintf(pkg, sizeof pkg, "%s/%s", tmp, strrchr(url, '/') + 1);
     atomic_store(&eng_total, size), atomic_store(&eng_done, 0), atomic_store(&eng_phase, 1);
-    const char *pem = "/media/fat/Scripts/.config/downloader/cacert.pem";
+    const char *pem = install_cacert();
     char *get[12];
     int a = 0;
     get[a++] = "curl", get[a++] = "-fsSL", get[a++] = "--retry", get[a++] = "2";
-    if (access(pem, R_OK) == 0)
+    if (pem)
         get[a++] = "--cacert", get[a++] = (char *)pem;
     else
         get[a++] = "-k";                /* (no certificates on the MiSTer: the SHA-256 checks it) */
@@ -5678,7 +5753,7 @@ static void action(int a)
     }
     if (upd_g >= 0) {
         /* the update's popup: Launch, or Release Notes (the popup stays under them); Back closes it */
-        int ok = a == A_OK || a == A_PLAY, notes = gl_notes[upd_g] != NULL;
+        int ok = a == A_OK || a == A_PLAY, notes = gl_of(upd_g) && gl_of(upd_g)->notes;
         if ((a == A_LEFT || a == A_RIGHT) && notes)
             upd_btn = a == A_LEFT ? 0 : 1;
         else if (a == A_BACK)
@@ -6311,7 +6386,8 @@ static int main_older(int g)
  * than the one Pinedra carries (gl_thread, main_setup), else that one */
 static const char *main_target(int g)
 {
-    return main_game(g) && atomic_load(&gl_ok[g]) && ver_cmp(gl[g].tag, gs[g].pver) > 0 ? gl[g].tag : gs[g].pver;
+    const gl_rel *r = main_game(g) ? gl_of(g) : NULL;
+    return r && ver_cmp(r->a.tag, gs[g].pver) > 0 ? r->a.tag : gs[g].pver;
 }
 
 /* gibletto's port ready to play, his latest release on GitHub newer than the one set up (his own setup's or
@@ -6320,8 +6396,8 @@ static const char *main_target(int g)
  * Without a new Pinedra release (0.30.0) */
 static int main_newer(int g)
 {
-    return main_game(g) && atomic_load(&gl_ok[g]) && gs[g].installed && gs[g].hver[0] &&
-           ver_cmp(gl[g].tag, gs[g].hver) > 0;
+    const gl_rel *r = main_game(g) ? gl_of(g) : NULL;
+    return r && gs[g].installed && gs[g].hver[0] && ver_cmp(r->a.tag, gs[g].hver) > 0;
 }
 
 /* the state a picture's corner names: "" for a game ready to play */
@@ -6518,7 +6594,7 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Resolution, vsync, FPS counter and frame rate for this game.");
         else if (gbtn == 2)
             snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
-                     "stay).", GAMES[g].port, gl[g].tag, gs[g].hver);
+                     "stay).", GAMES[g].port, gl_of(g) ? gl_of(g)->a.tag : "?", gs[g].hver);
         else if (kind == 0)
             snprintf(help, sizeof help, "%s", input_v[0] ? "Launches the game (Start on the controller does it too, "
                                                          "here and in the grid)." : "Launches the game (P on the keyboard does "
@@ -8027,8 +8103,16 @@ static void guide_page(float dt)
     }
 }
 
+/* the System rows read again every two seconds while the page shows (0.32.1): the uptime, the free space
+ * and memory, the processor's clock as they are now, not as they were when Collection started */
+static float t_sys = -10;
+
 static void system_page(void)
 {
+    if (now - t_sys >= 2.0f) {
+        sys_scan();
+        t_sys = now;
+    }
     float a = page_a(), ox = page_x();
     float x = M + ox, w = ui_w - 2 * M, h = BOTTOM - TOP;
     panel(x, TOP, w, h, a);
@@ -8269,7 +8353,8 @@ static void notes_end(void)
 
 static void notes_show(int g)
 {
-    const char *md = gl_notes[g];
+    const gl_rel *r = gl_of(g);
+    const char *md = r ? r->notes : NULL;
     if (!md || notes_on || news_open)
         return;
     nb_keep = nb, nnb_keep = nnb, nb = NULL, nnb = 0, notes_on = 1;
@@ -8319,7 +8404,7 @@ static void notes_show(int g)
     for (int i = 0; i < nnb; i++)
         nb[i].fresh = 1;
     static char title[160];
-    snprintf(title, sizeof title, "Release notes: %s %s", GAMES[g].name, gl[g].tag);
+    snprintf(title, sizeof title, "Release notes: %s %s", GAMES[g].name, r->a.tag);
     news_title = title;
     nb_w = -1;
     news_show(0);
@@ -8808,7 +8893,7 @@ static void ini_dialog(void)
 static void upd_dialog(void)
 {
     float a = fminf(1, (now - t_upd) / 0.2f);
-    int g = upd_g, notes = gl_notes[g] != NULL;
+    int g = upd_g, notes = gl_of(g) && gl_of(g)->notes;
     ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
     int tf = compact ? F_HEAD : F_TITLE;
     float w = fminf(ui_w - 2 * M, compact ? 660 : 780), x = (ui_w - w) / 2, pad = compact ? 20 : 32;

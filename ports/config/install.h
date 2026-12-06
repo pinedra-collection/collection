@@ -59,6 +59,11 @@ extern inst_progress iprog;
 void install_dest(const char *(*fn)(const char *dir));
 /* the directory of the innoextract binary (Config's own) */
 void install_tools(const char *dir);
+
+/* the certificate list curl checks the hosts with: update_all's (its downloader keeps it current), else the
+ * one Pinedra ships (pinedra/cacert.pem, 0.32.1: a MiSTer where update_all never ran has none); NULL
+ * without either */
+const char *install_cacert(void);
 /* whether install.c has rules for the game */
 int install_known(const char *game_id);
 /* whether its rules take add-ons too: files for the game's addons/ that the game does not need

@@ -33,6 +33,17 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     done
     echo "Linux: $(uname -a)"
     echo "Linux image: $(cat /MiSTer.version 2> /dev/null || echo '?')"
+    # the certificate list curl checks the hosts with (update_all's, else Pinedra's), and each port whose own
+    # main program starts it (cores.txt's "main": gibletto's) as its setup left it: Collection takes one as
+    # set up with games/DIR/MANIFEST, his main and MiSTer.ini's section, its version games/DIR/VERSION
+    if [ -f "$FAT/Scripts/.config/downloader/cacert.pem" ]; then echo "Certificates: update_all's"
+    elif [ -f "$PND/cacert.pem" ]; then echo "Certificates: Pinedra's (update_all's not there)"
+    else echo "Certificates: none"; fi
+    for d in $(grep -v '^#' "$PND/cores.txt" 2> /dev/null | grep '|main$' | cut -d'|' -f2 | sort -u); do
+        g="$FAT/games/$d" up=$(echo "$d" | tr '[:lower:]' '[:upper:]')
+        echo "$d: Pinedra names $(head -n 1 "$PND/$d/VERSION" 2> /dev/null || echo '?'), set up $(head -n 1 "$g/VERSION" 2> /dev/null || echo 'none')," \
+             "MANIFEST $([ -f "$g/MANIFEST" ] && echo yes || echo no), MiSTer_$up $([ -f "$FAT/MiSTer_$up" ] && echo yes || echo no)"
+    done
 
     # The main program that runs now, and what could make it another one for a core: a main= line
     # in a section of an ini file that applies to the core (its name, a prefix with *, a + line).

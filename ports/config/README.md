@@ -21,8 +21,10 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the Quake III Arena demo, Cave Story, GLExcess's textures and soundtrack). Ports by others are
   downloaded from their authors' GitHub at the pinned release and installed by the author's own setup.
 - **gibletto's new releases.** At its start Collection asks GitHub's API for the latest release of
-  each of gibletto's ports (`ghrel.h`, in the background, a call each, only with the MiSTer's
-  certificates). A newer one than the version installed puts UPDATE on the game's picture and an
+  each of gibletto's ports (`ghrel.h`, in the background, a call each, only with a certificate list:
+  update_all's, else the one Pinedra ships, `pinedra/cacert.pem`). Without an answer (a MiSTer just
+  switched on may have no network or no clock yet) it asks again 15 s later, then twice as long each
+  time up to 10 minutes, until GitHub answers; the launch log says why a question failed. A newer one than the version installed puts UPDATE on the game's picture and an
   Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
   names for it and installs it with his own setup, without a new Pinedra release. A popup then says
   so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
@@ -62,7 +64,8 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   (Settings, Display), held in the core at every load; a game's OSD offers Quit to Pinedra Collection.
 - **Guide, What's new, System, About.** The player's guide and the changelog as the package installs
   them (`pinedra/README.md`, `pinedra/CHANGELOG.txt`); What's new opens by itself after an update. System
-  shows the versions, the free space, the CPU and its clock, and saves a bug report (`bugreport.sh`).
+  shows the versions, the free space, the CPU and its clock, the uptime (read again every two seconds
+  while the page shows), and saves a bug report (`bugreport.sh`).
 
 Controls: the arrows or the d-pad move, Enter or A chooses, Escape or B goes back, Page Up/Down, Q/E or
 the shoulder buttons change the page, P or Start plays the chosen game, F or Y switches the grid between

@@ -364,6 +364,15 @@ int install_ways(const char *id, char *w1, size_t n1, char *w2, size_t n2)
 static char tools[PATHLEN] = ".";
 void install_tools(const char *dir) { snprintf(tools, sizeof tools, "%s", dir); }
 
+const char *install_cacert(void)
+{
+    static const char *const pem[] = { "/media/fat/Scripts/.config/downloader/cacert.pem", "/media/fat/pinedra/cacert.pem" };
+    for (int i = 0; i < 2; i++)
+        if (access(pem[i], R_OK) == 0)
+            return pem[i];
+    return NULL;
+}
+
 typedef struct {
     char *path;             /* a real file, or "<setup file>.contents/<path inside>" */
     long long size;
@@ -1455,14 +1464,14 @@ static int fetch(const char *stage)
     snprintf(arch, sizeof arch, "%s/%s", dir, strrchr(d->url, '/') + 1);
     atomic_store(&iprog.phase, 2);
     snprintf(iprog.current, sizeof iprog.current, "%s", d->host);
-    const char *pem = "/media/fat/Scripts/.config/downloader/cacert.pem";
+    const char *pem = install_cacert();
     char *get[12];
     int a = 0;
     get[a++] = "curl";
     get[a++] = "-fsSL";
     get[a++] = "--retry";
     get[a++] = "2";
-    if (access(pem, R_OK) == 0) {
+    if (pem) {
         get[a++] = "--cacert";
         get[a++] = (char *)pem;
     } else {

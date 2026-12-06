@@ -47,6 +47,7 @@ GitHub when a player installs the game.
 | stb_image, stb_image_write, stb_truetype | MIT or public domain |
 | DejaVu fonts | Bitstream Vera licence, public domain changes |
 | libogg, libvorbis (cdrip, a CD image's music as Ogg) | BSD 3-Clause |
+| Mozilla's CA certificate list, as the curl project extracts it (`pinedra/cacert.pem`) | MPL 2.0 |
 
 ## The runtime dev bundle (`runtime.lock`)
 
