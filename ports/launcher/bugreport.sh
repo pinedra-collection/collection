@@ -15,7 +15,7 @@ section() { printf '\n== %s\n' "$1"; }
 tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"; }; }
 
 {
-    echo "Pinedra GPU bug report, $(date '+%Y-%m-%d %H:%M:%S')"
+    echo "Pinedra Collection bug report, $(date '+%Y-%m-%d %H:%M:%S')"
 
     section "Versions"
     echo "Pinedra: $(cat "$PND/VERSION" 2> /dev/null || echo 'no VERSION file (not installed from a package)')"
@@ -83,7 +83,7 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     # the loaded one's checksum (reading all of them takes seconds), the others' size and date
     section "Pinedra's cores (in the menu, and waiting for their game's data)"
     menu=$(sed -n 's/^menu=//p' "$PND/settings/paths.cfg" 2> /dev/null | tail -n 1)
-    find "$FAT/_Pinedra GPU" ${menu:+"$FAT/$menu/_Pinedra GPU"} "$PND" -maxdepth 2 -name '*.rbf' 2> /dev/null | sort |
+    find "$FAT/_Pinedra Collection" "$FAT/_Pinedra GPU" ${menu:+"$FAT/$menu/_Pinedra Collection" "$FAT/$menu/_Pinedra GPU"} "$PND" -maxdepth 2 -name '*.rbf' 2> /dev/null | sort |
         while IFS= read -r c; do
         n=${c##*/}
         n=${n%.rbf}

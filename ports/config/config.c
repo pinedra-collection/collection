@@ -479,13 +479,15 @@ typedef struct {
 } setting;
 
 /* ---- Pinedra's folders: settings/paths.cfg -----------------------------------------------------
- * menu=  the folder of MiSTer's menu that holds Pinedra's menu folder "_Pinedra GPU": one of the
+ * menu=  the folder of MiSTer's menu that holds Pinedra's menu folder "_Pinedra Collection" ("_Pinedra GPU"
+ *        until 0.32.0, renamed by cores_sync): one of the
  *        card's own top-level "_" folders (_Computer, _Other, ...), empty for the top level (0.9.0).
  *        The daemon, the installer and pinedra_setup.sh read the same line (the folder named
  *        there and missing: the top level) */
-#define MENU_NAME "_Pinedra GPU"
+#define MENU_NAME "_Pinedra Collection"
+#define OLD_MENU_NAME "_Pinedra GPU"         /* the folder's name until 0.32.0 */
 static setting PSETTINGS[] = {
-    { "Menu folder", "menu", "Where the Pinedra GPU folder sits in MiSTer's menu: at the top, or inside one of its "
+    { "Menu folder", "menu", "Where the Pinedra Collection folder sits in MiSTer's menu: at the top, or inside one of its "
       "folders. The game shortcuts and Pinedra Collection move along with it.", 1, 0, { "Top level" }, { "" } },
     /* games=: the drives there now, each one's games/pinedra (paths_options). "Default" since 0.11.7
      * (each game can be moved on its own, so this is only the default, and its help says so) */
@@ -599,7 +601,8 @@ static void paths_options(void)
     while (d && (e = readdir(d)) && k < NOPT - 1) {
         char p[1300];
         struct stat st;
-        if (e->d_name[0] != '_' || e->d_name[1] == '@' || !strcmp(e->d_name, MENU_NAME) || strlen(e->d_name) >= 64)
+        if (e->d_name[0] != '_' || e->d_name[1] == '@' || !strcmp(e->d_name, MENU_NAME) || !strcmp(e->d_name, OLD_MENU_NAME)
+            || strlen(e->d_name) >= 64)
             continue;
         snprintf(p, sizeof p, "%s/%s", menu_base(), e->d_name);
         if (stat(p, &st) != 0 || !S_ISDIR(st.st_mode))
@@ -2024,10 +2027,47 @@ static void names_settle(void)
 }
 
 /* the shortcuts written or removed; MSG: what changed last */
+/* Pinedra's shortcuts out of a menu folder FROM, which goes when nothing else is left in it */
+static void menu_clear(const char *from)
+{
+    char p[1400];
+    snprintf(p, sizeof p, "%s/ %s.mgl", from, CONFIG_CORE);
+    unlink(p);
+    snprintf(p, sizeof p, "%s/ %s.mgl", from, OLD_CORE);
+    unlink(p);
+    for (int g = 0; g < NGAMES; g++) {
+        snprintf(p, sizeof p, "%s/%s.mgl", from, GAMES[g].name);
+        unlink(p);
+    }
+    rmdir(from);
+}
+
+/* the folder by its name before 0.32.0 (_Pinedra GPU: Pinedra Collection names the players' release since
+ * 2026-12-06, Pinedra GPU is the core and the driver), in the same place of the menu: renamed whole when the
+ * new one is not there yet, else emptied of Pinedra's shortcuts and taken away */
+static void menu_old_name(void)
+{
+    const char *e = getenv("PND_CORES");
+    if (e && *e)
+        return;
+    char nw[1300], old[1300];
+    struct stat st;
+    snprintf(nw, sizeof nw, "%s", menu_dir());
+    snprintf(old, sizeof old, "%.*s%s", (int)(strlen(nw) - strlen(MENU_NAME)), nw, OLD_MENU_NAME);
+    if (stat(old, &st) != 0 || !S_ISDIR(st.st_mode))
+        return;
+    if (stat(nw, &st) != 0 && rename(old, nw) == 0) {
+        printf("MiSTer's menu: the folder is called Pinedra Collection now\n");
+        return;
+    }
+    menu_clear(old);
+}
+
 static int cores_sync(char *msg, size_t n)
 {
     struct stat st;
     int changed = 0;
+    menu_old_name();
     mkdir(menu_dir(), 0755);
     if (stat(menu_dir(), &st) != 0 || !S_ISDIR(st.st_mode))
         return 0;
@@ -2099,16 +2139,7 @@ static int menu_move(const char *from)
     cores_sync(msg, sizeof msg);
     if (stat(to, &st) != 0)
         return 0;
-    char p[1400];
-    snprintf(p, sizeof p, "%s/ %s.mgl", from, CONFIG_CORE);
-    unlink(p);
-    snprintf(p, sizeof p, "%s/ %s.mgl", from, OLD_CORE);
-    unlink(p);
-    for (int g = 0; g < NGAMES; g++) {
-        snprintf(p, sizeof p, "%s/%s.mgl", from, GAMES[g].name);
-        unlink(p);
-    }
-    rmdir(from);
+    menu_clear(from);
     return 1;
 }
 
@@ -3521,16 +3552,17 @@ static void sys_scan(void)
     snprintf(p, sizeof p, "%s/VERSION", root);
     first_line(p, v, sizeof v);
     const char *gv = (const char *)glGetString(GL_VERSION), *dv = gv ? strstr(gv, "Pinedra ") : NULL;
-    sys_add("Pinedra", "%s, driver %s, Collection %s", v[0] ? v : "not from a package", dv ? dv + 8 : "unknown",
-            CONFIG_VERSION);
+    /* the release is Pinedra Collection's (0.32.0), and the GPU it ships, the core and the driver, a row of its
+     * own: "Collection" and "Pinedra GPU" (the compact page's key column holds about 16 letters) */
+    sys_add("Collection", "release %s, app %s", v[0] ? v : "not from a package", CONFIG_VERSION);
     if (id == 0x52444E50u && ver >= 15)
         snprintf(cv, sizeof cv, "%u.%u.%u", rel_hi & 0xFFFFu, rel_lo >> 16, rel_lo & 0xFFFFu);
     else
         versions_get("core", cv, sizeof cv);
     if (id == 0x52444E50u)
-        sys_add("Core", "%s%sinterface level %u", cv, cv[0] ? ", " : "", ver);
+        sys_add("Pinedra GPU", "core %s, driver %s, interface level %u", cv[0] ? cv : "?", dv ? dv + 8 : "unknown", ver);
     else
-        sys_add("Core", "not found (another core, or not a MiSTer)");
+        sys_add("Pinedra GPU", "core not found (another core, or not a MiSTer), driver %s", dv ? dv + 8 : "unknown");
     file_date("/media/fat/MiSTer", d, sizeof d);
     sys_add("MiSTer main", "%s", d);
     struct statvfs vf;
@@ -4866,8 +4898,8 @@ static void srow_set(int r, int nv)
             save_file("paths", "Pinedra's folders", PSETTINGS, NPSET, psetv);
             say("Couldn't create the folder there");
         } else
-            say(*v ? "Moved: Pinedra GPU is now in that folder of MiSTer's menu"
-                   : "Moved: Pinedra GPU is now at the top of MiSTer's menu");
+            say(*v ? "Moved: Pinedra Collection is now in that folder of MiSTer's menu"
+                   : "Moved: Pinedra Collection is now at the top of MiSTer's menu");
         return;
     }
     if (r == CPU_ROW) {
@@ -6068,7 +6100,7 @@ static void header(void)
     float shine = fmaxf(0, 1 - fabsf(fmodf(now, 7) - 0.6f) / 0.45f);
     scene_mark(M + 30 * hy, 62 * hy, 60 * hy, 0.32f * sinf(now * 0.7f), shine);
     int tf = compact ? F_HEAD : F_TITLE;
-    ui_text(tf, M + 78 * hy, 62 * hy - ui_line_height(tf) * 0.62f, err_mode ? "Pinedra GPU" : "Pinedra Collection",
+    ui_text(tf, M + 78 * hy, 62 * hy - ui_line_height(tf) * 0.62f, err_mode ? "Pinedra Collection" : "Pinedra Collection",
             C(P_TEXT, 1), 0);
     if (err_mode)
         return;                     /* one page, no tabs */
@@ -7756,7 +7788,7 @@ static void settings_page(float dt)
         /* where it is: the menu's path as MiSTer's menu shows it */
         char where[256];
         const char *par = PSETTINGS[PSET_MENU].val[psetv[PSET_MENU]];
-        snprintf(where, sizeof where, "In MiSTer's menu: %s%sPinedra GPU", par[0] ? par + 1 : "", par[0] ? " > " : "");
+        snprintf(where, sizeof where, "In MiSTer's menu: %s%sPinedra Collection", par[0] ? par + 1 : "", par[0] ? " > " : "");
         ui_text(F_BODY, px + 14, hy + 4, where, C(P_TEXT, 0.9f * a), 0);
     }
     if (crow == GAMES_ROW) {
@@ -8028,13 +8060,15 @@ static void about_page(void)
     float ly = TOP + h * 0.36f;
     scene_lockup(x + w / 2, ly, lw, (now - t_page) * 6.2832f / 6.0f, shine * a);
     float y = ly + lw * 0.19f;
-    const char *desc = "A fixed-function, OpenGL ES 1.1-class GPU for MiSTer.";
+    /* Pinedra Collection's page (0.32.0): what it is, drawn by Pinedra GPU, and where its source is */
+    const char *desc = "Pinedra Collection: games, apps and demos for MiSTer, drawn by Pinedra GPU.";
     if (ui_text_width(F_BODY, desc) <= w - 60)
         ui_text(F_BODY, x + w / 2, y, desc, C(P_TEXT, a), 1);
     else
         ui_text_wrap(F_BODY, x + 30, y, desc, C(P_TEXT, a), w - 60);
     /* Pinedra's own parts (the core, the driver, Config and its scripts); the games' source ports and
      * the libraries are under their own licences (pinedra/licenses). The font holds ASCII: (C) */
+    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 150 : 196), "Source: github.com/pinedra-collection/collection", C(P_TEXT, 0.62f * a), 1);
     ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 124 : 164), "(C) 2026 Sandro Catallo", C(P_TEXT, 0.62f * a), 1);
     ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 98 : 132), "patreon.com/pinedragpu", C(P_ACCENT, a), 1);
     /* what changed, release by release (news_dialog): the page's one control, at its bottom */

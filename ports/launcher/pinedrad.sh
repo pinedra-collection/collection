@@ -11,7 +11,7 @@
 # log's last lines, a bug report), then the menu.
 # Pinedra Collection's Play writes the game to start into /tmp/pinedra_next ("DIR SCRIPT", or "mgl PATH":
 # that shortcut as it is, for gibletto's ports, whose own MiSTer main starts them): the daemon
-# loads that game's shortcut in the menu folder (menu_dir, "/media/fat/_Pinedra GPU" or inside the
+# loads that game's shortcut in the menu folder (menu_dir, "/media/fat/_Pinedra Collection" or inside the
 # menu's folder Config's Storage page chose; PND_CORES another, for tests: NAME.mgl, so that main's
 # core browser stays in that folder), else a shortcut of its own in /tmp to the shared core under the
 # game's core name (every game runs on Pinedra Collection's core, config/Pinedra Collection.rbf, named by the
@@ -51,7 +51,21 @@ menu_dir() {
     local p
     p=$(sed -n 's/^menu=//p' "$PND/settings/paths.cfg" 2> /dev/null | tail -n 1)
     case "$p" in '' | */* | .*) p= ;; esac
-    if [ -n "$p" ] && [ -d "$FAT/$p" ]; then echo "$FAT/$p/_Pinedra GPU"; else echo "$FAT/_Pinedra GPU"; fi
+    if [ -n "$p" ] && [ -d "$FAT/$p" ]; then echo "$FAT/$p/_Pinedra Collection"; else echo "$FAT/_Pinedra Collection"; fi
+}
+# the menu folder by its name before (_Pinedra GPU until Pinedra Collection 0.32.0): renamed to the new name in
+# the same place, or, when that is there already, emptied of Pinedra's shortcuts and taken away
+menu_old() {
+    local new=$1 old m
+    old="${1%/*}/_Pinedra GPU"
+    [ -d "$old" ] || return 0
+    if [ ! -e "$new" ]; then
+        mv "$old" "$new" && return 0
+    fi
+    for m in "$old"/*.mgl; do
+        [ -f "$m" ] && grep -q "pinedra/" "$m" && rm -f "$m"
+    done
+    rmdir "$old" 2> /dev/null || true
 }
 cores_dir() { if [ -n "${PND_CORES:-}" ]; then echo "$PND_CORES"; else menu_dir; fi; }
 MENU=/media/fat/menu.rbf
@@ -587,6 +601,7 @@ for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 find "$PND" -maxdepth 4 -type f \( -name '*.sh' $_pnd_f \) ! -perm -u+x -exec chmod +x {} + 2> /dev/null
 unset _pnd_x _pnd_f _pnd_n
 # the menu's shortcuts by the games' data (a database update brings a game, a demo, along)
+menu_old "$(menu_dir)"
 [ -x "$PND/config/run.sh" ] && "$PND/config/run.sh" --sync-menu 2>&1 < /dev/null 9>&- | sed "s/^/$(date +%T) /"
 
 # MiSTer's screenshots (Win + Print Screen, or "screenshot" to /dev/MiSTer_cmd). Main takes the

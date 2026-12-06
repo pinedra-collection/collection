@@ -79,12 +79,15 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
 With update_all (MiSTer on the network):
 
 1. Put `downloader_pinedra_gpu.ini` into the SD card's top folder (next to
-   `downloader.ini`). Download it from
-   https://pinedra.ai/install/downloader_pinedra_gpu.ini, or create it
-   yourself with these two lines:
+   `downloader.ini`). Download it from https://github.com/pinedra-collection/db,
+   or create it yourself with these two lines:
 
        [pinedra_gpu]
-       db_url = https://pinedra.ai/install/pinedra_gpu.json.zip
+       db_url = https://raw.githubusercontent.com/pinedra-collection/db/main/pinedra_gpu.json.zip
+
+   A drop-in from before December 2026 names
+   `https://pinedra.ai/install/pinedra_gpu.json.zip`: that address keeps
+   working as a mirror with the same files, so there is no need to change it.
 
 2. Run `update_all` (or MiSTer's `downloader`). It fetches Pinedra's files
    and keeps them up to date on every later run. Nothing of Pinedra shows up
@@ -92,13 +95,13 @@ With update_all (MiSTer on the network):
 3. Once: Scripts, then `pinedra_setup`. It starts Pinedra's daemon and adds
    it to the MiSTer's startup (the daemon starts a game when its core
    loads), which update_all can't do.
-4. MiSTer's menu now has a "Pinedra GPU" folder with Pinedra Collection and
-   every game whose files are there.
+4. MiSTer's menu now has a "Pinedra Collection" folder with Pinedra Collection
+   and every game whose files are there.
 
 Without a network, from the offline package (`pinedra_install.sh` and
-`pinedra-gpu-VERSION.tar.gz`: https://pinedra.ai/releases/ links the newest
-release's, and each release has its own folder, such as
-https://pinedra.ai/releases/20261129b/):
+`pinedra-gpu-VERSION.tar.gz` from the newest release on
+https://github.com/pinedra-collection/collection/releases/latest, each release
+with its own page there; https://pinedra.ai/releases/ mirrors them):
 
 1. Copy `pinedra_install.sh` into the card's `Scripts` folder and
    `pinedra-gpu-VERSION.tar.gz` next to it (or into the card's top folder,
@@ -111,7 +114,7 @@ https://pinedra.ai/releases/20261129b/):
 What Pinedra touches on the card: the `pinedra` folder (Pinedra's files, and
 the engine data and cores of your games), `games/pinedra` (game data, saves and
 settings), the filter line in the drop-in ini (which games update_all
-fetches), the `_Pinedra GPU` menu folder (created by `pinedra_setup` or the
+fetches), the `_Pinedra Collection` menu folder (created by `pinedra_setup` or the
 offline installer: a shortcut to Pinedra Collection and one per game whose files
 are there), `Scripts/pinedra_setup.sh` (and `pinedra_install.sh` from the
 package), and one line in `linux/user-startup.sh`. It doesn't touch
@@ -149,7 +152,7 @@ music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or
 neither. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
 https://github.com/gibletto/cvs2-naomi-dc
 
-Start Pinedra Collection from the "Pinedra GPU" menu folder. The Games page shows
+Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
 every game as a picture, made on the MiSTer from the game's own files
 (Pinedra ships none), with a state tag in the corner when it can't start yet.
 Pick one and press A (Enter) for its page: Launch starts it, Settings has its
@@ -168,7 +171,7 @@ whichever drive holds it, as MiSTer finds a core's games: MiSTer can number
 its USB drives differently after a restart. The `pinedra` folder only holds Pinedra's own files. In
 Pinedra Collection, Settings, Storage, "Default games folder" picks where new installs go
 (`games/pinedra` on the SD card or on a USB drive), and Settings, General,
-"Menu folder" picks where the "Pinedra GPU" folder sits in MiSTer's menu (at
+"Menu folder" picks where the "Pinedra Collection" folder sits in MiSTer's menu (at
 the top or inside one of its folders). Each game can also live somewhere
 else: its settings in Pinedra Collection end with "Game files", which shows where it is,
 and Move takes its files, saves included, to another drive (mission packs,
@@ -205,7 +208,7 @@ packs work, mods made only for GZDoom don't.
 
 ## Playing
 
-Pick a game in the "Pinedra GPU" menu folder. Its core loads, Pinedra's logo
+Pick a game in the "Pinedra Collection" menu folder. Its core loads, Pinedra's logo
 plays for a few seconds (any key or button skips it), then the game starts.
 Quitting from the game's own menu takes you back to MiSTer's menu, and so
 does loading another core from the OSD. In a game's OSD (F12 or the menu
@@ -374,7 +377,7 @@ get removed.
 
 Installed with update_all: over SSH, run `/media/fat/Scripts/pinedra_setup.sh
 --off` (stops the daemon, takes it out of `linux/user-startup.sh` and removes
-the "Pinedra GPU" menu folder), then `/media/fat/Scripts/update.sh
+the "Pinedra Collection" menu folder), then `/media/fat/Scripts/update.sh
 --uninstall pinedra_gpu`: Downloader removes Pinedra's files, the setup
 script and `downloader_pinedra_gpu.ini`.
 
@@ -393,7 +396,8 @@ Pinedra's own parts (the core, the driver, Pinedra Collection and its scripts):
 licence, as do the libraries (SDL2, OpenAL Soft and others). Their texts are
 in `pinedra/licenses`. The source code of every port and library as built
 for this release, with Pinedra's changes, is available next to the release:
-`pinedra-gpu-VERSION-sources.tar.gz` at https://pinedra.ai/releases/VERSION/.
+`pinedra-gpu-VERSION-sources.tar.gz` on each release's page at
+https://github.com/pinedra-collection/collection/releases (and at https://pinedra.ai/releases/VERSION/).
 The Quake II demo data is id Software's, under its own licence
 (`pinedra/q2/q2demo/license.txt`): it may be copied free of charge, with that
 licence next to it. The instruments the games play their MIDI music with are

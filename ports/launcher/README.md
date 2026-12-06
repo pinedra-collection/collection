@@ -114,7 +114,7 @@ Beyond the settings:
 Run once from MiSTer's Scripts menu after update_all has brought Pinedra GPU's files (with Pinedra's
 database, `downloader_pinedra_gpu.ini`, on the card). It does what a database cannot: puts the daemon's
 line into `linux/user-startup.sh` (repairing a file the shell cannot run), starts the daemon (or
-restarts it), and makes MiSTer's menu folder "_Pinedra GPU" with Collection's shortcut and one for each
+restarts it), and makes MiSTer's menu folder "_Pinedra Collection" with Collection's shortcut and one for each
 game whose files are there (`--sync-menu`). Running it again changes nothing that is in place. The
 offline installer does the same itself.
 

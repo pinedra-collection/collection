@@ -53,7 +53,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   where new installs go; Move takes one game's folder elsewhere. A game whose files the update to
   data folders left in Pinedra's folder (they are renamed on their own drive only, so with the games
   folder on a USB drive they stayed) moves its own files from there, the package's staying.
-- **MiSTer's menu.** A folder "_Pinedra GPU" (shown as "Pinedra GPU"; at the menu's top, or inside one of the menu's own folders:
+- **MiSTer's menu.** A folder "_Pinedra Collection" (shown as "Pinedra Collection", "_Pinedra GPU" before 0.32.0, renamed at its first start; at the menu's top, or inside one of the menu's own folders:
   General, Menu folder) with Collection's shortcut and one `.mgl` shortcut per game whose data is there.
   Every game runs on Collection's core, loaded under the game's own core name (the shortcut's
   `<setname>`: `p_` and the game's name; gibletto's ports keep his names), so MiSTer keeps its per-core

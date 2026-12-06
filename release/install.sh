@@ -11,7 +11,7 @@
 # and path) and pinedra/KEEP (files an update leaves where they are: the player's own), then
 # everything else. One core serves every game (pinedra/config/Pinedra Collection.rbf, from
 # 20261120); once a game's data is there Pinedra Collection puts a shortcut into MiSTer's menu
-# folder "_Pinedra GPU" (NAME.mgl: that core under the game's core name, <setname>; removed without
+# folder "_Pinedra Collection" ("_Pinedra GPU" until Collection 0.32.0, renamed; NAME.mgl: that core under the game's core name, <setname>; removed without
 # the data), which it makes, with its own shortcut (" Pinedra Config.mgl"). The games' own cores of
 # a version before (pinedra/DIR/NAME.rbf) go with that version's other files, and so does a core a
 # version before moved into the menu folder.
@@ -40,7 +40,21 @@ menu_dir() {
     local p
     p=$(sed -n 's/^menu=//p' "$PND/settings/paths.cfg" 2> /dev/null | tail -n 1)
     case "$p" in '' | */* | .*) p= ;; esac
-    if [ -n "$p" ] && [ -d "$FAT/$p" ]; then echo "$FAT/$p/_Pinedra GPU"; else echo "$FAT/_Pinedra GPU"; fi
+    if [ -n "$p" ] && [ -d "$FAT/$p" ]; then echo "$FAT/$p/_Pinedra Collection"; else echo "$FAT/_Pinedra Collection"; fi
+}
+# the menu folder by its name before (_Pinedra GPU until Pinedra Collection 0.32.0): renamed to the new name in
+# the same place, or, when that is there already, emptied of Pinedra's shortcuts and taken away
+menu_old() {
+    local new=$1 old m
+    old="${1%/*}/_Pinedra GPU"
+    [ -d "$old" ] || return 0
+    if [ ! -e "$new" ]; then
+        mv "$old" "$new" && return 0
+    fi
+    for m in "$old"/*.mgl; do
+        [ -f "$m" ] && grep -q "pinedra/" "$m" && rm -f "$m"
+    done
+    rmdir "$old" 2> /dev/null || true
 }
 MENUDIR=$(menu_dir)
 STAGE=$FAT/.pinedra_stage
@@ -97,6 +111,7 @@ is_core() { case "$1" in pinedra/*/*.rbf) return 0 ;; esac; return 1; }
 menu_remove() { local n=${1##*/}; n=${n%.rbf}; rm -f "$MENUDIR/$n.rbf" "$MENUDIR/$n.mgl" "$MENUDIR/${n#p_}.mgl"; }
 
 uninstall() {
+    menu_old "$MENUDIR"           # an install from before Collection 0.32.0: its folder by the old name
     [ -f "$PND/MANIFEST" ] || refuse "Pinedra Collection was not installed from a package here: there is no $PND/MANIFEST."
     game_runs && refuse "A game runs: quit it first."
     say "Removing Pinedra Collection $(cat "$PND/VERSION" 2> /dev/null)"
@@ -248,6 +263,7 @@ install() {
 
     # each game whose data is there into the menu
     local ready
+    menu_old "$MENUDIR"
     ready=$(PND_CORES="$MENUDIR" "$PND/config/run.sh" --sync-menu --root "$PND" 2>> "$LOG" | tee -a "$LOG" | tail -n 1)
     sync
     echo
