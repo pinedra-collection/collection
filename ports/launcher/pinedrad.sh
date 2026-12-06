@@ -235,12 +235,18 @@ stop_programs() {
 
 # Until its program's first frame a core just loaded shows framebuffer 0 as 640 x 480, on HDMI and
 # the analog port, and framebuffer 0 holds what the program before left there: a frame of another
-# size, seen as stripes, for seconds or for good when no frame comes. Black instead. Write() on
-# /dev/mem ends at Linux's memory, so a mapping (python3: 0.2 s)
+# size, seen as stripes, for seconds or for good when no frame comes. Pinedra's logo instead
+# (loading.bgra.gz: 640 x 480, 0xAARRGGBB words; black without it) while the program starts. Write()
+# on /dev/mem ends at Linux's memory, so a mapping (python3: 0.2 s)
 blank_screen() {
-    python3 -c 'import mmap, os
-m = mmap.mmap(os.open("/dev/mem", os.O_RDWR | os.O_SYNC), 640 * 480 * 4, offset=0x30000000)
-m.write(bytes(640 * 480 * 4))' 2> /dev/null || log "the screen could not be cleared"
+    python3 -c 'import mmap, os, sys, gzip
+n = 640 * 480 * 4
+m = mmap.mmap(os.open("/dev/mem", os.O_RDWR | os.O_SYNC), n, offset=0x30000000)
+try:
+    p = gzip.decompress(open(sys.argv[1], "rb").read())
+except Exception:
+    p = b""
+m.write(p if len(p) == n else bytes(n))' "$PND/loading.bgra.gz" 2> /dev/null || log "the screen could not be cleared"
 }
 
 game_pid=
@@ -259,11 +265,13 @@ last_game() {
 # another one for it (main=FILE: Main restarts with that file); a player's card had such a section
 # for a core named as one of ours, and an older main program ran Quake alone (a report of "INI
 # error: spd_quirk: unknown option" in Quake and in no other game).
+# Each process's name by bash's own read, readlink only for the one found: a readlink for every process
+# (some 90 on a MiSTer, Main's the newest at a core load and so near the end) took 1.7 s of every start.
 main_program() {
-    local p exe
+    local p c
     for p in /proc/[0-9]*; do
-        exe=$(readlink "$p/exe" 2> /dev/null) || continue
-        case "${exe##*/}" in MiSTer*) echo "$exe"; return 0 ;; esac
+        read -r c < "$p/comm" 2> /dev/null || continue
+        case "$c" in MiSTer*) readlink "$p/exe" 2> /dev/null && return 0 ;; esac
     done
     return 1
 }

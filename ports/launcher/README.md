@@ -12,6 +12,7 @@ update_all, install the games' engines on demand, and collect bug reports and sc
 | `pinedra_engine.py` | `/media/fat/pinedra/pinedra_engine.py` | A game's engine installed with its game; the MIDI instruments; update_all's filter |
 | `bugreport.sh` | `/media/fat/pinedra/bugreport.sh` | One text file with what a bug report needs |
 | `pinedra_shot.py` | `/media/fat/pinedra/pinedra_shot.py` | MiSTer's screenshot replaced by the core's own picture |
+| `loading.bgra.gz` | `/media/fat/pinedra/loading.bgra.gz` | The picture a core shows while its program starts (640 x 480, 0xAARRGGBB words, gzip): `assets/branding/png/pinedra-banner.png` trimmed, 400 wide, centred on black (ImageMagick: `convert -size 640x480 xc:black \( pinedra-banner.png -trim +repage -resize 400x \) -gravity center -composite -alpha off -depth 8 bgra:loading.bgra`, then `gzip -9`) |
 | `cores.txt` | `/media/fat/pinedra/cores.txt` | Which core name starts which script |
 | `shared.txt` | (packing) | Folders below `/media/fat/pinedra` that several games share |
 
