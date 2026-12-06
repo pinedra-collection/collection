@@ -8060,17 +8060,17 @@ static void about_page(void)
     float ly = TOP + h * 0.36f;
     scene_lockup(x + w / 2, ly, lw, (now - t_page) * 6.2832f / 6.0f, shine * a);
     float y = ly + lw * 0.19f;
-    /* Pinedra Collection's page (0.32.0): what it is, drawn by Pinedra GPU, and where its source is */
+    /* Pinedra Collection's page (0.32.0): what it is, drawn by Pinedra GPU */
     const char *desc = "Pinedra Collection: games, apps and demos for MiSTer, drawn by Pinedra GPU.";
     if (ui_text_width(F_BODY, desc) <= w - 60)
         ui_text(F_BODY, x + w / 2, y, desc, C(P_TEXT, a), 1);
     else
         ui_text_wrap(F_BODY, x + 30, y, desc, C(P_TEXT, a), w - 60);
-    /* Pinedra's own parts (the core, the driver, Config and its scripts); the games' source ports and
-     * the libraries are under their own licences (pinedra/licenses). The font holds ASCII: (C) */
-    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 150 : 196), "Source: github.com/pinedra-collection/collection", C(P_TEXT, 0.62f * a), 1);
-    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 124 : 164), "(C) 2026 Sandro Catallo", C(P_TEXT, 0.62f * a), 1);
-    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 98 : 132), "patreon.com/pinedragpu", C(P_ACCENT, a), 1);
+    /* what Pinedra GPU is and where the two are on GitHub, then the Patreon page; the games' source
+     * ports and the libraries are under their own licences (Games shows each port, pinedra/licenses) */
+    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 144 : 186), "Pinedra GPU is a fixed-function GPU for MiSTer: github.com/catallo/pinedra-gpu", C(P_TEXT, 0.62f * a), 1);
+    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 118 : 154), "Pinedra Collection: github.com/pinedra-collection/collection", C(P_TEXT, 0.62f * a), 1);
+    ui_text(F_SMALL, x + w / 2, BOTTOM - (compact ? 92 : 122), "patreon.com/pinedragpu", C(P_ACCENT, a), 1);
     /* what changed, release by release (news_dialog): the page's one control, at its bottom */
     if (nnb) {
         /* half the other buttons' size: the small font */
