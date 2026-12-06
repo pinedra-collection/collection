@@ -1,7 +1,7 @@
 # The launcher's scripts
 
 MiSTer's main program loads cores but starts no programs. These scripts start Pinedra Collection and
-its games when their core loads, hand each game the player's settings, set Pinedra GPU up after
+its games when their core loads, hand each game the player's settings, set Pinedra Collection up after
 update_all, install the games' engines on demand, and collect bug reports and screenshots.
 
 | File | On the MiSTer | Role |
@@ -111,7 +111,7 @@ Beyond the settings:
 
 ## pinedra_setup.sh
 
-Run once from MiSTer's Scripts menu after update_all has brought Pinedra GPU's files (with Pinedra's
+Run once from MiSTer's Scripts menu after update_all has brought Pinedra Collection's files (with Pinedra's
 database, `downloader_pinedra_gpu.ini`, on the card). It does what a database cannot: puts the daemon's
 line into `linux/user-startup.sh` (repairing a file the shell cannot run), starts the daemon (or
 restarts it), and makes MiSTer's menu folder "_Pinedra Collection" with Collection's shortcut and one for each
@@ -119,7 +119,7 @@ game whose files are there (`--sync-menu`). Running it again changes nothing tha
 offline installer does the same itself.
 
 `pinedra_setup.sh --off` takes the daemon's line out, stops the daemon and removes Pinedra's shortcuts
-and the empty folder from the menu, before Pinedra GPU is removed from update_all.
+and the empty folder from the menu, before Pinedra Collection is removed from update_all.
 
 ## pinedra_engine.py
 

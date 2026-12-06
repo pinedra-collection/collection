@@ -268,7 +268,7 @@ install() {
     sync
     echo
     say "Pinedra Collection $version is installed."
-    [ -n "$ready" ] && say "${ready^}: in MiSTer's menu, folder \"Pinedra GPU\"."
+    [ -n "$ready" ] && say "${ready^}: in MiSTer's menu, folder \"Pinedra Collection\"."
     # "N of M games ready to play": the others need their files
     local nr=${ready%% *} nt=${ready#* of }
     nt=${nt%% *}
