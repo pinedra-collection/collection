@@ -4,6 +4,13 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-06
+Pinedra Collection, now open source on GitHub
+
+- Pinedra is now open source, and its releases come from GitHub: Pinedra Collection at github.com/pinedra-collection/collection, the GPU core and the driver at github.com/catallo/pinedra-gpu and github.com/catallo/pinedra-driver. If you installed through update_all, nothing changes for you: the old address keeps working as a mirror.
+- Pinedra Collection 0.32.0: the folder in MiSTer's menu is now called "Pinedra Collection", and your shortcuts move along by themselves. The About and System pages say what's what: Pinedra Collection is the collection of games, apps and demos, Pinedra GPU the core and the driver it runs on.
+- Games and Pinedra Collection start more than a second faster, and while they load the screen shows the Pinedra logo instead of staying black.
+
+2026-12-06
 Sound on the MiSTer Pi, and Tomb Raider's lighting
 
 - Clean sound on I/O boards with their own audio chip, like the MiSTer Pi's AV board and the A/V Pro 9.2: the core now sends them the sound exactly as MiSTer's own framework does, which should fix the static some of you heard on the analog jack since the last update. Thanks to NeoCverA and ThrillhoLTC for reporting it.
