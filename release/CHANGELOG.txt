@@ -1,4 +1,4 @@
-Pinedra GPU: what's new, release by release, for the players. Pinedra Collection shows this file
+Pinedra Collection: what's new, release by release, for the players. Pinedra Collection shows this file
 after an update and on its About page (ports/config/README.md, "What's new"). A line that holds
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.

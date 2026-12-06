@@ -2,7 +2,7 @@
 
 Pinedra Collection's own code in this repository is under the Mozilla Public License 2.0 (`LICENSE`).
 This file lists what comes from elsewhere. The licence texts travel with the builds: each recipe copies
-its upstream's licence next to the program, and every Pinedra GPU release carries them in
+its upstream's licence next to the program, and every Pinedra Collection release carries them in
 `/media/fat/pinedra/licenses/` together with a sources tarball of everything it was built from.
 
 ## The engines (built by the recipes in `ports/`)

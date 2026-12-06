@@ -4,7 +4,8 @@ Pinedra Collection is a collection of games, apps and demos using Pinedra GPU, a
 MiSTer FPGA. It lists the titles, installs their files from game data you own, downloads the free ones,
 keeps their settings, plays their music, and starts them on the Pinedra GPU.
 
-This repository holds the parts of Pinedra GPU that are not the GPU itself:
+This repository holds Pinedra Collection, everything a Pinedra Collection release has except the GPU's core
+and driver:
 
 | Folder | What |
 |---|---|
@@ -57,7 +58,7 @@ build with a plain C compiler:
 cd ports/config && bash tests/run.sh
 ```
 
-**On a MiSTer.** Install Pinedra GPU as a player does (its update_all database or offline installer),
+**On a MiSTer.** Install Pinedra Collection as a player does (its update_all database or offline installer),
 then copy your build over it: `work/config-mister/pinedra-config` to `/media/fat/pinedra/config/`, a
 title's folder to `/media/fat/pinedra/<game>/`. Keep a copy of the files you replace; update_all or the
 offline installer's repair puts the released ones back. Your settings (`/media/fat/pinedra/settings/`)

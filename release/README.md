@@ -1,8 +1,14 @@
-# Pinedra GPU for MiSTer
+# Pinedra Collection for MiSTer
 
-Pinedra GPU is a 3D GPU core for the MiSTer's FPGA, roughly OpenGL ES 1.1
-class. Source ports of classic PC games run on the MiSTer's ARM CPU and
-Pinedra renders every frame. Each game gets its own entry in MiSTer's menu.
+Pinedra Collection brings games, apps and demos to the MiSTer: source ports
+of classic PC games run on the MiSTer's ARM CPU, and Pinedra GPU, a 3D GPU
+core for the MiSTer's FPGA (roughly OpenGL ES 1.1 class), renders every
+frame. Each game gets its own entry in MiSTer's menu.
+
+Each Pinedra Collection release ships the Pinedra GPU core and driver it was
+tested with. Pinedra GPU stands on its own: developers can use the core and
+the driver for their own programs (github.com/catallo/pinedra-gpu and
+github.com/catallo/pinedra-driver).
 
 Pinedra is said "Pin-eh-dra". Its "Pi" sounds like the "Pi" in Pinterest,
 not like the Pi in Raspberry Pi.
@@ -13,8 +19,8 @@ the way Pinedra's core fills triangles. Polyhedra are solid shapes with flat
 faces, what 3D games are built from: the wireframe shapes turning behind
 Pinedra Collection's pages are polyhedra.
 
-Pinedra GPU (the core, the driver, Pinedra Collection and its scripts): © 2026
-Sandro Catallo.
+Pinedra GPU (the core and the driver) and Pinedra Collection (the launcher and
+its scripts): © 2026 Sandro Catallo.
 
 This release has:
 

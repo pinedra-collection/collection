@@ -1,5 +1,5 @@
 #!/bin/bash
-# pinedra_install.sh - Installs Pinedra GPU from its package, from MiSTer's Scripts menu
+# pinedra_install.sh - Installs Pinedra Collection (with the Pinedra GPU core and driver it ships) from its package, from MiSTer's Scripts menu
 # (release/README.md).
 #
 #     pinedra_install.sh [PACKAGE]      install, update or repair: PACKAGE, else the newest
@@ -97,9 +97,9 @@ is_core() { case "$1" in pinedra/*/*.rbf) return 0 ;; esac; return 1; }
 menu_remove() { local n=${1##*/}; n=${n%.rbf}; rm -f "$MENUDIR/$n.rbf" "$MENUDIR/$n.mgl" "$MENUDIR/${n#p_}.mgl"; }
 
 uninstall() {
-    [ -f "$PND/MANIFEST" ] || refuse "Pinedra GPU was not installed from a package here: there is no $PND/MANIFEST."
+    [ -f "$PND/MANIFEST" ] || refuse "Pinedra Collection was not installed from a package here: there is no $PND/MANIFEST."
     game_runs && refuse "A game runs: quit it first."
-    say "Removing Pinedra GPU $(cat "$PND/VERSION" 2> /dev/null)"
+    say "Removing Pinedra Collection $(cat "$PND/VERSION" 2> /dev/null)"
     daemon_stop
     # KEEP's files are the player's: they stay with the saves
     declare -A keep
@@ -119,7 +119,7 @@ uninstall() {
     done
     rmdir "$MENUDIR" 2> /dev/null
     startup_remove
-    say "Pinedra GPU is removed. Your game files and saves (games/pinedra, or wherever you moved a game)"
+    say "Pinedra Collection is removed. Your game files and saves (games/pinedra, or wherever you moved a game)"
     say "and the settings ($PND/settings) stay: delete those folders to remove them too."
 }
 
@@ -138,7 +138,7 @@ install() {
     [ -f "$pkg" ] || refuse "No package $pkg."
     game_runs && refuse "A game runs: quit it first."
     mkdir -p "$PND" || refuse "Cannot write to $PND."
-    say "Pinedra GPU installer: $pkg"
+    say "Pinedra Collection installer: $pkg"
     [ -f "$PND/VERSION" ] && say "Installed now: $(cat "$PND/VERSION")"
 
     # the space: the unpacked files, staged on the card, then renamed into place
@@ -157,10 +157,10 @@ install() {
         refuse "The package is damaged (tar failed): download it again."
     fi
     [ -f "$STAGE/pinedra/MANIFEST" ] && [ -f "$STAGE/pinedra/VERSION" ] \
-        || { rm -rf "$STAGE"; refuse "This is not a Pinedra GPU package."; }
+        || { rm -rf "$STAGE"; refuse "This is not a Pinedra Collection package."; }
     local version
     version=$(cat "$STAGE/pinedra/VERSION")
-    say "Checking the files of Pinedra GPU $version ..."
+    say "Checking the files of Pinedra Collection $version ..."
     if ! (cd "$STAGE" && sha256sum -c --quiet pinedra/MANIFEST) >> "$LOG" 2>&1; then
         rm -rf "$STAGE"
         refuse "The package is damaged (a file's checksum differs): download it again."
@@ -251,7 +251,7 @@ install() {
     ready=$(PND_CORES="$MENUDIR" "$PND/config/run.sh" --sync-menu --root "$PND" 2>> "$LOG" | tee -a "$LOG" | tail -n 1)
     sync
     echo
-    say "Pinedra GPU $version is installed."
+    say "Pinedra Collection $version is installed."
     [ -n "$ready" ] && say "${ready^}: in MiSTer's menu, folder \"Pinedra GPU\"."
     # "N of M games ready to play": the others need their files
     local nr=${ready%% *} nt=${ready#* of }
