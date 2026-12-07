@@ -24,6 +24,19 @@ int art_get2(const char *cache, const char *dir, const char *alt, const char *id
 
 /* whether art_make knows a picture for ID at all */
 int art_known(const char *id);
+/* scaling in linear light with a Lanczos filter (0.35.0): art_init makes its tables (once, before threads);
+ * art_scale an RGBA picture SW x SH to DW x DH (OUT, its own buffer: opaque black under it); art_mip the next mipmap
+ * level of the S x S RGBA image LV into OUT (S / 2 a side; OUT may be LV) */
+void art_init(void);
+void art_scale(const uint8_t *rgba, int sw, int sh, uint8_t *out, int dw, int dh);
+void art_mip(const uint8_t *lv, int s, uint8_t *out);
+/* the kept picture of ID (art_get's, CACHE/ID.art) valid for the game's files as they are, without reading its pixels:
+ * 1 and the file's hash, else 0 */
+int art_kept(const char *cache, const char *dir, const char *alt, const char *id, uint64_t *hash);
+/* an ART_W x ART_H picture at DW x DH kept beside it (CACHE/ID.WxH) for the kept picture of that HASH: read (1, else 0),
+ * or made from RGBA and kept (HASH 0: made, not kept) */
+int art_scaled_read(const char *cache, const char *id, uint64_t hash, uint8_t *out, int dw, int dh);
+void art_scaled_make(const char *cache, const char *id, uint64_t hash, const uint8_t *rgba, uint8_t *out, int dw, int dh);
 /* the address of the title screen libretro-thumbnails has for a game whose own files may give no picture,
  * NULL none (its picture: ID@thumb from that file, downloaded as ID.png into a folder) */
 const char *art_thumb(const char *id);
