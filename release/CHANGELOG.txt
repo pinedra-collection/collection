@@ -4,6 +4,12 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-07
+Updates for gibletto's ports after an offline install
+
+- Pinedra Collection now offers updates for gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2 also when you installed Pinedra with the offline installer and set up his port with his own setup. Thanks to Megahurtz for the bug report.
+- Settings, General, Check for updates: you can now turn off the check for new releases of gibletto's ports. Pinedra Collection then asks GitHub nothing and shows no UPDATE. Thanks to Derek Gee for the suggestion.
+
+2026-12-07
 Smooth games, whatever runs in the background
 
 - Programs that other projects run in the background, like launchers for other cores, NFC services and remote controls, no longer make Pinedra's games stutter. While one of Pinedra's games runs, they only get the processor when the game doesn't need it. They keep working, just more slowly. In a demanding game with a busy launcher in the background, the stutters in 30 seconds went from 138 to 1. Thanks to fabrisco and Emashzed for reporting it.
