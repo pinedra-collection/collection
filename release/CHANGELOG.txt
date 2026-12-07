@@ -3,6 +3,13 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-07
+Updates for gibletto's ports, and a live System page
+
+- Pinedra Collection now notices new releases of gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2 even when you start it right after switching the MiSTer on. It now asks again every minute until GitHub answers, and every 15 minutes while it stays open. Thanks to Megahurtz for reporting it.
+- Pinedra Collection brings its own certificate list for secure downloads, for MiSTers where update_all has never run.
+- The System page shows the uptime, free space and memory as they are now, not as they were when Pinedra Collection started.
+
 2026-12-06
 Pinedra Collection, now open source on GitHub
 
