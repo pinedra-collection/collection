@@ -6896,16 +6896,12 @@ static const char *game_state(int i, int *style)
     return st;
 }
 
-/* a game's picture at x, y, w x h: its texture once made (fading in), else the mark on near black;
- * dim for a game that cannot start */
+/* a game's picture at x, y, w x h: its texture once made, fading in over the near black panel that stands for it
+ * until then (and for a game without one: no mark in it, 0.35.0); dim for a game that cannot start */
 static void game_picture(int g, float x, float y, float w, float h, float a, float dim)
 {
     float fade = ar_tex[g] || ar_gtex[g] ? fminf(1, (now - ar_t[g]) / 0.3f) : 0;
     ui_rect(x, y, w, h, C(P_PANEL, a));
-    if (fade < 1) {
-        float k = (1 - fade) * a * (atomic_load(&ar_state[g]) == AR_NONE ? 0.85f : 0.35f);
-        scene_mark_a(x + w / 2, y + h / 2, h * 0.42f, 0.25f * sinf(now * 0.6f + g), 0, k * (1 - 0.5f * dim));
-    }
     if (fade > 0) {
         float v = 1 - 0.6f * dim, pw = w * ui_px;
         /* at the grid's size (up to the lift's 5 % over it), or before the large one came: the grid's copy */
