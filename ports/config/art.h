@@ -24,5 +24,8 @@ int art_get2(const char *cache, const char *dir, const char *alt, const char *id
 
 /* whether art_make knows a picture for ID at all */
 int art_known(const char *id);
+/* the address of the title screen libretro-thumbnails has for a game whose own files may give no picture,
+ * NULL none (its picture: ID@thumb from that file, downloaded as ID.png into a folder) */
+const char *art_thumb(const char *id);
 
 #endif

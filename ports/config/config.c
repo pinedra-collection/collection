@@ -3775,6 +3775,44 @@ static uint8_t *ar_px[NGAMES];          /* the thread's while AR_WORKING, the dr
 static GLuint ar_tex[NGAMES];
 static float ar_t[NGAMES];              /* when its texture came: it fades in */
 
+static int eng_run(char *const argv[], const char *out, const char *watch);
+
+/* no picture from the game's own files (gibletto's ports with their arcade version alone, Ikaruga before its first
+ * start): the title screen libretro-thumbnails has for it (art_thumb, 0.35.0), downloaded once into
+ * settings/art/thumb and made into the picture as the others are. Only for a game whose data is there, and with
+ * a certificate list; without the network, none (asked again at the next start). Its own files win as soon
+ * as they give one (art_get2 first) */
+static int art_thumb_get(int g, const char *cache, uint8_t *px)
+{
+    const char *url = art_thumb(GAMES[g].id);
+    if (!url || gs[g].data < 0)
+        return 0;
+    char dir[1200], file[1300], tmp[1400], id[64];
+    snprintf(dir, sizeof dir, "%s/thumb", cache);
+    snprintf(file, sizeof file, "%s/%s.png", dir, GAMES[g].id);
+    if (access(file, F_OK) != 0) {
+        const char *pem = install_cacert();
+        if (!pem)
+            return 0;
+        mkdir(cache, 0755);
+        mkdir(dir, 0755);
+        snprintf(tmp, sizeof tmp, "%s.new", file);
+        char *get[] = { "curl", "-fsSL", "--connect-timeout", "8", "--max-time", "30", "--cacert", (char *)pem,
+                        "-o", tmp, (char *)url, NULL };
+        int rc = eng_run(get, NULL, NULL);
+        if (rc != 0 || rename(tmp, file) != 0) {
+            unlink(tmp);
+            printf("%s: no title picture from libretro-thumbnails (curl %d)\n", GAMES[g].dir, rc);
+            fflush(stdout);
+            return 0;
+        }
+        printf("%s: its title picture from libretro-thumbnails\n", GAMES[g].dir);
+        fflush(stdout);
+    }
+    snprintf(id, sizeof id, "%s@thumb", GAMES[g].id);
+    return art_get(cache, dir, id, px);
+}
+
 static void *art_thread(void *arg)
 {
     (void)arg;
@@ -3789,7 +3827,7 @@ static void *art_thread(void *arg)
             game_dir(g, dir, sizeof dir);
             snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
             uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
-            if (px && !art_get2(cache, dir, pkg, GAMES[g].id, px)) {
+            if (px && !art_get2(cache, dir, pkg, GAMES[g].id, px) && !art_thumb_get(g, cache, px)) {
                 free(px);
                 px = NULL;
             }
