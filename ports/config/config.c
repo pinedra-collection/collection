@@ -4256,6 +4256,30 @@ static const char *curl_why(int rc)
  * (curl_why), once a cause, and each release learnt */
 #define GL_RETRY 60.0
 #define GL_AGAIN 900.0
+
+/* gibletto's port set up by his own setup while Pinedra's folder for it (DIR/source.txt, the address of his
+ * repository, and VERSION) is not there (0.33.1): an offline install keeps a game's files in its package until
+ * Pinedra Collection installs the game, which a port his setup installed never asks for, so GitHub was never
+ * asked and Update never offered. The folder put in by pinedra_engine.py (from that package, else from
+ * update_all's database), as an install through Collection does; 1 when it is there now, else why in WHY */
+static int gl_folder(int g, char *why, size_t n)
+{
+    char cmd[1600], line[400];
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' install '%s' 2>&1", fat_base(), root,
+             GAMES[g].dir);
+    snprintf(why, n, "pinedra_engine.py did not start");
+    FILE *f = popen(cmd, "r");
+    int ok = 0;
+    while (f && fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!strcmp(line, "ok"))
+            ok = 1;
+        else if (!strncmp(line, "error ", 6))
+            snprintf(why, n, "%.190s", line + 6);
+    }
+    int st = f ? pclose(f) : -1;
+    return ok && st == 0;
+}
 static double gl_clock(void)
 {
     struct timespec ts;
@@ -4287,13 +4311,45 @@ static void *gl_thread(void *arg)
             }
             char src[1100], url[600] = "", repo[200], api[300], out[300], prefix[64], want[300];
             snprintf(src, sizeof src, "%s/%s/source.txt", root, GAMES[g].dir);
+            if (access(src, F_OK) != 0 && gs[g].installed) {
+                /* set up by his setup, Pinedra's folder for it not there: put in first (gl_folder); again in a
+                 * minute when that failed (no network yet, no package kept) */
+                char why[200];
+                if (!gl_folder(g, why, sizeof why)) {
+                    if (last_rc[g] != -3)
+                        printf("%s: set up by his own setup, Pinedra's files for it are not there and could not be "
+                               "installed (%s), tried again in a minute\n", GAMES[g].dir, why);
+                    fflush(stdout);
+                    last_rc[g] = -3;
+                    for (int h = 0; h < NGAMES; h++)
+                        if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                            next[h] = t + GL_RETRY, last_rc[h] = -3;
+                    soon = fmin(soon, t + GL_RETRY);
+                    continue;
+                }
+                printf("%s: set up by his own setup, Pinedra's files for it were not there: installed now\n", GAMES[g].dir);
+                fflush(stdout);
+                last_rc[g] = 0;
+            }
             FILE *f = fopen(src, "r");
             int n = f ? fscanf(f, "%599s", url) : 0;
             if (f)
                 fclose(f);
             const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
             if (!rel || rel - url - 19 >= (long)sizeof repo) {
-                next[g] = -1;                   /* no GitHub address: never asked */
+                /* no GitHub address (0.33.1: said so, it was silent). Pinedra's folder not there (the port not
+                 * set up, an offline install): looked for again in a minute, as installing the game through
+                 * Collection puts it in; an address that is not GitHub's: never asked */
+                int later = !f;
+                if (last_rc[g] != -4)
+                    printf(later ? "%s: Pinedra's files for it are not there yet (%s), GitHub asked once they are\n"
+                                 : "%s: no address of his GitHub repository in %s, GitHub not asked\n", GAMES[g].dir, src);
+                fflush(stdout);
+                for (int h = 0; h < NGAMES; h++)
+                    if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                        next[h] = later ? t + GL_RETRY : -1, last_rc[h] = -4;
+                if (later)
+                    soon = fmin(soon, t + GL_RETRY);
                 continue;
             }
             snprintf(repo, sizeof repo, "%.*s", (int)(rel - url - 19), url + 19);      /* OWNER/REPO */

@@ -23,8 +23,12 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 - **gibletto's new releases.** At its start Collection asks GitHub's API for the latest release of
   each of gibletto's ports (`ghrel.h`, in the background, a call each, only with a certificate list:
   update_all's, else the one Pinedra ships, `pinedra/cacert.pem`). Without an answer (a MiSTer just
-  switched on may have no network or no clock yet) it asks again 15 s later, then twice as long each
-  time up to 10 minutes, until GitHub answers; the launch log says why a question failed. A newer one than the version installed puts UPDATE on the game's picture and an
+  switched on may have no network or no clock yet) it asks again every minute until GitHub answers, then
+  every 15 minutes while it runs; the launch log says why a question failed. The repository's address
+  comes from Pinedra's folder for the port (`pinedra/DIR/source.txt`). A port set up by his own setup on
+  a card without that folder (an offline install keeps a game's files in its package until Collection
+  installs the game) gets the folder first (`pinedra_engine.py install DIR`, from that package or
+  update_all's database); a port not set up is asked about once its folder is there. A newer one than the version installed puts UPDATE on the game's picture and an
   Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
   names for it and installs it with his own setup, without a new Pinedra release. A popup then says
   so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
