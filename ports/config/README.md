@@ -23,8 +23,14 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 - **gibletto's new releases.** At its start Collection asks GitHub's API for the latest release of
   each of gibletto's ports (`ghrel.h`, in the background, a call each, only with a certificate list:
   update_all's, else the one Pinedra ships, `pinedra/cacert.pem`). Without an answer (a MiSTer just
-  switched on may have no network or no clock yet) it asks again 15 s later, then twice as long each
-  time up to 10 minutes, until GitHub answers; the launch log says why a question failed. A newer one than the version installed puts UPDATE on the game's picture and an
+  switched on may have no network or no clock yet) it asks again every minute until GitHub answers, then
+  every 15 minutes while it runs; the launch log says why a question failed. The repository's address
+  comes from Pinedra's folder for the port (`pinedra/DIR/source.txt`). A port set up by his own setup on
+  a card without that folder (an offline install keeps a game's files in its package until Collection
+  installs the game) gets the folder first (`pinedra_engine.py install DIR`, from that package or
+  update_all's database); a port not set up is asked about once its folder is there. Settings, General,
+  Check for updates Off asks GitHub nothing and shows no UPDATE (`settings/config.cfg`'s `update_check=0`);
+  turned On again, it asks at once. A newer one than the version installed puts UPDATE on the game's picture and an
   Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
   names for it and installs it with his own setup, without a new Pinedra release. A popup then says
   so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
@@ -40,10 +46,22 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   download, Selected Add-on and Version. Game files shows where the data folder is, with Move and
   Delete. The resolution goes into the game's own configuration file once it has one (`gamecfg.c`).
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
-  kept), Performance overlay, Start animation. Display: Collection's own screen, the analog video
+  kept), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
   program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.
+  CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
+  runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
+  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s
+  `hold_hybrid=`, `hold_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running).
+- **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
+  seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
+  started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and
+  how often a second it got a core. Not counted: Collection and what it starts, MiSTer's main program,
+  the kernel's threads. A script run as `bash FILE` is named by its file. CPU Activity's button Processes
+  shows the busiest as top does, with what happens to each in games (Paused, Lowest priority or Normal,
+  from CPU Activity's settings), and `/tmp/pinedra_background.txt` (written after each sample) goes
+  into the bug report.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI

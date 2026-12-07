@@ -27,8 +27,22 @@ mkdir -p "$1"
 W=$(cd "$1" && pwd)
 [ -f "$W/runtime/lib/libGL.so.1" ] || { echo "no runtime in $W: the top-level build.sh puts it there (./build.sh WORKDIR TITLE)"; exit 1; }
 
-[ -d "$W/eduke32" ] || git clone -q --filter=blob:none https://voidpoint.io/terminx/eduke32.git "$W/eduke32"
-(cd "$W/eduke32" && git checkout -q -- . && git checkout -q d4bf1af2 && git apply "$HERE/eduke32-pinedra.patch")
+# eduke32 at its pinned commit: from its own server, else from a GitHub repository that holds the same history
+# (the commit's hash makes it the same source wherever it comes from; voidpoint.io does not always answer)
+EDUKE32_PIN=d4bf1af2
+if [ ! -d "$W/eduke32" ]; then
+    for u in https://voidpoint.io/terminx/eduke32.git https://github.com/ItsDanik/eduke32.git \
+             https://github.com/NBlood/NBlood.git; do
+        if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 clone -q --filter=blob:none "$u" "$W/eduke32" &&
+            git -C "$W/eduke32" cat-file -e "$EDUKE32_PIN^{commit}" 2> /dev/null; then
+            echo "eduke32 from $u"
+            break
+        fi
+        rm -rf "$W/eduke32"
+    done
+    [ -d "$W/eduke32" ] || { echo "eduke32 not to be had: none of its repositories answered"; exit 1; }
+fi
+(cd "$W/eduke32" && git checkout -q -- . && git checkout -q "$EDUKE32_PIN" && git apply "$HERE/eduke32-pinedra.patch")
 
 docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -w /w/eduke32 pinedra-arm bash -e -c '
 make -s clean

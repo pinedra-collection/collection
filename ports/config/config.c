@@ -91,6 +91,7 @@
 #include "install.h"
 #include "music.h"
 #include "addons.h"
+#include "bgcheck.h"
 #include "storage.h"
 #include "scene.h"
 #include "ui.h"
@@ -378,7 +379,10 @@ typedef struct {
     char *notes;
 } gl_rel;
 static _Atomic(gl_rel *) gl_cur[NGAMES];
-static const gl_rel *gl_of(int g) { return atomic_load(&gl_cur[g]); }
+/* Settings, General, Check for updates (0.34.0): Off asks GitHub nothing and uses no answer (gl_of: none), so no
+ * UPDATE and no Update; gl_kick: turned On again, asked at once */
+static _Atomic int gl_off, gl_kick;
+static const gl_rel *gl_of(int g) { return atomic_load(&gl_off) ? NULL : atomic_load(&gl_cur[g]); }
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
@@ -2350,8 +2354,14 @@ static const setting CSETTINGS[] = {
     { "Size warning", "size_warning", "Warns at launch when integer scaling in MiSTer.ini (vscale_mode 4 or 5) would "
       "output a game's resolution as 540p or 360p, which many TVs can't display.", 2, 0, { "On", "Off" },
       { "1", "0" } },
+    /* gibletto's releases asked of GitHub (gl_thread) or not (0.34.0, a player's wish: no UPDATE he cannot clear) */
+    { "Check for updates", "update_check", "Asks GitHub for new releases of gibletto's Marvel vs. Capcom 2 and Capcom "
+      "vs. SNK 2 while Pinedra Collection runs, and marks a game with UPDATE when there is one. Off asks nothing and "
+      "shows no UPDATE: the games stay as they are until you turn it on again.", 2, 0, { "On", "Off" },
+      { "1", "0" } },
 };
 #define CSET_WARN 1                     /* Size warning's row in CSETTINGS */
+#define CSET_UPDCHK 2                   /* Check for updates' */
 #define NCSET ((int)(sizeof CSETTINGS / sizeof CSETTINGS[0]))
 static int csetv[NCSET];
 
@@ -2431,6 +2441,32 @@ static setting ASETTINGS[] = {
       "Pinedra Collection and the games run, for the shortest delay from controller to screen. Off leaves the TV's picture "
       "mode as you set it. Takes effect from the next start of a game. For all games.", 2, 1, { "Off", "On" },
       { "0", "1" } },
+    /* other projects' daemons that keep working on a timer while a core not their own runs (0.33.0): held
+     * while one of Pinedra's games runs, or not. All.cfg's hold_hybrid=, hold_zaparoo=, hold_misterzine=,
+     * hold_frontier= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
+     * BG_KNOWN. The category CPU Activity, with the background check's list under its button Processes */
+    { "Hybrid ports", "hold_hybrid", "The hybrid ports' launcher (danik_hybrid_ports.sh) starts small programs "
+      "several times a second while other cores run, which can make games stutter. Paused, it waits while one of "
+      "Pinedra's games runs and carries on when you leave the game.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
+    { "Zaparoo", "hold_zaparoo", "Zaparoo keeps checking its card readers and moves itself onto the processor "
+      "core a game runs on. Paused, it waits while one of Pinedra's games runs, and cards do nothing until you "
+      "leave the game with the OSD. Keeps running lets you switch games with a card.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
+    { "MisterZine", "hold_misterzine", "MisterZine's launcher checks ten times a second whether a core has "
+      "started. Paused, it waits while one of Pinedra's games runs, and its button combination for leaving a "
+      "game does nothing. The OSD still leaves the game.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
+    { "MiSTer Frontier", "hold_frontier", "MiSTer Frontier's daemon checks once a second which core is loaded and "
+      "starts several small programs each time, which can make games stutter. Paused, it waits while one of "
+      "Pinedra's games runs and carries on when you leave the game, so Frontier's cores start as before.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
+    /* every other program at the lowest priority while one of Pinedra's games runs (0.33.0: pinedrad.sh,
+     * pinedra_idle.py, Linux's SCHED_IDLE), all.cfg's bg_idle= (0 leaves them as they are) */
+    { "Other programs", "bg_idle", "While one of Pinedra's games runs, the other programs in the background get "
+      "the processor only when the game doesn't need it, so they can't make it stutter. They keep working, "
+      "just more slowly. Normal priority leaves them as they are. Processes, below, lists them.", 2, 0,
+      { "Lowest priority in games", "Normal priority" }, { "1", "0" } },
 };
 #define NASET ((int)(sizeof ASETTINGS / sizeof ASETTINGS[0]))
 static int asetv[NASET];
@@ -2439,8 +2475,12 @@ static int asetv[NASET];
 #define ASET_OVERLAY 10                 /* Performance overlay's */
 #define ASET_SPLASH 11                  /* Start animation's */
 #define ASET_TVGAME 12                  /* TV game mode's (0.31.0) */
-_Static_assert(ASET_TVGAME == NASET - 1 && ASET_SPLASH == ASET_TVGAME - 1 && ASET_OVERLAY == ASET_SPLASH - 1,
-               "TV game mode is ASETTINGS' last row, Start animation the one before");
+#define ASET_HOLD 13                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
+#define ASET_IDLE (ASET_HOLD + BG_NKNOWN)       /* Other programs' (0.33.0) */
+_Static_assert(ASET_IDLE == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
+               ASET_OVERLAY == ASET_SPLASH - 1,
+               "Other programs is ASETTINGS' last row, the held daemons the ones before, then TV game mode and "
+               "Start animation");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
 #define NSROW (NCSET + NASET + NPSET)
 #define AREA_ROW NCSET                  /* the visible area's row on the settings page */
@@ -2452,6 +2492,8 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define OVERLAY_ROW (NCSET + ASET_OVERLAY)
 #define SPLASH_ROW (NCSET + ASET_SPLASH)
 #define TVGAME_ROW (NCSET + ASET_TVGAME)
+#define HOLD_ROW(k) (NCSET + ASET_HOLD + (k))
+#define IDLE_ROW (NCSET + ASET_IDLE)
 #define ASET_OSD 4                      /* the analog video settings' places, four from here (0.14.0) */
 #define OSD_ROW(i) (NCSET + ASET_OSD + (i))
 #define OSD_KEYS (0xFu << ASET_OSD)     /* their bits in load_file's answer */
@@ -2512,7 +2554,7 @@ static const setting *srow(int r, int **v)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
 static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
-    { "General", 5, { CSET_WARN, MENU_ROW, CPU_ROW, OVERLAY_ROW, SPLASH_ROW } },
+    { "General", 6, { CSET_WARN, MENU_ROW, CPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
@@ -2522,9 +2564,13 @@ static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     /* the games' music (0.20.0: a music player for the installed games' music files): no rows of
      * settings, its own list (music_panel); named "Music Player" */
     { "Music Player", 0, { 0 } },
+    /* every other program's priority in games and the other projects' daemons held during games, and under
+     * them the button Processes (0.33.0: proc_dialog, what they take) */
+    { "CPU Activity", 5, { IDLE_ROW, HOLD_ROW(0), HOLD_ROW(1), HOLD_ROW(2), HOLD_ROW(3) } },
 };
 #define NSCAT ((int)(sizeof SCATS / sizeof SCATS[0]))
 #define SCAT_MUSIC 3
+#define SCAT_BG 4
 static int scat, sfocus, sidx;          /* the category; 0 the categories chosen from, 1 its rows; the row in it */
 static int s_top;                       /* the category's first row in view, where its rows scroll */
 static float sm_stop;
@@ -4238,6 +4284,30 @@ static const char *curl_why(int rc)
  * (curl_why), once a cause, and each release learnt */
 #define GL_RETRY 60.0
 #define GL_AGAIN 900.0
+
+/* gibletto's port set up by his own setup while Pinedra's folder for it (DIR/source.txt, the address of his
+ * repository, and VERSION) is not there (0.33.1): an offline install keeps a game's files in its package until
+ * Pinedra Collection installs the game, which a port his setup installed never asks for, so GitHub was never
+ * asked and Update never offered. The folder put in by pinedra_engine.py (from that package, else from
+ * update_all's database), as an install through Collection does; 1 when it is there now, else why in WHY */
+static int gl_folder(int g, char *why, size_t n)
+{
+    char cmd[1600], line[400];
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' install '%s' 2>&1", fat_base(), root,
+             GAMES[g].dir);
+    snprintf(why, n, "pinedra_engine.py did not start");
+    FILE *f = popen(cmd, "r");
+    int ok = 0;
+    while (f && fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!strcmp(line, "ok"))
+            ok = 1;
+        else if (!strncmp(line, "error ", 6))
+            snprintf(why, n, "%.190s", line + 6);
+    }
+    int st = f ? pclose(f) : -1;
+    return ok && st == 0;
+}
 static double gl_clock(void)
 {
     struct timespec ts;
@@ -4252,7 +4322,21 @@ static void *gl_thread(void *arg)
     int last_rc[NGAMES];
     for (int g = 0; g < NGAMES; g++)
         next[g] = 0, last_rc[g] = 0;
+    int said_off = 0;
     for (;;) {
+        if (atomic_load(&gl_off)) {
+            if (!said_off)
+                printf("gibletto's ports: Check for updates is Off (Settings, General), GitHub not asked\n");
+            fflush(stdout);
+            said_off = 1;
+            sleep(1);
+            continue;
+        }
+        if (atomic_exchange(&gl_kick, 0) || said_off)
+            for (int g = 0; g < NGAMES; g++)    /* On again: every game asked now (one without an address stays) */
+                if (next[g] > 0)
+                    next[g] = 0;
+        said_off = 0;
         const char *pem = install_cacert();
         if (!pem) {
             printf("gibletto's ports: no certificate list (update_all's or Pinedra's), GitHub not asked\n");
@@ -4269,13 +4353,45 @@ static void *gl_thread(void *arg)
             }
             char src[1100], url[600] = "", repo[200], api[300], out[300], prefix[64], want[300];
             snprintf(src, sizeof src, "%s/%s/source.txt", root, GAMES[g].dir);
+            if (access(src, F_OK) != 0 && gs[g].installed) {
+                /* set up by his setup, Pinedra's folder for it not there: put in first (gl_folder); again in a
+                 * minute when that failed (no network yet, no package kept) */
+                char why[200];
+                if (!gl_folder(g, why, sizeof why)) {
+                    if (last_rc[g] != -3)
+                        printf("%s: set up by his own setup, Pinedra's files for it are not there and could not be "
+                               "installed (%s), tried again in a minute\n", GAMES[g].dir, why);
+                    fflush(stdout);
+                    last_rc[g] = -3;
+                    for (int h = 0; h < NGAMES; h++)
+                        if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                            next[h] = t + GL_RETRY, last_rc[h] = -3;
+                    soon = fmin(soon, t + GL_RETRY);
+                    continue;
+                }
+                printf("%s: set up by his own setup, Pinedra's files for it were not there: installed now\n", GAMES[g].dir);
+                fflush(stdout);
+                last_rc[g] = 0;
+            }
             FILE *f = fopen(src, "r");
             int n = f ? fscanf(f, "%599s", url) : 0;
             if (f)
                 fclose(f);
             const char *rel = n == 1 && !strncmp(url, "https://github.com/", 19) ? strstr(url + 19, "/releases/") : NULL;
             if (!rel || rel - url - 19 >= (long)sizeof repo) {
-                next[g] = -1;                   /* no GitHub address: never asked */
+                /* no GitHub address (0.33.1: said so, it was silent). Pinedra's folder not there (the port not
+                 * set up, an offline install): looked for again in a minute, as installing the game through
+                 * Collection puts it in; an address that is not GitHub's: never asked */
+                int later = !f;
+                if (last_rc[g] != -4)
+                    printf(later ? "%s: Pinedra's files for it are not there yet (%s), GitHub asked once they are\n"
+                                 : "%s: no address of his GitHub repository in %s, GitHub not asked\n", GAMES[g].dir, src);
+                fflush(stdout);
+                for (int h = 0; h < NGAMES; h++)
+                    if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
+                        next[h] = later ? t + GL_RETRY : -1, last_rc[h] = -4;
+                if (later)
+                    soon = fmin(soon, t + GL_RETRY);
                 continue;
             }
             snprintf(repo, sizeof repo, "%.*s", (int)(rel - url - 19), url + 19);      /* OWNER/REPO */
@@ -4330,8 +4446,10 @@ static void *gl_thread(void *arg)
                     next[h] = when, last_rc[h] = last_rc[g];
             soon = fmin(soon, when);
         }
+        /* until the next question, a second at a time: Check for updates turned Off or On again meanwhile ends it */
         double d = soon - gl_clock();
-        sleep((unsigned)(d < 1 ? 1 : d + 0.5));
+        for (int i = 0; i < (d < 1 ? 1 : (int)(d + 0.5)) && !atomic_load(&gl_off) && !atomic_load(&gl_kick); i++)
+            sleep(1);
     }
 }
 
@@ -5020,6 +5138,11 @@ static void srow_set(int r, int nv)
     }
     *v = nv;
     int ok = r < NCSET ? save_file("config", "Pinedra Collection", CSETTINGS, NCSET, csetv) : save_all();
+    if (r == CSET_UPDCHK) {
+        atomic_store(&gl_off, nv == 1);
+        if (nv == 0)
+            atomic_store(&gl_kick, 1);  /* On again: GitHub asked at once */
+    }
     say(ok ? "Saved" : "Couldn't save the settings");
     if (r == 0)
         apply_screen();
@@ -5646,6 +5769,10 @@ static void mu_action(int a)
 }
 
 static void news_show(int unseen);
+static int proc_open;                   /* Settings, CPU Activity, Processes shows (0.33.0: proc_dialog) */
+static float t_proc;                    /* since when */
+static int proc_btn(void);
+static void proc_show(void);
 static void news_close(void);
 static void notes_show(int g);
 static int clk_mode;
@@ -5681,6 +5808,11 @@ static void action(int a)
             atomic_store(&ins_state, 0);
             ins_go_on();
         }
+        return;
+    }
+    if (proc_open) {
+        if (a == A_OK || a == A_BACK || a == A_PLAY)
+            proc_open = 0;
         return;
     }
     if (news_open) {
@@ -5891,15 +6023,18 @@ static void action(int a)
         return;
     }
     if (page == PG_SETTINGS) {
+        int n = SCATS[scat].n, last = n - 1 + (scat == SCAT_BG);   /* (CPU Activity: its button after the rows) */
         if (a == A_UP && sidx > 0)
             sidx--;
-        else if (a == A_DOWN && sidx < SCATS[scat].n - 1)
+        else if (a == A_DOWN && sidx < last)
             sidx++;
+        else if (a == A_OK && proc_btn())
+            proc_show();
         else if (a == A_OK)
             pk_open_set(crow);
         else if (a == A_LEFT)
             sfocus = 0;                 /* back to the categories, on the left */
-        crow = SCATS[scat].rows[sfocus ? sidx : 0];
+        crow = SCATS[scat].rows[sfocus ? (sidx < n ? sidx : n - 1) : 0];
         return;
     }
     if (page == PG_SYSTEM && a == A_OK)
@@ -7564,8 +7699,108 @@ static float srow_foot_h(int r, float iw)
         h += 4 + 2 * ui_line_height(F_BODY);    /* the folder and its room: two lines at most */
     if (r == AREA_ROW && !at_area_size())
         h += ui_text_wrap_height(F_SMALL, AREA_NOTE, iw - 14);
+    if (r >= HOLD_ROW(0) && r < HOLD_ROW(BG_NKNOWN))
+        h += 4 + ui_line_height(F_BODY);        /* whether it runs on this MiSTer */
     return h;
 }
+
+/* ---- the processes (0.33.0: Settings, CPU Activity, Processes) -----------------------------------
+ * What else uses the processor, as top shows it (bgcheck.c): the programs that used it in the last 30 s,
+ * the busiest first, as many as the page holds. Each one's share of a core (the short programs a script
+ * starts and waits for counted as its own), how often a second it took a core (each time from whatever
+ * ran there: a game), and what happens to it while one of Pinedra's games runs (CPU Activity's settings):
+ * Paused (a daemon with a switch, on), Lowest priority (Other programs), Normal (Pinedra's daemon and the
+ * system programs pinedra_idle.py spares, or Other programs at Normal priority). Marked: 1 % or more, or
+ * 10 times a second or more. */
+static const char *bg_in_games(const bg_entry *e)
+{
+    if (e->known >= 0 && asetv[ASET_HOLD + e->known] == 0)      /* (option 0: Paused during games) */
+        return "Paused";
+    if (e->spared || asetv[ASET_IDLE] != 0)                     /* (option 0: Lowest priority in games) */
+        return "Normal";
+    return "Lowest priority";
+}
+
+#define PROC_HELP "The other programs that use the processor, as top shows them: how much of a core each one " \
+                  "took in the last 30 seconds, how often a second it woke up, and what happens to it in games."
+
+/* the button under CPU Activity's rows is chosen (its place: the row after the last) */
+static int proc_btn(void) { return page == PG_SETTINGS && sfocus && scat == SCAT_BG && sidx == SCATS[scat].n; }
+
+/* the list in the box X, Y, W to BOTTOM (the note about the numbers at its foot) */
+static void proc_list(float kx, float y, float iw, float bottom, float a)
+{
+    float rx = kx + iw, sl = ui_line_height(F_SMALL) + 4, bl = ui_line_height(F_BODY) + (compact ? 4 : 8);
+    col dim = C(P_TEXT, 0.62f * a);
+    bg_entry e[16];
+    float win;
+    int n = bg_result(e, 16, &win);
+    char t[200];
+    if (win < 1)
+        snprintf(t, sizeof t, "Other programs using the processor now: measuring");
+    else if (win < BG_WINDOW - 1)
+        snprintf(t, sizeof t, "Other programs using the processor now, the last %.0f s (measuring %d s)", win, BG_WINDOW);
+    else
+        snprintf(t, sizeof t, "Other programs using the processor now, the last %d s", BG_WINDOW);
+    ui_text(F_BODY, kx, y, fit(F_BODY, t, iw), C(P_TEXT, a), 0);
+    y += bl + 6;
+    /* the columns: the program, its share (right edge c1), its wake-ups (c2), what happens to it during games
+     * (from c3) */
+    float c3 = rx - (compact ? 150 : 190), c2 = c3 - (compact ? 24 : 40), c1 = c2 - (compact ? 110 : 150);
+    float nw = c1 - (compact ? 80 : 100) - kx;
+    ui_text(F_SMALL, kx, y, "Program", dim, 0);
+    ui_text(F_SMALL, c1, y, "CPU", dim, 2);
+    ui_text(F_SMALL, c2, y, "Wake-ups/s", dim, 2);
+    ui_text(F_SMALL, c3, y, "During games", dim, 0);
+    y += sl + 2;
+    ui_rect(kx, y, iw, 1, C(P_TEXT, 0.18f * a));
+    y += 6;
+    /* what the numbers are, at the bottom; the programs in the room above it */
+    const char *note = "CPU: the share of one processor core over the last 30 seconds, with the programs each one "
+                       "started. Wake-ups: how often a second it took a core from whatever ran there. The numbers are "
+                       "measured while Pinedra Collection runs. During a game, paused programs take nothing and those "
+                       "at the lowest priority only take what the game leaves (CPU Activity's settings). Not listed: "
+                       "Pinedra Collection, MiSTer's main program and the system's kernel.";
+    float nh = ui_text_wrap_height(F_SMALL, note, iw);
+    bottom -= nh;
+    ui_text_wrap(F_SMALL, kx, bottom + 6, note, dim, iw);
+    if (win >= 1 && n == 0)
+        ui_text(F_BODY, kx, y, "Nothing else used the processor.", C(P_TEXT, a), 0);
+    for (int i = 0; i < n && y + bl <= bottom; i++) {
+        /* marked by the numbers as they show (0.95 % shows as 1.0 %, 9.6 a second as 10) */
+        int hot = roundf(e[i].cpu * 10) >= 10 || roundf(e[i].runs) >= 10;
+        col c = C(hot ? P_ACCENT : P_TEXT, a);
+        char v[32];
+        ui_text(F_BODY, kx, y, fit(F_BODY, e[i].name, nw), c, 0);
+        snprintf(v, sizeof v, e[i].cpu < 10 ? "%.1f %%" : "%.0f %%", e[i].cpu);
+        ui_text(F_BODY, c1, y, v, c, 2);
+        snprintf(v, sizeof v, "%.0f", e[i].runs);
+        ui_text(F_BODY, c2, y, v, c, 2);
+        ui_text(F_BODY, c3, y, bg_in_games(&e[i]), C(P_TEXT, 0.8f * a), 0);
+        y += bl;
+    }
+}
+
+/* over the page, as the changelog shows: the list, a button to close it (A or B); it fades in */
+static void proc_dialog(void)
+{
+    float k = fminf(1, (now - t_proc) / 0.18f);
+    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.72f * k));
+    int tf = compact ? F_HEAD : F_TITLE;
+    float w = fminf(ui_w - 2 * M, compact ? 760 : 1100), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
+    float y = TOP - (compact ? 26 : 34), h = BOTTOM - y - 4;
+    float bh = compact ? 40 : 50, bw = compact ? 180 : 220;
+    ui_rect(x, y, w, h, C(P_BACKGROUND, 0.94f * k));
+    panel(x, y, w, h, k);
+    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, k));
+    ui_text(tf, x + pad, y + pad * 0.7f, "Processes", C(P_TEXT, k), 0);
+    float top = y + pad * 0.7f + ui_line_height(tf) + (compact ? 12 : 16);
+    ui_rect(x + pad, top - 2, w - 2 * pad, 2, C(P_TEXT, 0.14f * k));
+    proc_list(x + pad, top + 10, w - 2 * pad, y + h - pad * 0.7f - bh - 8, k);
+    button(x + w - pad - bw, y + h - pad * 0.7f - bh, bw, bh, "Close", k, 1);
+}
+
+static void proc_show(void) { proc_open = 1, t_proc = now; }
 
 /* ---- the music player's page (Settings, Music Player) --------------------------------------- */
 
@@ -7832,7 +8067,7 @@ static void settings_page(float dt)
     y += ui_line_height(tf) * 1.6f;
     float rh2 = compact ? 39 : 48;
     sm_row = sm(sm_row, (float)sidx, dt, 18);
-    int *v, n = SCATS[scat].n;
+    int *v, n = SCATS[scat].n, slots = n + (scat == SCAT_BG);     /* (CPU Activity's button: a row's place) */
 
     /* the rows' view: what the help under them leaves, the most any row of the category needs, so
      * that the view keeps its size from row to row. Where the rows do not fit it scrolls by whole
@@ -7840,9 +8075,11 @@ static void settings_page(float dt)
     float foot = 0;
     for (int i = 0; i < n; i++)
         foot = fmaxf(foot, srow_foot_h(SCATS[scat].rows[i], iw));
+    if (scat == SCAT_BG)
+        foot = fmaxf(foot, ui_text_wrap_height(F_SMALL, PROC_HELP, iw - 14) + 10);
     int vis = (int)((BOTTOM - 10 - foot - y) / rh2);
     vis = vis < 1 ? 1 : vis;
-    int scroll = n > vis;
+    int scroll = slots > vis;
     if (!scroll)
         s_top = 0;
     else {
@@ -7851,11 +8088,11 @@ static void settings_page(float dt)
             s_top = sidx - m;
         if (sfocus && sidx + m > s_top + vis - 1)
             s_top = sidx + m - vis + 1;
-        s_top = s_top > n - vis ? n - vis : s_top;
+        s_top = s_top > slots - vis ? slots - vis : s_top;
         s_top = s_top < 0 ? 0 : s_top;
     }
     sm_stop = sm(sm_stop, (float)s_top, dt, 18);
-    float view = (scroll ? vis : n) * rh2;
+    float view = (scroll ? vis : slots) * rh2;
     if (scroll) {
         /* the rows' boxes and their gaps, the halo of the chosen one up to the gap's width */
         float y0 = y - 7, y1 = y + view + 1;
@@ -7872,20 +8109,35 @@ static void settings_page(float dt)
         float pop = foc ? 1 + 0.12f * expf(-(now - t_value) * 10) : 1;
         setting_row(px, ry, iw, rh2 - 6, st->label, st->opt[*v], foc, pop, ca);
     }
-    if (sfocus)
+    if (scat == SCAT_BG) {
+        /* Processes: a button in the place of a row, after the last */
+        float bw = compact ? 170 : 200, ry = y + (n - sm_stop) * rh2;
+        button_f(px + 14, ry + 2, bw, rh2 - 10, "Processes", ca, proc_btn() && !proc_open, F_SMALL);
+    }
+    if (sfocus && !proc_btn())
         focus_box(px, y + (sm_row - sm_stop) * rh2, iw, rh2 - 6, a, 1);
     if (scroll) {
         vb_flush();
         glDisable(GL_SCISSOR_TEST);
         /* the scroll bar: where the view is in the rows */
-        float bx = dx + dw - 13, bh = view - 6, th = fmaxf(16, bh * vis / n);
+        float bx = dx + dw - 13, bh = view - 6, th = fmaxf(16, bh * vis / slots);
         ui_rect(bx, y, 4, bh, C(P_TEXT, 0.12f * ca));
-        ui_rect(bx, y + (bh - th) * sm_stop / (n - vis), 4, th, C(P_ACCENT, ca));
+        ui_rect(bx, y + (bh - th) * sm_stop / (slots - vis), 4, th, C(P_ACCENT, ca));
     }
+    float hy = y + view + 10;
     if (!sfocus)
         return;
-    float hy = y + view + 10;
+    if (proc_btn()) {
+        ui_text_wrap(F_SMALL, px + 14, hy, PROC_HELP, C(P_TEXT, 0.62f * a), iw - 14);
+        return;
+    }
     hy += ui_text_wrap(F_SMALL, px + 14, hy, srow(crow, &v)->help, C(P_TEXT, 0.62f * a), iw - 14) + 10;
+    if (crow >= HOLD_ROW(0) && crow < HOLD_ROW(BG_NKNOWN)) {
+        /* whether it runs here */
+        int k = crow - HOLD_ROW(0);
+        ui_text(F_BODY, px + 14, hy + 4, bg_known_pid(k) ? "Running on this MiSTer" : "Not running on this MiSTer",
+                C(P_TEXT, 0.9f * a), 0);
+    }
     if (crow == MENU_ROW) {
         /* where it is: the menu's path as MiSTer's menu shows it */
         char where[256];
@@ -9328,6 +9580,10 @@ static void footer(void)
         hint(&x, y, "A", "Close");
         return;
     }
+    if (proc_open) {
+        hint(&x, y, "A", "Close");
+        return;
+    }
     if (clk_mode) {
         clk_hints(&x, y);
         return;
@@ -9460,6 +9716,7 @@ static void footer(void)
     } else if (page == PG_SYSTEM) {
         hint(&x, y, "A", "Save a bug report");
         hint(&x, y, "B", "Games");
+
     } else if (page == PG_GUIDE) {
         hint(&x, y, "Up Down", "Scroll");
         hint(&x, y, "B", "Games");
@@ -9729,6 +9986,8 @@ static void draw(float t, float dt)
         keep_dialog();
     if (news_open)
         news_dialog(dt);
+    if (proc_open)
+        proc_dialog();
     clk_frame();
     ins_frame();
     footer();
@@ -9881,6 +10140,7 @@ int main(int argc, char **argv)
         return 0;
     }
     load_file("config", CSETTINGS, NCSET, csetv);
+    atomic_store(&gl_off, csetv[CSET_UPDCHK] == 1);    /* (option 1: Off) */
     load_file("input", ISETTINGS, 1, input_v);
     load_file("view", VSETTINGS, 1, view_v);
     all_options();
@@ -9942,6 +10202,9 @@ int main(int argc, char **argv)
         if (pthread_create(&th, NULL, gl_thread, NULL) == 0)
             pthread_detach(th);
     }
+    /* what else uses the processor (0.33.0): Settings, CPU Activity, Processes, and the bug report's list (bugreport.sh
+     * takes the file); on the error screen too, for its bug report */
+    bg_start("/tmp/pinedra_background.txt");
     area_games();
     if (!err_mode) {
         osd_settle(all_held);   /* the analog video settings (0.14.0): the first start's, the files */

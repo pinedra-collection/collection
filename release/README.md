@@ -20,7 +20,7 @@ faces, what 3D games are built from: the wireframe shapes turning behind
 Pinedra Collection's pages are polyhedra.
 
 Pinedra GPU (the core and the driver) and Pinedra Collection (the launcher and
-its scripts): © 2026 Sandro Catallo.
+its scripts) are open source.
 
 This release has:
 
@@ -158,6 +158,11 @@ arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
 Its first start unpacks the GD-ROM, which takes under a minute. hust's port:
 https://github.com/hellothere96/ikaruga-mister
 
+While Pinedra Collection runs, it asks GitHub for new releases of these ports.
+A newer one puts UPDATE on the game's picture and an Update button beside
+Launch. Settings, General, Check for updates turns this off: nothing is asked
+and no UPDATE shows until you turn it on again.
+
 Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
 every game as a picture, made on the MiSTer from the game's own files
 (Pinedra ships none), with a state tag in the corner when it can't start yet.
@@ -255,6 +260,23 @@ frame's time goes (processor, driver, GPU) in the top right corner of every
 game: Compact, or Detailed with each processor core's load, the clock, the
 free memory and the busiest other programs. Alt + Print Screen switches it in
 a game, through compact, detailed and off.
+
+While one of Pinedra's games runs, the other programs in the background get the
+processor only when the game doesn't need it, so they can't make it stutter.
+They keep working, just more slowly (Settings, CPU Activity, Other programs).
+
+Four programs of other projects keep working on a timer during games and can
+make them stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo and
+MisterZine. Each one has a switch in Settings, CPU Activity, Paused during
+games by default. Paused, it waits while one of Pinedra's games runs and carries on
+when you leave the game. While Zaparoo is paused its cards do nothing in
+Pinedra's games, so set it to Keeps running if you switch games with a card.
+
+The Processes button there shows the other programs that used the processor in
+the last 30 seconds, like top does: how much of a processor core each one took, how
+often a second it woke up, and what happens to it in games. Each wake-up takes
+the core from a game for a moment. Programs marked in yellow take 1 % or more,
+or wake up 10 times a second or more.
 
 Quake III Arena and Team Arena download missing maps and mods when you join
 a server (Pinedra Collection's Auto download, on by default, which also overrides the
@@ -369,6 +391,8 @@ Settings, General, "Size warning" turns it back on.
   versions, the settings and `MiSTer.ini`. Please send it along with a few
   words on what you were doing, via https://www.patreon.com/pinedragpu.
 - Pinedra Collection's System page can save a bug report too.
+- A game stutters every few seconds: look at Settings, CPU Activity, Processes
+  for a program marked in yellow. The bug report lists them too.
 - Running update_all (or the offline installer) again repairs an
   installation. Your settings, saves and game files stay.
 
@@ -397,8 +421,11 @@ folders to remove them too.
 
 ## Licences
 
-Pinedra's own parts (the core, the driver, Pinedra Collection and its scripts):
-© 2026 Sandro Catallo. Each game runs on a source port under its own
+Pinedra's own parts are open source: the core under the GPL 3
+(https://github.com/catallo/pinedra-gpu), the driver under the LGPL 3
+(https://github.com/catallo/pinedra-driver), Pinedra Collection and its scripts
+under the MPL 2.0 (https://github.com/pinedra-collection/collection). Each game
+runs on a source port under its own
 licence, as do the libraries (SDL2, OpenAL Soft and others). Their texts are
 in `pinedra/licenses`. The source code of every port and library as built
 for this release, with Pinedra's changes, is available next to the release:
