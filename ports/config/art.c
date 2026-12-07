@@ -751,6 +751,11 @@ static const recipe RECIPES[] = {
     { "cvs2", SP_NONE, { { "disc", "DPWWW/SHINKIRO1.GIF", K_PIC, NULL, NULL, { 0.0f, 0.0f, 1.0f, 0.82f }, WHOLE,
                 FIT_COVER | FIT_DIM },
               { "disc", "DPWWW/LOGO.GIF", K_PIC, NULL, NULL, WHOLE, { 0.08f, 0.13f, 0.92f, 0.87f }, FIT_CONTAIN } } },
+    /* Ikaruga (hust's port): the arcade game's title screen, which its first start unpacks from the GD-ROM
+     * (data/romfs/MISC/TITLE01.PVR: 480 x 640 of a 512 x 1024 texture, the game's screen standing), a 4:3
+     * band of it around the logo and the ship */
+    { "ikaruga", SP_NONE, { { "", "data/romfs/MISC/TITLE01.PVR", K_PIC, NULL, NULL, { 0.0f, 0.1025f, 0.9375f, 0.4541f }, WHOLE,
+                FIT_COVER } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
