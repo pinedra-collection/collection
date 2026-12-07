@@ -20,7 +20,7 @@ faces, what 3D games are built from: the wireframe shapes turning behind
 Pinedra Collection's pages are polyhedra.
 
 Pinedra GPU (the core and the driver) and Pinedra Collection (the launcher and
-its scripts): © 2026 Sandro Catallo.
+its scripts) are open source.
 
 This release has:
 
@@ -415,8 +415,11 @@ folders to remove them too.
 
 ## Licences
 
-Pinedra's own parts (the core, the driver, Pinedra Collection and its scripts):
-© 2026 Sandro Catallo. Each game runs on a source port under its own
+Pinedra's own parts are open source: the core under the GPL 3
+(https://github.com/catallo/pinedra-gpu), the driver under the LGPL 3
+(https://github.com/catallo/pinedra-driver), Pinedra Collection and its scripts
+under the MPL 2.0 (https://github.com/pinedra-collection/collection). Each game
+runs on a source port under its own
 licence, as do the libraries (SDL2, OpenAL Soft and others). Their texts are
 in `pinedra/licenses`. The source code of every port and library as built
 for this release, with Pinedra's changes, is available next to the release:
