@@ -114,6 +114,9 @@ if [ "$(cfg movement_mouselook)" = 1 ]; then
     _sens=$(cfg mouse_sensitivity_mlook); [ "${_sens:-0}" -gt 0 ] 2> /dev/null || _sens=10
     _look=$(( ${PND_DOOM_TURN:-150} * 1138 / 10 / _sens ))
 fi
+# Invert look (Collection 0.35.0): the right stick's look rate negative (the mouse's own stays; with movement_mouselook
+# off the stick does not look at all)
+[ "$pnd_invert_set" = 1 ] && _look=$((-_look))
 export PND_PAD_MOUSE="${PND_PAD_MOUSE-$_turn,$_look}"
 # the light mode: fog based, the port's default since 0.2.1 (the picture darkens with the distance,
 # as the game's own renderer did; the engine's glboom kept each sector's light at every distance),

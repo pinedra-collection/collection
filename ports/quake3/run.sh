@@ -44,6 +44,15 @@ args="$args +set vm_cgame 0 +set vm_game 0 +set vm_ui 0"
 args="$args +set s_alSources 48"
 mkdir -p "$D/home/$game"
 [ -f "$D/home/$game/q3config.cfg" ] || cp q3config.cfg "$D/home/$game/q3config.cfg"
+# Invert look (Collection 0.35.0): the right stick's two look binds swapped. The stick reaches the game as
+# these binds (in_joystickUseAnalog), so a negative j_pitch does nothing (ioquake3 applies its sign twice).
+# Only the binds as the port sets them: a player's own stay
+case $pnd_invert_set in
+1) sed -i -e 's/^bind PAD0_RIGHTSTICK_UP "+lookup"$/bind PAD0_RIGHTSTICK_UP "+lookdown"/' \
+          -e 's/^bind PAD0_RIGHTSTICK_DOWN "+lookdown"$/bind PAD0_RIGHTSTICK_DOWN "+lookup"/' "$D/home/$game/q3config.cfg" ;;
+0) sed -i -e 's/^bind PAD0_RIGHTSTICK_UP "+lookdown"$/bind PAD0_RIGHTSTICK_UP "+lookup"/' \
+          -e 's/^bind PAD0_RIGHTSTICK_DOWN "+lookup"$/bind PAD0_RIGHTSTICK_DOWN "+lookdown"/' "$D/home/$game/q3config.cfg" ;;
+esac
 command -v pnd_keep_by > /dev/null && pnd_keep_by "home/$game/q3config.cfg" '^seta r_mode '
 # the size: the one the game keeps (its menu's or Pinedra Collection's), else Config's or 640 x 480
 [ -n "$pnd_keep" ] || set -- +set r_mode -1 +set r_customwidth "${pnd_w:-640}" +set r_customheight "${pnd_h:-480}" "$@"

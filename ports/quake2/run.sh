@@ -32,6 +32,14 @@ command -v pnd_keep_by > /dev/null && pnd_keep_by "$g/config.cfg" '^set r_mode '
 [ -n "$pnd_keep" ] || set -- +set r_mode -1 +set r_customwidth "${pnd_w:-640}" +set r_customheight "${pnd_h:-480}" "$@"
 # the frame counter as Pinedra Collection sets it (+set applies again after config.cfg and autoexec.cfg)
 [ -z "$pnd_fps" ] || set -- +set cl_showfps "$pnd_fps" "$@"
+# Invert look (Collection 0.35.0): the gamepad's pitch speed negative, as the game's own menu inverts it
+# (joy_pitchspeed; the mouse's is m_pitch), its size the one the game keeps (120 as it comes)
+if [ -n "$pnd_invert_set" ]; then
+    _ps=$(sed -n 's/^set joy_pitchspeed "-\{0,1\}\([0-9.]*\)".*/\1/p' "$D/$g/config.cfg" 2> /dev/null | tail -n 1)
+    _ps=${_ps:-120}
+    [ "$pnd_invert_set" = 1 ] && _ps=-$_ps
+    set -- +set joy_pitchspeed "$_ps" "$@"
+fi
 # Yamagi's home, where it writes, is $HOME/-cfgdir: the data folder; -datadir adds it to the search
 # path after the engine's own folder (here: the game libraries and the demo). Without -portable the
 # libraries are tried in the home first, then here: none of the package's lie in the data folder

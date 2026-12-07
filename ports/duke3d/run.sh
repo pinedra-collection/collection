@@ -29,6 +29,21 @@ export PND_MODE=1920x1080
 # The game's own video menu changes the size for one session.
 sed -i -e "s/^ScreenWidth = .*/ScreenWidth = ${pnd_w:-640}/" -e "s/^ScreenHeight = .*/ScreenHeight = ${pnd_h:-480}/" \
     -e "s/^ScreenBPP = .*/ScreenBPP = 32/" -e "s/^ScreenMode = .*/ScreenMode = 0/" eduke32.cfg
+# Invert look (Collection 0.35.0): the gamepad's look axis (the right stick's, axis 3) scaled negative,
+# JoystickAnalogScale3 in [Controls], its size kept (the port's 9830 without the line); not the game's
+# "Invert aiming", which turns the mouse over too
+if [ -n "$pnd_invert_set" ]; then
+    awk -v inv="$pnd_invert_set" '
+    function put(v) { if (v ~ /^-/) v = substr(v, 2); if (v == "") v = 9830; return (inv == 1 && v != "0" ? "-" : "") v }
+    /^\[/ { if (sect == "controls" && !done) { print "JoystickAnalogScale3 = " put(""); done = 1 }
+             sect = tolower(substr($0, 2, index($0, "]") - 2)) }
+    sect == "controls" && /^JoystickAnalogScale3[ \t]*=/ {
+        v = $0; sub(/^[^=]*=[ \t]*/, "", v); sub(/[ \t\r]*$/, "", v)
+        print "JoystickAnalogScale3 = " put(v); done = 1; next }
+    { print }
+    END { if (!done) { if (sect != "controls") print "[Controls]"; print "JoystickAnalogScale3 = " put("") } }
+    ' eduke32.cfg > eduke32.cfg.new && mv eduke32.cfg.new eduke32.cfg
+fi
 # what Pinedra Collection sets at every start, over what the game keeps: the frame counter, and the
 # vertical sync when Config's row says on or off (the engine runs autoexec.cfg after settings.cfg)
 : > autoexec.cfg

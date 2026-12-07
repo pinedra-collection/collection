@@ -213,6 +213,9 @@ if [ "$(cfg allow_freelook)" = 1 ]; then
     _sens=$(cfg mouse_sensitivity_mlook); [ "${_sens:-0}" -gt 0 ] 2> /dev/null || _sens=10
     _look=$(( ${PND_DOOM_TURN:-240} * 1138 / 10 / _sens ))
 fi
+# Invert look (Collection 0.35.0): the right stick's look rate negative (the mouse's own stays; with allow_freelook
+# off the stick does not look at all)
+[ "$pnd_invert_set" = 1 ] && _look=$((-_look))
 export PND_PAD_MOUSE="${PND_PAD_MOUSE-$_turn,$_look}"
 # the size: Pinedra Collection's (640 x 480 without), as a window (on the Pinedra GPU a window is the
 # screen), the OpenGL renderer

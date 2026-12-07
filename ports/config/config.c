@@ -2311,6 +2311,11 @@ static const setting SETTINGS[] = {
     { "Region", "region_arcade", "The arcade board's country. Japan has its own unlock order, computer difficulty and "
       "some names and pictures. A change resets the test menu's settings to that country's defaults.", 5, 0,
       { "USA", "Japan", "Export", "Korea", "Australia" }, { "usa", "japan", "export", "korea", "australia" } },
+    /* the shooters' look on the gamepad (0.35.0, players' wish): invert_look=, which settings.sh hands their run.sh
+     * (pnd_invert_set), each game in its own way, never the mouse. The row after a game's own (invert_row) */
+    { "Invert look", "invert_look", "Pushing the right stick up looks down, and down looks up. The mouse isn't "
+      "affected. Set on every launch. In Doom, Heretic and Hexen the stick looks up and down only with mouse look "
+      "(free look) on in the game's menu.", 2, 0, { "Off", "On" }, { "0", "1" } },
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -2335,11 +2340,12 @@ static const setting SETTINGS[] = {
 #define SET_RES_MAIN 17                 /* both games' Resolution, 640 x 480 or 640 x 240 */
 #define SET_SCAN 18                     /* every game's Analog video (0.28.0) */
 #define SET_REGION_MVC2 19              /* Marvel vs. Capcom 2's Region, its arcade game's (0.29.0) */
+#define SET_INVERT 20                   /* the shooters' Invert look (0.35.0) */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
 #include "overlay/config_set_defs.inc"
 #else
-_Static_assert(NSET == SET_REGION_MVC2 + 1, "SETTINGS: one row for each SET_ define, in order");
+_Static_assert(NSET == SET_INVERT + 1, "SETTINGS: one row for each SET_ define, in order");
 #endif
 #define RES_240P_TEXT "640 x 240 (240p)"
 static int setv[NGAMES][NSET];
@@ -3199,11 +3205,22 @@ static int ext_rows(int g, int *rows)
     return n;
 }
 
+/* a shooter: Invert look on its page (0.35.0), the gamepad's right stick looking up and down */
+static int invert_row(int g)
+{
+    static const char *on[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
+                                "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d" };
+    for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
+        if (!strcmp(GAMES[g].id, on[i]))
+            return 1;
+    return 0;
+}
+
 static int nset(int g)
 {
     int rows[8];
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g);
+           : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
 {
@@ -3226,7 +3243,11 @@ static int set_at(int g, int r)
     if (r == 1)                         /* Analog video, under Resolution (0.28.0) */
         return SET_SCAN;
     r -= r > 1;
-    return r < NCOMMON ? r : set_own(g);
+    if (r < NCOMMON)
+        return r;
+    if (set_own(g) >= 0 && r == NCOMMON)
+        return set_own(g);
+    return SET_INVERT;                  /* the last: a shooter's Invert look (nset counted it) */
 }
 
 /* a file of lines with the line of KEY (its name up to a space, a tab or '=') replaced by LINE, or LINE
@@ -3435,7 +3456,8 @@ static int save_game(int g)
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
     for (int s = NCOMMON; s < NSET; s++)
-        if (s != set_own(g) && !(s == SET_240P && v[s] == 1) && !(s == SET_SCAN && v[s] > 0))
+        if (s != set_own(g) && !(s == SET_240P && v[s] == 1) && !(s == SET_SCAN && v[s] > 0) &&
+            !(s == SET_INVERT && invert_row(g)))
             v[s] = -1;                  /* (SET_ADDON's line: below) */
     char extra[ADDON_NAME + 8];
     snprintf(extra, sizeof extra, "addon=%s", addon_sel[g]);

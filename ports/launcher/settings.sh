@@ -20,6 +20,11 @@
 #   mipmaps=0|1|2    Config's Mipmaps row (Off, Fast, Smooth): the driver's PND_MIPMAPS for a game
 #                    that draws its textures without mipmaps (driver 0.5.20). Tomb Raider's, where
 #                    no line means 1; not for the benchmarks
+#   invert_look=0|1  Config's Invert look row (the shooters, 0.35.0): pnd_invert_set for run.sh, which
+#                    applies it at every start in the game's own way (the gamepad's right stick only,
+#                    never the mouse): 1 inverted; 0 back to as the game came, only where Pinedra
+#                    inverted it before (the mark settings/GAME.invert: a player who inverted it by
+#                    hand in the game's own files keeps that); none for the benchmarks
 #   addon=NAME       Config's Selected Add-on row (the games on the Doom engine, Collection 0.19.0): pnd_addon,
 #                    an entry in addons/ of the game's data folder (a .wad, a .deh or .bex, a folder),
 #                    which run.sh loads (ports/doom, ports/hexen); not for the benchmarks. A name with
@@ -138,6 +143,7 @@ _pnd_cfg=/media/fat/pinedra/settings/$1.cfg
 _pnd_set=${pnd_w:+1}
 _pnd_240=
 pnd_addon=
+_pnd_inv=
 case $1 in
 bench) pnd_fps= ;;
 quake | armagon | dissolution | q2 | reckoning | groundzero | openlara | duke3d | doom | doom2 | plutonia | tnt) pnd_fps=1 ;;
@@ -176,6 +182,7 @@ if [ -f "$_pnd_cfg" ]; then
         mipmaps=[012]) _pnd_mips=$_pnd_v ;;
         addon=*/*) ;;
         addon=*) [ "$1" = bench ] || pnd_addon=$_pnd_v ;;
+        invert_look=0 | invert_look=1) [ "$1" = bench ] || _pnd_inv=$_pnd_v ;;
         crt_240p=1) _pnd_240=1 ;;
         vrr=1) [ -n "${PND_VRR+x}" ] || export PND_VRR=1 ;;
         hz=25 | hz=[3-9][05] | hz=100) [ -n "${PND_HZ+x}" ] || export PND_HZ=$_pnd_v ;;
@@ -216,10 +223,22 @@ pnd_keep_by() {
     [ -z "$_pnd_caller" ] && grep -q -- "$2" "${pnd_data:-.}/$1" 2> /dev/null && pnd_keep=1
     return 0
 }
+# Invert look: 1 inverted (the mark kept, so that 0 undoes it later), 0 undone where Pinedra had inverted
+# it, else nothing (pnd_invert_set empty: the game as it is)
+pnd_invert_set=
+if [ "$1" = bench ]; then
+    :
+elif [ "$_pnd_inv" = 1 ]; then
+    pnd_invert_set=1
+    : > "${_pnd_cfg%.cfg}.invert" 2> /dev/null
+elif [ -f "${_pnd_cfg%.cfg}.invert" ]; then
+    pnd_invert_set=0
+    rm -f "${_pnd_cfg%.cfg}.invert"
+fi
 pnd_keep=
 _pnd_conf=$2
 case "$_pnd_conf" in '' | /*) ;; *) _pnd_conf=$pnd_data/$_pnd_conf ;; esac
 if [ -z "$_pnd_set" ] && [ -n "$2" ] && grep -q -- "$3" "$_pnd_conf" 2> /dev/null; then
     pnd_keep=1
 fi
-unset _pnd_cfg _pnd_set _pnd_k _pnd_v _pnd_area _pnd_240 _pnd_cr _pnd_dir _pnd_g _pnd_conf
+unset _pnd_cfg _pnd_set _pnd_k _pnd_v _pnd_area _pnd_240 _pnd_cr _pnd_dir _pnd_g _pnd_conf _pnd_inv

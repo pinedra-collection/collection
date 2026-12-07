@@ -235,7 +235,10 @@ Per game, Pinedra Collection sets the resolution, vertical sync, the FPS counter
 (Show FPS) and, on a FreeSync TV over HDMI, the frame rate: Frame rate locks
 the output to a fixed 25 to 100 fps, offering only the rates your TV
 supports. A resolution picked in the game's own menu shows up in Pinedra Collection as
-well. Show FPS overrides the game's own menu on every launch.
+well. Show FPS overrides the game's own menu on every launch. The shooters have
+Invert look: pushing the right stick up looks down, as some players prefer. The
+mouse isn't affected. In Doom, Heretic and Hexen the stick looks up and down only
+with mouse look (free look) on in the game's menu.
 
 Pinedra Collection's Settings, Music Player plays the music of your installed games
 from their own files, as the games play it: pick a game, then a track, and the

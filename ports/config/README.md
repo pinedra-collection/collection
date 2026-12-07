@@ -43,7 +43,11 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 - **Per-game settings**, saved at once into `settings/GAME.cfg`: Resolution (480 x 360 to 1920 x 1080,
   and 640 x 240 for a 15 kHz CRT), Vertical sync, Show FPS, Frame rate (fixed HDMI rates from 25 to
   100), Textures (32 bit, Smart 16 bit, 16 bit), Mipmaps, Analog video, and where a game has them Auto
-  download, Selected Add-on and Version. Game files shows where the data folder is, with Move and
+  download, Selected Add-on and Version. The shooters have Invert look (`invert_look=`, the gamepad's right
+  stick looking up and down, never the mouse), which settings.sh hands their run.sh as `pnd_invert_set`:
+  Quake's `joy_invert`, Quake II's negative `joy_pitchspeed`, Quake III's two right-stick binds swapped, Duke
+  Nukem 3D's negative `JoystickAnalogScale3`, Doom's and Hexen's negative look rate for the runtime's
+  right-stick mouse. Off undoes it only where Pinedra had inverted it (`settings/GAME.invert`). Game files shows where the data folder is, with Move and
   Delete. The resolution goes into the game's own configuration file once it has one (`gamecfg.c`).
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
   kept), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video

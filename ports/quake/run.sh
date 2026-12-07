@@ -26,6 +26,10 @@ case " $* " in *" -width "*) pnd_keep=1 ;; esac
 [ -n "$pnd_keep" ] || set -- -width "${pnd_w:-640}" -height "${pnd_h:-480}" "$@"
 # the frame counter as Pinedra Collection sets it: through PND_QUAKE_CMDS, which the port's patch runs
 # at the start in the shareware too (the command line's + commands count in the registered game only)
-[ -z "$pnd_fps" ] || export PND_QUAKE_CMDS="scr_showfps $pnd_fps"
+# Invert look the same way (Collection 0.35.0): joy_invert, the gamepad's look alone (the mouse's is m_pitch)
+_cmds=
+[ -z "$pnd_fps" ] || _cmds="scr_showfps $pnd_fps"
+[ -z "$pnd_invert_set" ] || _cmds="${_cmds:+$_cmds; }joy_invert $pnd_invert_set"
+[ -z "$_cmds" ] || export PND_QUAKE_CMDS="$_cmds"
 # the core plays 48 kHz: the game mixes at that rate and SDL has nothing to resample (as Quake II)
 exec ./quakespasm -basedir "$PWD" -userdir "$D" -window -mixspeed 48000 "$@"
