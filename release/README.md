@@ -146,23 +146,26 @@ Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which
 Pinedra Collection downloads from his GitHub when you install a game's files.
 They run through his own MiSTer main program: the first time, Pinedra
 Collection asks before it adds the game's section to `MiSTer.ini`, and keeps
-a copy of the file beside it. Their pictures in Pinedra Collection and their
-music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or
-.iso image or its files (not a .chd): with the arcade game alone there are
-neither. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
+a copy of the file beside it. Their music in the Music Player and their
+pictures in Pinedra Collection come from the Dreamcast disc, as a .gdi, .cue
+or .iso image or its files (not a .chd). With the arcade game alone there is
+no music, and the picture is the game's title screen from libretro-thumbnails,
+downloaded once. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
 https://github.com/gibletto/cvs2-naomi-dc
 
 Ikaruga is hust's port, which Pinedra Collection installs the same way, from
 hust's GitHub, and starts through its own MiSTer main program. It needs the
 arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
-Its first start unpacks the GD-ROM, which takes under a minute, and its
-picture in Pinedra Collection appears after that. hust's port:
+Its first start unpacks the GD-ROM, which takes under a minute. Until then its
+picture in Pinedra Collection is the title screen from libretro-thumbnails,
+after that one made from the game's own files. hust's port:
 https://github.com/hellothere96/ikaruga-mister
 
 While Pinedra Collection runs, it asks GitHub for new releases of these ports.
 A newer one puts UPDATE on the game's picture and an Update button beside
-Launch. Settings, General, Check for updates turns this off: nothing is asked
-and no UPDATE shows until you turn it on again.
+Launch. Settings, General, Check for updates turns this off: nothing is asked,
+no UPDATE shows and no title pictures are downloaded until you turn it on
+again.
 
 Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
 every game as a picture, made on the MiSTer from the game's own files

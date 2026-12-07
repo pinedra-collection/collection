@@ -2363,7 +2363,7 @@ static const setting CSETTINGS[] = {
     /* gibletto's releases asked of GitHub (gl_thread) or not (0.34.0, a player's wish: no UPDATE he cannot clear) */
     { "Check for updates", "update_check", "Asks GitHub for new releases of the ports Pinedra Collection installs from "
       "their authors' GitHub (Marvel vs. Capcom 2, Capcom vs. SNK 2, Ikaruga) while it runs, and marks a game with "
-      "UPDATE when there is one. Off asks nothing and "
+      "UPDATE when there is one. Off asks nothing, downloads no title pictures and "
       "shows no UPDATE: the games stay as they are until you turn it on again.", 2, 0, { "On", "Off" },
       { "1", "0" } },
 };
@@ -3779,10 +3779,11 @@ static int eng_run(char *const argv[], const char *out, const char *watch);
 
 /* no picture from the game's own files (gibletto's ports with their arcade version alone, Ikaruga before its first
  * start): the title screen libretro-thumbnails has for it (art_thumb, 0.35.0), downloaded once into
- * settings/art/thumb and made into the picture as the others are. Only for a game whose data is there, and with
- * a certificate list; without the network, none (asked again at the next start). Its own files win as soon
- * as they give one (art_get2 first) */
-static int art_thumb_get(int g, const char *cache, uint8_t *px)
+ * settings/art/thumb and made into the picture as the others are. Only for a game whose data is there. The
+ * download (fetch) comes after every game's own picture, so a slow network holds up none of them, and only with
+ * Check for updates On (gl_off: then Pinedra Collection asks GitHub nothing); without the network, none (asked
+ * again at the next start). Its own files win as soon as they give one (art_get2 first) */
+static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
 {
     const char *url = art_thumb(GAMES[g].id);
     if (!url || gs[g].data < 0)
@@ -3791,6 +3792,8 @@ static int art_thumb_get(int g, const char *cache, uint8_t *px)
     snprintf(dir, sizeof dir, "%s/thumb", cache);
     snprintf(file, sizeof file, "%s/%s.png", dir, GAMES[g].id);
     if (access(file, F_OK) != 0) {
+        if (!fetch || atomic_load(&gl_off))
+            return 0;
         const char *pem = install_cacert();
         if (!pem)
             return 0;
@@ -3819,6 +3822,7 @@ static void *art_thread(void *arg)
     char cache[1100];
     snprintf(cache, sizeof cache, "%s/settings/art", root);
     for (;;) {
+        int fetch[NGAMES] = { 0 }, nfetch = 0;
         for (int g = 0; g < NGAMES; g++) {
             int exp = AR_PENDING;
             if (!atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
@@ -3827,7 +3831,22 @@ static void *art_thread(void *arg)
             game_dir(g, dir, sizeof dir);
             snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
             uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
-            if (px && !art_get2(cache, dir, pkg, GAMES[g].id, px) && !art_thumb_get(g, cache, px)) {
+            if (px && !art_get2(cache, dir, pkg, GAMES[g].id, px) && !art_thumb_get(g, cache, px, 0)) {
+                nfetch += fetch[g] = art_thumb(GAMES[g].id) != NULL;
+                free(px);
+                px = NULL;
+            }
+            ar_px[g] = px;
+            atomic_store(&ar_state[g], px ? AR_READY : AR_NONE);
+        }
+        /* then the title pictures to download (art_thumb_get), each taken as the loop above takes one: the
+         * drawing thread resets only a game whose picture is ready or none */
+        for (int g = 0; g < NGAMES && nfetch; g++) {
+            int exp = AR_NONE;
+            if (!fetch[g] || !atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
+                continue;
+            uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
+            if (px && !art_thumb_get(g, cache, px, 1)) {
                 free(px);
                 px = NULL;
             }
