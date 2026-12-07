@@ -4,6 +4,13 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-07
+Smooth games, whatever runs in the background
+
+- Programs that other projects run in the background, like launchers for other cores, NFC services and remote controls, no longer make Pinedra's games stutter. While one of Pinedra's games runs, they only get the processor when the game doesn't need it. They keep working, just more slowly. In a demanding game with a busy launcher in the background, the stutters in 30 seconds went from 138 to 1. Thanks to fabrisco and Emashzed for reporting it.
+- Pinedra Collection 0.33.0, Settings, CPU Activity: four programs that keep working on a timer, the hybrid ports' launcher, MiSTer Frontier, Zaparoo and MisterZine, are paused while one of Pinedra's games runs and carry on when you leave the game. Each one has a switch there. If you switch games with Zaparoo cards, set Zaparoo to Keeps running.
+- Processes, in the same place, shows which programs use the processor right now, like top does, and what happens to each one during games. Programs that could make games stutter are marked in yellow, and bug reports now include the list.
+
+2026-12-07
 Updates for gibletto's ports, and a live System page
 
 - Pinedra Collection now notices new releases of gibletto's Marvel vs. Capcom 2 and Capcom vs. SNK 2 even when you start it right after switching the MiSTer on. It now asks again every minute until GitHub answers, and every 15 minutes while it stays open. Thanks to Megahurtz for reporting it.
