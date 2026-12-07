@@ -756,6 +756,14 @@ static const recipe RECIPES[] = {
      * band of it around the logo and the ship */
     { "ikaruga", SP_NONE, { { "", "data/romfs/MISC/TITLE01.PVR", K_PIC, NULL, NULL, { 0.0f, 0.1025f, 0.9375f, 0.4541f }, WHOLE,
                 FIT_COVER } } },
+    /* the title screens libretro-thumbnails has (0.35.0: art_thumb), for a game whose own files give no picture:
+     * ID@thumb, made from the file downloaded into the pictures' folder (config.c, art_thumb_get) as the
+     * others are. Marvel vs. Capcom 2's and Capcom vs. SNK 2's are the picture's size; Ikaruga's stands (480 x
+     * 640): the band of its own recipe's */
+    { "mvc2@thumb", SP_NONE, { { "", "mvc2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "cvs2@thumb", SP_NONE, { { "", "cvs2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "ikaruga@thumb", SP_NONE, { { "", "ikaruga.png", K_PIC, NULL, NULL, { 0.0f, 0.164f, 1.0f, 0.727f }, WHOLE,
+                FIT_COVER } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
@@ -771,6 +779,25 @@ static const recipe *recipe_of(const char *id)
 }
 
 int art_known(const char *id) { return recipe_of(id) != NULL; }
+
+/* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
+ * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
+ * version alone, Ikaruga before its first start) */
+const char *art_thumb(const char *id)
+{
+    static const struct { const char *id, *url; } T[] = {
+        { "mvc2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                  "Marvel%20Vs.%20Capcom%202_%20New%20Age%20of%20Heroes%20%28Export%2C%20Korea%2C%20Rev%20A%29.png" },
+        { "cvs2", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                  "Capcom%20Vs.%20SNK%202_%20Mark%20Of%20The%20Millennium%202001%20%28USA%29%20%28GDL-0008%29.png" },
+        { "ikaruga", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
+                     "Ikaruga%20%28GDL-0010%29.png" },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
+        if (!strcmp(T[i].id, id))
+            return T[i].url;
+    return NULL;
+}
 
 static int layer_draw(const char *dir, const layer *l, uint8_t *rgba)
 {
