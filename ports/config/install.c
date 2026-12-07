@@ -202,6 +202,16 @@ static const rule CVS2[] = {
     R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*capcom*snk*/*.gdi", ""),
     R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*capcom*snk*/*.cue", ""),
 };
+/* hust's Ikaruga (its setup modelled on gibletto's: its data in games/ikaruga, install_dest): the arcade's
+ * GD-ROM as MAME's ikaruga set has it, gdl-0010.chd, with the set's zip, which holds the DIMM board's PIC
+ * whose key decrypts the disc, into roms/ikaruga, where its start script looks; both needed (the GD-ROM
+ * alone does not start). The PIC by itself (317-5081-jpn.pic), which the game takes too, goes along when
+ * it is there. Its first start unpacks them into data/ beside roms/ */
+static const rule IKARUGA[] = {
+    R("", "gdl-0010.chd", "roms/ikaruga", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "ikaruga.zip", "roms/ikaruga", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "317-5081-jpn.pic", "roms/ikaruga", 0, 1, PAK_ANY, NULL, NULL),
+};
 /* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
  * run.sh looks for it (the shareware's doom1.wad is Get the demo's). The add-ons the 2024 edition
  * (GOG's and Steam's DOOM + DOOM II) has beside the games go into addons/ of the data folder,
@@ -301,6 +311,8 @@ static const game_rules GAMES[] = {
       "gdl-0007a.chd or gdl-0008.chd with cvs2gd.zip, or the disc's image (.chd, .gdi with its tracks, .cue "
       "with its .bins, .iso) with Capcom vs. SNK in its name, and for English "
       "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"),
+    G("ikaruga", IKARUGA, -1, "Ikaruga needs the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and "
+      "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
 #ifdef PND_OVERLAY

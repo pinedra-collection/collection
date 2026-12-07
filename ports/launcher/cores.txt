@@ -26,5 +26,6 @@ p_Tomb Raider|openlara|run
 p_Cave Story|cavestory|run
 MVC2 Pinedra|mvc2|main
 CVS2 Pinedra|cvs2|main
+Ikaruga Pinedra|ikaruga|main
 p_GLExcess|glexcess|run
 p_Super Geometry Dust|super-geometry-dust|run

@@ -152,6 +152,12 @@ music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or
 neither. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
 https://github.com/gibletto/cvs2-naomi-dc
 
+Ikaruga is hust's port, which Pinedra Collection installs the same way, from
+hust's GitHub, and starts through its own MiSTer main program. It needs the
+arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
+Its first start unpacks the GD-ROM, which takes under a minute. hust's port:
+https://github.com/hellothere96/ikaruga-mister
+
 Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
 every game as a picture, made on the MiSTer from the game's own files
 (Pinedra ships none), with a state tag in the corner when it can't start yet.

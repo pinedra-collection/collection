@@ -181,6 +181,11 @@ static const game GAMES[] = {
     { "cvs2", "Capcom vs. SNK 2", "cvs2", "main", "source.txt", "gibletto's port",
       { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0007a.chd with cvs2gd.zip, or your Japanese disc's image",
       NULL, NULL },
+    /* hust's port of Treasure's NAOMI shooter, its C turned back from the game's machine code, carried as
+     * gibletto's are (its author's release, downloaded from its GitHub at the install: source.txt; its own
+     * setup and MiSTer main). One version, the arcade game's: no Version row (main_set) */
+    { "ikaruga", "Ikaruga", "ikaruga", "main", "source.txt", "hust's port",
+      { NULL }, { "Arcade" }, "", "gdl-0010.chd with ikaruga.zip", NULL, NULL },
     /* Paolo Martella's OpenGL demo of 2001, its twelve scenes in a loop (ports/glexcess; 0.25.0,
      * treated like any other title): Get the game downloads its textures and its soundtrack from its
      * own site (install.c's DEMOS) into its data folder */
@@ -203,6 +208,8 @@ static const game GAMES[] = {
 static const struct { const char *id, *core; } CORE_NAMES[] = {
     /* gibletto's ports: his shortcuts' setname, the name his MiSTer.ini section and main go by */
     { "mvc2", "MVC2 Pinedra" }, { "cvs2", "CVS2 Pinedra" },
+    /* hust's Ikaruga: its shortcut's setname, as its setup's MiSTer.ini section names it */
+    { "ikaruga", "Ikaruga Pinedra" },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_names.inc"
 #endif
@@ -679,8 +686,9 @@ static const char *games_root(void)
 
 /* ---- gibletto's ports (0.21.0) -------------------------------------------------------------- */
 
-/* his games (GAMES' script "main"): installed by his own setup, started by his own MiSTer main */
-static int main_dir(const char *dir) { return !strcmp(dir, "mvc2") || !strcmp(dir, "cvs2"); }
+/* his games (GAMES' script "main"): installed by his own setup, started by his own MiSTer main; hust's
+ * Ikaruga the same way (its setup modelled on his) */
+static int main_dir(const char *dir) { return !strcmp(dir, "mvc2") || !strcmp(dir, "cvs2") || !strcmp(dir, "ikaruga"); }
 static int main_game(int g) { return main_dir(GAMES[g].dir); }
 
 /* a port its author releases with his own setup, which Pinedra Collection runs (0.29.0: Turbochop's Super
@@ -703,6 +711,10 @@ static const main_ver MAIN_VERS[] = {
     { "cvs2", "Arcade", "arcade", "roms/cvs2", "gdl-0007a.chd|snkgd_sl.bin" },
     { "cvs2", "Arcade USA", "arcade-0008", "roms/cvs2", "gdl-0008.chd|snkgd_sl_0008.bin" },
     { "cvs2", "Dreamcast", "dc", "disc", "1st_read.bin|*.chd|*.gdi|*.cue|*.iso" },
+    /* Ikaruga: MAME's set (the GD-ROM; its first start unpacks it into data/ beside roms/, after which
+     * the GD-ROM is no longer needed: games/ikaruga/ikaruga-pinedra) */
+    { "ikaruga", "Arcade", "arcade", "roms/ikaruga", "gdl-0010.chd" },
+    { "ikaruga", "Arcade", "arcade", "data", "main.bin" },
 };
 #define NMAIN_VERS ((int)(sizeof MAIN_VERS / sizeof MAIN_VERS[0]))
 
@@ -3056,7 +3068,8 @@ static void addon_load(int g)
 
 /* the settings a game's page shows, and the one in its row r (-1 a row below them: the install's,
  * the game files'): its Selected Add-on first, the four every game has, its own */
-/* gibletto's ports: the Version row alone (his game takes its size and the rest from his own settings) */
+/* gibletto's ports: the Version row alone (his game takes its size and the rest from his own settings);
+ * -1 for a port of one version (Ikaruga), whose page has no Version row */
 static int main_set(int g)
 {
     return !strcmp(GAMES[g].id, "mvc2") ? SET_VER_MVC2 : !strcmp(GAMES[g].id, "cvs2") ? SET_VER_CVS2 : -1;
@@ -3120,6 +3133,10 @@ static int main_rows(int g, int *rows)
         rows[n++] = SET_UNLOCK_CVS2;
         if (!dc)
             rows[n++] = SET_FREEPLAY_CVS2;
+    } else if (!strcmp(GAMES[g].id, "ikaruga")) {
+        /* Ikaruga: Analog video alone; its Resolution and the rest are its OSD's options, which its
+         * MiSTer main gives the game */
+        rows[n++] = SET_SCAN;
     }
     return n;
 }
@@ -3139,7 +3156,7 @@ static int ext_rows(int g, int *rows)
 static int nset(int g)
 {
     int rows[8];
-    return main_game(g) ? 1 + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
+    return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
            : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g);
 }
 static int set_at(int g, int r)
@@ -3149,6 +3166,8 @@ static int set_at(int g, int r)
     if (main_game(g)) {
         int rows[8];
         main_rows(g, rows);
+        if (main_set(g) < 0)            /* one version (Ikaruga): no Version row */
+            return rows[r];
         return r == 0 ? main_set(g) : rows[r - 1];
     }
     if (ext_game(g)) {
@@ -6330,6 +6349,13 @@ static const struct { const char *id, *text; } DESCS[] = {
               "quit. The game's picture here and its music in the Music Player come from the Dreamcast disc, as a "
               ".gdi, .cue or .iso image or its files (not a .chd). gibletto's port: "
               "https://github.com/gibletto/cvs2-naomi-dc" },
+    { "ikaruga", "Treasure's 2001 vertical shooter for the NAOMI arcade board: switch your ship between light and "
+                 "dark to absorb bullets of your own colour and chain kills of three of a kind. hust's port turns the "
+                 "arcade game's program back into C, run natively on the MiSTer and drawn by Pinedra GPU, from your "
+                 "own copy of MAME's ikaruga set: gdl-0010.chd and ikaruga.zip. The first start unpacks the GD-ROM, "
+                 "under a minute. Set the buttons once in the OSD, as for any core; the OSD also has the game's "
+                 "Resolution and its picture options. Hold Start and Coin for two seconds to quit. hust's port: "
+                 "https://github.com/hellothere96/ikaruga-mister" },
     { "heretic", "Raven Software's 1994 dark-fantasy shooter on the Doom engine: an elf against the Serpent Riders, "
                  "with an inventory of magic artifacts, flight and looking up and down. Get the demo downloads the "
                  "shareware episode. The full game, Shadow of the Serpent Riders, comes from GOG's or Steam's Heretic "
@@ -6593,7 +6619,7 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
         if (gbtn == 1)
             snprintf(help, sizeof help, "Resolution, vsync, FPS counter and frame rate for this game.");
         else if (gbtn == 2)
-            snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
+            snprintf(help, sizeof help, "Downloads %s %s from GitHub and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, gl_of(g) ? gl_of(g)->a.tag : "?", gs[g].hver);
         else if (kind == 0)
             snprintf(help, sizeof help, "%s", input_v[0] ? "Launches the game (Start on the controller does it too, "
@@ -6602,10 +6628,10 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
         else if (kind == 1 && data_free(g) && gs[g].data < 0)
             snprintf(help, sizeof help, "Installs it from the Pinedra release, then starts it.");
         else if (kind == 1 && main_older(g))
-            snprintf(help, sizeof help, "Downloads %s %s from his GitHub and updates %s with it (saves and settings "
+            snprintf(help, sizeof help, "Downloads %s %s from GitHub and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, main_target(g), gs[g].hver);
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Downloads %s %s from his GitHub and installs it, then starts the game.",
+            snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it, then starts the game.",
                      GAMES[g].port, main_target(g));
         else if (kind == 1 && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Installs its program from the Pinedra release, then starts it.");
@@ -6924,8 +6950,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         snprintf(help, sizeof help, "%s", compact
                  ? "The analog signal when started from here. 15 kHz for TVs, 31 kHz (480p) for VGA monitors "
                    "and scalers."
-                 : "The analog signal when Pinedra Collection starts this game (from gibletto's entries, his "
-                   "OSD's). 15 kHz for TVs, 31 kHz (480p) for VGA monitors and scalers.");
+                 : "The analog signal when Pinedra Collection starts this game (from its own entries under _Other, "
+                   "their OSD's). 15 kHz for TVs, 31 kHz (480p) for VGA monitors and scalers.");
     else
         snprintf(help, sizeof help, "%s", SETTINGS[set_at(g, row)].help);
     ui_text_wrap(F_SMALL, x + 14, hy, help, C(P_TEXT, 0.62f * a), iw - 14);
@@ -8901,7 +8927,7 @@ static void upd_dialog(void)
     char t[200], b[300];
     snprintf(t, sizeof t, "Update to %s was successful", gs[g].hver);
     snprintf(b, sizeof b, "%s %s is installed, with your saves and settings.%s", GAMES[g].name, gs[g].hver,
-             notes ? " Release Notes shows gibletto's notes for this version." : "");
+             notes ? " Release Notes shows its author's notes for this version." : "");
     float h = 2 * pad + ui_line_height(tf) + 12 + ui_text_wrap_height(F_BODY, b, iw) + 22 + bh;
     float y = (ui_h - h) / 2, yy = y + pad;
     panel(x, y, w, h, a);
