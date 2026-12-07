@@ -155,7 +155,8 @@ https://github.com/gibletto/cvs2-naomi-dc
 Ikaruga is hust's port, which Pinedra Collection installs the same way, from
 hust's GitHub, and starts through its own MiSTer main program. It needs the
 arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
-Its first start unpacks the GD-ROM, which takes under a minute. hust's port:
+Its first start unpacks the GD-ROM, which takes under a minute, and its
+picture in Pinedra Collection appears after that. hust's port:
 https://github.com/hellothere96/ikaruga-mister
 
 While Pinedra Collection runs, it asks GitHub for new releases of these ports.
