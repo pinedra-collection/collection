@@ -72,10 +72,17 @@ int main(void)
                                       "\"browser_download_url\": \"https://github.com/someone/game/releases/download/0.7/"
                                       "game-mister-0.7.tar.gz\"}"), 0, "", 0);
 
-    /* tags that are not versions */
-    check("tag v0.7", release("v0.7", "{\"name\": \"game-mister-v0.7.tar.gz\", \"size\": 12, \"digest\": \"sha256:" SHA
+    /* a tag with a "v": the version without it, and the file named by that (hust's v0.2.1, ikaruga-mister-0.2.1) */
+    check("tag v0.7", release("v0.7", "{\"name\": \"game-mister-0.7.tar.gz\", \"size\": 12, \"digest\": \"sha256:" SHA
                                      "\", \"browser_download_url\": \"https://github.com/someone/game/releases/download/"
-                                     "v0.7/game-mister-v0.7.tar.gz\"}"), 0, "", 0);
+                                     "v0.7/game-mister-0.7.tar.gz\"}"), 1, "0.7", 12);
+    check("tag v0.7, file with the v", release("v0.7", "{\"name\": \"game-mister-v0.7.tar.gz\", \"size\": 12, \"digest\": "
+                                     "\"sha256:" SHA "\", \"browser_download_url\": \"https://github.com/someone/game/releases/"
+                                     "download/v0.7/game-mister-v0.7.tar.gz\"}"), 0, "", 0);
+    /* tags that are not versions */
+    check("tag version", release("version", "{\"name\": \"game-mister-version.tar.gz\", \"size\": 12, \"digest\": "
+                                     "\"sha256:" SHA "\", \"browser_download_url\": \"https://github.com/someone/game/releases/"
+                                     "download/version/game-mister-version.tar.gz\"}"), 0, "", 0);
     check("tag 0.5-nightly", release("0.5-nightly", "{\"name\": \"game-mister-0.5-nightly.tar.gz\", \"size\": 12, "
                                      "\"digest\": \"sha256:" SHA "\", \"browser_download_url\": \"https://github.com/someone/"
                                      "game/releases/download/0.5-nightly/game-mister-0.5-nightly.tar.gz\"}"), 0, "", 0);

@@ -20,8 +20,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   hosts and check each file's SHA-256 (the shareware episodes of Quake, Doom, Heretic and Duke Nukem 3D,
   the Quake III Arena demo, Cave Story, GLExcess's textures and soundtrack). Ports by others are
   downloaded from their authors' GitHub at the pinned release and installed by the author's own setup.
-- **gibletto's new releases.** At its start Collection asks GitHub's API for the latest release of
-  each of gibletto's ports (`ghrel.h`, in the background, a call each, only with a certificate list:
+- **The ports' new releases.** At its start Collection asks GitHub's API for the latest release of
+  each port it installs from its author's GitHub, gibletto's two and hust's Ikaruga (`ghrel.h`: a tag
+  may start with a "v", which it reads without; in the background, a call each, only with a certificate list:
   update_all's, else the one Pinedra ships, `pinedra/cacert.pem`). Without an answer (a MiSTer just
   switched on may have no network or no clock yet) it asks again every minute until GitHub answers, then
   every 15 minutes while it runs; the launch log says why a question failed. The repository's address

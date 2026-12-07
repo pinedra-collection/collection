@@ -197,7 +197,7 @@ static const game GAMES[] = {
      * game downloads it from his GitHub and runs his setup (ext_setup), which installs the game into its
      * data folder on the SD card; the package's run.sh starts his */
     { "super-geometry-dust", "Super Geometry Dust", "super-geometry-dust", "run", "source.txt", "Turbochop's port",
-      { "SuperGeometryDust-pinedra" }, { "Free download" }, "", "Turbochop's release, from his GitHub", NULL, NULL },
+      { "SuperGeometryDust-pinedra" }, { "Free download" }, "", "Turbochop's release, from GitHub", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -2361,8 +2361,9 @@ static const setting CSETTINGS[] = {
       "output a game's resolution as 540p or 360p, which many TVs can't display.", 2, 0, { "On", "Off" },
       { "1", "0" } },
     /* gibletto's releases asked of GitHub (gl_thread) or not (0.34.0, a player's wish: no UPDATE he cannot clear) */
-    { "Check for updates", "update_check", "Asks GitHub for new releases of gibletto's Marvel vs. Capcom 2 and Capcom "
-      "vs. SNK 2 while Pinedra Collection runs, and marks a game with UPDATE when there is one. Off asks nothing and "
+    { "Check for updates", "update_check", "Asks GitHub for new releases of the ports Pinedra Collection installs from "
+      "their authors' GitHub (Marvel vs. Capcom 2, Capcom vs. SNK 2, Ikaruga) while it runs, and marks a game with "
+      "UPDATE when there is one. Off asks nothing and "
       "shows no UPDATE: the games stay as they are until you turn it on again.", 2, 0, { "On", "Off" },
       { "1", "0" } },
 };
@@ -4348,7 +4349,7 @@ static void *gl_thread(void *arg)
     for (;;) {
         if (atomic_load(&gl_off)) {
             if (!said_off)
-                printf("gibletto's ports: Check for updates is Off (Settings, General), GitHub not asked\n");
+                printf("ports from GitHub: Check for updates is Off (Settings, General), GitHub not asked\n");
             fflush(stdout);
             said_off = 1;
             sleep(1);
@@ -4361,7 +4362,7 @@ static void *gl_thread(void *arg)
         said_off = 0;
         const char *pem = install_cacert();
         if (!pem) {
-            printf("gibletto's ports: no certificate list (update_all's or Pinedra's), GitHub not asked\n");
+            printf("ports from GitHub: no certificate list (update_all's or Pinedra's), GitHub not asked\n");
             fflush(stdout);
             return NULL;
         }
@@ -4381,7 +4382,7 @@ static void *gl_thread(void *arg)
                 char why[200];
                 if (!gl_folder(g, why, sizeof why)) {
                     if (last_rc[g] != -3)
-                        printf("%s: set up by his own setup, Pinedra's files for it are not there and could not be "
+                        printf("%s: set up by its own setup, Pinedra's files for it are not there and could not be "
                                "installed (%s), tried again in a minute\n", GAMES[g].dir, why);
                     fflush(stdout);
                     last_rc[g] = -3;
@@ -4391,7 +4392,7 @@ static void *gl_thread(void *arg)
                     soon = fmin(soon, t + GL_RETRY);
                     continue;
                 }
-                printf("%s: set up by his own setup, Pinedra's files for it were not there: installed now\n", GAMES[g].dir);
+                printf("%s: set up by its own setup, Pinedra's files for it were not there: installed now\n", GAMES[g].dir);
                 fflush(stdout);
                 last_rc[g] = 0;
             }
@@ -4407,7 +4408,7 @@ static void *gl_thread(void *arg)
                 int later = !f;
                 if (last_rc[g] != -4)
                     printf(later ? "%s: Pinedra's files for it are not there yet (%s), GitHub asked once they are\n"
-                                 : "%s: no address of his GitHub repository in %s, GitHub not asked\n", GAMES[g].dir, src);
+                                 : "%s: no address of its GitHub repository in %s, GitHub not asked\n", GAMES[g].dir, src);
                 fflush(stdout);
                 for (int h = 0; h < NGAMES; h++)
                     if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
@@ -4445,18 +4446,18 @@ static void *gl_thread(void *arg)
                         for (int h = 0; h < NGAMES; h++)
                             if (main_game(h) && !strcmp(GAMES[h].dir, GAMES[g].dir))
                                 atomic_store(&gl_cur[h], r);
-                        printf("%s: his latest release on GitHub is %s%s\n", GAMES[g].dir, a.tag,
+                        printf("%s: the latest release on GitHub is %s%s\n", GAMES[g].dir, a.tag,
                                cur ? " (new while Collection runs)" : last_rc[g] > 0 ? " (GitHub answered on a later try)" : "");
                     }
                 }
                 last_rc[g] = 0;
             } else if (rc == 0) {
                 if (last_rc[g] != -2)
-                    printf("%s: his latest release on GitHub has no MiSTer package\n", GAMES[g].dir);
+                    printf("%s: the latest release on GitHub has no MiSTer package\n", GAMES[g].dir);
                 last_rc[g] = -2;
             } else {
                 if (rc != last_rc[g])
-                    printf("%s: no answer from GitHub on his latest release (curl %d: %s), asked again in a minute\n",
+                    printf("%s: no answer from GitHub on its latest release (curl %d: %s), asked again in a minute\n",
                            GAMES[g].dir, rc, curl_why(rc));
                 last_rc[g] = rc;
                 when = t + GL_RETRY;

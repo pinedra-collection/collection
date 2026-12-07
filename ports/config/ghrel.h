@@ -182,12 +182,17 @@ static char *gh_body(const char *json)
 }
 
 /* the latest release in JSON: its tag, a version, and its file named PREFIX TAG SUFFIX (cvs2-mister-,
- * .tar.gz) with the SHA-256 GitHub names for it, a size and an address on github.com. 1 when all of that is
- * there, else 0 (A cleared) */
+ * .tar.gz) with the SHA-256 GitHub names for it, a size and an address on github.com. A tag may start with a
+ * "v" (hust's v0.2.1): it counts without it, and so does the file's name (ikaruga-mister-0.2.1.tar.gz). 1 when
+ * all of that is there, else 0 (A cleared) */
 static int gh_latest(const char *json, const char *prefix, const char *suffix, gh_asset *a)
 {
     memset(a, 0, sizeof *a);
-    if (!json || !gh_string(gh_member(json, "tag_name"), a->tag, sizeof a->tag) || !gh_is_version(a->tag))
+    if (!json || !gh_string(gh_member(json, "tag_name"), a->tag, sizeof a->tag))
+        return 0;
+    if (a->tag[0] == 'v' && isdigit((unsigned char)a->tag[1]))
+        memmove(a->tag, a->tag + 1, strlen(a->tag));
+    if (!gh_is_version(a->tag))
         return 0;
     char want[200], name[200], dig[80];
     snprintf(want, sizeof want, "%s%s%s", prefix, a->tag, suffix);
