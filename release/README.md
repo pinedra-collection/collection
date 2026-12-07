@@ -152,6 +152,11 @@ music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or
 neither. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
 https://github.com/gibletto/cvs2-naomi-dc
 
+While Pinedra Collection runs, it asks GitHub for gibletto's new releases. A
+newer one puts UPDATE on the game's picture and an Update button beside
+Launch. Settings, General, Check for updates turns this off: nothing is asked
+and no UPDATE shows until you turn it on again.
+
 Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
 every game as a picture, made on the MiSTer from the game's own files
 (Pinedra ships none), with a state tag in the corner when it can't start yet.

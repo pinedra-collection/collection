@@ -28,7 +28,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   comes from Pinedra's folder for the port (`pinedra/DIR/source.txt`). A port set up by his own setup on
   a card without that folder (an offline install keeps a game's files in its package until Collection
   installs the game) gets the folder first (`pinedra_engine.py install DIR`, from that package or
-  update_all's database); a port not set up is asked about once its folder is there. A newer one than the version installed puts UPDATE on the game's picture and an
+  update_all's database); a port not set up is asked about once its folder is there. Settings, General,
+  Check for updates Off asks GitHub nothing and shows no UPDATE (`settings/config.cfg`'s `update_check=0`);
+  turned On again, it asks at once. A newer one than the version installed puts UPDATE on the game's picture and an
   Update button between Launch and Settings, which downloads it, checks it against the SHA-256 GitHub
   names for it and installs it with his own setup, without a new Pinedra release. A popup then says
   so, with Launch and Release Notes (his notes for that version from GitHub, in What's new's sheet).
@@ -44,7 +46,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   download, Selected Add-on and Version. Game files shows where the data folder is, with Move and
   Delete. The resolution goes into the game's own configuration file once it has one (`gamecfg.c`).
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
-  kept), Performance overlay, Start animation. Display: Collection's own screen, the analog video
+  kept), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
   program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.

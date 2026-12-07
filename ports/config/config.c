@@ -372,7 +372,10 @@ typedef struct {
     char *notes;
 } gl_rel;
 static _Atomic(gl_rel *) gl_cur[NGAMES];
-static const gl_rel *gl_of(int g) { return atomic_load(&gl_cur[g]); }
+/* Settings, General, Check for updates (0.34.0): Off asks GitHub nothing and uses no answer (gl_of: none), so no
+ * UPDATE and no Update; gl_kick: turned On again, asked at once */
+static _Atomic int gl_off, gl_kick;
+static const gl_rel *gl_of(int g) { return atomic_load(&gl_off) ? NULL : atomic_load(&gl_cur[g]); }
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
@@ -2339,8 +2342,14 @@ static const setting CSETTINGS[] = {
     { "Size warning", "size_warning", "Warns at launch when integer scaling in MiSTer.ini (vscale_mode 4 or 5) would "
       "output a game's resolution as 540p or 360p, which many TVs can't display.", 2, 0, { "On", "Off" },
       { "1", "0" } },
+    /* gibletto's releases asked of GitHub (gl_thread) or not (0.34.0, a player's wish: no UPDATE he cannot clear) */
+    { "Check for updates", "update_check", "Asks GitHub for new releases of gibletto's Marvel vs. Capcom 2 and Capcom "
+      "vs. SNK 2 while Pinedra Collection runs, and marks a game with UPDATE when there is one. Off asks nothing and "
+      "shows no UPDATE: the games stay as they are until you turn it on again.", 2, 0, { "On", "Off" },
+      { "1", "0" } },
 };
 #define CSET_WARN 1                     /* Size warning's row in CSETTINGS */
+#define CSET_UPDCHK 2                   /* Check for updates' */
 #define NCSET ((int)(sizeof CSETTINGS / sizeof CSETTINGS[0]))
 static int csetv[NCSET];
 
@@ -2533,7 +2542,7 @@ static const setting *srow(int r, int **v)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
 static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
-    { "General", 5, { CSET_WARN, MENU_ROW, CPU_ROW, OVERLAY_ROW, SPLASH_ROW } },
+    { "General", 6, { CSET_WARN, MENU_ROW, CPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
@@ -4294,7 +4303,21 @@ static void *gl_thread(void *arg)
     int last_rc[NGAMES];
     for (int g = 0; g < NGAMES; g++)
         next[g] = 0, last_rc[g] = 0;
+    int said_off = 0;
     for (;;) {
+        if (atomic_load(&gl_off)) {
+            if (!said_off)
+                printf("gibletto's ports: Check for updates is Off (Settings, General), GitHub not asked\n");
+            fflush(stdout);
+            said_off = 1;
+            sleep(1);
+            continue;
+        }
+        if (atomic_exchange(&gl_kick, 0) || said_off)
+            for (int g = 0; g < NGAMES; g++)    /* On again: every game asked now (one without an address stays) */
+                if (next[g] > 0)
+                    next[g] = 0;
+        said_off = 0;
         const char *pem = install_cacert();
         if (!pem) {
             printf("gibletto's ports: no certificate list (update_all's or Pinedra's), GitHub not asked\n");
@@ -4404,8 +4427,10 @@ static void *gl_thread(void *arg)
                     next[h] = when, last_rc[h] = last_rc[g];
             soon = fmin(soon, when);
         }
+        /* until the next question, a second at a time: Check for updates turned Off or On again meanwhile ends it */
         double d = soon - gl_clock();
-        sleep((unsigned)(d < 1 ? 1 : d + 0.5));
+        for (int i = 0; i < (d < 1 ? 1 : (int)(d + 0.5)) && !atomic_load(&gl_off) && !atomic_load(&gl_kick); i++)
+            sleep(1);
     }
 }
 
@@ -5094,6 +5119,11 @@ static void srow_set(int r, int nv)
     }
     *v = nv;
     int ok = r < NCSET ? save_file("config", "Pinedra Collection", CSETTINGS, NCSET, csetv) : save_all();
+    if (r == CSET_UPDCHK) {
+        atomic_store(&gl_off, nv == 1);
+        if (nv == 0)
+            atomic_store(&gl_kick, 1);  /* On again: GitHub asked at once */
+    }
     say(ok ? "Saved" : "Couldn't save the settings");
     if (r == 0)
         apply_screen();
@@ -10084,6 +10114,7 @@ int main(int argc, char **argv)
         return 0;
     }
     load_file("config", CSETTINGS, NCSET, csetv);
+    atomic_store(&gl_off, csetv[CSET_UPDCHK] == 1);    /* (option 1: Off) */
     load_file("input", ISETTINGS, 1, input_v);
     load_file("view", VSETTINGS, 1, view_v);
     all_options();
