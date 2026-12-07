@@ -6751,11 +6751,17 @@ static void grid_draw(const grid_geo *G, float a, float e)
     vb_flush();
     glEnable(GL_SCISSOR_TEST);
     glScissor(0, (int)((ui_h - BOTTOM - 6) * ui_px), ui_W, (int)((BOTTOM + 6 - (TOP - 14)) * ui_px));
+    /* the pictures going out at the top or the bottom fade out over the last stretch (0.35.0): a row as far as
+     * it reaches past the edge, from nothing as it starts to, so a row in full view keeps its look (the row
+     * above the first, its name ending at the top edge, as the list stands) */
+    float top = TOP - 14, bottom = BOTTOM + 6, band = compact ? 34 : 44, pad = compact ? 13 : 18;
     for (int n = 0; n < nshown; n++) {
         int g = shown[n];
         float x = G->x0 + (n % G->cols) * (G->tw + G->gx) + page_x(), y = G->y0 + (n / G->cols - sm_scroll) * G->rh;
         if (y + G->rh < TOP - 20 || y > BOTTOM + 10)
             continue;
+        ui_fade_top(top, top + band, (top - y) / band);
+        ui_fade_band(bottom - band, bottom, (y + G->rh - pad - bottom) / band);
         if (n == sel && e > 0) {
             /* on its way to the game's page or back: the picture drawn there, the name here */
             ui_text(G->nf, x + G->tw / 2, y + G->th + (compact ? 7 : 9), fit(G->nf, GAMES[g].name, G->tw),
@@ -6782,6 +6788,7 @@ static void grid_draw(const grid_geo *G, float a, float e)
                 C(P_TEXT, (n == sel ? 1 : r ? 0.78f : 0.5f) * a), 1);
     }
     vb_flush();
+    ui_fade_off();
     glDisable(GL_SCISSOR_TEST);
 }
 

@@ -29,6 +29,14 @@ extern int ui_W, ui_H;          /* the framebuffer */
 /* the batch: shapes and text in the current projection */
 void vb_put(float x, float y, float z, float u, float v, col c);
 void vb_flush(void);
+/* a band where what is drawn fades out toward the bottom, as drawn above y0, gone at y1 (y down, the current
+ * projection's y), till ui_fade_off: each triangle is cut at the band's edges, so the fade is the band's whatever
+ * the shape. s, 0 to 1, how far: at y1 the alpha is 1 - s (0: no fade), and stays so below. Taken as the shapes
+ * are put, so it may change between two shapes without a flush. ui_fade_top: the same toward the top, gone at
+ * y0, as drawn below y1 */
+void ui_fade_band(float y0, float y1, float s);
+void ui_fade_top(float y0, float y1, float s);
+void ui_fade_off(void);
 void vb_texture(GLuint tex);    /* 0: none */
 void blend_alpha(void);
 void blend_add(void);

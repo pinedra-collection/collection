@@ -13,6 +13,7 @@
 #pragma GCC diagnostic pop
 
 #include "ui.h"
+#include "fade.h"
 
 float ui_w, ui_h, ui_px;
 int ui_W, ui_H;
@@ -50,13 +51,54 @@ void vb_flush(void)
     nv = 0;
 }
 
-void vb_put(float x, float y, float z, float u, float v, col c)
+static void vb_raw(float x, float y, float z, float u, float v, col c)
 {
     if (nv >= MAXV - 3 && nv % 3 == 0)
         vb_flush();
     vert *p = &vb[nv++];
     p->x = x, p->y = y, p->z = z, p->u = u, p->v = v;
     p->c[0] = u8(c.r), p->c[1] = u8(c.g), p->c[2] = u8(c.b), p->c[3] = u8(c.a);
+}
+
+/* the fade band (ui_fade_band, fade.c): a triangle's three corners gathered, then cut and faded there */
+static int fd_n;
+static fd_vert fd_tri[3];
+
+static void fd_out(const fd_vert *p)
+{
+    col c = { p->r, p->g, p->b, p->a };
+    vb_raw(p->x, p->y, p->z, p->u, p->v, c);
+}
+
+void ui_fade_band(float y0, float y1, float s)
+{
+    fade_bottom(y0, y1, s);
+    fd_n = 0;
+}
+
+void ui_fade_top(float y0, float y1, float s)
+{
+    fade_top(y0, y1, s);
+    fd_n = 0;
+}
+
+void ui_fade_off(void)
+{
+    fade_off();
+    fd_n = 0;
+}
+
+void vb_put(float x, float y, float z, float u, float v, col c)
+{
+    if (!fade_on()) {
+        vb_raw(x, y, z, u, v, c);
+        return;
+    }
+    fd_tri[fd_n++] = (fd_vert){ x, y, z, u, v, c.r, c.g, c.b, c.a };
+    if (fd_n == 3) {
+        fd_n = 0;
+        fade_triangle(fd_tri, fd_out);
+    }
 }
 
 void vb_texture(GLuint tex)
