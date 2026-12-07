@@ -303,29 +303,71 @@ static void write_out(const bg_entry *e, int n, float window)
 static bg_entry all[BG_PROCS];
 static int nall;
 
+/* the process PID that started at START in a sample, NULL not there */
+static const bg_proc *same(const bg_snap *s, int pid, unsigned long long start)
+{
+    const bg_proc *q = find(s, pid);
+    return q && q->start == start ? q : NULL;
+}
+
+/* A parent's child time grows by a child's whole time when it waits for the child that ended: for a long
+ * running one (a daemon init takes over: init's grew by an hour of a daemon's time when that daemon was
+ * stopped) that is time from long before the window. Between two samples, the time the ended children had
+ * at the earlier sample (they were measured themselves) is taken off their parent's (dead_*), and init's
+ * child time never counts (its children are other programs' orphans). What a script's short programs
+ * took between two samples still counts as the script's */
+static int dead_pp[BG_SLOTS][BG_PROCS], dead_n[BG_SLOTS];
+static unsigned long long dead_t[BG_SLOTS][BG_PROCS];
+
+static unsigned long long dead_of(int j, int pid)
+{
+    unsigned long long t = 0;
+    for (int i = 0; i < dead_n[j]; i++)
+        if (dead_pp[j][i] == pid)
+            t += dead_t[j][i];
+    return t;
+}
+
 static void measure(void)
 {
     const bg_snap *ns = &snaps[cur];
-    double oldest = ns->t;
+    int order[BG_SLOTS], no = 0;        /* the samples taken, the oldest first, the newest (cur) last */
+    for (int k = 1; k <= BG_SLOTS; k++)
+        if (snaps[(cur + k) % BG_SLOTS].t > 0)
+            order[no++] = (cur + k) % BG_SLOTS;
+    double oldest = snaps[order[0]].t;
     int na = 0;
-    for (int k = 1; k < BG_SLOTS; k++)
-        if (snaps[(cur + k) % BG_SLOTS].t > 0 && snaps[(cur + k) % BG_SLOTS].t < oldest)
-            oldest = snaps[(cur + k) % BG_SLOTS].t;
+    /* the ended processes between each two samples: their parent and their time then (ticks) */
+    for (int j = 0; j + 1 < no; j++) {
+        const bg_snap *a = &snaps[order[j]], *z = &snaps[order[j + 1]];
+        dead_n[j] = 0;
+        for (int i = 0; i < a->n; i++)
+            if (!same(z, a->p[i].pid, a->p[i].start)) {
+                dead_pp[j][dead_n[j]] = a->p[i].ppid;
+                dead_t[j][dead_n[j]++] = a->p[i].ticks + a->p[i].child;
+            }
+    }
     for (int i = 0; i < ns->n; i++) {
         const bg_proc *p = &ns->p[i], *b = NULL;
         double tb = 0;
-        for (int k = 1; k < BG_SLOTS && !b; k++) {      /* (cur + 1: the oldest) */
-            const bg_snap *o = &snaps[(cur + k) % BG_SLOTS];
-            const bg_proc *q = o->t > 0 ? find(o, p->pid) : NULL;
-            if (q && q->start == p->start)
-                b = q, tb = o->t;
-        }
+        int jb = 0;
+        for (int j = 0; j + 1 < no && !b; j++)          /* the oldest sample that has it */
+            if ((b = same(&snaps[order[j]], p->pid, p->start)) != NULL)
+                tb = snaps[order[j]].t, jb = j;
         double dt = ns->t - tb;
         if (!b || dt < 0.5)
             continue;
         double run = p->run_ns >= b->run_ns ? (double)(p->run_ns - b->run_ns) : 0;
         double tk = p->ticks >= b->ticks ? (double)(p->ticks - b->ticks) * 1e9 / hz : 0;
-        double ch = p->child >= b->child ? (double)(p->child - b->child) * 1e9 / hz : 0;
+        /* its children's time sample by sample, less what its ended children had already (above) */
+        double ch = 0;
+        for (int j = jb; j + 1 < no && p->pid != 1; j++) {
+            const bg_proc *x = same(&snaps[order[j]], p->pid, p->start), *y = same(&snaps[order[j + 1]], p->pid, p->start);
+            if (!x || !y || y->child < x->child)
+                continue;
+            unsigned long long d = y->child - x->child, gone = dead_of(j, p->pid);
+            ch += d > gone ? (double)(d - gone) * 1e9 / hz : 0;
+        }
         float pct = (float)(((run > tk ? run : tk) + ch) / (dt * 1e9) * 100);
         float rs = p->runs >= b->runs ? (float)((p->runs - b->runs) / dt) : 0;
         if (pct < 0.05f && rs < 0.5f)

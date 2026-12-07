@@ -72,6 +72,19 @@ static void scripted(void)
 {
     execl("/bin/bash", "bash", script_path, "daemon", (char *)NULL);
 }
+/* a parent whose child spins 1.6 s, then ends a while later: the parent waits for it, so the child's whole
+ * time lands in the parent's child time at once (as a daemon's in init's when the daemon is stopped) */
+static void reaper(void)
+{
+    pid_t k = fork();
+    if (k == 0) {
+        spin(1.6);
+        usleep(600000);
+        _exit(0);
+    }
+    waitpid(k, NULL, 0);
+    sleep(4);
+}
 static void waker(void)
 {
     double end = now_s() + 6;
@@ -162,6 +175,25 @@ int main(void)
     kill(sp, SIGKILL);
     kill(fk, SIGKILL);
     kill(wk, SIGKILL);
+
+    /* a long-running child that ended between two samples: its time from before the window is not its
+     * parent's in the window (it was measured itself, the samples before) */
+    memset(snaps, 0, BG_SLOTS * sizeof *snaps);
+    int rp = detached(reaper);
+    usleep(1800000);                    /* its child has spun 1.6 s and sleeps */
+    sample(&snaps[0]);
+    cur = 0;
+    usleep(1500000);                    /* the child ended, its parent took it */
+    sample(&snaps[1]);
+    cur = 1;
+    measure();
+    float cr = 0;
+    for (int i = 0; i < nall; i++)
+        if (all[i].pid == rp)
+            cr = all[i].cpu;
+    printf("  the parent of a child that ended: %.1f %%\n", cr);
+    CHECK(cr < 20, "the time its ended child had before the window, counted as the parent's: %.1f %%", cr);
+    kill(rp, SIGKILL);
     if (!fails)
         printf("bgtest: all passed\n");
     return fails != 0;
