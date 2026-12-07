@@ -2,7 +2,7 @@
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
 # the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the background
 # check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the add-on lists (addons_test), the install rules for GOG's
-# Heretic + Hexen (hh_install), and the picture formats (artfmt, which needs stb: STB=DIR with
+# Heretic + Hexen (hh_install), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
 # stb_image.h and stb_image_write.h, else a checkout at build.sh's pin, which needs git). Status 0 when
 # every test passes.
 #
@@ -37,6 +37,7 @@ if [ -z "${STB:-}" ]; then
 fi
 if [ -n "${STB:-}" ]; then
     run artfmt sh -c "$CC -O1 -I '$STB' -o '$T/artfmt' tests/artfmt.c gdrom.c -lm && '$T/artfmt' '$T/artfmt.d'"
+    run scaletest sh -c "$CC -O1 -I '$STB' -o '$T/scaletest' tests/scaletest.c gdrom.c -lm && '$T/scaletest'"
 else
     echo "FAILED  artfmt: no stb (STB=DIR)"
     fail=1

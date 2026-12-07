@@ -33,7 +33,7 @@
 #include "art.h"
 
 /* the recipes' version: a change of RECIPES or of the drawing makes every kept picture again */
-#define ART_VERSION 1
+#define ART_VERSION 2
 
 typedef struct { int w, h; uint8_t *px; } img;     /* RGBA, rows from the top */
 
@@ -502,50 +502,230 @@ static int ends(const char *s, const char *suf)
 
 typedef struct { float x0, y0, x1, y1; } rect;
 
-/* SRC's part S (its pixels) into the picture's part D (its pixels), over what is there by the
- * source's alpha; minified through 1 to 4 samples a direction, each bilinear */
-static void blit(uint8_t *dst, const img *src, rect s, rect d)
+/* ---- scaling in linear light (0.35.0) ----------------------------------------------------------
+ * Pictures are scaled with a Lanczos filter (three lobes) on the colours as light, not as their sRGB codes:
+ * averaging codes darkens fine bright detail and thins light text on dark. art_init makes the two tables
+ * (Pinedra Collection calls it before its threads start; each function here calls it as well, for the
+ * single-threaded tools). */
+#define LIN_STEPS 16384
+static float lin_of[256];               /* an sRGB code's light, 0 to 1 */
+static uint16_t lin16[256];             /* the same in 0 to 65535 (art_mip's opaque pixels) */
+static uint8_t srgb_of[LIN_STEPS + 1];  /* light in LIN_STEPS steps: its sRGB code */
+static int lin_ready;
+
+void art_init(void)
+{
+    if (lin_ready)
+        return;
+    for (int i = 0; i < 256; i++) {
+        float c = i / 255.0f;
+        lin_of[i] = c <= 0.04045f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f);
+        lin16[i] = (uint16_t)(lin_of[i] * 65535 + 0.5f);
+    }
+    for (int i = 0; i <= LIN_STEPS; i++) {
+        float l = (float)i / LIN_STEPS, c = l <= 0.0031308f ? l * 12.92f : 1.055f * powf(l, 1 / 2.4f) - 0.055f;
+        srgb_of[i] = (uint8_t)(c * 255 + 0.5f);
+    }
+    lin_ready = 1;
+}
+
+static uint8_t enc(float l) { return srgb_of[l <= 0 ? 0 : l >= 1 ? LIN_STEPS : (int)(l * LIN_STEPS + 0.5f)]; }
+
+static float lanczos3(float x)
+{
+    x = fabsf(x);
+    if (x < 1e-6f)
+        return 1;
+    if (x >= 3)
+        return 0;
+    float px = 3.14159265f * x;
+    return 3 * sinf(px) * sinf(px / 3) / (px * px);
+}
+
+/* one direction's weights: output pixels a to b (their centres + 0.5) from the source span s0..s1 laid on the output
+ * span d0..d1, the source's pixels lo to hi (taken at the nearer end beyond them); per output pixel *n taps from
+ * idx/wt at (pixel - a) * *n, the weights summing to 1. Wider than a source pixel when minified (the filter's
+ * width the scale) */
+static int taps_make(int a, int b, float s0, float s1, float d0, float d1, int lo, int hi, int **idx, float **wt)
+{
+    float k = (s1 - s0) / (d1 - d0), f = k > 1 ? k : 1, sup = 3 * f;
+    int n = (int)ceilf(2 * sup) + 2;
+    *idx = malloc(sizeof(int) * (size_t)n * (size_t)(b - a));
+    *wt = malloc(sizeof(float) * (size_t)n * (size_t)(b - a));
+    if (!*idx || !*wt) {
+        free(*idx), free(*wt);
+        return 0;
+    }
+    for (int o = a; o < b; o++) {
+        float u = s0 + (o + 0.5f - d0) * k, sum = 0;
+        int *ix = *idx + (size_t)(o - a) * n, i0 = (int)floorf(u - sup);
+        float *w = *wt + (size_t)(o - a) * n;
+        for (int t = 0; t < n; t++) {
+            int i = i0 + t;
+            w[t] = lanczos3((i + 0.5f - u) / f);
+            ix[t] = i < lo ? lo : i > hi ? hi : i;
+            sum += w[t];
+        }
+        for (int t = 0; t < n; t++)
+            w[t] = sum != 0 ? w[t] / sum : (t == 0);
+    }
+    return n;
+}
+
+/* SRC's part S (its pixels) into DST's part D (DW x DH, its pixels), over what is there by the source's alpha (the
+ * part of an edge pixel inside D its share): in two passes, across then down, the source's light premultiplied by
+ * its alpha (no dark fringes at alpha's edges). DST's alpha stays as it was */
+static void scale_over(uint8_t *dst, int DW, int DH, const img *src, rect s, rect d)
 {
     float dw = d.x1 - d.x0, dh = d.y1 - d.y0;
     if (dw < 1 || dh < 1 || s.x1 - s.x0 <= 0 || s.y1 - s.y0 <= 0)
         return;
-    float ku = (s.x1 - s.x0) / dw, kv = (s.y1 - s.y0) / dh;
-    int nu = (int)ceilf(ku), nv = (int)ceilf(kv);
-    nu = nu < 1 ? 1 : nu > 4 ? 4 : nu;
-    nv = nv < 1 ? 1 : nv > 4 ? 4 : nv;
+    art_init();
     int X0 = (int)floorf(d.x0), X1 = (int)ceilf(d.x1), Y0 = (int)floorf(d.y0), Y1 = (int)ceilf(d.y1);
-    X0 = X0 < 0 ? 0 : X0, Y0 = Y0 < 0 ? 0 : Y0, X1 = X1 > ART_W ? ART_W : X1, Y1 = Y1 > ART_H ? ART_H : Y1;
-    float umax = s.x1 - 0.5f, vmax = s.y1 - 0.5f, umin = s.x0 + 0.5f, vmin = s.y0 + 0.5f;
-    for (int y = Y0; y < Y1; y++)
-        for (int x = X0; x < X1; x++) {
-            /* the part of the pixel inside D: edges blend */
-            float cx = fminf(x + 1, d.x1) - fmaxf(x, d.x0), cy = fminf(y + 1, d.y1) - fmaxf(y, d.y0);
-            if (cx <= 0 || cy <= 0)
-                continue;
-            float acc[4] = { 0, 0, 0, 0 };
-            for (int j = 0; j < nv; j++)
-                for (int i = 0; i < nu; i++) {
-                    float u = s.x0 + (x + (i + 0.5f) / nu - d.x0) * ku, v = s.y0 + (y + (j + 0.5f) / nv - d.y0) * kv;
-                    u = u < umin ? umin : u > umax ? umax : u;
-                    v = v < vmin ? vmin : v > vmax ? vmax : v;
-                    u -= 0.5f, v -= 0.5f;
-                    int iu = (int)u, iv = (int)v;
-                    float fu = u - iu, fv = v - iv;
-                    int iu1 = iu + 1 < src->w ? iu + 1 : iu, iv1 = iv + 1 < src->h ? iv + 1 : iv;
-                    const uint8_t *p00 = src->px + 4 * ((size_t)iv * src->w + iu), *p10 = src->px + 4 * ((size_t)iv * src->w + iu1);
-                    const uint8_t *p01 = src->px + 4 * ((size_t)iv1 * src->w + iu), *p11 = src->px + 4 * ((size_t)iv1 * src->w + iu1);
-                    float w00 = (1 - fu) * (1 - fv) * p00[3], w10 = fu * (1 - fv) * p10[3];
-                    float w01 = (1 - fu) * fv * p01[3], w11 = fu * fv * p11[3];
-                    for (int c = 0; c < 3; c++)     /* premultiplied: no dark fringes at alpha's edges */
-                        acc[c] += p00[c] * w00 + p10[c] * w10 + p01[c] * w01 + p11[c] * w11;
-                    acc[3] += w00 + w10 + w01 + w11;
-                }
-            float k = cx * cy / (255.0f * nu * nv), a = acc[3] * k;
-            uint8_t *q = dst + 4 * ((size_t)y * ART_W + x);
-            for (int c = 0; c < 3; c++) {
-                float v = acc[c] * k + q[c] * (1 - a);
-                q[c] = (uint8_t)(v > 255 ? 255 : v < 0 ? 0 : v + 0.5f);
+    X0 = X0 < 0 ? 0 : X0, Y0 = Y0 < 0 ? 0 : Y0, X1 = X1 > DW ? DW : X1, Y1 = Y1 > DH ? DH : Y1;
+    if (X1 <= X0 || Y1 <= Y0)
+        return;
+    int lx = (int)floorf(s.x0), hx = (int)ceilf(s.x1) - 1, ly = (int)floorf(s.y0), hy = (int)ceilf(s.y1) - 1;
+    lx = lx < 0 ? 0 : lx, ly = ly < 0 ? 0 : ly, hx = hx >= src->w ? src->w - 1 : hx, hy = hy >= src->h ? src->h - 1 : hy;
+    int *ix = NULL, *iy = NULL;
+    float *wx = NULL, *wy = NULL, *tmp = NULL;
+    int nx = taps_make(X0, X1, s.x0, s.x1, d.x0, d.x1, lx, hx, &ix, &wx);
+    int ny = nx ? taps_make(Y0, Y1, s.y0, s.y1, d.y0, d.y1, ly, hy, &iy, &wy) : 0;
+    int W = X1 - X0, R0 = hy, R1 = ly, SW = hx - lx + 1;
+    for (int t = 0; ny && t < ny * (Y1 - Y0); t++)
+        R0 = iy[t] < R0 ? iy[t] : R0, R1 = iy[t] > R1 ? iy[t] : R1;
+    float *lrow = ny ? malloc(sizeof(float) * 4 * (size_t)SW) : NULL;
+    if (lrow)
+        tmp = malloc(sizeof(float) * 4 * (size_t)W * (size_t)(R1 - R0 + 1));
+    if (tmp) {
+        /* across: the source's rows the downward taps reach, each first as light premultiplied by its alpha (once a
+         * pixel, not once a tap) */
+        for (int t = 0; t < nx * W; t++)
+            ix[t] -= lx;
+        for (int r = R0; r <= R1; r++) {
+            const uint8_t *row = src->px + ((size_t)r * src->w + lx) * 4;
+            for (int i = 0; i < SW; i++) {
+                const uint8_t *p = row + 4 * i;
+                float a = p[3] / 255.0f;
+                lrow[4 * i] = lin_of[p[0]] * a, lrow[4 * i + 1] = lin_of[p[1]] * a, lrow[4 * i + 2] = lin_of[p[2]] * a;
+                lrow[4 * i + 3] = a;
             }
+            float *o = tmp + (size_t)(r - R0) * W * 4;
+            for (int x = 0; x < W; x++, o += 4) {
+                const int *xi = ix + (size_t)x * nx;
+                const float *xw = wx + (size_t)x * nx;
+                float a0 = 0, a1 = 0, a2 = 0, a3 = 0;
+                for (int t = 0; t < nx; t++) {
+                    const float *p = lrow + 4 * xi[t], w = xw[t];
+                    a0 += p[0] * w, a1 += p[1] * w, a2 += p[2] * w, a3 += p[3] * w;
+                }
+                o[0] = a0, o[1] = a1, o[2] = a2, o[3] = a3;
+            }
+        }
+        /* down, and over the picture */
+        for (int y = Y0; y < Y1; y++) {
+            float cy = fminf(y + 1, d.y1) - fmaxf(y, d.y0);
+            const int *yi = iy + (size_t)(y - Y0) * ny;
+            const float *yw = wy + (size_t)(y - Y0) * ny;
+            for (int x = X0; x < X1; x++) {
+                float cov = (fminf(x + 1, d.x1) - fmaxf(x, d.x0)) * cy;
+                if (cov <= 0)
+                    continue;
+                float acc[4] = { 0, 0, 0, 0 };
+                for (int t = 0; t < ny; t++) {
+                    const float *p = tmp + ((size_t)(yi[t] - R0) * W + (x - X0)) * 4;
+                    acc[0] += p[0] * yw[t], acc[1] += p[1] * yw[t], acc[2] += p[2] * yw[t], acc[3] += p[3] * yw[t];
+                }
+                /* the filter's lobes can overshoot: alpha to 0..1, the light to 0..alpha */
+                float A = acc[3] < 0 ? 0 : acc[3] > 1 ? 1 : acc[3];
+                uint8_t *q = dst + 4 * ((size_t)y * DW + x);
+                for (int c = 0; c < 3; c++) {
+                    float v = acc[c] < 0 ? 0 : acc[c] > A ? A : acc[c];
+                    q[c] = enc(v * cov + lin_of[q[c]] * (1 - A * cov));
+                }
+            }
+        }
+    }
+    free(lrow), free(tmp), free(ix), free(wx), free(iy), free(wy);
+}
+
+/* SRC's part S into the picture's part D */
+static void blit(uint8_t *dst, const img *src, rect s, rect d) { scale_over(dst, ART_W, ART_H, src, s, d); }
+
+void art_scale(const uint8_t *rgba, int sw, int sh, uint8_t *out, int dw, int dh)
+{
+    img m = { sw, sh, (uint8_t *)rgba };
+    for (size_t i = 0; i < (size_t)dw * dh; i++)
+        out[4 * i] = out[4 * i + 1] = out[4 * i + 2] = 0, out[4 * i + 3] = 255;
+    scale_over(out, dw, dh, &m, (rect){ 0, 0, (float)sw, (float)sh }, (rect){ 0, 0, (float)dw, (float)dh });
+}
+
+/* the picture at another size kept beside it (CACHE/ID.WxH): a header with the size and the hash of the kept picture it
+ * was made from (art_kept: a picture made again makes it again), then the pixels raw, a small file read at once */
+static int scaled_head(char *head, size_t n, int dw, int dh, uint64_t hash)
+{
+    return snprintf(head, n, "PNDSIZE 2 %dx%d %016llx\n", dw, dh, (unsigned long long)hash);
+}
+
+int art_scaled_read(const char *cache, const char *id, uint64_t hash, uint8_t *out, int dw, int dh)
+{
+    char head[80], path[1200];
+    int hn = scaled_head(head, sizeof head, dw, dh, hash);
+    snprintf(path, sizeof path, "%s/%s.%dx%d", cache, id, dw, dh);
+    size_t n, px = (size_t)dw * dh * 4;
+    uint8_t *b = file_all(path, &n);
+    int ok = b && n == (size_t)hn + px && !memcmp(b, head, (size_t)hn);
+    if (ok)
+        memcpy(out, b + hn, px);
+    free(b);
+    return ok;
+}
+
+void art_scaled_make(const char *cache, const char *id, uint64_t hash, const uint8_t *rgba, uint8_t *out, int dw, int dh)
+{
+    char head[80], path[1200], tmp[1300];
+    int hn = scaled_head(head, sizeof head, dw, dh, hash);
+    size_t px = (size_t)dw * dh * 4;
+    art_scale(rgba, ART_W, ART_H, out, dw, dh);
+    if (!hash)
+        return;
+    snprintf(path, sizeof path, "%s/%s.%dx%d", cache, id, dw, dh);
+    snprintf(tmp, sizeof tmp, "%s.new", path);
+    FILE *f = fopen(tmp, "wb");
+    if (f) {
+        int ok = fwrite(head, 1, (size_t)hn, f) == (size_t)hn && fwrite(out, 1, px, f) == px;
+        ok = fclose(f) == 0 && ok;
+        if (!ok || rename(tmp, path) != 0)
+            unlink(tmp);
+    }
+}
+
+void art_mip(const uint8_t *lv, int s, uint8_t *out)
+{
+    art_init();
+    int h = s / 2;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < h; x++) {
+            const uint8_t *p[4] = { lv + ((size_t)2 * y * s + 2 * x) * 4, lv + ((size_t)2 * y * s + 2 * x + 1) * 4,
+                                    lv + ((size_t)(2 * y + 1) * s + 2 * x) * 4, lv + ((size_t)(2 * y + 1) * s + 2 * x + 1) * 4 };
+            uint8_t *q = out + ((size_t)y * h + x) * 4;
+            if ((p[0][3] & p[1][3] & p[2][3] & p[3][3]) == 255) {
+                /* opaque, as the pictures are: in integers (the average's top 14 bits index the code table) */
+                for (int k = 0; k < 3; k++)
+                    q[k] = srgb_of[((unsigned)lin16[p[0][k]] + lin16[p[1][k]] + lin16[p[2][k]] + lin16[p[3][k]]) >> 4];
+                q[3] = 255;
+                continue;
+            }
+            float a = 0, c[3] = { 0, 0, 0 };
+            for (int i = 0; i < 4; i++) {
+                float w = p[i][3] / 255.0f;
+                a += w;
+                for (int k = 0; k < 3; k++)
+                    c[k] += lin_of[p[i][k]] * w;
+            }
+            for (int k = 0; k < 3; k++)
+                q[k] = a > 0 ? enc(c[k] / a) : 0;
+            q[3] = (uint8_t)(a / 4 * 255 + 0.5f);
         }
 }
 
@@ -927,6 +1107,32 @@ static void mem_put(void *ctx, void *data, int size)
     m->n += (size_t)size;
 }
 
+int art_kept(const char *cache, const char *dir, const char *alt, const char *id, uint64_t *hash)
+{
+    const recipe *r = recipe_of(id);
+    char key[2048], line[2200], path[1100];
+    if (!r)
+        return 0;
+    alt_dir = alt;
+    art_key(dir, r, key, sizeof key);
+    alt_dir = NULL;
+    if (!key[0])
+        return 0;
+    snprintf(line, sizeof line, "PNDART %d%s\n", ART_VERSION, key);
+    snprintf(path, sizeof path, "%s/%s.art", cache, id);
+    size_t n, ln = strlen(line);
+    uint8_t *b = file_all(path, &n);
+    int ok = b && n > ln && !memcmp(b, line, ln);
+    if (ok) {
+        uint64_t h = 1469598103934665603ull;
+        for (size_t i = 0; i < n; i++)
+            h = (h ^ b[i]) * 1099511628211ull;
+        *hash = h ? h : 1;
+    }
+    free(b);
+    return ok;
+}
+
 int art_get2(const char *cache, const char *dir, const char *alt, const char *id, uint8_t *rgba)
 {
     alt_dir = alt;
@@ -946,7 +1152,8 @@ int art_get(const char *cache, const char *dir, const char *id, uint8_t *rgba)
         return 0;
     snprintf(line, sizeof line, "PNDART %d%s\n", ART_VERSION, key);
     snprintf(path, sizeof path, "%s/%s.art", cache, id);
-    /* kept: the key's line, then the picture as a JPEG */
+    /* kept: the key's line, then the picture as a JPEG (quality 95: stb keeps the colours at full resolution above
+     * 90, and halves them at 90 and below, which blurred red and yellow edges; version 2 of the files) */
     size_t n;
     uint8_t *b = file_all(path, &n);
     size_t ln = strlen(line);
@@ -968,7 +1175,7 @@ int art_get(const char *cache, const char *dir, const char *id, uint8_t *rgba)
     membuf m = { 0 };
     mem_put(&m, line, (int)ln);
     mkdir(cache, 0755);
-    if (stbi_write_jpg_to_func(mem_put, &m, ART_W, ART_H, 4, rgba, 90) && m.b) {
+    if (stbi_write_jpg_to_func(mem_put, &m, ART_W, ART_H, 4, rgba, 95) && m.b) {
         snprintf(tmp, sizeof tmp, "%s.new", path);
         FILE *f = fopen(tmp, "wb");
         if (f) {

@@ -3765,15 +3765,61 @@ static int desc_g = -1;
 
 /* ---- the games' pictures (art.c) ------------------------------------------------------------- */
 
-/* made from each game's own files in a thread of their own, in the list's order (kept in
- * settings/art/ once made, art_get: a second start reads them in about 50 ms each); the drawing
- * thread uploads each as a texture, 512 x 512 with its mipmaps, the picture in its top 384 rows, and
- * frees the pixels. A game whose files changed (an install) is made again (art_redo) */
+/* made from each game's own files in a thread of their own, in the list's order (kept in settings/art/ once made,
+ * art_get); the drawing thread uploads each as a texture, 512 x 512 with its mipmaps (made in the thread, as light:
+ * art_levels), the picture in its top 384 rows. A game whose files changed (an install) is made again (art_redo).
+ * The picture again at the grid's size in pixels (0.35.0): the Games page draws it 1:1 from whole pixels, as sharp
+ * as the screen allows and with the GPU's quicker filter (bilinear, where the large one's mipmaps take trilinear at
+ * half its speed: the page at 60 frames a second at 1280 x 720, where it made 55). Kept beside the picture
+ * (art_scaled_*), so a start first reads the grid's copies alone, for every game whose kept picture still holds
+ * (art_kept, without decoding it): the Games page's pictures within a second, the large ones (about 0.12 s each on
+ * the MiSTer) after them, for the chosen picture's way to the game's page. Its size is the Games page's (gt_size:
+ * w | h << 16); another size makes them again */
 enum { AR_PENDING, AR_WORKING, AR_READY, AR_NONE };
 static _Atomic int ar_state[NGAMES], ar_redo[NGAMES], ar_running;
-static uint8_t *ar_px[NGAMES];          /* the thread's while AR_WORKING, the drawing's from AR_READY */
+static uint8_t *ar_px[NGAMES];          /* the large one's levels one after another (art_levels): the thread's while
+                                         * AR_WORKING, the drawing's from AR_READY */
 static GLuint ar_tex[NGAMES];
-static float ar_t[NGAMES];              /* when its texture came: it fades in */
+static float ar_t[NGAMES];              /* when its first texture came: it fades in */
+static uint8_t *ar_gpx[NGAMES];         /* the grid's copy before the large one: the drawing's once ar_gready is 1 */
+static _Atomic int ar_gready[NGAMES];   /* 1 that copy is there, 2 taken */
+static uint8_t *ar_gnew[NGAMES];        /* a copy made with the large one (none kept, or another picture): with it */
+static int ar_gsz[NGAMES], ar_gnsz[NGAMES];     /* their sizes: w | h << 16 */
+static GLuint ar_gtex[NGAMES];
+static int ar_gw[NGAMES], ar_gh[NGAMES], ar_gtry[NGAMES];
+static float ar_gu[NGAMES], ar_gv[NGAMES];
+static _Atomic int gt_size;             /* games_page's grid_layout: 0 not yet */
+
+/* the grid's size in pixels: its w | h << 16, 0 not known */
+static int grid_wh(int *w, int *h)
+{
+    int sz = atomic_load(&gt_size);
+    *w = sz & 0xFFFF, *h = sz >> 16;
+    return *w >= 8 && *h >= 8 && *w <= 1024 && *h <= 1024 ? sz : 0;
+}
+
+/* the large picture's levels: 512 x 512 (the picture, its last row repeated below it: the small levels keep its bottom
+ * edge), then each next one */
+#define ART_S 512
+_Static_assert(ART_W == ART_S, "the picture as wide as its texture");
+static uint8_t *art_levels(const uint8_t *px)
+{
+    size_t total = 0;
+    for (int s = ART_S; s >= 1; s /= 2)
+        total += (size_t)s * s * 4;
+    uint8_t *c = malloc(total);
+    if (!c)
+        return NULL;
+    memcpy(c, px, (size_t)ART_W * ART_H * 4);
+    for (int y = ART_H; y < ART_S; y++)
+        memcpy(c + (size_t)y * ART_S * 4, px + (size_t)(ART_H - 1) * ART_W * 4, (size_t)ART_S * 4);
+    uint8_t *lv = c;
+    for (int s = ART_S; s > 1; s /= 2) {
+        art_mip(lv, s, lv + (size_t)s * s * 4);
+        lv += (size_t)s * s * 4;
+    }
+    return c;
+}
 
 static int eng_run(char *const argv[], const char *out, const char *watch);
 
@@ -3816,28 +3862,112 @@ static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
     return art_get(cache, dir, id, px);
 }
 
+/* the kept picture a game's tile comes from: its own (art_get2's) or else its title picture's (art_thumb_get's); its
+ * hash (art_kept), 0 none */
+static uint64_t art_source(int g, const char *cache, const char *dir, const char *pkg, int own)
+{
+    uint64_t h = 0;
+    char tdir[1200], tid[64];
+    if (own != 0 && art_kept(cache, dir, pkg, GAMES[g].id, &h))
+        return h;
+    if (own != 1 && art_thumb(GAMES[g].id) && gs[g].data >= 0) {
+        snprintf(tdir, sizeof tdir, "%s/thumb", cache);
+        snprintf(tid, sizeof tid, "%s@thumb", GAMES[g].id);
+        if (art_kept(cache, tdir, NULL, tid, &h))
+            return h;
+    }
+    return 0;
+}
+
+/* the grid's copy of PX, the large picture from the kept one of HASH, unless the one handed over early was that
+ * one's (EARLY): read where kept, else made and kept, into ar_gnew */
+static void art_grid_new(int g, const char *cache, const uint8_t *px, uint64_t hash, uint64_t early)
+{
+    int w, h, sz = grid_wh(&w, &h);
+    if (!sz || (hash && hash == early))
+        return;
+    uint8_t *q = malloc((size_t)w * h * 4);
+    if (!q)
+        return;
+    if (!hash || !art_scaled_read(cache, GAMES[g].id, hash, q, w, h))
+        art_scaled_make(cache, GAMES[g].id, hash, px, q, w, h);
+    ar_gnew[g] = q, ar_gnsz[g] = sz;
+}
+
+static double secs(const struct timespec *a)
+{
+    struct timespec b;
+    clock_gettime(CLOCK_MONOTONIC, &b);
+    return (b.tv_sec - a->tv_sec) + (b.tv_nsec - a->tv_nsec) / 1e9;
+}
+
 static void *art_thread(void *arg)
 {
     (void)arg;
     char cache[1100];
     snprintf(cache, sizeof cache, "%s/settings/art", root);
+    /* the grid's size first, from the Games page's first frame (2 s at most: without it, each is made again then) */
+    for (int i = 0; i < 200 && !atomic_load(&gt_size); i++)
+        usleep(10000);
     for (;;) {
-        int fetch[NGAMES] = { 0 }, nfetch = 0;
+        int mine[NGAMES] = { 0 }, fetch[NGAMES] = { 0 }, nfetch = 0, nmine = 0, quick = 0, made = 0;
+        uint64_t early[NGAMES] = { 0 };
+        struct timespec t0, tp;
+        double t_quick = 0, t_dec = 0, t_src = 0, t_lv = 0;
+        clock_gettime(CLOCK_MONOTONIC, &t0);
+        /* the grid's copies first, kept beside their pictures: the Games page's pictures at once */
         for (int g = 0; g < NGAMES; g++) {
-            int exp = AR_PENDING;
+            int exp = AR_PENDING, w, h, sz;
             if (!atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
+                continue;
+            mine[g] = 1, nmine++;
+            if (!(sz = grid_wh(&w, &h)))
                 continue;
             char dir[1100], pkg[1100];
             game_dir(g, dir, sizeof dir);
             snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
-            uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
-            if (px && !art_get2(cache, dir, pkg, GAMES[g].id, px) && !art_thumb_get(g, cache, px, 0)) {
+            uint64_t hash = art_source(g, cache, dir, pkg, -1);
+            uint8_t *q = hash ? malloc((size_t)w * h * 4) : NULL;
+            if (q && art_scaled_read(cache, GAMES[g].id, hash, q, w, h)) {
+                ar_gpx[g] = q, ar_gsz[g] = sz, early[g] = hash, quick++;
+                atomic_store(&ar_gready[g], 1);
+            } else
+                free(q);
+        }
+        t_quick = secs(&t0);
+        /* then the large ones (and a grid copy where none was kept, or of another picture) */
+        for (int g = 0; g < NGAMES; g++) {
+            if (!mine[g])
+                continue;
+            char dir[1100], pkg[1100];
+            game_dir(g, dir, sizeof dir);
+            snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
+            uint8_t *px = malloc((size_t)ART_W * ART_H * 4), *lv = NULL;
+            clock_gettime(CLOCK_MONOTONIC, &tp);
+            int own = px ? art_get2(cache, dir, pkg, GAMES[g].id, px) : 0;
+            if (px && !own && !art_thumb_get(g, cache, px, 0)) {
                 nfetch += fetch[g] = art_thumb(GAMES[g].id) != NULL;
                 free(px);
                 px = NULL;
             }
-            ar_px[g] = px;
-            atomic_store(&ar_state[g], px ? AR_READY : AR_NONE);
+            t_dec += secs(&tp);
+            if (px) {
+                clock_gettime(CLOCK_MONOTONIC, &tp);
+                art_grid_new(g, cache, px, art_source(g, cache, dir, pkg, own), early[g]);
+                t_src += secs(&tp);
+                clock_gettime(CLOCK_MONOTONIC, &tp);
+                lv = art_levels(px);
+                t_lv += secs(&tp);
+                free(px);
+                made += lv != NULL;
+            }
+            ar_px[g] = lv;
+            atomic_store(&ar_state[g], lv ? AR_READY : AR_NONE);
+        }
+        if (nmine) {
+            printf("pictures: %d of %d in %.2f s (the grid's copies %d kept, %.2f s; then reading %.2f s, checking %.2f s, "
+                   "levels %.2f s)\n", made, nmine, secs(&t0), quick, t_quick, t_dec, t_src, t_lv);
+            fflush(stdout);
         }
         /* then the title pictures to download (art_thumb_get), each taken as the loop above takes one: the
          * drawing thread resets only a game whose picture is ready or none */
@@ -3845,13 +3975,17 @@ static void *art_thread(void *arg)
             int exp = AR_NONE;
             if (!fetch[g] || !atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
                 continue;
-            uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
-            if (px && !art_thumb_get(g, cache, px, 1)) {
-                free(px);
-                px = NULL;
+            uint8_t *px = malloc((size_t)ART_W * ART_H * 4), *lv = NULL;
+            if (px && art_thumb_get(g, cache, px, 1)) {
+                char dir[1100], pkg[1100];
+                game_dir(g, dir, sizeof dir);
+                snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
+                art_grid_new(g, cache, px, art_source(g, cache, dir, pkg, 0), 0);
+                lv = art_levels(px);
             }
-            ar_px[g] = px;
-            atomic_store(&ar_state[g], px ? AR_READY : AR_NONE);
+            free(px);
+            ar_px[g] = lv;
+            atomic_store(&ar_state[g], lv ? AR_READY : AR_NONE);
         }
         /* one marked again meanwhile: another round, unless a new thread took it */
         atomic_store(&ar_running, 0);
@@ -3884,17 +4018,46 @@ static void art_redo(int g)
         atomic_store(&ar_redo[g], 1);
 }
 
+/* a grid copy (W x H in PX) as its texture: the next powers of two, its last column and row repeated beyond it (the
+ * lift's slight enlargement takes no black at the edges); one before it replaced */
+static void art_grid_upload(int g, const uint8_t *px, int sz)
+{
+    int w = sz & 0xFFFF, h = sz >> 16, tw = 1, th = 1;
+    while (tw < w)
+        tw *= 2;
+    while (th < h)
+        th *= 2;
+    uint8_t *b = malloc((size_t)tw * th * 4);
+    if (!b)
+        return;
+    for (int y = 0; y < th; y++) {
+        uint8_t *row = b + (size_t)y * tw * 4;
+        memcpy(row, px + (size_t)(y < h ? y : h - 1) * w * 4, (size_t)w * 4);
+        for (int x = w; x < tw; x++)
+            memcpy(row + (size_t)x * 4, row + (size_t)(w - 1) * 4, 4);
+    }
+    vb_texture(0);                      /* ui's binding is its own again after this */
+    if (ar_gtex[g]) {
+        vb_flush();
+        glDeleteTextures(1, &ar_gtex[g]);
+    } else if (!ar_tex[g])
+        ar_t[g] = now;
+    glGenTextures(1, &ar_gtex[g]);
+    glBindTexture(GL_TEXTURE_2D, ar_gtex[g]);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, tw, th, 0, GL_RGBA, GL_UNSIGNED_BYTE, b);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    ar_gw[g] = w, ar_gh[g] = h, ar_gu[g] = (float)w / tw, ar_gv[g] = (float)h / th;
+    free(b);
+}
+
+/* the large picture's levels as its texture (and a grid copy made with it) */
 static void art_upload(int g)
 {
-    enum { S = 512 };
-    uint8_t *lv = malloc((size_t)S * S * 4);
-    if (!lv)
-        return;
-    /* the picture, its last row repeated below it: the small levels keep its bottom edge */
-    memcpy(lv, ar_px[g], (size_t)ART_W * ART_H * 4);
-    for (int y = ART_H; y < S; y++)
-        memcpy(lv + (size_t)y * S * 4, ar_px[g] + (size_t)(ART_H - 1) * ART_W * 4, (size_t)S * 4);
-    vb_texture(0);                      /* ui's binding is its own again after this */
+    vb_texture(0);
     GLuint t;
     glGenTextures(1, &t);
     glBindTexture(GL_TEXTURE_2D, t);
@@ -3902,37 +4065,63 @@ static void art_upload(int g)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    for (int l = 0, s = S;; l++, s /= 2) {
+    const uint8_t *lv = ar_px[g];
+    for (int l = 0, s = ART_S; s >= 1; l++, s /= 2) {
         glTexImage2D(GL_TEXTURE_2D, l, GL_RGBA, s, s, 0, GL_RGBA, GL_UNSIGNED_BYTE, lv);
-        if (s == 1)
-            break;
-        /* the next level: each 2 x 2 averaged, in place (each write lies before what is still read) */
-        int h = s / 2;
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < h; x++)
-                for (int c = 0; c < 4; c++) {
-                    const uint8_t *p = lv + ((size_t)2 * y * s + 2 * x) * 4 + c;
-                    lv[((size_t)y * h + x) * 4 + c] = (uint8_t)((p[0] + p[4] + p[s * 4] + p[s * 4 + 4] + 2) / 4);
-                }
+        lv += (size_t)s * s * 4;
     }
     glBindTexture(GL_TEXTURE_2D, 0);
-    free(lv);
     free(ar_px[g]);
     ar_px[g] = NULL;
+    if (!ar_gtex[g])
+        ar_t[g] = now;
     ar_tex[g] = t;
-    ar_t[g] = now;
+    if (ar_gnew[g]) {
+        art_grid_upload(g, ar_gnew[g], ar_gnsz[g]);
+        free(ar_gnew[g]);
+        ar_gnew[g] = NULL;
+    }
 }
 
-/* each frame, in the drawing thread: the pictures to make again reset, one new one uploaded */
+/* each frame, in the drawing thread: the pictures to make again reset, the grid's copies there uploaded (a few),
+ * one new large one */
 static void art_frame(void)
 {
-    int kick = 0;
+    static int sz_was;
+    int kick = 0, sz = atomic_load(&gt_size), early = 0;
+    if (sz != sz_was) {
+        sz_was = sz;
+        memset(ar_gtry, 0, sizeof ar_gtry);
+    }
     for (int g = 0; g < NGAMES; g++) {
         int st = atomic_load(&ar_state[g]);
+        if (atomic_load(&ar_gready[g]) == 1 && early < 8) {
+            art_grid_upload(g, ar_gpx[g], ar_gsz[g]);
+            free(ar_gpx[g]);
+            ar_gpx[g] = NULL;
+            atomic_store(&ar_gready[g], 2);
+            early++;
+        }
+        /* a picture whose grid copy is of another size (or none, made before the size was known): made again from
+         * the kept one (a few tries: a copy that cannot be made is drawn from the large one) */
+        if (sz && st == AR_READY && ar_tex[g] && !ar_px[g] && (ar_gw[g] | ar_gh[g] << 16) != sz && ar_gtry[g] < 3 &&
+            !atomic_load(&ar_redo[g])) {
+            ar_gtry[g]++;
+            atomic_store(&ar_redo[g], 1);
+        }
         if (atomic_load(&ar_redo[g]) && (st == AR_READY || st == AR_NONE)) {
             atomic_store(&ar_redo[g], 0);
             free(ar_px[g]);
-            ar_px[g] = NULL;
+            free(ar_gnew[g]);
+            if (atomic_load(&ar_gready[g]) == 1)
+                free(ar_gpx[g]);
+            ar_px[g] = ar_gnew[g] = ar_gpx[g] = NULL;
+            atomic_store(&ar_gready[g], 0);
+            if (ar_gtex[g]) {
+                vb_flush();
+                glDeleteTextures(1, &ar_gtex[g]);
+                ar_gtex[g] = 0, ar_gw[g] = ar_gh[g] = 0;
+            }
             if (ar_tex[g]) {
                 vb_flush();
                 glDeleteTextures(1, &ar_tex[g]);
@@ -6711,15 +6900,19 @@ static const char *game_state(int i, int *style)
  * dim for a game that cannot start */
 static void game_picture(int g, float x, float y, float w, float h, float a, float dim)
 {
-    float fade = ar_tex[g] ? fminf(1, (now - ar_t[g]) / 0.3f) : 0;
+    float fade = ar_tex[g] || ar_gtex[g] ? fminf(1, (now - ar_t[g]) / 0.3f) : 0;
     ui_rect(x, y, w, h, C(P_PANEL, a));
     if (fade < 1) {
         float k = (1 - fade) * a * (atomic_load(&ar_state[g]) == AR_NONE ? 0.85f : 0.35f);
         scene_mark_a(x + w / 2, y + h / 2, h * 0.42f, 0.25f * sinf(now * 0.6f + g), 0, k * (1 - 0.5f * dim));
     }
     if (fade > 0) {
-        float v = 1 - 0.6f * dim;
-        ui_image(ar_tex[g], x, y, w, h, 1, ART_H / 512.0f, (col){ v, v, v, fade * a });
+        float v = 1 - 0.6f * dim, pw = w * ui_px;
+        /* at the grid's size (up to the lift's 5 % over it), or before the large one came: the grid's copy */
+        if (ar_gtex[g] && (!ar_tex[g] || (pw >= ar_gw[g] * 0.97f && pw <= ar_gw[g] * 1.07f)))
+            ui_image(ar_gtex[g], x, y, w, h, ar_gu[g], ar_gv[g], (col){ v, v, v, fade * a });
+        else
+            ui_image(ar_tex[g], x, y, w, h, 1, ART_H / 512.0f, (col){ v, v, v, fade * a });
     }
     ui_rect_outline(x, y, w, h, fmaxf(1.2f, 2 / ui_px), C(P_TEXT, 0.16f * a));
 }
@@ -6768,8 +6961,11 @@ static void grid_draw(const grid_geo *G, float a, float e)
                     C(P_TEXT, a), 1);
             continue;
         }
-        float l = lift[g], s = 1 + 0.05f * l, w = G->tw * s, h = G->th * s;
+        /* the picture at the grid's size in whole pixels, from a whole pixel when it rests (its copy drawn 1:1) */
+        float l = lift[g], s = 1 + 0.05f * l, w = roundf(G->tw * ui_px) / ui_px * s, h = roundf(G->th * ui_px) / ui_px * s;
         float px = x + (G->tw - w) / 2, py = y + (G->th - h) / 2 - 3 * l;
+        if (l < 1e-3f)
+            px = snap(px), py = snap(py);
         int r = ready(g), style;
         const char *st = game_state(g, &style);
         if (n == sel) {
@@ -7255,6 +7451,7 @@ static void games_page(float dt)
     }
     grid_geo G;
     grid_layout(&G);
+    atomic_store(&gt_size, (int)lroundf(G.tw * ui_px) | (int)lroundf(G.th * ui_px) << 16);
     for (int n = 0; n < nshown; n++)
         lift[shown[n]] = sm(lift[shown[n]], n == sel && gmode == 0 ? 1.0f : 0.0f, dt, 14);
     /* the rows' scroll, by whole rows: the chosen one under the row before it (where more than two
@@ -10426,6 +10623,7 @@ int main(int argc, char **argv)
         osd_settle(all_held);   /* the analog video settings (0.14.0): the first start's, the files */
         osd_apply();
     }
+    art_init();                 /* (its tables before the threads) */
     if (!err_mode)
         art_kick();             /* the games' pictures, in a thread (art.c) */
     char moved[128];
