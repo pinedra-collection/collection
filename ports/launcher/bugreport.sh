@@ -2,7 +2,8 @@
 # bugreport.sh - One text file with what a bug report needs: the versions (Pinedra's package, the
 # loaded core, the driver, MiSTer's main, Linux), the main program that runs and what the ini files
 # say about Pinedra's cores, the sound device, Pinedra's cores, the games' settings, MiSTer.ini
-# without its comments, the space, the processes, the logs' last lines and the kernel's. Written to
+# without its comments, the space, the processes and what else used the processor, the logs' last
+# lines and the kernel's. Written to
 # /media/fat/pinedra/bugreports/; prints the file's path below /media/fat (the card's root).
 # Pinedra Collection runs it: its System page, and the error screen after a game stopped.
 PND=$(cd "$(dirname "$0")" && pwd)
@@ -120,6 +121,16 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
 
     section "Processes"
     ps -o pid,ppid,args 2> /dev/null || ps
+
+    # what else used the processor: Pinedra Collection's background check (Settings, CPU Activity, Processes) writes
+    # its last 30 s every 2 s while it runs, so the file is as recent as Collection's last look
+    section "Other programs on the processor (Pinedra Collection's background check)"
+    if [ -f /tmp/pinedra_background.txt ]; then
+        echo "written $(( $(date +%s) - $(stat -c %Y /tmp/pinedra_background.txt) )) s before this report"
+        cat /tmp/pinedra_background.txt
+    else
+        echo "none (Pinedra Collection has not run since the MiSTer started)"
+    fi
 
     tail_of /tmp/pinedra_launch.log 300
     tail_of /tmp/pinedrad.log 80

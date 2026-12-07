@@ -157,6 +157,112 @@ esac
 mister_cmd() { timeout 5 sh -c "echo '$1' > /dev/MiSTer_cmd" || log "MiSTer_cmd: no answer"; }
 corename() { cat /tmp/CORENAME 2>/dev/null; }
 
+# Other projects' daemons that keep working on a timer while a core not their own runs, and a game on
+# the same ARM core loses that time (a stutter every few seconds):
+#   - the hybrid ports' launcher (danik_hybrid_ports.sh) starts about ten small programs a second and
+#     some fifty every ten seconds
+#   - Zaparoo's service polls its readers and moves its own threads onto the first ARM core every
+#     second, the core a game runs on
+#   - MisterZine's launcher watcher looks at two files every 100 ms
+#   - MiSTer Frontier's Master_Daemon.sh starts about six small programs a second (cat, pidof, tr, sed,
+#     sleep)
+# Each one is held (SIGSTOP) while one of Pinedra's games runs, and goes on (SIGCONT) at the next load
+# of Pinedra Collection or of another core, and at this daemon's end. (Zaparoo's cards and
+# MisterZine's exit chord do nothing until then: the OSD leaves the game. Frontier's cores start as
+# before: it is let go at the core's load, before it looks.) Pinedra Collection's
+# Settings, CPU Activity, has a switch for each (all.cfg's KEY=0: it keeps running). A daemon that
+# leads its own process group (setsid) is held together with the programs it is running at that
+# moment. Lines "PIDFILE|NAME|KEY": the process the file names, if its command line has NAME in it; PIDFILE
+# "-" for a daemon that keeps none: the script NAME that bash or sh runs (script_pid) (Pinedra
+# Collection's bgcheck.c names the same four)
+HOLD_DAEMONS='/tmp/danik_hybrid_ports.pid|danik_hybrid_ports.sh|hold_hybrid
+/tmp/zaparoo/core.pid|zaparoo|hold_zaparoo
+/media/fat/misterzine/watch.pid|misterzine|hold_misterzine
+-|Master_Daemon.sh|hold_frontier'
+# the process of bash or sh that runs the script NAME (an argument that is NAME, or ends in /NAME): its
+# number. Read with bash alone (comm first, the command line of the shells only): no program started
+script_pid() {
+    local p c a x
+    for p in /proc/[0-9]*; do
+        read -r c 2> /dev/null < "$p/comm" || continue
+        case $c in bash | sh) ;; *) continue ;; esac
+        mapfile -d '' -t a 2> /dev/null < "$p/cmdline" || continue
+        for x in "${a[@]:1}"; do
+            [[ $x == "$1" || $x == */"$1" ]] && { echo "${p#/proc/}"; return 0; }
+        done
+    done
+    return 1
+}
+# each such daemon that runs: "TARGET STATE KEY NAME", TARGET its pid or -pid (its process group)
+hold_list() {
+    local f n k p s
+    while IFS='|' read -r f n k; do
+        if [ "$f" = - ]; then
+            p=$(script_pid "$n") || continue
+        else
+            read -r p 2> /dev/null < "$f" || continue
+            [[ $p =~ ^[0-9]+$ ]] && grep -qsF -e "$n" "/proc/$p/cmdline" || continue
+        fi
+        read -r s 2> /dev/null < "/proc/$p/stat" || continue
+        s=${s##*) }
+        set -- $s                       # $1 its state (T: stopped), $3 its process group
+        if [ "$3" = "$p" ]; then echo "-$p $1 $k $n"; else echo "$p $1 $k $n"; fi
+    done <<< "$HOLD_DAEMONS"
+}
+# all.cfg's KEY: 0 keeps the daemon running during games, anything else (or no line) holds it
+hold_wanted() {
+    local k v
+    while IFS='=' read -r k v; do
+        [ "$k" = "$1" ] || continue
+        [ "${v%$'\r'}" != 0 ]
+        return
+    done 2> /dev/null < "$PND/settings/all.cfg"
+    return 0
+}
+others_hold() {
+    local t s k n
+    while read -r t s k n; do
+        [ "$s" = T ] && continue
+        if ! hold_wanted "$k"; then
+            log "$n (pid ${t#-}) keeps running during the game (Pinedra Collection's CPU Activity setting)"
+            continue
+        fi
+        kill -STOP -- "$t" 2> /dev/null && log "$n (pid ${t#-}) held while the game runs"
+    done < <(hold_list)
+}
+others_go() {
+    local t s k n
+    while read -r t s k n; do
+        [ "$s" = T ] || continue
+        kill -CONT -- "$t" 2> /dev/null && log "$n (pid ${t#-}) goes on"
+    done < <(hold_list)
+}
+# Every other program at the lowest priority while one of Pinedra's games runs (pinedra_idle.py: Linux's
+# SCHED_IDLE, a core only when the game leaves one; not this daemon and what it started, not MiSTer's
+# main programs and theirs). "hold" at a game's load, in the background: the game's start does not
+# wait for it; once per game (the mark /tmp/pinedra_idle.on, written here before the hold starts: Main
+# writes CORENAME twice a load, and a "go" right after must find it). "go" when the mark or the record
+# (/tmp/pinedra_idle) is there, at the next load of Pinedra Collection or another core; it waits for a
+# hold still running, and removes both; with "wait" (this daemon's end) before this goes on. All.cfg's
+# bg_idle=0 (Pinedra Collection's Settings, CPU Activity, Other programs) leaves them as they are
+others_idle() {
+    [ -f "$PND/pinedra_idle.py" ] && command -v python3 > /dev/null 2>&1 || return 0
+    case $1 in
+    hold) { [ -f /tmp/pinedra_idle.on ] || ! hold_wanted bg_idle; } && return 0
+          : > /tmp/pinedra_idle.on ;;
+    go) [ -f /tmp/pinedra_idle.on ] || [ -f /tmp/pinedra_idle ] || return 0 ;;
+    esac
+    if [ "${2:-}" = wait ]; then
+        log "$(python3 "$PND/pinedra_idle.py" "$1" $$ 2>&1 < /dev/null 9>&- 3<&- 4<&-)"
+    else
+        ( r=$(python3 "$PND/pinedra_idle.py" "$1" $$ 2>&1 < /dev/null) && [ -n "$r" ] && log "$r" ) 9>&- 3<&- 4<&- &
+    fi
+}
+# a game's load: the daemons of HOLD_DAEMONS held, every other program at the lowest priority; any other
+# load: both undone (WAIT: this daemon's end, before it goes)
+background_hold() { others_hold; others_idle hold; }
+background_go() { others_go; others_idle go "${1:-}"; }
+
 # the table's line for a core name, or for "DIR SCRIPT" (by=game): "Name|DIR|SCRIPT"; by name also
 # the programs of others (cores.d/*.txt): "Name|-|PROGRAM". A table line whose script is not there
 # yet gives way to a program of others under the same name (release 20261201: the table names Super
@@ -518,14 +624,18 @@ handle() {
     local name line p i
     quit_bit=
     name=$(corename)
-    line=$(lookup "$name") || return 0
+    line=$(lookup "$name") || { background_go; return 0; }
     if [[ $line == *"|-|"* ]]; then
         # a program of others: on Pinedra's core only, which this daemon writes to
         case "$(cat /tmp/RBFNAME 2> /dev/null)" in
         "Pinedra Collection" | "Pinedra Config" | Pinedra) ;;
-        *) log "$name: in cores.d, but the core loaded is $(cat /tmp/RBFNAME 2> /dev/null), not Pinedra's"; return 0 ;;
+        *) log "$name: in cores.d, but the core loaded is $(cat /tmp/RBFNAME 2> /dev/null), not Pinedra's"; background_go; return 0 ;;
         esac
     fi
+    # a game (Pinedra's, gibletto's, the SDK's): the daemons of HOLD_DAEMONS held and the other programs at
+    # the lowest priority while it runs; Pinedra Collection: both undone (also at this daemon's start: a
+    # game that runs already gets them again)
+    if [[ $line == *"|config|"* ]]; then background_go; else background_hold; fi
     # a game whose program its own MiSTer main starts (gibletto's ports, Pinedra Collection 0.21.0: his
     # setup's MiSTer.ini section, [MVC2 Pinedra] main=MiSTer_MVC2; cores.txt's script "main"): no
     # program from here (and the game played last, which Pinedra Collection opens with: settings/last).
@@ -668,7 +778,7 @@ mode=load
 # daemon's); inotifywait ends with the daemon (--stop), not at its next event
 exec 3< <(exec inotifywait -m -q -e close_write -e moved_to --format '%f' /tmp 2> /dev/null 9>&-)
 watch_pid=$!
-trap 'kill $watch_pid $shot_pid 2> /dev/null; exit 0' TERM INT
+trap 'background_go wait; kill $watch_pid $shot_pid 2> /dev/null; exit 0' TERM INT
 # a second without an event: the OSD's Quit to Pinedra Collection looked at (quit_check); the end of
 # inotifywait's output ends the loop, as before
 while :; do
@@ -687,3 +797,6 @@ while :; do
     fi
     handle
 done
+# (the daemons held for a game go on, the other programs back to their priority: nothing here would
+# do it later)
+background_go wait

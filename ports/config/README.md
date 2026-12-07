@@ -44,6 +44,18 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
   program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.
+  CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
+  runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
+  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s
+  `hold_hybrid=`, `hold_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running).
+- **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
+  seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
+  started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and
+  how often a second it got a core. Not counted: Collection and what it starts, MiSTer's main program,
+  the kernel's threads. A script run as `bash FILE` is named by its file. CPU Activity's button Processes
+  shows the busiest as top does, with what happens to each in games (Paused, Lowest priority or Normal,
+  from CPU Activity's settings), and `/tmp/pinedra_background.txt` (written after each sample) goes
+  into the bug report.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI

@@ -12,6 +12,7 @@ update_all, install the games' engines on demand, and collect bug reports and sc
 | `pinedra_engine.py` | `/media/fat/pinedra/pinedra_engine.py` | A game's engine installed with its game; the MIDI instruments; update_all's filter |
 | `bugreport.sh` | `/media/fat/pinedra/bugreport.sh` | One text file with what a bug report needs |
 | `pinedra_shot.py` | `/media/fat/pinedra/pinedra_shot.py` | MiSTer's screenshot replaced by the core's own picture |
+| `pinedra_idle.py` | `/media/fat/pinedra/pinedra_idle.py` | Every other program at the lowest priority while a game runs, and back |
 | `cacert.pem` | `/media/fat/pinedra/cacert.pem` | The certificate list for HTTPS when update_all's (`Scripts/.config/downloader/cacert.pem`) is not there: the MiSTer's Linux has none of its own. Mozilla's list as the curl project extracts it (https://curl.se/ca/cacert.pem, checked against its `.sha256`), MPL 2.0; renewed with a release |
 | `loading.bgra.gz` | `/media/fat/pinedra/loading.bgra.gz` | The picture a core shows while its program starts (640 x 480, 0xAARRGGBB words, gzip): `assets/branding/png/pinedra-banner.png` trimmed, 400 wide, centred on black (ImageMagick: `convert -size 640x480 xc:black \( pinedra-banner.png -trim +repage -resize 400x \) -gravity center -composite -alpha off -depth 8 bgra:loading.bgra`, then `gzip -9`) |
 | `cores.txt` | `/media/fat/pinedra/cores.txt` | Which core name starts which script |
@@ -46,6 +47,26 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   (an absolute path, or one below `/media/fat`) starts `PROGRAM` when Collection's core is loaded under
   `NAME`, with the same handling, except that the analog video lines and their saved values stay the
   program's own. A name in `cores.txt` wins.
+- **Other daemons held during a game.** Some other projects' daemons keep working on a timer while a
+  core that is not theirs runs, and a game on the same ARM core loses that time: the hybrid ports'
+  launcher (`danik_hybrid_ports.sh`), Zaparoo's service, MisterZine's launcher watcher and MiSTer
+  Frontier's `Master_Daemon.sh` (found by its command line: it keeps no pid file). While one
+  of Pinedra's games runs, the daemon holds each daemon listed in `HOLD_DAEMONS` (SIGSTOP, together
+  with its process group when it leads one). They go on (SIGCONT) at the next load of Pinedra
+  Collection or of another core, and when the daemon ends. Until then Zaparoo's cards and
+  MisterZine's exit chord do nothing, and the OSD leaves the game. Pinedra Collection's Settings,
+  CPU Activity has a switch for each (`all.cfg`'s `hold_hybrid=`, `hold_zaparoo=`, `hold_misterzine=`,
+  `hold_frontier=`: 0 keeps it running).
+- **Every other program at the lowest priority during a game.** At a game's load the daemon starts
+  `pinedra_idle.py hold` in the background, which puts the threads of every other program into Linux's
+  `SCHED_IDLE` class: they get a processor core only when the game leaves one, and keep working. Left
+  as they are: the daemon and what it started, MiSTer's main programs and what they started, init, the
+  kernel's threads, real-time programs, FUSE file systems' servers, and udev, bluetoothd,
+  wpa_supplicant and dhcpcd (controllers plugged in or connecting, the network). At the next load of Pinedra
+  Collection or another core, and at the daemon's end, `pinedra_idle.py go` puts them back, with the
+  programs they started meanwhile. `all.cfg`'s `bg_idle=0` (Settings, CPU Activity, Other programs)
+  leaves them as they are. In the benchmark of a game that keeps both cores busy, with a shell daemon
+  that takes 15 to 19 % of a core, the frames over 33 ms in 30 seconds went from 138 to 1.
 - **Updates.** When update_all replaces the daemon, the new one takes over at the next core load with
   no program running.
 - **The boot line.** `--startup add|repair` puts the daemon's line first in `user-startup.sh`, right

@@ -250,6 +250,23 @@ game: Compact, or Detailed with each processor core's load, the clock, the
 free memory and the busiest other programs. Alt + Print Screen switches it in
 a game, through compact, detailed and off.
 
+While one of Pinedra's games runs, the other programs in the background get the
+processor only when the game doesn't need it, so they can't make it stutter.
+They keep working, just more slowly (Settings, CPU Activity, Other programs).
+
+Four programs of other projects keep working on a timer during games and can
+make them stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo and
+MisterZine. Each one has a switch in Settings, CPU Activity, Paused during
+games by default. Paused, it waits while one of Pinedra's games runs and carries on
+when you leave the game. While Zaparoo is paused its cards do nothing in
+Pinedra's games, so set it to Keeps running if you switch games with a card.
+
+The Processes button there shows the other programs that used the processor in
+the last 30 seconds, like top does: how much of a processor core each one took, how
+often a second it woke up, and what happens to it in games. Each wake-up takes
+the core from a game for a moment. Programs marked in yellow take 1 % or more,
+or wake up 10 times a second or more.
+
 Quake III Arena and Team Arena download missing maps and mods when you join
 a server (Pinedra Collection's Auto download, on by default, which also overrides the
 game's own menu on every launch).
@@ -363,6 +380,8 @@ Settings, General, "Size warning" turns it back on.
   versions, the settings and `MiSTer.ini`. Please send it along with a few
   words on what you were doing, via https://www.patreon.com/pinedragpu.
 - Pinedra Collection's System page can save a bug report too.
+- A game stutters every few seconds: look at Settings, CPU Activity, Processes
+  for a program marked in yellow. The bug report lists them too.
 - Running update_all (or the offline installer) again repairs an
   installation. Your settings, saves and game files stay.
 
