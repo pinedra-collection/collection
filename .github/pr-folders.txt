@@ -1,0 +1,4 @@
+# The folders a contributor with write access may change in their own pull requests, and so merge on
+# their own once CI has passed (tools/pr_folders.sh, run by .github/workflows/folders.yml). Each line: a
+# GitHub login, then one or more folders. Anything else needs a maintainer's approval.
+Turbochop ports/openlara/

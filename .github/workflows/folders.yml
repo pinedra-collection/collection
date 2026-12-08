@@ -1,0 +1,36 @@
+# Folders: whether a pull request changes only what its author may merge on their own (tools/pr_folders.sh,
+# .github/pr-folders.txt). pull_request_target runs this file and the script as the base branch holds them,
+# not as the pull request changes them, and the pull request's code is never checked out or run: the
+# checkout is the base branch's. Main's protection asks for this check next to "CI result". A review does
+# not start it: after approving a pull request that needs a maintainer's approval, re-run the check.
+name: Folders
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  folders:
+    name: Folders
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            tools/pr_folders.sh
+            .github/pr-folders.txt
+          sparse-checkout-cone-mode: false
+      - name: The paths the pull request changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: tools/pr_folders.sh "$REPO" "$PR" "$AUTHOR" "$HEAD"
