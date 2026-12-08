@@ -2319,7 +2319,8 @@ static const setting SETTINGS[] = {
     /* Ikaruga's own options (0.35.0), its OSD's as well: hust's MiSTer main keeps them in games/ikaruga/options.txt,
      * read and written here as it reads and writes them (ika_read, ika_write), never in Collection's file; its
      * Resolution is SET_RES_MAIN's row */
-    { "3D textures", "ika_textures", "How the 3D textures look at 640 x 240. Soft is lighter on the GPU.", 2, 0,
+    { "3D textures", "ika_textures", "How the 3D textures look at 640 x 240 (360 x 480 with Rotate). Soft is lighter "
+      "on the GPU.", 2, 0,
       { "Sharp", "Soft" }, { "0", "1" } },
     { "Chain box", "ika_chain", "The chain counter's box. Large stays readable at 240 lines, Original is the "
       "arcade's.", 2, 0, { "Large", "Original" }, { "0", "1" } },
@@ -2372,6 +2373,34 @@ _Static_assert(NSET == SET_LAST + 1, "SETTINGS: one row for each SET_ define, in
 #endif
 #define RES_240P_TEXT "640 x 240 (240p)"
 static int setv[NGAMES][NSET];
+
+/* A game's row's value K as the page and its menu name it, and the row's help: the row's own, but for Ikaruga's
+ * Resolution (0.35.0), which names what the game draws. Its options.txt keeps lines=240 or 480 whatever Rotate says,
+ * and with Rotate hust's port turns that picture: 640 x 240 becomes 360 x 480 (Pinedra's driver puts it in the middle
+ * of a 640 x 480 frame, so every screen shows it upright and in shape), 640 x 480 becomes 480 x 640, which only
+ * HDMI's scaler can show */
+static int ika_turned(int g) { return !strcmp(GAMES[g].id, "ikaruga") && setv[g][SET_IKA_ROTATE] == 1; }
+
+static const char *opt_text(int g, int k, int v)
+{
+    if (k == SET_RES_MAIN && ika_turned(g))
+        return v == 1 ? "360 x 480" : "480 x 640 (HDMI)";
+    if (k == SET_RES_MAIN && !strcmp(GAMES[g].id, "ikaruga"))
+        return v == 1 ? "640 x 240" : "640 x 480";
+    return SETTINGS[k].opt[v];
+}
+
+static const char *set_help(int g, int k)
+{
+    if (k == SET_RES_MAIN && ika_turned(g))
+        return "With Rotate, 360 x 480 is the turned picture in 480 lines, black at the sides: 480p on a VGA monitor, "
+               "480i on a 15 kHz TV (240p with Settings, Display, 15 kHz lines set to Progressive). 480 x 640 is "
+               "sharper but heavier on the GPU, and only for HDMI.";
+    if (k == SET_RES_MAIN && !strcmp(GAMES[g].id, "ikaruga"))
+        return "640 x 240 is lighter on the GPU, and a 15 kHz CRT shows it without interlace or flicker. 640 x 480 is "
+               "sharper, but the heaviest stages can slow down.";
+    return SETTINGS[k].help;
+}
 
 /* Config's own */
 static const setting CSETTINGS[] = {
@@ -5733,7 +5762,7 @@ static void pk_open_game(int g, int r)
         cur = setv[g][s];
         for (int i = 0; i < SETTINGS[s].n; i++)
             if (s != SET_HZ || i == cur || hz_ok(g, i))
-                pk_add(i, SETTINGS[s].opt[i]);
+                pk_add(i, opt_text(g, s, i));
     }
     pk_start(g, r, cur);
 }
@@ -7372,7 +7401,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         char val[64];
         const char *vt = k == 0 ? size_text(g, val, sizeof val)
                        : k == SET_ADDON ? addon_text(g, val, sizeof val)
-                       : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)] : SETTINGS[k].opt[setv[g][k]];
+                       : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)] : opt_text(g, k, setv[g][k]);
         if (k == SET_RATE_ARCADE || k == SET_RATE_DC) {
             /* "59.79 Hz, Arcade 31kHz": the rate alone where the name would cover the label (640 x 480;
              * the menu names them in full) */
@@ -7551,7 +7580,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
                  : "The analog signal when Pinedra Collection starts this game (from its own entries under _Other, "
                    "their OSD's). 15 kHz for TVs, 31 kHz (480p) for VGA monitors and scalers.");
     else
-        snprintf(help, sizeof help, "%s", SETTINGS[set_at(g, row)].help);
+        snprintf(help, sizeof help, "%s", set_help(g, set_at(g, row)));
     ui_text_wrap(F_SMALL, x + 14, hy, help, C(P_TEXT, 0.62f * a), iw - 14);
 }
 
