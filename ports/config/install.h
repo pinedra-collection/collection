@@ -11,11 +11,15 @@
 #define INST_CDS 3              /* CD images in one plan: Quake's and its two packs' */
 #define INST_PATH 4096          /* a path's room */
 
+/* Rounded installed file sizes from the GOG and USA PlayStation smoke-test media. */
+#define INST_OPENLARA_PC_MB 200
+#define INST_OPENLARA_HYBRID_MB 610
+
 typedef struct {
     char src[INST_PATH];        /* a file in the install folder, or the path inside a setup file */
     char dst[INST_PATH];
     long long size;
-    int inst;                   /* the setup file it comes from (plan's inst[]), -1 none */
+    int inst;                   /* setup index, -1 a loose file, -2 prepared PlayStation media */
 } inst_file;
 
 typedef struct {
@@ -38,18 +42,23 @@ typedef struct {
     const char *cdfolders[INST_CDS];    /* a CD image holding the game's files: its folders that go into
                                          * cdmusic (the game's directory), ',' between; NULL: its music */
     long long rip;              /* all of them */
+    char ps1_image[INST_PATH], openlara_dest[INST_PATH];
+    int ps1_multiple;           /* more than one optional Tomb Raider source image */
 } inst_plan;
 
 typedef struct {
     _Atomic int state;          /* 0 idle, 1 running, 2 done, 3 failed */
     _Atomic int phase;          /* 0 unpacking the setup files, 1 putting the files in place, 2
                                  * downloading a demo, 3 cutting a CD image's music, 4 taking the
-                                 * game's files out of a CD image */
+                                 * game's files out of a CD image, 5 staging PlayStation media */
     _Atomic long long done;     /* bytes */
     _Atomic int file;           /* files done */
+    _Atomic int ps1_ms;         /* unmeasured PlayStation preparation time, excluded from ETA */
     char current[256];          /* what is being worked on */
     char error[256];
     double t0, t1;              /* seconds (the caller's clock) */
+    long long installed_bytes; /* OpenLara data on disk, available on success */
+    int installed_files;        /* -1 when no full on-disk count is available */
 } inst_progress;
 
 extern inst_progress iprog;

@@ -29,6 +29,7 @@ run ghreltest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/ghreltest' tests/ghrelt
 run bgtest sh -c "$CC -std=gnu11 -Wall -Wextra -pthread -o '$T/bgtest' tests/bgtest.c && '$T/bgtest'"
 run addons_test bash tests/addons_test.sh
 run hh_install bash tests/hh_install.sh
+run openlara_install bash tests/openlara_install.sh
 if [ -z "${STB:-}" ]; then
     pin=$(sed -n 's/^STB=\([0-9a-f]*\).*/\1/p' build.sh)
     git clone -q https://github.com/nothings/stb.git "$T/stb" && git -C "$T/stb" checkout -q "$pin" && STB=$T/stb

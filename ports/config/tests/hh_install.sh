@@ -9,7 +9,7 @@
 cd "$(dirname "$0")/.." || exit 1
 T=$(mktemp -d "${TMPDIR:-/tmp}/hhinst.XXXXXX")
 trap 'rm -rf "$T"' EXIT
-${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c -lpthread || { echo "hh_install: insttest does not build"; exit 1; }
+${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread || { echo "hh_install: insttest does not build"; exit 1; }
 mkdir "$T/tools"
 printf '#!/bin/sh\ncase " $* " in *" -l "*) cat "%s";; *) exit 1;; esac\n' "$PWD/tests/hh-gog-setup.list" > "$T/tools/innoextract"
 chmod +x "$T/tools/innoextract"

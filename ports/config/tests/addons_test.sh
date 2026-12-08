@@ -82,7 +82,7 @@ fi
 
 # Install (install.c): the 2024 edition's add-ons go with Doom's and Doom II's files into addons/,
 # Legacy of Rust's and the KEX engine's extras do not (an installed DOOM + DOOM II folder copied in)
-${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c -lpthread || { echo "addons_test: insttest does not build"; exit 1; }
+${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread || { echo "addons_test: insttest does not build"; exit 1; }
 G="$T/inst/install/DOOM + DOOM II"
 mkdir -p "$G/dosdoom/base" "$T/inst/doom" "$T/tools"
 for f in doom.wad doom2.wad plutonia.wad tnt.wad nerve.wad masterlevels.wad sigil.wad sigil2.wad id1.wad id24res.wad \

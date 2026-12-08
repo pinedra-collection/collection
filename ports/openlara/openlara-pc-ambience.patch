@@ -1,0 +1,16 @@
+diff --git a/src/gameflow.h b/src/gameflow.h
+index 3ec6eb9..8d9eeb5 100644
+--- a/src/gameflow.h
++++ b/src/gameflow.h
+@@ -1278,6 +1278,11 @@ namespace TR {
+                 case VER_TR1_PSX :
+                     sprintf(title, "track_%02d", track);
+                     if (!checkTrack("", title) && !checkTrack("audio/1/", title) && !checkTrack("audio/", title)) {
++                        if (version == VER_TR1_PC && (track == TRACK_TR1_CISTERN || track == TRACK_TR1_WIND)) {
++                            strcpy(title, track == TRACK_TR1_CISTERN ? "004" : "005");
++                            if (checkTrack("", title) || checkTrack("audio/1/", title) || checkTrack("audio/", title))
++                                break;
++                        }
+                         track = remapTrack(version, track);
+                         sprintf(title, "%03d", track);
+                         if (!checkTrack("", title) && !checkTrack("audio/1/", title) && !checkTrack("audio/", title)) {

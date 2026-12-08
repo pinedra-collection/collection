@@ -102,6 +102,26 @@ Pinedra Collection's Install game files takes GOG's setup file as it is: it unpa
 names the tracks `audio/1/0NN.mp3`. `GAME.GOG` with `GAME.DAT`, or the CD's `DATA` and `FMV` folders,
 do as well.
 
+Place a copy of the USA PlayStation disc (SLUS-00152) in Collection's install folder, beside
+the GOG setup file. Use one CHD or one CUE with all of its BIN files. Collection checks the
+disc's boot ID before offering the import. The original install/openlara-ps1/ location also works.
+CHD import uses ARM chdman from Collection's config directory or the MiSTer Disc Tools
+installation. Collection installs the movies, loading art and selected audio cues alongside the
+PC levels. After success it removes the staged image and scratch files. Keep your original
+disc image elsewhere. When the PC campaign is already installed, Launch asks whether to
+import the staged media or play now.
+
+Optional PlayStation media from your own disc goes in the Collection install folder under
+`openlara-ps1/`: `FMV/*.FMV`, `DELDATA/*.RAW`, and `audio/1/track_NN.wav`. Keep each movie's
+raw 2352-byte sectors interleaved so the embedded XA audio plays. Number the WAVs using OpenLara's
+cue IDs. The prepared WAV import accepts cues through 56 so it leaves the PC ambience available.
+Supply only the cues you want to add. The PlayStation media joins the existing PC campaign and
+save profile.
+
+For the PC campaign, OpenLara uses PC CD track 4 for the Cistern and track 5 for the wind.
+Explicit OpenLara audio overrides in `track_NN` files still take precedence. Texture seam guards
+run in the engine when it loads matching PC level textures.
+
 `run.sh` starts `OpenLara -d <data folder> -s WxH` with `HOME` the data folder's `home/`. Music an
 older Pinedra Collection installed as `track_02.mp3` to `track_10.mp3` (OpenLara reads those as the
 PlayStation's track numbers) is renamed to `002.mp3` to `010.mp3` once, unless a full pack lies beside it.

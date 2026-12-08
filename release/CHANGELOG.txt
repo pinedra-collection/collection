@@ -3,6 +3,13 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-08
+PlayStation movies and music in Tomb Raider
+
+- Tomb Raider (OpenLara): install the PC game from GOG's setup file. For the PlayStation movies, music and loading screens, put a copy of your USA disc image beside the GOG setup file in the install folder, as a CHD or a CUE with its BIN files. Collection checks the disc before offering to import it. CHD import uses chdman from MiSTer Disc Tools or from Collection's config folder. The extra media works with the PC campaign and its saves. If the PC game is already installed, launching it asks whether to import the disc or play now.
+- The wind plays again in St. Francis' Folly and the other levels that use it. The Cistern and the other flooded levels that share its track get their dripping-water ambience back.
+- Install game files names the PlayStation disc it found and shows the temporary space it needs. The progress display shows which PlayStation file is being prepared and keeps moving while GOG's setup file unpacks. After a successful install, Collection clears the staged setup and disc image and shows how much the game takes on the card.
+
 2026-12-07
 Updates for gibletto's ports after an offline install
 
