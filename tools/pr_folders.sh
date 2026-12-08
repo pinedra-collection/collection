@@ -55,7 +55,7 @@ for login in "${!last[@]}"; do
 done
 
 say "Pull request #$pr by $author, latest commit ${head:0:12}"
-say "$author's own folders: $(printf '%s' "$folders" | tr '\n' ' ' | sed 's/^$/none/')"
+say "$author's own folders: $(printf '%s' "${folders:-none}" | tr '\n' ' ')"
 say "Changes $(grep -c . <<< "$files") paths, $(grep -c . <<< "$outside" || true) outside those folders"
 say "Approved at the latest commit by a login with *: ${approved:-no one}"
 if [ -z "$outside" ]; then
