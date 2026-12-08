@@ -8,7 +8,7 @@
 #
 #     tools/pr_folders.sh REPO PR AUTHOR HEAD_SHA
 #
-# .github/workflows/folders.yml runs it from the pull request's base commit: the script and the list as
+# .github/workflows/folders.yml runs it from the pull request's base branch: the script and the list as
 # they were, not as the pull request changes them. It reads the pull request's paths and reviews through
 # GitHub's API (GH_TOKEN, reading is enough) and never checks out or runs the pull request's code. It
 # prints what it read, then decides.

@@ -1,7 +1,8 @@
 # Folders: whether a pull request changes only what its author may merge on their own (tools/pr_folders.sh,
-# .github/pr-folders.txt). The script and the list are the base commit's, checked out by its SHA, so a pull
-# request is judged by the rule it started from, not by one it brings along. The pull request's own code is
-# never checked out or run, and the token only reads. A review runs the check again, so the approval of a
+# .github/pr-folders.txt). The script and the list are the base branch's as it is now (the event's base SHA
+# can be older than the branch, from before the check existed), so a pull request is judged by the base
+# branch's rule, not by one it brings along. The pull request's own code is never checked out or run, and
+# the token only reads. A review runs the check again, so the approval of a
 # login with * in the list lets it pass. Main's protection asks for this check next to "CI result".
 #
 # pull_request, not pull_request_target: GitHub blocks pull_request_target in public repositories unless an
@@ -26,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
           sparse-checkout: |
             tools/pr_folders.sh
