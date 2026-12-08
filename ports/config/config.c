@@ -2316,6 +2316,21 @@ static const setting SETTINGS[] = {
     { "Invert look", "invert_look", "Pushing the right stick up looks down, and down looks up. The mouse isn't "
       "affected. Set on every launch. In Doom, Heretic and Hexen the stick looks up and down only with mouse look "
       "(free look) on in the game's menu.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    /* Ikaruga's own options (0.35.0), its OSD's as well: hust's MiSTer main keeps them in games/ikaruga/options.txt,
+     * read and written here as it reads and writes them (ika_read, ika_write), never in Collection's file; its
+     * Resolution is SET_RES_MAIN's row */
+    { "3D textures", "ika_textures", "How the 3D textures look at 640 x 240. Soft is lighter on the GPU.", 2, 0,
+      { "Sharp", "Soft" }, { "0", "1" } },
+    { "Chain box", "ika_chain", "The chain counter's box. Large stays readable at 240 lines, Original is the "
+      "arcade's.", 2, 0, { "Large", "Original" }, { "0", "1" } },
+    { "Mipmaps", "ika_mipmaps", "On keeps the heavy stages at full speed. Off draws the textures as the arcade "
+      "does.", 2, 0, { "On", "Off" }, { "0", "1" } },
+    { "Rotate", "ika_rotate", "The game is made for a monitor on its side. On turns the picture upright for a screen "
+      "that lies flat. Leave it Off for a monitor on its side.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    { "Flip", "ika_flip", "Turns the picture upside down, for a monitor on its side the other way round. With "
+      "Rotate On, the picture turns the other way.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    { "HDMI integer scale", "ika_hdmi_scale", "On scales the HDMI picture by whole multiples of the game's lines. "
+      "Off leaves it to MiSTer.ini.", 2, 0, { "Off", "On" }, { "0", "1" } },
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -2341,11 +2356,19 @@ static const setting SETTINGS[] = {
 #define SET_SCAN 18                     /* every game's Analog video (0.28.0) */
 #define SET_REGION_MVC2 19              /* Marvel vs. Capcom 2's Region, its arcade game's (0.29.0) */
 #define SET_INVERT 20                   /* the shooters' Invert look (0.35.0) */
+#define SET_IKA_TEX 21                  /* Ikaruga's own options (0.35.0, its options.txt): 3D textures */
+#define SET_IKA_CHAIN 22                /* ... Chain box */
+#define SET_IKA_MIPS 23                 /* ... Mipmaps */
+#define SET_IKA_ROTATE 24               /* ... Rotate */
+#define SET_IKA_FLIP 25                 /* ... Flip */
+#define SET_IKA_SCALE 26                /* ... HDMI integer scale */
+#define SET_LAST SET_IKA_SCALE          /* the last public row */
+#define MAX_ROWS 12                     /* rows a game's page shows at most */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
 #include "overlay/config_set_defs.inc"
 #else
-_Static_assert(NSET == SET_INVERT + 1, "SETTINGS: one row for each SET_ define, in order");
+_Static_assert(NSET == SET_LAST + 1, "SETTINGS: one row for each SET_ define, in order");
 #endif
 #define RES_240P_TEXT "640 x 240 (240p)"
 static int setv[NGAMES][NSET];
@@ -3187,9 +3210,10 @@ static int main_rows(int g, int *rows)
         if (!dc)
             rows[n++] = SET_FREEPLAY_CVS2;
     } else if (!strcmp(GAMES[g].id, "ikaruga")) {
-        /* Ikaruga: Analog video alone; its Resolution and the rest are its OSD's options, which its
-         * MiSTer main gives the game */
-        rows[n++] = SET_SCAN;
+        /* Ikaruga (0.35.0): its OSD's options as well, in its options.txt (ika_read): chosen here before a start,
+         * where the OSD's take effect at the next (Reset game) */
+        rows[n++] = SET_RES_MAIN, rows[n++] = SET_SCAN, rows[n++] = SET_IKA_TEX, rows[n++] = SET_IKA_CHAIN;
+        rows[n++] = SET_IKA_MIPS, rows[n++] = SET_IKA_ROTATE, rows[n++] = SET_IKA_FLIP, rows[n++] = SET_IKA_SCALE;
     }
     return n;
 }
@@ -3219,7 +3243,7 @@ static int invert_row(int g)
 
 static int nset(int g)
 {
-    int rows[8];
+    int rows[MAX_ROWS];
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
            : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
 }
@@ -3228,14 +3252,14 @@ static int set_at(int g, int r)
     if (r < 0 || r >= nset(g))
         return -1;
     if (main_game(g)) {
-        int rows[8];
+        int rows[MAX_ROWS];
         main_rows(g, rows);
         if (main_set(g) < 0)            /* one version (Ikaruga): no Version row */
             return rows[r];
         return r == 0 ? main_set(g) : rows[r - 1];
     }
     if (ext_game(g)) {
-        int rows[8];
+        int rows[MAX_ROWS];
         ext_rows(g, rows);
         return rows[r];
     }
@@ -3377,10 +3401,113 @@ static void main_file_path(int g, int env, char *p, size_t n)
         main_cfg_path(g, p, n);
 }
 
+/* Ikaruga's options (0.35.0): hust's MiSTer main keeps its OSD's in games/ikaruga/options.txt and hands them to the
+ * game as it starts. Read here as it reads them (its 0.1's rotate=left and rotate=right, and without the file the
+ * older res.txt and look.txt), written whole as it writes them: the page and the OSD always show the same.
+ * rotate: 1 Rotate, 2 Flip */
+typedef struct { int lines, width, soft, chain, mipmaps, rotate, scale; } ika_opt;
+
+static int ika_width(int w) { return w == 512 || w == 480 || w == 400 || w == 320 ? w : 640; }
+
+static void ika_read(ika_opt *o)
+{
+    char p[700], line[64];
+    int v, w, h;
+    *o = (ika_opt){ 240, 640, 0, 1, 1, 0, 0 };
+    snprintf(p, sizeof p, "%s/games/ikaruga/options.txt", fat_base());
+    FILE *f = fopen(p, "r");
+    if (f) {
+        while (fgets(line, sizeof line, f)) {
+            if (sscanf(line, "lines=%d", &v) == 1)
+                o->lines = v == 480 ? 480 : 240;
+            else if (sscanf(line, "width=%d", &v) == 1)
+                o->width = ika_width(v);
+            else if (!strncmp(line, "textures=", 9))
+                o->soft = !strncmp(line + 9, "soft", 4);
+            else if (!strncmp(line, "chain=", 6))
+                o->chain = strncmp(line + 6, "original", 8) != 0;
+            else if (sscanf(line, "mipmaps=%d", &v) == 1)
+                o->mipmaps = v != 0;
+            else if (sscanf(line, "hdmi_scale=%d", &v) == 1)
+                o->scale = v == 1;
+            else if (!strncmp(line, "rotate=", 7)) {
+                const char *s = line + 7;
+                o->rotate = !strncmp(s, "right", 5) ? 3
+                            : (o->rotate & 2) | (!strncmp(s, "on", 2) || !strncmp(s, "left", 4));
+            } else if (!strncmp(line, "flip=", 5))
+                o->rotate = (o->rotate & 1) | (!strncmp(line + 5, "on", 2) ? 2 : 0);
+        }
+        fclose(f);
+        return;
+    }
+    snprintf(p, sizeof p, "%s/games/ikaruga/res.txt", fat_base());
+    if ((f = fopen(p, "r"))) {
+        if (fgets(line, sizeof line, f) && sscanf(line, "%dx%d", &w, &h) == 2)
+            o->width = ika_width(w), o->lines = h == 480 ? 480 : 240;
+        fclose(f);
+    }
+    snprintf(p, sizeof p, "%s/games/ikaruga/look.txt", fat_base());
+    if ((f = fopen(p, "r"))) {
+        if (fgets(line, sizeof line, f))
+            o->soft = !strncmp(line, "soft", 4);
+        fclose(f);
+    }
+}
+
+static int ika_write(const ika_opt *o)
+{
+    char p[700], tmp[720];
+    snprintf(p, sizeof p, "%s/games/ikaruga/options.txt", fat_base());
+    snprintf(tmp, sizeof tmp, "%s.new", p);
+    FILE *f = fopen(tmp, "w");
+    if (!f)
+        return 0;
+    int ok = fprintf(f, "lines=%d\nwidth=%d\ntextures=%s\nchain=%s\nmipmaps=%d\nrotate=%s\nflip=%s\nhdmi_scale=%d\n",
+                     o->lines, o->width, o->soft ? "soft" : "sharp", o->chain ? "large" : "original", o->mipmaps,
+                     o->rotate & 1 ? "on" : "off", o->rotate & 2 ? "on" : "off", o->scale) > 0;
+    ok = fclose(f) == 0 && ok;
+    if (!ok || rename(tmp, p) != 0) {
+        unlink(tmp);
+        return 0;
+    }
+    return 1;
+}
+
+/* the page's rows from it, and back */
+static void ika_get(int g)
+{
+    ika_opt o;
+    ika_read(&o);
+    setv[g][SET_RES_MAIN] = o.lines == 240, setv[g][SET_IKA_TEX] = o.soft, setv[g][SET_IKA_CHAIN] = !o.chain;
+    setv[g][SET_IKA_MIPS] = !o.mipmaps, setv[g][SET_IKA_ROTATE] = o.rotate & 1, setv[g][SET_IKA_FLIP] = o.rotate >> 1 & 1;
+    setv[g][SET_IKA_SCALE] = o.scale;
+}
+
+static int ika_put(int g)
+{
+    char d[700];
+    snprintf(d, sizeof d, "%s/games/ikaruga", fat_base());
+    if (access(d, F_OK) != 0)
+        return 1;                       /* not set up: his setup's files come first */
+    ika_opt o, n;
+    ika_read(&o);
+    n = o;
+    n.lines = setv[g][SET_RES_MAIN] == 1 ? 240 : 480, n.soft = setv[g][SET_IKA_TEX] == 1;
+    n.chain = setv[g][SET_IKA_CHAIN] != 1, n.mipmaps = setv[g][SET_IKA_MIPS] != 1;
+    n.rotate = (setv[g][SET_IKA_ROTATE] == 1) | (setv[g][SET_IKA_FLIP] == 1) << 1, n.scale = setv[g][SET_IKA_SCALE] == 1;
+    if (!memcmp(&n, &o, sizeof n))
+        return 1;
+    return ika_write(&n);
+}
+
 /* the rows' values from his files (On only where it says the On word) */
 static void main_file_get(int g)
 {
     char p[800], v[32];
+    if (!strcmp(GAMES[g].id, "ikaruga")) {
+        ika_get(g);
+        return;
+    }
     for (int i = 0; i < NMAIN_FILE; i++)
         if (!strcmp(MAIN_FILE[i].id, GAMES[g].id)) {
             main_file_path(g, MAIN_FILE[i].env, p, sizeof p);
@@ -3403,6 +3530,8 @@ static int main_file_put(int g)
 {
     char d[700], p[800], v[32], line[64];
     int ok = 1;
+    if (!strcmp(GAMES[g].id, "ikaruga"))
+        return ika_put(g);
     snprintf(d, sizeof d, "%s/games/%s", fat_base(), GAMES[g].dir);
     if (access(d, F_OK) != 0)
         return 1;                       /* not set up: his setup's files come first */

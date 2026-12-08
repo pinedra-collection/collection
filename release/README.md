@@ -158,7 +158,11 @@ hust's GitHub, and starts through its own MiSTer main program. It needs the
 arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
 Its first start unpacks the GD-ROM, which takes under a minute. Until then its
 picture in Pinedra Collection is the title screen from libretro-thumbnails,
-after that one made from the game's own files. hust's port:
+after that one made from the game's own files. Its options (resolution, 3D
+textures, chain box, mipmaps, Rotate and Flip for a screen that lies flat or a
+monitor on its side, HDMI integer scale) are on its Settings in Pinedra
+Collection, where a change counts from the next launch, and in its OSD, where
+a change takes effect after Reset game. hust's port:
 https://github.com/hellothere96/ikaruga-mister
 
 While Pinedra Collection runs, it asks GitHub for new releases of these ports.
