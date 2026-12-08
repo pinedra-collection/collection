@@ -1,13 +1,19 @@
 # Folders: whether a pull request changes only what its author may merge on their own (tools/pr_folders.sh,
-# .github/pr-folders.txt). pull_request_target runs this file and the script as the base branch holds them,
-# not as the pull request changes them, and the pull request's code is never checked out or run: the
-# checkout is the base branch's. Main's protection asks for this check next to "CI result". A review does
-# not start it: after approving a pull request that needs a maintainer's approval, re-run the check.
+# .github/pr-folders.txt). The script and the list are the base commit's, checked out by its SHA, so a pull
+# request is judged by the rule it started from, not by one it brings along. The pull request's own code is
+# never checked out or run, and the token only reads. A review runs the check again, so the approval of a
+# login with * in the list lets it pass. Main's protection asks for this check next to "CI result".
+#
+# pull_request, not pull_request_target: GitHub blocks pull_request_target in public repositories unless an
+# Actions policy allows it, and this check needs nothing it gives. A pull request that changes this file
+# runs its own version of it: the check keeps mistakes out, and a maintainer reads any change to .github/.
 name: Folders
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   contents: read
