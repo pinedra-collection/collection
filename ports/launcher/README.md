@@ -154,8 +154,10 @@ pinedra_engine.py filter DIR ...   update_all's filter for Pinedra's database: "
 ```
 
 A game's engine is installed when its game is (the full game's data or a demo). `install` takes the
-files from the package an offline install kept (`pinedra/package.tar.gz`), else from update_all's
-database; each file is checked (the manifest's SHA-256, the database's MD5 and size), and a file the
+files from the package an offline install kept (`pinedra/package.tar.gz`) when it is the release
+installed (its `VERSIONS` names the same release) or no update_all drop-in is there, else from update_all's
+database: an offline install that update_all has updated since keeps its first package, which lacks the
+games added after it. Each file is checked (the manifest's SHA-256, the database's MD5 and size), and a file the
 player keeps is left alone. `instruments` downloads EAWPats 12 (all 128 General MIDI instruments and
 the drum kits) from Gentoo's mirrors and checks its SHA-256; Pinedra does not host it. Pinedra
 Collection runs it, in sight, the first time a game with MIDI music or a MIDI tune plays.
