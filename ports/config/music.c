@@ -183,12 +183,12 @@ static unsigned char file_format(const char *name)
 
 int music_format(const mtrack *t)
 {
-    return t->opl ? MF_OPL : t->adx ? MF_ADX : t->midi ? MF_MIDI : t->fmt;
+    return t->aica ? MF_AICA : t->opl ? MF_OPL : t->adx ? MF_ADX : t->midi ? MF_MIDI : t->fmt;
 }
 
 const char *music_format_name(int f)
 {
-    static const char *const N[MF_N] = { "", "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL" };
+    static const char *const N[MF_N] = { "", "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA" };
     return f > 0 && f < MF_N ? N[f] : "";
 }
 
@@ -706,12 +706,78 @@ static void scan_grp(const char *path, int midi_ok, ilist *L)
     fclose(f);
 }
 
+/* Ikaruga (hust's port): its music is no audio file but sequences that the arcade's sound driver plays on its sound
+ * chip (the AICA), so its port's ikaruga-music plays them, the driver on the chip emulated as in the game, beside it
+ * in bin/. Its list ("-l": a line a piece, its number, length and fade in ms, its name) in the port's order */
+static void ika_exe(const char *disc, char *out, size_t n)
+{
+    char up[600];
+    snprintf(up, sizeof up, "%s", disc);
+    for (int k = 0; k < 2; k++) {       /* data/romfs: the game's folder two up */
+        char *sl = strrchr(up, '/');
+        if (sl)
+            *sl = 0;
+    }
+    snprintf(out, n, "%s/bin/ikaruga-music", up);
+}
+
+static void scan_ika(const char *disc, ilist *L)
+{
+    char exe[700];
+    ika_exe(disc, exe, sizeof exe);
+    if (access(exe, X_OK) != 0)
+        return;
+    int pfd[2];
+    if (pipe(pfd) != 0)
+        return;
+    fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
+    char *argv[] = { exe, (char *)disc, "-l", NULL };
+    posix_spawn_file_actions_t fa;
+    posix_spawn_file_actions_init(&fa);
+    posix_spawn_file_actions_adddup2(&fa, pfd[1], 1);
+    posix_spawn_file_actions_addclose(&fa, pfd[1]);
+    pid_t pid;
+    int r = posix_spawn(&pid, exe, &fa, NULL, argv, NULL);
+    posix_spawn_file_actions_destroy(&fa);
+    close(pfd[1]);
+    if (r != 0) {
+        close(pfd[0]);
+        return;
+    }
+    FILE *f = fdopen(pfd[0], "r");
+    char line[200];
+    int k = 0;
+    while (f && fgets(line, sizeof line, f)) {
+        int num;
+        unsigned ms, fade;
+        char name[80];
+        if (sscanf(line, "%d %u %u %79[^\n]", &num, &ms, &fade, name) != 4 || num < 1 || ms == 0)
+            continue;
+        item *it = push(L);
+        if (!it)
+            break;
+        it->t.aica = 1;
+        it->t.kind = MT_FILE;
+        snprintf(it->t.path, sizeof it->t.path, "%s", disc);
+        it->t.off = (unsigned long)num;
+        it->t.len = ms, it->t.ulen = fade;
+        snprintf(it->t.label, sizeof it->t.label, "%s", name);
+        snprintf(it->key, sizeof it->key, "%03d", k++);
+    }
+    if (f)
+        fclose(f);
+    else
+        close(pfd[0]);
+    waitpid(pid, NULL, 0);
+}
+
 /* where each game's music lies, in its data folder: sources between ';', each a kind and a place
  * (alternatives between '|', the first found counts):
  *   d  a folder of files          z  a folder's zip archives, their music/
  *   wd a Doom WAD (D_ lumps)      wh Heretic's WAD (MUS_)
  *   wx Hexen's WAD (GAME+BASE: the names in GAME, the music in BASE too)
  *   g  Duke Nukem 3D's GRP
+ *   i  Ikaruga's disc folder, played by its port's ikaruga-music (scan_ika)
  * Not here: Cave Story (Organya) */
 static const struct { const char *id, *src; } SRC[] = {
     { "quake", "d id1/music" },
@@ -737,6 +803,8 @@ static const struct { const char *id, *src; } SRC[] = {
     /* GLExcess (0.25.0): its original soundtrack, the MP3s of glexcess.com's full tracks in the data
      * folder's music/, where the demo plays them (ports/glexcess) */
     { "glexcess", "d music" },
+    /* Ikaruga (hust's port): the arcade disc's files, unpacked by the game at its first start */
+    { "ikaruga", "i data/romfs" },
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
 #endif
@@ -803,6 +871,8 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
             scan_grp(p, midi_ok, &L);
         else if (!strcmp(kind, "a"))
             scan_adx(p, id, &L);
+        else if (!strcmp(kind, "i"))
+            scan_ika(p, &L);
     }
     if (!strcmp(id, "glexcess")) {
         for (int i = 0; i < L.n; i++) {
@@ -1193,18 +1263,15 @@ static int op_close(SDL_RWops *c)
 
 static void put32(uint8_t *p, unsigned v) { p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8), p[2] = (uint8_t)(v >> 16), p[3] = (uint8_t)(v >> 24); }
 
-/* the song (a MUS lump of the WAD at t->path) through oplmus, NULL when it does not start */
-static SDL_RWops *opl_rw(const mtrack *t, unsigned ms)
+/* a program's sound as a WAV (16-bit stereo at rate, data bytes of it), its stdout read as the mixer
+ * asks; NULL when it does not start */
+static SDL_RWops *spawn_rw(char *const argv[], unsigned rate, unsigned data)
 {
     int pfd[2];
     if (pipe(pfd) != 0)
         return NULL;
     fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
     fcntl(pfd[0], F_SETPIPE_SZ, 1 << 20);   /* five seconds ahead of the mixer */
-    char off[24], len[24];
-    snprintf(off, sizeof off, "%lu", t->off);
-    snprintf(len, sizeof len, "%u", t->len);
-    char *argv[] = { opl_exe, (char *)t->path, off, len, "200", NULL };
     posix_spawn_file_actions_t fa;
     posix_spawn_file_actions_init(&fa);
     posix_spawn_file_actions_adddup2(&fa, pfd[1], 1);
@@ -1218,7 +1285,7 @@ static SDL_RWops *opl_rw(const mtrack *t, unsigned ms)
     posix_spawnattr_setsigdefault(&at, &def);
     posix_spawnattr_setflags(&at, POSIX_SPAWN_SETSIGDEF);
     pid_t pid;
-    int r = posix_spawn(&pid, opl_exe, &fa, &at, argv, NULL);
+    int r = posix_spawn(&pid, argv[0], &fa, &at, argv, NULL);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
     close(pfd[1]);
@@ -1234,18 +1301,42 @@ static SDL_RWops *opl_rw(const mtrack *t, unsigned ms)
             SDL_FreeRW(c);
         return NULL;
     }
-    /* the song, the second oplmus adds for the last notes, and a little more: its end comes first */
-    unsigned data = (unsigned)(((unsigned long long)ms * 48 + 48000 + 2048) * 4);
     static const uint8_t HEAD[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0,
-                                      1, 0, 2, 0, 0x80, 0xbb, 0, 0, 0, 0xee, 2, 0, 4, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0 };
-    memcpy(o->head, HEAD, 44);   /* PCM, two channels, 48000 Hz, 192000 bytes a second, 4 a frame, 16 bits */
+                                      1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0 };
+    memcpy(o->head, HEAD, 44);   /* PCM, two channels, rate a second, 4 bytes a frame, 16 bits */
     put32(o->head + 4, 36 + data);
+    put32(o->head + 24, rate);
+    put32(o->head + 28, rate * 4);
     put32(o->head + 40, data);
     o->fd = pfd[0], o->pid = pid, o->size = 44 + (Sint64)data;
     c->size = op_size, c->seek = op_seek, c->read = op_read, c->write = rg_write, c->close = op_close;
     c->type = SDL_RWOPS_UNKNOWN;
     c->hidden.unknown.data1 = o;
     return c;
+}
+
+/* the song (a MUS lump of the WAD at t->path) through oplmus at 48000 Hz, NULL when it does not start */
+static SDL_RWops *opl_rw(const mtrack *t, unsigned ms)
+{
+    char off[24], len[24];
+    snprintf(off, sizeof off, "%lu", t->off);
+    snprintf(len, sizeof len, "%u", t->len);
+    char *argv[] = { opl_exe, (char *)t->path, off, len, "200", NULL };
+    /* the song, the second oplmus adds for the last notes, and a little more: its end comes first */
+    return spawn_rw(argv, 48000, (unsigned)(((unsigned long long)ms * 48 + 48000 + 2048) * 4));
+}
+
+/* Ikaruga's piece through its port's ikaruga-music at 44100 Hz (scan_ika): as long as its list says, or
+ * less if it ends first */
+static SDL_RWops *aica_rw(const mtrack *t)
+{
+    char exe[700], num[24], ms[24], fade[24];
+    ika_exe(t->path, exe, sizeof exe);
+    snprintf(num, sizeof num, "%lu", t->off);
+    snprintf(ms, sizeof ms, "%u", t->len);
+    snprintf(fade, sizeof fade, "%u", t->ulen);
+    char *argv[] = { exe, (char *)t->path, num, ms, fade, NULL };
+    return spawn_rw(argv, 44100, (unsigned)((unsigned long long)t->len * 44100 / 1000 * 4));
 }
 
 /* an ADX track (gibletto's ports, 0.21.0) as a WAV of 16-bit stereo at its rate, decoded as the
@@ -1442,6 +1533,13 @@ static SDL_RWops *adx_rw(const mtrack *t)
 static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
 {
     *mem = NULL;
+    if (t->aica) {
+        SDL_RWops *rw = aica_rw(t);
+        Mix_Music *m = rw ? xLoadMUS_RW(rw, 1) : NULL;
+        if (!m)
+            snprintf(err, en, "%s", rw ? SDL_GetError() : "Couldn't start Ikaruga's music player");
+        return m;
+    }
     if (t->adx) {
         SDL_RWops *rw = adx_rw(t);
         Mix_Music *m = rw ? xLoadMUS_RW(rw, 1) : NULL;

@@ -3,7 +3,8 @@
  *     musictest list DIR ID [nomidi]   the game's tracks: label, format (the list's tag), kind, file
  *     musictest mid DIR ID N OUT.mid   track N's bytes as the player hands them on (a WAD's or a GRP's
  *                                      track: MUS as MIDI), for a MIDI player to try
- *     musictest wav DIR ID N OUT.wav   an ADX track (gibletto's ports' discs) as the player hands it to the mixer
+ *     musictest wav DIR ID N OUT.wav   an ADX track (gibletto's ports' discs) or an AICA one (Ikaruga's, through
+ *                                      its port's ikaruga-music) as the player hands it to the mixer
  *     musictest play DIR ID N SECONDS [TIMIDITY_CFG]
  *                                      plays track N through SDL2_mixer for SECONDS, printing where it is
  *
@@ -37,7 +38,7 @@ int main(int argc, char **argv)
             printf("%3d  %-40s %-4s %s %s%s off=%lu len=%u ulen=%u m=%d\n", i, t[i].label,
                    music_format_name(music_format(&t[i])),
                    t[i].kind == MT_FILE ? "file " : t[i].kind == MT_RANGE ? "range" : t[i].kind == MT_GD ? "disc " : "zip  ",
-                   t[i].adx ? "adx " : t[i].midi ? "midi " : "",
+                   t[i].adx ? "adx " : t[i].aica ? "aica " : t[i].midi ? "midi " : "",
                    t[i].path, t[i].off, t[i].len, t[i].ulen, t[i].method);
         printf("%d tracks\n", n);
         free(t);
@@ -45,9 +46,9 @@ int main(int argc, char **argv)
     }
     if (argc >= 6 && !strcmp(argv[1], "wav")) {
         mtrack t;
-        if (!pick(argv[2], argv[3], atoi(argv[4]), &t) || !t.adx)
+        if (!pick(argv[2], argv[3], atoi(argv[4]), &t) || (!t.adx && !t.aica))
             return 1;
-        SDL_RWops *rw = adx_rw(&t);
+        SDL_RWops *rw = t.adx ? adx_rw(&t) : aica_rw(&t);
         FILE *o = rw ? fopen(argv[5], "wb") : NULL;
         if (!o)
             return 1;

@@ -22,14 +22,18 @@ typedef struct {
     unsigned char opl;                  /* a WAD's MUS played by the engine's OPL player (music_set_opl) */
     unsigned char adx;                  /* CRI ADX, decoded here (gibletto's ports' discs, 0.21.0) */
     unsigned char fmt;                  /* an audio file's MF_* by its name (music_format) */
+    unsigned char aica;                 /* Ikaruga's music, played by its port's ikaruga-music (the game's own
+                                         * sound driver on the arcade's sound chip, emulated): path the disc's
+                                         * folder, off the piece's number, len its length, ulen its fade (ms) */
 } mtrack;
 
 /* what a track holds, as the list's tag names it (0.24.5): Ogg Vorbis, MP3, WAV, MIDI (Doom's MUS too,
- * which plays as MIDI), CRI ADX, and OPL for Heretic's and Hexen's MUS through their engine's player */
-enum { MF_NONE, MF_OGG, MF_MP3, MF_WAV, MF_MIDI, MF_ADX, MF_OPL, MF_N };
+ * which plays as MIDI), CRI ADX, OPL for Heretic's and Hexen's MUS through their engine's player, and
+ * AICA for Ikaruga's sequences on the arcade's sound chip */
+enum { MF_NONE, MF_OGG, MF_MP3, MF_WAV, MF_MIDI, MF_ADX, MF_OPL, MF_AICA, MF_N };
 /* the track's MF_* */
 int music_format(const mtrack *t);
-/* an MF_*'s tag: "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "" for MF_NONE */
+/* an MF_*'s tag: "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA", "" for MF_NONE */
 const char *music_format_name(int f);
 
 /* the tracks of the game ID whose files lie in DIR (its data folder), in the game's order; MIDI ones
