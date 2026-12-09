@@ -5,7 +5,8 @@ default, only once the game's demo data is installed or downloaded, or its full 
     pinedra_engine.py install DIR    the game folder DIR's files (its engine, libraries, scripts,
                                      cores) into /media/fat/pinedra/DIR, and those of the folders
                                      it shares (pinedra/SHARED: the MIDI instruments): from the package an offline
-                                     install kept (pinedra/package.tar.gz), else from update_all's
+                                     install kept (pinedra/package.tar.gz) when it is the release
+                                     installed or no drop-in is there, else from update_all's
                                      database (the drop-in's db_url), each file checked (the
                                      manifest's SHA-256, the database's MD5 and size) and put in
                                      place, a file the player keeps (overwrite false, KEEP) left
@@ -128,9 +129,34 @@ def place(rel, data, keep):
     os.rename(tmp, dst)
 
 
+def release_of(text):
+    """the release a VERSIONS file names (its line "release 20261207d"), else None"""
+    for line in text.splitlines():
+        w = line.split()
+        if len(w) == 2 and w[0] == "release":
+            return w[1]
+    return None
+
+
+def installed_release():
+    try:
+        with open(os.path.join(PND, "VERSIONS"), encoding="utf-8", errors="replace") as f:
+            return release_of(f.read())
+    except OSError:
+        return None
+
+
 def from_package(d, pkg):
+    """the game's files from the kept package; False, with nothing placed, when the package is of another
+    release than the one installed and update_all's drop-in is there: an offline install that update_all
+    has updated since keeps its first package, whose files are that release's and which lacks the games
+    added after it, so update_all's database gives them"""
     with tarfile.open(pkg, "r:gz") as t:
         members = {m.name.lstrip("./"): m for m in t.getmembers() if m.isfile()}
+        ver = members.get("pinedra/VERSIONS")
+        rel = release_of(t.extractfile(ver).read().decode("utf-8", "replace")) if ver else None
+        if rel != installed_release() and db_url():
+            return False
         # the game's folder, and the folders it shares with others (pinedra/SHARED: "FOLDER GAME ...")
         prefix = ("pinedra/%s/" % d,)
         if "pinedra/SHARED" in members:
@@ -161,6 +187,7 @@ def from_package(d, pkg):
             place(p, data, p in keep)
             done += len(data)
             say("files", i + 1, len(mine), done, total)
+    return True
 
 
 def from_database(d):
@@ -292,9 +319,7 @@ def install(d):
     if not d or "/" in d or d.startswith("."):
         fail("not a game folder: %r" % d)
     pkg = os.path.join(PND, "package.tar.gz")
-    if os.path.exists(pkg):
-        from_package(d, pkg)
-    else:
+    if not (os.path.exists(pkg) and from_package(d, pkg)):
         from_database(d)
     say("ok")
 
