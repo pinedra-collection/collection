@@ -3,12 +3,16 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
-2026-12-08
-PlayStation movies and music in Tomb Raider
+2026-12-09
+Ikaruga, Tomb Raider's PlayStation movies, and sharper pictures
 
-- Tomb Raider (OpenLara): install the PC game from GOG's setup file. For the PlayStation movies, music and loading screens, put a copy of your USA disc image beside the GOG setup file in the install folder, as a CHD or a CUE with its BIN files. Collection checks the disc before offering to import it. CHD import uses chdman from MiSTer Disc Tools or from Collection's config folder. The extra media works with the PC campaign and its saves. If the PC game is already installed, launching it asks whether to import the disc or play now.
-- The wind plays again in St. Francis' Folly and the other levels that use it. The Cistern and the other flooded levels that share its track get their dripping-water ambience back.
-- Install game files names the PlayStation disc it found and shows the temporary space it needs. The progress display shows which PlayStation file is being prepared and keeps moving while GOG's setup file unpacks. After a successful install, Collection clears the staged setup and disc image and shows how much the game takes on the card.
+- Ikaruga: hust's port of Treasure's 2001 arcade shooter joins Pinedra Collection. Like gibletto's ports, Pinedra Collection downloads it from hust's GitHub and sets it up. You need the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip. Its options, like the resolution, Rotate and Flip, are on its Settings page too, where a change needs no Reset game. With Rotate on, analog screens show the upright picture in its right shape, with black bars at the sides. Thanks to hust for the port and for bringing it to Pinedra Collection.
+- Tomb Raider: a copy of your USA PlayStation disc now adds its movies, music and loading screens to the PC game from GOG. Put it beside GOG's setup file in the install folder, as a CHD or as a CUE with its BIN files. A CHD needs chdman from MiSTer Disc Tools. Pinedra Collection removes the copy once it is imported, so keep your original elsewhere. If the PC game is already installed, Launch asks whether to import the disc or play now. The wind is back in St. Francis' Folly and the dripping water in the Cistern, and in the other levels that share them. Thanks to Turbochop.
+- Invert look: each shooter's settings now have Invert look, so pushing the right stick up looks down. The mouse isn't affected. In Doom, Heretic and Hexen it works once mouse look (free look) is on in the game's menu. Thanks to TipTop and scalliano for asking for it.
+- The Games page: the pictures are sharper, and the page runs at 60 frames a second. Pictures fade out at the top and bottom edges as you scroll. Games without a picture of their own, like gibletto's ports with only the arcade version, show their title screen from libretro-thumbnails while Check for updates is On. The first start after this update takes a little longer while the pictures are made again.
+- On 15 kHz CRTs, games that set their own refresh rate, like gibletto's Marvel vs. Capcom 2 at its arcade or Dreamcast rate, no longer show wobbly vertical edges at 480i or jagged ones at 240p. Thanks to kimchiman52, who found the cause.
+- The start animation no longer goes black for a moment before the whole logo appears. Thanks to everyone who reported it.
+- Settings, CPU Activity, Processes no longer shows a program like init at thousands of percent right after a background daemon was stopped.
 
 2026-12-07
 Updates for gibletto's ports after an offline install
