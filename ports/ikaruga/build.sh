@@ -7,14 +7,13 @@
 #     ports/ikaruga/build.sh WORKDIR
 #
 # Out: WORKDIR/ikaruga-mister/ with VERSION and source.txt ("URL SHA256 SIZE"), the pin checked against the
-# release (ports/mvc2/fetch.sh). 0.2.1's tag is v0.2.1 (TAG below), its package ikaruga-mister-VERSION.tar.gz;
-# from 0.2.2 on the tags are the version alone, as gibletto's, and TAG goes.
+# release (ports/mvc2/fetch.sh). The package is ikaruga-mister-VERSION.tar.gz, its tag the version alone from 0.2.2
+# on, as gibletto's (0.2.1's was v0.2.1). From 0.2.2 it carries games/ikaruga/bin/ikaruga-music for the Music Player.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 NAME=ikaruga REPO=hellothere96/ikaruga-mister
 V=$(cat "$HERE/VERSION")
-TAG=v$V
-SHA=7e2b52fdfbc876623a28bf4d962c132f1129740459e54e6638535151338b281c      # ikaruga-mister-0.2.1.tar.gz
+SHA=6a471b68b87e91c2bbe758569cea4310fcfecc55990d04d85b235474c7aedc86      # ikaruga-mister-0.2.2.tar.gz
 . "$HERE/../mvc2/fetch.sh"

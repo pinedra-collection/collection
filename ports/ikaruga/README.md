@@ -8,19 +8,20 @@ its MiSTer package as released. Nothing of it is built, changed or carried here.
 ## Upstream
 
 - <https://github.com/hellothere96/ikaruga-mister>, by hust. Licence: AGPL 3.
-- The release Pinedra Collection installs: `VERSION` here (0.2.1, the release's tag `v0.2.1`), its MiSTer
+- The release Pinedra Collection installs: `VERSION` here (0.2.2, the release's tag `0.2.2`), its MiSTer
   package `ikaruga-mister-VERSION.tar.gz` from the release's assets, pinned by its SHA-256 in `build.sh`.
+- From 0.2.2 the package also installs `games/ikaruga/bin/ikaruga-music`, which plays the game's music without
+  the game: the Music Player runs it for Ikaruga's pieces (`ports/config/music.c`, `scan_ika`).
 
 ## This folder
 
 | File | What |
 |---|---|
 | `VERSION` | The version of the release that the catalogue names |
-| `build.sh` | The release's tag and the SHA-256 pinned for its MiSTer package |
+| `build.sh` | The SHA-256 pinned for the release's MiSTer package |
 
-`build.sh` uses `ports/mvc2/fetch.sh`, as gibletto's ports do, with `TAG` set: 0.2.1's tag is `v0.2.1`. Releases
-from 0.2.2 on are tagged by the version alone (`0.2.2`), as gibletto's are, so Pinedra Collection's update check
-(`ghrel.h`, which takes no `v`) finds them; their pin needs no `TAG`.
+`build.sh` uses `ports/mvc2/fetch.sh`, as gibletto's ports do. Releases from 0.2.2 on are tagged by the version
+alone (`0.2.2`), as gibletto's are, so the pin needs no `TAG` (0.2.1's tag was `v0.2.1`).
 
 ## Building
 
