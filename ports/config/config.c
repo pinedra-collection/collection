@@ -5969,6 +5969,9 @@ static void mu_look(void)
         char opl[1100];
         snprintf(opl, sizeof opl, "%s/hexen/oplmus", root);
         music_set_opl(access(opl, X_OK) == 0 ? opl : NULL);
+        /* Tyrian's music through its port's tyrian-music (OpenTyrian's player), which comes with it */
+        snprintf(opl, sizeof opl, "%s/tyrian/tyrian-music", root);
+        music_set_tyrian(access(opl, X_OK) == 0 ? opl : NULL);
     }
     for (int g = 0; g < NGAMES; g++)
         snprintf(mu_dirs[g], sizeof mu_dirs[g], "%s",

@@ -19,8 +19,9 @@ bash ports/tyrian/build.sh work    # this port alone, once work/runtime/ is ther
 
 `build.sh WORKDIR` clones OpenTyrian into `WORKDIR`, applies the patch and builds it with its own
 Makefile in the `pinedra-arm` container (the runtime dev bundle's `toolchain/Dockerfile`), against the
-runtime's SDL2 and without its network play (SDL2_net). Out: `WORKDIR/tyrian-mister/` with `opentyrian`,
-`run.sh` and `VERSION`, for `/media/fat/pinedra/tyrian/`. The program needs libc, libm and SDL2 alone.
+runtime's SDL2 and without its network play (SDL2_net). It also builds `tyrian-music` (below) from the same
+checkout. Out: `WORKDIR/tyrian-mister/` with `opentyrian`, `tyrian-music`, `run.sh` and `VERSION`, for
+`/media/fat/pinedra/tyrian/`. The game needs libc, libm and SDL2 alone, `tyrian-music` libc and libm.
 
 ## What the patch changes
 
@@ -65,6 +66,22 @@ Pinedra Collection's settings for the game:
 - **Show FPS**: the driver's counter (`PND_HUD`); the engine has none.
 - The game runs at 35 frames a second (the DOS game's 70 Hz, every second refresh), so a Frame rate of
   70 fps scrolls smoothest where the screen takes it.
+
+## The music in Pinedra Collection's Music Player
+
+The game's music is in its `music.mus`: 41 songs (the freeware's) for an AdLib card's OPL FM synthesizer,
+in the Loudness Sound System's format. `tyrian-music.c` plays them as the game does: OpenTyrian's Loudness
+player (`lds_play.c`) updated 69.5 times a second on its OPL emulator (`opl.c`), at 48 kHz, at twice the
+emulator's level as the game mixes it, clipped. Pinedra Collection's Music Player runs it as it runs
+Ikaruga's port's player (`ports/config/music.c`):
+
+- `tyrian-music MUSIC.MUS -l`: the songs, a line each with its number, length and fade in ms, and its name
+  (the game's own, from `musmast.c`). Each song's length comes from running the player through it without
+  sound up to its loop or its end; the player's writes to the emulator, which it never reads back, are
+  dropped then (the linker's `--wrap=adlib_write`), and the list takes half a second on the MiSTer.
+- `tyrian-music MUSIC.MUS NUMBER MS FADE`: the song as 16-bit stereo at 48 kHz on its standard output. A
+  song that loops plays to its loop and fades out over 8 seconds into the repeat; one that ends (the end
+  of a level, the game over, the high score table) plays to its end and 2 seconds on.
 
 ## The gamepad
 

@@ -25,11 +25,14 @@ typedef struct {
     unsigned char aica;                 /* Ikaruga's music, played by its port's ikaruga-music (the game's own
                                          * sound driver on the arcade's sound chip, emulated): path the disc's
                                          * folder, off the piece's number, len its length, ulen its fade (ms) */
+    unsigned char tyr;                  /* Tyrian's music, played by its port's tyrian-music (OpenTyrian's player on
+                                         * its OPL emulator): path the game's music.mus, off the song's number,
+                                         * len its length, ulen its fade (ms) */
 } mtrack;
 
 /* what a track holds, as the list's tag names it (0.24.5): Ogg Vorbis, MP3, WAV, MIDI (Doom's MUS too,
- * which plays as MIDI), CRI ADX, OPL for Heretic's and Hexen's MUS through their engine's player, and
- * AICA for Ikaruga's sequences on the arcade's sound chip */
+ * which plays as MIDI), CRI ADX, OPL for Heretic's and Hexen's MUS through their engine's player and
+ * Tyrian's songs through OpenTyrian's, and AICA for Ikaruga's sequences on the arcade's sound chip */
 enum { MF_NONE, MF_OGG, MF_MP3, MF_WAV, MF_MIDI, MF_ADX, MF_OPL, MF_AICA, MF_N };
 /* the track's MF_* */
 int music_format(const mtrack *t);
@@ -44,6 +47,9 @@ int music_known(const char *id);
 /* the OPL player Heretic's and Hexen's tracks play through (ports/hexen/oplmus.c: their music as the
  * engine plays it), "" or NULL none (they play through Timidity then). Set before music_tracks */
 void music_set_opl(const char *exe);
+/* the program Tyrian's songs play through (ports/tyrian/tyrian-music.c, beside the engine), "" or NULL none
+ * (no Tyrian music then). Set before music_tracks */
+void music_set_tyrian(const char *exe);
 
 /* the player: one track at a time, read and opened in a thread, then played once */
 enum { MS_IDLE, MS_LOADING, MS_PLAYING, MS_PAUSED, MS_FAILED };

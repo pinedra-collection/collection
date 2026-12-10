@@ -33,6 +33,11 @@ static char opl_exe[600];
 
 void music_set_opl(const char *exe) { snprintf(opl_exe, sizeof opl_exe, "%s", exe ? exe : ""); }
 
+/* Tyrian's music player (ports/tyrian/tyrian-music.c), "" none: music_set_tyrian */
+static char tyr_exe[600];
+
+void music_set_tyrian(const char *exe) { snprintf(tyr_exe, sizeof tyr_exe, "%s", exe ? exe : ""); }
+
 /* stb_image's inflate (art.c holds stb_image), for a zip's deflated entries */
 extern int stbi_zlib_decode_noheader_buffer(char *obuffer, int olen, const char *ibuffer, int ilen);
 
@@ -183,7 +188,7 @@ static unsigned char file_format(const char *name)
 
 int music_format(const mtrack *t)
 {
-    return t->aica ? MF_AICA : t->opl ? MF_OPL : t->adx ? MF_ADX : t->midi ? MF_MIDI : t->fmt;
+    return t->aica ? MF_AICA : t->opl || t->tyr ? MF_OPL : t->adx ? MF_ADX : t->midi ? MF_MIDI : t->fmt;
 }
 
 const char *music_format_name(int f)
@@ -721,17 +726,17 @@ static void ika_exe(const char *disc, char *out, size_t n)
     snprintf(out, n, "%s/bin/ikaruga-music", up);
 }
 
-static void scan_ika(const char *disc, ilist *L)
+/* a port's music program's list ("-l": a line a piece, its number, length and fade in ms, its name) for the
+ * file or folder at path: Ikaruga's ikaruga-music (aica) or Tyrian's tyrian-music (tyr) */
+static void scan_prog(const char *exe, const char *path, int tyr, ilist *L)
 {
-    char exe[700];
-    ika_exe(disc, exe, sizeof exe);
     if (access(exe, X_OK) != 0)
         return;
     int pfd[2];
     if (pipe(pfd) != 0)
         return;
     fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
-    char *argv[] = { exe, (char *)disc, "-l", NULL };
+    char *argv[] = { (char *)exe, (char *)path, "-l", NULL };
     posix_spawn_file_actions_t fa;
     posix_spawn_file_actions_init(&fa);
     posix_spawn_file_actions_adddup2(&fa, pfd[1], 1);
@@ -756,9 +761,9 @@ static void scan_ika(const char *disc, ilist *L)
         item *it = push(L);
         if (!it)
             break;
-        it->t.aica = 1;
+        it->t.aica = (unsigned char)!tyr, it->t.tyr = (unsigned char)tyr;
         it->t.kind = MT_FILE;
-        snprintf(it->t.path, sizeof it->t.path, "%s", disc);
+        snprintf(it->t.path, sizeof it->t.path, "%s", path);
         it->t.off = (unsigned long)num;
         it->t.len = ms, it->t.ulen = fade;
         snprintf(it->t.label, sizeof it->t.label, "%s", name);
@@ -771,6 +776,13 @@ static void scan_ika(const char *disc, ilist *L)
     waitpid(pid, NULL, 0);
 }
 
+static void scan_ika(const char *disc, ilist *L)
+{
+    char exe[700];
+    ika_exe(disc, exe, sizeof exe);
+    scan_prog(exe, disc, 0, L);
+}
+
 /* where each game's music lies, in its data folder: sources between ';', each a kind and a place
  * (alternatives between '|', the first found counts):
  *   d  a folder of files          z  a folder's zip archives, their music/
@@ -778,6 +790,7 @@ static void scan_ika(const char *disc, ilist *L)
  *   wx Hexen's WAD (GAME+BASE: the names in GAME, the music in BASE too)
  *   g  Duke Nukem 3D's GRP
  *   i  Ikaruga's disc folder, played by its port's ikaruga-music (scan_ika)
+ *   t  Tyrian's music.mus, played by its port's tyrian-music (music_set_tyrian)
  * Not here: Cave Story (Organya) */
 static const struct { const char *id, *src; } SRC[] = {
     { "quake", "d id1/music" },
@@ -805,6 +818,8 @@ static const struct { const char *id, *src; } SRC[] = {
     { "glexcess", "d music" },
     /* Ikaruga (hust's port): the arcade disc's files, unpacked by the game at its first start */
     { "ikaruga", "i data/romfs" },
+    /* Tyrian: the freeware's or Tyrian 2000's songs, its folder tyrian21 too where a player copied it whole */
+    { "tyrian", "t music.mus|tyrian21/music.mus" },
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
 #endif
@@ -873,6 +888,8 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
             scan_adx(p, id, &L);
         else if (!strcmp(kind, "i"))
             scan_ika(p, &L);
+        else if (!strcmp(kind, "t") && tyr_exe[0])
+            scan_prog(tyr_exe, p, 1, &L);
     }
     if (!strcmp(id, "glexcess")) {
         for (int i = 0; i < L.n; i++) {
@@ -1339,6 +1356,17 @@ static SDL_RWops *aica_rw(const mtrack *t)
     return spawn_rw(argv, 44100, (unsigned)((unsigned long long)t->len * 44100 / 1000 * 4));
 }
 
+/* Tyrian's song through its port's tyrian-music at 48000 Hz (music_set_tyrian): as long as its list says */
+static SDL_RWops *tyr_rw(const mtrack *t)
+{
+    char num[24], ms[24], fade[24];
+    snprintf(num, sizeof num, "%lu", t->off);
+    snprintf(ms, sizeof ms, "%u", t->len);
+    snprintf(fade, sizeof fade, "%u", t->ulen);
+    char *argv[] = { tyr_exe, (char *)t->path, num, ms, fade, NULL };
+    return tyr_exe[0] ? spawn_rw(argv, 48000, (unsigned)((unsigned long long)t->len * 48 * 4)) : NULL;
+}
+
 /* an ADX track (gibletto's ports, 0.21.0) as a WAV of 16-bit stereo at its rate, decoded as the
  * mixer reads it: the whole once, a looped one to its loop's end, its loop once more and 8 s more
  * of it fading out, as game music is played on its own. The mixer seeks back to the data's start
@@ -1538,6 +1566,13 @@ static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
         Mix_Music *m = rw ? xLoadMUS_RW(rw, 1) : NULL;
         if (!m)
             snprintf(err, en, "%s", rw ? SDL_GetError() : "Couldn't start Ikaruga's music player");
+        return m;
+    }
+    if (t->tyr) {
+        SDL_RWops *rw = tyr_rw(t);
+        Mix_Music *m = rw ? xLoadMUS_RW(rw, 1) : NULL;
+        if (!m)
+            snprintf(err, en, "%s", rw ? SDL_GetError() : "Couldn't start Tyrian's music player");
         return m;
     }
     if (t->adx) {

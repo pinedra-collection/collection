@@ -8,7 +8,8 @@
  *     musictest play DIR ID N SECONDS [TIMIDITY_CFG]
  *                                      plays track N through SDL2_mixer for SECONDS, printing where it is
  *
- * OPLMUS=PATH plays Heretic's and Hexen's tracks through that OPL player (ports/hexen/oplmus.c).
+ * OPLMUS=PATH plays Heretic's and Hexen's tracks through that OPL player (ports/hexen/oplmus.c), TYRMUS=PATH
+ * Tyrian's through its port's tyrian-music (ports/tyrian/tyrian-music.c), which "wav" writes too.
  * Built with music.c included (its own functions are static) and art.c (stb_image's inflate). */
 #define _GNU_SOURCE
 #include <math.h>
@@ -31,6 +32,7 @@ static int pick(const char *dir, const char *id, int n, mtrack *out)
 int main(int argc, char **argv)
 {
     music_set_opl(getenv("OPLMUS"));    /* Heretic's and Hexen's tracks through oplmus */
+    music_set_tyrian(getenv("TYRMUS"));  /* Tyrian's through tyrian-music */
     if (argc >= 4 && !strcmp(argv[1], "list")) {
         mtrack *t;
         int n = music_tracks(argv[2], argv[3], argc < 5, &t);
@@ -38,7 +40,7 @@ int main(int argc, char **argv)
             printf("%3d  %-40s %-4s %s %s%s off=%lu len=%u ulen=%u m=%d\n", i, t[i].label,
                    music_format_name(music_format(&t[i])),
                    t[i].kind == MT_FILE ? "file " : t[i].kind == MT_RANGE ? "range" : t[i].kind == MT_GD ? "disc " : "zip  ",
-                   t[i].adx ? "adx " : t[i].aica ? "aica " : t[i].midi ? "midi " : "",
+                   t[i].adx ? "adx " : t[i].aica ? "aica " : t[i].tyr ? "tyr " : t[i].midi ? "midi " : "",
                    t[i].path, t[i].off, t[i].len, t[i].ulen, t[i].method);
         printf("%d tracks\n", n);
         free(t);
@@ -46,9 +48,9 @@ int main(int argc, char **argv)
     }
     if (argc >= 6 && !strcmp(argv[1], "wav")) {
         mtrack t;
-        if (!pick(argv[2], argv[3], atoi(argv[4]), &t) || (!t.adx && !t.aica))
+        if (!pick(argv[2], argv[3], atoi(argv[4]), &t) || (!t.adx && !t.aica && !t.tyr))
             return 1;
-        SDL_RWops *rw = t.adx ? adx_rw(&t) : aica_rw(&t);
+        SDL_RWops *rw = t.adx ? adx_rw(&t) : t.tyr ? tyr_rw(&t) : aica_rw(&t);
         FILE *o = rw ? fopen(argv[5], "wb") : NULL;
         if (!o)
             return 1;
