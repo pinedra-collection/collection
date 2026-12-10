@@ -2,4 +2,4 @@
 # GitHub login, then the folders that login's own pull requests may change, or * for everything. A pull
 # request that changes anything else needs the approval of a login with * at its latest commit.
 catallo *
-Turbochop ports/openlara/
+Turbochop ports/openlara/ ports/super-geometry-dust/
