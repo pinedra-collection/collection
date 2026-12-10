@@ -254,7 +254,9 @@ game's next tracks follow. It keeps playing while you browse Pinedra Collection
 and stops when a game starts. Start stops it. Right from a game's tracks goes to
 the Visualizer button: the music's pictures, full screen (left and right change
 them, B goes back). Each game and track shows its music's format: OGG, MP3, WAV,
-MIDI, ADX or OPL (the FM synthesizer Heretic and Hexen play their music on).
+MIDI, ADX, OPL (the FM synthesizer Heretic and Hexen play their music on) or AICA
+(the arcade's sound chip, for Ikaruga's music: it needs Ikaruga 0.2.2 or later,
+and the game started once, which unpacks the disc).
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000
