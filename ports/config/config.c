@@ -3866,6 +3866,7 @@ static int dvideo;              /* direct_video() at the start */
 static int page, sel, row, crow;
 static float guide_scroll;          /* the guide page's (guide_page) */
 static float sm_scroll, sm_row, sm_tab_x, sm_tab_w;
+static int g_top;               /* the pictures' first row in view: games_page moves it only where it must */
 static float t_page = -10, t_toast = -10, t_value = -10, t_exit = -1, t_scat = -10;
 static float area_due = -1;     /* when a change of the visible area applies: once the presses stop */
 static float pulse;
@@ -7608,14 +7609,25 @@ static void games_page(float dt)
     atomic_store(&gt_size, (int)lroundf(G.tw * ui_px) | (int)lroundf(G.th * ui_px) << 16);
     for (int n = 0; n < nshown; n++)
         lift[shown[n]] = sm(lift[shown[n]], n == sel && gmode == 0 ? 1.0f : 0.0f, dt, 14);
-    /* the rows' scroll, by whole rows: the chosen one under the row before it (where more than two
-     * show), the rows' tops on the page's */
-    float vis = (BOTTOM - G.y0 + 6) / G.rh, target = (float)(sel / G.cols - (int)((vis - 0.2f) / 2));
-    if (target > G.rows - (int)vis)
-        target = (float)(G.rows - (int)vis);
-    if (target < 0)
-        target = 0;
-    sm_scroll = sm(sm_scroll, target, dt, 12);
+    /* the rows' scroll, by whole rows, the rows' tops on the page's. A step up or down to a row that is
+     * whole in view (its picture and its name) leaves the view where it is; a step to a row cut off or out
+     * of view scrolls it by one row. A jump further (the start, Showing all or installed only) puts the
+     * chosen row under the row before it (where more than two show) */
+    float vis = (BOTTOM - G.y0 + 6) / G.rh;
+    int r = sel / G.cols, full = (int)((BOTTOM + 6 - G.y0 + (compact ? 13 : 18)) / G.rh);
+    if (full < 1)
+        full = 1;
+    if (r < g_top - 1 || r > g_top + full)
+        g_top = r - (int)((vis - 0.2f) / 2);
+    else if (r < g_top)
+        g_top = r;
+    else if (r >= g_top + full)
+        g_top = r - full + 1;
+    if (g_top > G.rows - full)
+        g_top = G.rows - full;
+    if (g_top < 0)
+        g_top = 0;
+    sm_scroll = sm(sm_scroll, (float)g_top, dt, 12);
 
     float e = g_open_e(), ga = a * (1 - smooth01(0.0f, 0.55f, e)), da = a * smooth01(0.35f, 1.0f, e);
     int g = shown[sel];
