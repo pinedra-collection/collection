@@ -1,0 +1,83 @@
+diff --git a/src/mainint.c b/src/mainint.c
+index 95f5674..7e29766 100644
+--- a/src/mainint.c
++++ b/src/mainint.c
+@@ -54,6 +54,7 @@
+ 
+ #include <assert.h>
+ #include <math.h>
++#include <stdlib.h>
+ #include <string.h>
+ 
+ bool button[4];
+@@ -3267,6 +3268,25 @@ void JE_pauseGame(void)
+ 	mouseSetRelative(true);
+ }
+ 
++/* Pinedra GPU's port (ports/tyrian): TYRIAN_INERTIA=0 in the environment takes the inertia out of
++ * the ship's own movement, Pinedra Collection's "Ship inertia: Off". The game moves the ship one
++ * pixel a frame for the input and adds the input to a velocity of up to four pixels a frame, which
++ * friction takes away a step every second frame (every third up and down): about five frames to full
++ * speed, and a drift of 20 to 30 pixels after the input ends. Without it, the ship moves at the full
++ * speed from the first frame and stops with the input. The velocity stays for what the game does to
++ * the ship (collisions' push-back, magnets, shots), and the ship banks as before. The game's demos
++ * keep the original movement, which they were recorded with. */
++static bool ship_inertia(void)
++{
++	static int on = -1;
++	if (on < 0)
++	{
++		const char *e = getenv("TYRIAN_INERTIA");
++		on = !(e != NULL && strcmp(e, "0") == 0);
++	}
++	return on != 0;
++}
++
+ void JE_playerMovement(Player *this_player,
+                        JE_byte inputDevice,
+                        JE_byte playerNum_,
+@@ -3276,6 +3296,7 @@ void JE_playerMovement(Player *this_player,
+ {
+ 	JE_integer mouseXC, mouseYC;
+ 	JE_integer accelXC, accelYC;
++	int input_x = 0, input_y = 0;  // without inertia: the input's speed, at once (ship_inertia)
+ 
+ 	if (playerNum_ == 2 || !twoPlayerMode)
+ 	{
+@@ -3799,14 +3820,23 @@ redo:
+ 					--this_player->y_velocity;
+ 			}
+ 
+-			this_player->x_velocity += accelXC;
+-			this_player->y_velocity += accelYC;
++			if (ship_inertia() || playDemo || recordDemo)
++			{
++				this_player->x_velocity += accelXC;
++				this_player->y_velocity += accelYC;
++			}
++			else
++			{
++				input_x = accelXC > 0 ? 4 : accelXC < 0 ? -4 : 0;
++				input_y = accelYC > 0 ? 4 : accelYC < 0 ? -4 : 0;
++			}
+ 
+ 			this_player->x_velocity = MIN(MAX(-4, this_player->x_velocity), 4);
+ 			this_player->y_velocity = MIN(MAX(-4, this_player->y_velocity), 4);
+ 
+-			this_player->x += this_player->x_velocity;
+-			this_player->y += this_player->y_velocity;
++			// the input's speed and the game's pushes within the velocity's limit, as with inertia
++			this_player->x += MIN(MAX(-4, this_player->x_velocity + input_x), 4);
++			this_player->y += MIN(MAX(-4, this_player->y_velocity + input_y), 4);
+ 
+ 			// if player moved, add new ship x, y history entry
+ 			if (this_player->x - *mouseX_ != 0 || this_player->y - *mouseY_ != 0)
+@@ -3880,7 +3910,7 @@ redo:
+ 			this_player->y = 10;
+ 
+ 		// Determines the ship banking sprite to display, depending on horizontal velocity and acceleration
+-		int ship_banking = this_player->x_velocity / 2 + (this_player->x - *mouseX_) / 6;
++		int ship_banking = (this_player->x_velocity + input_x) / 2 + (this_player->x - *mouseX_) / 6;
+ 		ship_banking = MAX(-2, MIN(ship_banking, 2));
+ 
+ 		int ship_sprite = ship_banking * 2 + shipGr_;

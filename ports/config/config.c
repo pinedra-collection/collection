@@ -198,6 +198,10 @@ static const game GAMES[] = {
      * data folder on the SD card; the package's run.sh starts his */
     { "super-geometry-dust", "Super Geometry Dust", "super-geometry-dust", "run", "source.txt", "Turbochop's port",
       { "SuperGeometryDust-pinedra" }, { "Free download" }, "", "Turbochop's release, from GitHub", NULL, NULL },
+    /* Eclipse Software's Tyrian (1995), freeware since 2004 (2.1): Get the game downloads it (install.c's
+     * DEMOS), and Tyrian 2000's files work too. OpenTyrian plays it (ports/tyrian) */
+    { "tyrian", "Tyrian", "tyrian", "run", "opentyrian", "OpenTyrian",
+      { "tyrian1.lvl" }, { "Freeware game" }, "", "tyrian1.lvl and the rest of the freeware's folder tyrian21", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -2332,6 +2336,10 @@ static const setting SETTINGS[] = {
       "Rotate On, the picture turns the other way.", 2, 0, { "Off", "On" }, { "0", "1" } },
     { "HDMI integer scale", "ika_hdmi_scale", "On scales the HDMI picture by whole multiples of the game's lines. "
       "Off leaves it to MiSTer.ini.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    /* Tyrian's own row: the port's patch (ports/tyrian) reads TYRIAN_INERTIA, which its run.sh sets from it */
+    { "Ship inertia", "inertia", "Original: the ship speeds up over a few frames and drifts on after you let go, as "
+      "in 1995. Off: full speed at once and a stop the moment you let go. The game's own demos keep the original.",
+      2, 0, { "Original", "Off" }, { "1", "0" } },
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -2363,7 +2371,8 @@ static const setting SETTINGS[] = {
 #define SET_IKA_ROTATE 24               /* ... Rotate */
 #define SET_IKA_FLIP 25                 /* ... Flip */
 #define SET_IKA_SCALE 26                /* ... HDMI integer scale */
-#define SET_LAST SET_IKA_SCALE          /* the last public row */
+#define SET_INERTIA 27                  /* Tyrian's Ship inertia */
+#define SET_LAST SET_INERTIA            /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
@@ -2956,7 +2965,7 @@ static int own_240(int g)
 #ifdef PND_OVERLAY
 #include "overlay/config_own_240.inc"
 #endif
-    return !strcmp(GAMES[g].id, "cavestory");
+    return !strcmp(GAMES[g].id, "cavestory") || !strcmp(GAMES[g].id, "tyrian");
 }
 
 /* a game's window: the size the game keeps in its own configuration (gamecfg.c), else Pinedra's
@@ -2981,6 +2990,10 @@ static int res_ok(int g, int k)
     if (!strcmp(GAMES[g].id, "cavestory"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                || !strcmp(RES[k], "1280x720");
+    /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
+     * 960 x 720 and 1280 x 720 */
+    if (!strcmp(GAMES[g].id, "tyrian"))
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
 #ifdef PND_OVERLAY
 #include "overlay/config_res_ok.inc"
 #endif
@@ -3028,7 +3041,7 @@ static void size_scan(int g)
 }
 
 /* a game's own setting, the row after the four every game has (-1: none). Quake III and Team Arena:
- * Auto download. None where the switch does nothing: Duke Nukem 3D and Tomb Raider have no
+ * Auto download. Tyrian: Ship inertia. None where the switch does nothing: Duke Nukem 3D and Tomb Raider have no
  * mipmapped texture as they come (their textures take the same memory with every value), and a game
  * that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
  * Textures, a switch for every game that is not 16 bits anyway */
@@ -3040,6 +3053,8 @@ static int set_own(int g)
         return SET_DL;
     if (!strcmp(id, "openlara"))
         return SET_MIPS;
+    if (!strcmp(id, "tyrian"))
+        return SET_INERTIA;
 #ifdef PND_OVERLAY
 #include "overlay/config_set_own.inc"
 #endif
@@ -6999,6 +7014,9 @@ static const struct { const char *id, *text; } DESCS[] = {
              "engine, with a story and music of their own. Map packs made for Doom II work here too: put their .wad "
              "files into the addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one under "
              "Selected Add-on in the settings." },
+    { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
+                "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
+                "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
 #endif

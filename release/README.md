@@ -33,12 +33,13 @@ This release has:
 - Tomb Raider (OpenLara)
 - Duke Nukem 3D (EDuke32)
 - Cave Story (NXEngine-evo)
+- Tyrian (OpenTyrian)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 
 Pinedra Collection downloads the Quake, Doom and Duke Nukem 3D shareware
 episodes and the Quake III Arena demo for you ("Get the demo"), and Cave
-Story, which is freeware, whole ("Get the game"). More games are coming in
+Story and Tyrian, which are freeware, whole ("Get the game"). More games are coming in
 later releases.
 
 This is a beta: please report anything that breaks (see "When something goes
@@ -54,7 +55,8 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
   20 MB plus 71 MB of instruments for its music (33 MB of them come with
   Pinedra, 38 MB are downloaded when its music first plays),
   Duke Nukem 3D 2 MB plus the same instruments, Tomb Raider 5 MB, Cave
-  Story 5 MB, Marvel vs. Capcom 2 and Capcom vs. SNK 2 5 MB each. The
+  Story 5 MB, Tyrian under 1 MB, Marvel vs. Capcom 2 and Capcom vs. SNK 2
+  5 MB each. The
   offline package also keeps a copy of itself on the card (about 100 MB) for
   the engine data of games you install later. Then the game data. Demos take
   about 5 to 50 MB each (Quake III's needs 99 MB during install). Full games:
@@ -63,11 +65,11 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
   four games about 60 MB, Duke Nukem 3D about 45 MB (its shareware
   episode 12 MB), Tomb Raider about 0.2 GB with its videos and music. Cave
   Story is about 6 MB, in almost 600 small files, which take up to 80 MB on
-  a card formatted with large clusters. Marvel vs. Capcom 2's and Capcom vs.
+  a card formatted with large clusters. Tyrian is about 12 MB. Marvel vs. Capcom 2's and Capcom vs.
   SNK 2's arcade games take about 150 MB each once unpacked (on their first
   start), a Dreamcast disc about 1.2 GB.
 - For the full games and mission packs: the files from your own copy (GOG or
-  Steam). The demos and Cave Story need nothing else. For Marvel vs.
+  Steam). The demos, Cave Story and Tyrian need nothing else. For Marvel vs.
   Capcom 2 and Capcom vs. SNK 2: the arcade's ROM set or GD-ROM, or an image
   of your own Dreamcast disc.
 - Keyboard and mouse, or a controller.
@@ -140,7 +142,9 @@ game (with update_all it's there right away). Other demos can't ship with
 Pinedra, so Pinedra Collection downloads them on the MiSTer ("Get the demo" on the
 game's page): the Quake, Doom and Duke Nukem 3D shareware episodes and the
 Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
-of it, with Aeon Genesis' English translation.
+of it, with Aeon Genesis' English translation. So is Tyrian 2.1, which "Get
+the game" downloads too. Tyrian 2000 (GOG) works as well: put its folder into
+the install folder and use "Install game files".
 
 Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which
 Pinedra Collection downloads from his GitHub when you install a game's files.
@@ -335,6 +339,15 @@ looks up and down, B jumps, A fires, L and R switch weapons, Y opens the
 inventory, X the map and Start the menu. On the keyboard the game's own
 keys: the arrows, Z jumps, X fires, A and S switch weapons, Q the
 inventory, W the map.
+
+Tyrian controls: on a controller the d-pad or the left stick moves and goes
+through the menus, A fires, B changes the rear weapon's mode, X or L fires the
+left sidekick, Y or R the right one, Start opens the game's menu and Select
+pauses. On the keyboard the game's own keys, which its setup menu shows and
+changes. The game gives the ship inertia: it speeds up over a few frames and
+drifts on after you let go, as in 1995. On Tyrian's Settings in Pinedra
+Collection, Ship inertia Off makes it move at full speed at once and stop the
+moment you let go.
 
 Marvel vs. Capcom 2 and Capcom vs. SNK 2 controls: set the buttons once in
 the OSD (System, Define joystick buttons), as for any core: it asks for the

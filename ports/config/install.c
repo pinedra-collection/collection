@@ -257,6 +257,11 @@ static const rule DUKE[] = {
     R("", "duke3d.grp", "", 1, 2, PAK_ANY, NULL, NULL),
     R("", "duke.rts", "", 0, 2, PAK_ANY, "duke3d.grp", NULL),
 };
+/* Tyrian: the folder that holds tyrian1.lvl, whole: the freeware's tyrian21 or Tyrian 2000's */
+static const rule TY[] = {
+    R("", "tyrian1.lvl", "", 1, 0, PAK_ANY, NULL, NULL),
+    R(NULL, NULL, "", 0, 0, PAK_ANY, "tyrian1.lvl", ""),
+};
 
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
 #define GS(id, rules, setup, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, 1, setup }
@@ -322,6 +327,8 @@ static const game_rules GAMES[] = {
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
+    G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
+      "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
 #ifdef PND_OVERLAY
 #include "overlay/install_games.inc"
 #endif
@@ -1348,6 +1355,13 @@ static const demo_src DEMOS[] = {
         { "https://www.glexcess.com/songs/outro.mp3",
           "80719b26138588e35798f30267b2d0b462871ec33c905192b00ee47bef991d01", "music/outro.mp3", 790962 },
         { NULL, NULL, NULL, 0 } } },
+    /* Eclipse Software's Tyrian 2.1 (1995, freeware since 2004), from the host OpenTyrian's own
+     * instructions name (camanis.net). Its folder tyrian21 whole, 106 files: the levels, pictures,
+     * music and sounds the engine plays, the DOS programs, the manual and license.doc */
+    { "tyrian", "https://camanis.net/tyrian/tyrian21.zip", "camanis.net",
+      "7790d09a2a3addcd33c66ef063d5900eb81cc9c342f4807eb8356364dd1d9277", "tyrian21", 4754048,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 11483700, 1, NULL,
+      { { NULL, NULL, NULL, 0 } } },
 #ifdef PND_OVERLAY
 #include "overlay/install_demos.inc"
 #endif
@@ -1401,7 +1415,7 @@ int install_size_mb(const char *game_id)
         { "quake", 100 }, { "armagon", 60 }, { "dissolution", 60 }, { "q2", 520 }, { "reckoning", 180 },
         { "groundzero", 220 }, { "q3", 480 }, { "teamarena", 340 }, { "openlara", INST_OPENLARA_PC_MB },
         { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
-        { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 },
+        { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif

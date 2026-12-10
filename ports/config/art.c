@@ -913,6 +913,8 @@ static const recipe RECIPES[] = {
     { "cavestory", SP_NONE, { { "", "data/bkMoon.pbm", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH },
               { "", "data/Title.pbm", K_PIC, NULL, NULL, { 0.0f, 0.0f, 0.43f, 0.69f }, { 0.12f, 0.06f, 0.88f, 0.40f },
                 FIT_CONTAIN } } },
+    /* Tyrian: the painting of the player's ship in flight that the freeware's ship editor shows */
+    { "tyrian", SP_NONE, { { "", "tshp2.pcx", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
     /* GLExcess (0.25.0): the demo's title, the blue face with its logo (data/logoxs.raw, 512 x 512) */
     { "glexcess", SP_NONE, { { "", "data/logoxs.raw", K_GLXS, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Super Geometry Dust (Turbochop's port, 0.29.0): the game's own logo (sgd.png, see-through) over one
