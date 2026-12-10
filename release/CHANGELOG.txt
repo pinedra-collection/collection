@@ -3,6 +3,12 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-10
+Ikaruga's music in the Music Player
+
+- The Music Player now plays Ikaruga's music, the way the arcade's sound chip plays it. It needs hust's Ikaruga 0.2.2. A new install gets it, and if you already have Ikaruga, its page shows UPDATE while Check for updates is On. If you haven't played it yet, start the game once first so it can unpack its disc. Ikaruga 0.2.2 also brings CRT visible area at 640x240. Thanks to hust for adding the music player to the port.
+- The Games page only scrolls when it has to: moving up or down to a row that's already fully in view leaves the page where it is.
+
 2026-12-09
 Ikaruga, Tomb Raider's PlayStation movies, and sharper pictures
 
