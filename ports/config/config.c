@@ -4003,7 +4003,8 @@ static uint8_t *art_levels(const uint8_t *px)
 static int eng_run(char *const argv[], const char *out, const char *watch);
 
 /* no picture from the game's own files (gibletto's ports with their arcade version alone, Ikaruga before its first
- * start): the title screen libretro-thumbnails has for it (art_thumb, 0.35.0), downloaded once into
+ * start; Voodoo Lights, whose textures it does not read): the title screen libretro-thumbnails has for it, or
+ * this repository's own (art_thumb, 0.35.0), downloaded once into
  * settings/art/thumb and made into the picture as the others are. Only for a game whose data is there. The
  * download (fetch) comes after every game's own picture, so a slow network holds up none of them, and only with
  * Check for updates On (gl_off: then Pinedra Collection asks GitHub nothing); without the network, none (asked
@@ -4030,11 +4031,11 @@ static int art_thumb_get(int g, const char *cache, uint8_t *px, int fetch)
         int rc = eng_run(get, NULL, NULL);
         if (rc != 0 || rename(tmp, file) != 0) {
             unlink(tmp);
-            printf("%s: no title picture from libretro-thumbnails (curl %d)\n", GAMES[g].dir, rc);
+            printf("%s: no title picture downloaded (curl %d)\n", GAMES[g].dir, rc);
             fflush(stdout);
             return 0;
         }
-        printf("%s: its title picture from libretro-thumbnails\n", GAMES[g].dir);
+        printf("%s: its title picture downloaded\n", GAMES[g].dir);
         fflush(stdout);
     }
     snprintf(id, sizeof id, "%s@thumb", GAMES[g].id);

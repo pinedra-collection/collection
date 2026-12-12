@@ -941,11 +941,13 @@ static const recipe RECIPES[] = {
     /* the title screens libretro-thumbnails has (0.35.0: art_thumb), for a game whose own files give no picture:
      * ID@thumb, made from the file downloaded into the pictures' folder (config.c, art_thumb_get) as the
      * others are. Marvel vs. Capcom 2's and Capcom vs. SNK 2's are the picture's size; Ikaruga's stands (480 x
-     * 640): the band of its own recipe's */
+     * 640): the band of its own recipe's. Voodoo Lights' is this repository's own (its textures are .3df
+     * files, which the pictures do not read): its title screen on the Pinedra GPU, 800 x 600 */
     { "mvc2@thumb", SP_NONE, { { "", "mvc2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "cvs2@thumb", SP_NONE, { { "", "cvs2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "ikaruga@thumb", SP_NONE, { { "", "ikaruga.png", K_PIC, NULL, NULL, { 0.0f, 0.164f, 1.0f, 0.727f }, WHOLE,
                 FIT_COVER } } },
+    { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
@@ -964,7 +966,8 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
 
 /* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
- * version alone, Ikaruga before its first start) */
+ * version alone, Ikaruga before its first start). Voodoo Lights': this repository's ports/voodoo-lights/title.png,
+ * as no file of the game gives one */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
@@ -974,6 +977,8 @@ const char *art_thumb(const char *id)
                   "Capcom%20Vs.%20SNK%202_%20Mark%20Of%20The%20Millennium%202001%20%28USA%29%20%28GDL-0008%29.png" },
         { "ikaruga", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                      "Ikaruga%20%28GDL-0010%29.png" },
+        { "voodoo-lights", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/voodoo-lights/"
+                           "title.png" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(T[i].id, id))

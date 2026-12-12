@@ -88,6 +88,11 @@ program at Pinedra Collection's Resolution (640 x 480 without a setting), the or
 at 4:3. Vertical sync and the frame rate reach the driver through `settings.sh`; the program prints its
 frame rate to its log every 10 s.
 
+Its tile in Pinedra Collection's grid is `title.png`, its title screen as the Pinedra GPU draws it (800 x 600,
+the 4:3 part around the title of a 1920 x 1080 screenshot). Pinedra Collection downloads it from this
+repository once the textures are there (`art.c`'s `art_thumb`): the textures are `.3df` files, which its
+pictures do not read.
+
 Any key or button ends it, as a screensaver: not in its first 2 seconds, so that the press that started
 it does not end it at once.
 
@@ -98,5 +103,4 @@ it does not end it at once.
 - The lines are quads 1.5 pixels wide (in the original's 800 x 600) without the antialiased fringe the
   Voodoo drew, and the glow lines' first ends take the glow's centre: both guesses, as the sources do not
   say.
-- No picture in Pinedra Collection's grid: the textures are `.3df` files, which its pictures do not read.
 - No frame counter on the screen (`PND_SHOW_FPS`): the program prints its rate to its log instead.
