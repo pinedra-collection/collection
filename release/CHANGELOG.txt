@@ -3,6 +3,14 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-13
+Voodoo Lights, and Zaparoo cards during games
+
+- Voodoo Lights: Sergio Duarte's 1997 screensaver for 3dfx's Voodoo joins Pinedra Collection, built from his own sources. Sparks, flares and streaks of light drift past in a slow flight, at the Voodoo's 25 frames a second. Get the game downloads its textures from the archive of the CD it came on. Any button ends it. Thanks to jschulbach for the port.
+- Zaparoo now keeps running during Pinedra's games, so you can switch games with a card. While a game runs, Zaparoo only gets the processor when the game doesn't need it. If you'd rather pause it, set Zaparoo to Paused during games in Settings, CPU Activity. That switch now really pauses it. Until now Zaparoo kept running whatever it said. Thanks to Turbochop, who fixed both problems.
+- Programs in the background now wait for the game in every part of them. A program that does most of its work in helper threads, like Zaparoo's service, could take the processor from a game before.
+- Ports that keep their log on the SD card no longer show a frame twice when the driver writes a line to it, like the statistics some ports ask for.
+
 2026-12-10
 Tyrian
 
