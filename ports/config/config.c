@@ -202,6 +202,11 @@ static const game GAMES[] = {
      * DEMOS), and Tyrian 2000's files work too. OpenTyrian plays it (ports/tyrian) */
     { "tyrian", "Tyrian", "tyrian", "run", "opentyrian", "OpenTyrian",
       { "tyrian1.lvl" }, { "Freeware game" }, "", "tyrian1.lvl and the rest of the freeware's folder tyrian21", NULL, NULL },
+    /* Sergio Duarte's 3dfx screensaver of 1997 (ports/voodoo-lights Get the game downloads its five textures, the original's .3df
+     * files, from discmaster.textfiles.com's copy of the CD it came on (install.c's DEMOS) into textures/ */
+    { "voodoo-lights", "Voodoo Lights", "voodoo-lights", "run", "voodoo-lights", "Voodoo Lights (1997)",
+      { "textures/title.3df" }, { "Free download" }, "", "textures/ (the original's .3df files) from discmaster.textfiles.com",
+      NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -2694,7 +2699,7 @@ static int fps_default(int g)
 static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
-                                "deathkings", "super-geometry-dust" };
+                                "deathkings", "super-geometry-dust", "voodoo-lights" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -6963,6 +6968,9 @@ static const struct { const char *id, *text; } DESCS[] = {
                              "Get the game downloads their release from their GitHub and runs its setup, which needs about "
                              "150 MB on the SD card. Turbochop's port: "
                              "https://github.com/Turbochop/super-geometry-dust-pinedra" },
+    { "voodoo-lights", "Sergio Duarte's screensaver for 3dfx's Voodoo from 1997: sparks, flares and streaks of light "
+                       "drifting past in a slow flight, at the Voodoo's 25 frames a second. Get the game downloads its "
+                       "textures from the archive of the CD it came on. Any button ends it." },
     /* gibletto's ports (0.21.0) */
     { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "
               "Capcom's games, three a side, with assists. gibletto's byte-matching decompilation, ported to the "
@@ -7893,6 +7901,12 @@ static void install_dialog(float dt)
             snprintf(t, sizeof t, "Its textures come from the demo's source release (GPL), its soundtrack is Paolo "
                      "Martella's own music: neither is part of the Pinedra package. Each file is checked to be the one "
                      "the port was made with.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].id, "voodoo-lights")) {
+            /* its five textures, loose files of the CD's folder as the archive serves them */
+            snprintf(t, sizeof t, "Its textures are Sergio Duarte's own, from the screensaver's folder on the CD \"The "
+                     "Best of Down Under Games\" (1997): not part of the Pinedra package. Each file is checked to be the "
+                     "one the port was made with.");
             ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
         } else if (dl_full(g)) {
             snprintf(t, sizeof t, "%s is freeware, so it isn't part of the Pinedra package. The download is checked to be "

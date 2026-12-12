@@ -61,7 +61,7 @@ STAGE=$FAT/.pinedra_stage
 STARTUP=$FAT/linux/user-startup.sh
 LOG=$PND/install.log
 GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
-       SuperGeometryDust-pinedra pinedra-config"
+       SuperGeometryDust-pinedra voodoo-lights pinedra-config"
 
 say() {
     echo "$*"

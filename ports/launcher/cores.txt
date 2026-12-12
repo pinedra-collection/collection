@@ -30,3 +30,4 @@ Ikaruga Pinedra|ikaruga|main
 p_GLExcess|glexcess|run
 p_Super Geometry Dust|super-geometry-dust|run
 p_Tyrian|tyrian|run
+p_Voodoo Lights|voodoo-lights|run

@@ -1,0 +1,245 @@
+--- a/cam.c
++++ b/cam.c
+@@ -9,7 +9,6 @@
+ #include <glide.h>
+ #include <math.h>
+ 
+-#include <windows.h>
+ 
+ #include "defines.h"
+ #include "mat.h"
+--- a/cell.c
++++ b/cell.c
+@@ -24,6 +24,7 @@
+ #include "cell_tp8.h"
+ #include "cell_tp9.h"
+ #include "cell_tp10.h"
++#include "clip.h"	/* Pinedra: clp_ClipPolygonRef */
+ 
+ #define MaxCellTypes	12
+ #define MaxCells		2048
+@@ -48,13 +49,19 @@
+ static Cell *cell_new_cell( int type )
+ {
+ 	int i ;
+-	Cell *c ;
++	Cell *c = NULL ;
+ 	
+ 	for( i = 0 ; i < MaxCells ; i++ )
+ 		if( cells[i].status == DEAD ) {
+ 			c = & cells[i] ;
+ 			break ;
+ 		}
++	/* Pinedra: with no free slot the original used an uninitialised pointer.
++	   Hand out a scratch cell that is never listed or simulated. */
++	if( c == NULL ) {
++		static Cell overflow ;
++		return & overflow ;
++	}
+ 	cells_by_type[ type ].list[ cells_by_type[type].n++ ] = c ;
+ 
+ 	return c ;
+@@ -124,7 +131,7 @@
+ 	}
+ 
+ 	// tratar dos vários aspectos da vida das células
+-	for(j = MaxCells ; j >= 0 ; j-- ) 
++	for(j = MaxCells - 1 ; j >= 0 ; j-- ) 	/* Pinedra: was j = MaxCells, one past the end */
+ 		if( cells[j].status == ALIVE ) {
+ 			cells[j].move_cell( cells + j ) ;
+ 			cells[j].acc_cell( cells + j ) ;
+@@ -171,7 +178,7 @@
+ 	XYZ pos, p ;
+ 	XYZWRGBAST p0, p1, p2, p3 ;
+ 	RGBA color ;
+-	Vector *v[10] ;
++	Vector *v[16] ;	/* Pinedra: was 10; a quad clipped by 6 planes can need 10 + 1 sentinel */
+ 
+ 	cam_W2C_XYZ( & c->pos, & pos ) ; 
+ 	
+--- a/cell.h
++++ b/cell.h
+@@ -52,6 +52,8 @@
+ 
+ extern void cell_InitModule( void ) ;
+ 
++extern void cell_MainLoop( void ) ;	/* Pinedra: declared (main.c calls it) */
++
+ extern Float dt ;
+ 
+ #endif
+\ No newline at end of file
+--- a/cell_tp1.c
++++ b/cell_tp1.c
+@@ -11,6 +11,7 @@
+ #include "defines.h"
+ #include "mat.h"
+ #include "rgb.h"
++#include "tex.h"	/* Pinedra: tex_InitTexture */
+ #include "cell.h"
+ #include "cell_util.h"
+ #include "cell_tp1.h"
+--- a/cell_tp6.c
++++ b/cell_tp6.c
+@@ -16,6 +16,8 @@
+ #include "cell.h"
+ #include "cell_util.h"
+ #include "cell_tp6.h"
++#include "clip.h"	/* Pinedra: clp_PointVisible */
++#include "win.h"	/* Pinedra: win_printf */
+ 
+ extern Float Time ;
+ 
+--- a/cell_tp7.c
++++ b/cell_tp7.c
+@@ -10,6 +10,7 @@
+ #include "cell_util.h"
+ #include "cell_tp5.h"
+ #include "cell_tp7.h"
++#include "clip.h"	/* Pinedra: clp_PointVisible */
+ 
+ static Bool first_init = True ;
+ static GrMipMapId_t tp7_texture_src ;
+@@ -71,6 +72,9 @@
+ 		vtx1.a = c->color.a ;
+ 		vtx1.tmuvtx[0].sow = 128.0 * vtx1.oow ; 
+ 		vtx1.tmuvtx[0].tow = 128.0 * vtx1.oow ;
++		/* Pinedra: vtx0's s/t were left uninitialised; use the glow's centre too */
++		vtx0.tmuvtx[0].sow = 128.0 * vtx0.oow ;
++		vtx0.tmuvtx[0].tow = 128.0 * vtx0.oow ;
+ 
+ 		grAADrawLine( & vtx0, &vtx1 ) ;	
+ 	} 
+--- a/cell_util.c
++++ b/cell_util.c
+@@ -20,7 +20,7 @@
+ #include "cell_tp3.h"
+ #include "cell_tp4.h"
+ 
+-static Float Gravity = 1000.0 ;
++Float Gravity = 1000.0 ;	/* Pinedra: was static, but cell_util.h declares it extern */
+ 
+ 
+ void cutl_random_pos( Float radius, Cell * c )
+--- a/hw.c
++++ b/hw.c
+@@ -5,10 +5,8 @@
+ /------------------------------------------------------*/
+ 
+ 
+-#include <conio.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+-#include <windows.h>
+ #include <math.h>
+ #include <string.h>
+ #include <glide.h>
+@@ -48,7 +46,7 @@
+ 	grSstSelect( 0 );
+ 	
+ 
+-	if ( !grSstWinOpen( (FxU32)GetActiveWindow(), GR_RESOLUTION_800x600,
++	if ( !grSstWinOpen( 0 /* Pinedra: was (FxU32)GetActiveWindow() */, GR_RESOLUTION_800x600,
+                      GR_REFRESH_75Hz,
+                      GR_COLORFORMAT_ABGR,
+                      GR_ORIGIN_LOWER_LEFT,
+--- a/hw.h
++++ b/hw.h
+@@ -9,4 +9,6 @@
+ 
+ extern Bool hw_RushChipset( void ) ;
+ 
++extern Bool hw_VoodooChipset( void ) ;	/* Pinedra: declared (main.c calls it) */
++
+ #endif
+\ No newline at end of file
+--- a/main.c
++++ b/main.c
+@@ -10,7 +10,6 @@
+ #include <time.h>
+ #include <math.h>
+ #include <glide.h>
+-#include <windows.h>
+ 
+ #include "defines.h"
+ #include "mat.h"
+@@ -20,6 +19,7 @@
+ #include "cam.h"
+ #include "tex.h"
+ #include "cell.h"
++#include "vl_backend.h"	/* Pinedra: VL_FRAME_DT */
+ 
+ Float dt ;
+ 
+@@ -32,6 +32,8 @@
+ 
+ char tex_path[ 512 ] ;
+ 
++extern void win_DefaultTexturePath( char *buf, int size ) ;	/* Pinedra: win.c */
++
+ static void main_InitCamera()
+ {
+ 
+@@ -56,8 +58,11 @@
+ 	time_t timer ;
+ 	int ret ;
+ 
+-	if( ! GetEnvironmentVariable("VoodooLights_Texture_Path", tex_path, sizeof( tex_path ) ) )
+-		sprintf( tex_path, "./Textures") ;
++	/* Pinedra: getenv instead of GetEnvironmentVariable; the default is the
++	   textures/ folder next to the binary instead of ./Textures */
++	if( getenv("VoodooLights_Texture_Path") )
++		snprintf( tex_path, sizeof( tex_path ), "%s", getenv("VoodooLights_Texture_Path") ) ;
++	else win_DefaultTexturePath( tex_path, sizeof( tex_path ) ) ;
+ 	
+ 	srand( time( & timer ) % RAND_MAX ) ;
+ 	
+@@ -72,7 +77,7 @@
+ 	main_InitCamera() ;
+ 
+ 	
+-	absTime = 0.001 * GetCurrentTime() ;
++	absTime = 0.0 ;	/* Pinedra: was 0.001 * GetCurrentTime() */
+ 
+ 	main_InitCamera() ;
+ 	cell_InitModule() ;	
+@@ -86,7 +91,11 @@
+ 	Cell **p ;
+ 
+ 
+-	dt = 0.001 *  GetCurrentTime() - absTime ;
++	/* Pinedra: fixed 40 ms step. The original measured real time here, but it
++	   ran at 25 fps (swap interval 3 at 75 Hz) and the cell code also changes
++	   colours, speeds and birth chances once per frame, so a fixed step keeps
++	   its look. win.c calls this every 40 ms. */
++	dt = VL_FRAME_DT ;	/* was: 0.001 *  GetCurrentTime() - absTime */
+ 	
+ 	absTime += dt ;
+ 	Time += dt ;
+--- a/rgb.c
++++ b/rgb.c
+@@ -17,7 +17,7 @@
+ void rgb_InitPalette()
+ {
+ 	int i ;
+-	for( i = 0 ; i < 256 ; i++ ) pal[i].a = 255.f ;
++	for( i = 0 ; i < 4 ; i++ ) pal[i].a = 255.f ;	/* Pinedra: was i < 256, past the end of pal[4] */
+ 
+ 	pal[BLACK].r = 0.0   ; pal[BLACK].g	= 0.0 ;	pal[BLACK].b = 0.0 ;
+ 	pal[WHITE].r = 255.0 ; pal[WHITE].g	= 255.0 ; pal[WHITE].b = 255.0 ;
+--- a/tex.c
++++ b/tex.c
+@@ -51,11 +51,13 @@
+ 			win_MessageBox( 1, "Glide Error", "Not enough tmu memory." ) ;
+ 
+ 		guTexDownloadMipMap( handle, info.data, NULL ) ;
++		free( info.data ) ;	/* Pinedra: the texels now live in the texture; was never freed */
+ 
+ 		return handle ;
+ 	}
+ 	else win_MessageBox( 1, "Glide Error", "Cannot find texture files." ) ;
+ 
++	return GR_NULL_MIPMAP_HANDLE ;	/* Pinedra: not reached (fatal above) */
+ }
+ 
+ void tex_SetTexSource(GrMipMapId_t src )
