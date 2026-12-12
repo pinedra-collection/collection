@@ -21,6 +21,7 @@ folder. The patches are changes to those projects and are under the same licence
 | Tomb Raider | OpenLara | github.com/XProger/OpenLara | BSD 2-Clause |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
+| Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
 | The music player's visualizer | projectM 2.2.1 and its presets | github.com/projectM-visualizer/projectm | LGPL 2.1 (the presets come with projectM; their individual authors' terms are not all stated) |
 
 The engines link against the Pinedra driver's OpenGL library (`libGL.so.1`), the platform's system
@@ -67,7 +68,8 @@ texts are in the bundle's `licenses/`. The bundle's libGL.so.1 is a link stub of
   instruments are derived from Gravis patches, whose own terms are unclear. Pinedra does not host it.
 - **Quake II's demo** comes with Pinedra GPU's package (id Software's demo licence: free copies with
   its licence beside them).
-
+- **Voodoo Lights' five textures** (the draft above), from discmaster.textfiles.com's archive of the CD
+  it came on, each checked by SHA-256. They are the author's, license as stated there.
 Commercial game data is never included or downloaded: it comes from the player's own copy.
 
 ## The logo and the name

@@ -157,8 +157,8 @@ static const rule TR[] = {
     R("audio/1", "[0-9][0-9][0-9].mp3", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
     RP("", "[0-9][0-9].mp3", "audio/1", 0, 1, PAK_ANY, "game.gog", NULL, "0"),
 };
-/* (Cave Story and GLExcess have no rules: Get the game downloads their data, and nothing else
- * installs it; 0.25.0: a game that can be downloaded needs no Install game files) */
+/* (Cave Story, GLExcess and Voodoo Lights have no rules: Get the game downloads their data, and nothing
+ * else installs it; 0.25.0: a game that can be downloaded needs no Install game files) */
 /* gibletto's ports of two NAOMI games (Collection 0.21.0, with his permission): their data goes
  * where his launchers look for it, games/mvc2 and games/cvs2 (install_dest gives the folder), never
  * into the package. Marvel vs. Capcom 2: the arcade's ROM set as MAME has it, mvsc2.zip, or its
@@ -1269,15 +1269,17 @@ typedef struct {
     long long skip;     /* a .tar.gz after this many bytes (an installer's shell script before it) */
     const char *zip;    /* the download a zip with this zip in it (the files are in the inner one) */
     const char *zip2;   /* the inner zip comes in two files: this one is put behind `zip` */
-    long long tree;     /* the download (a zip, or a .tar.gz) is its folder `dir` whole, in its own layout:
-                         * its files' bytes in all, extra[]'s too (files[] empty; the job lists them once
-                         * they are unpacked) */
+    long long tree;     /* the download (a zip, a .tar.gz, or a file alone: `as`) is its folder `dir` whole, in
+                         * its own layout: its files' bytes in all, extra[]'s too (files[] empty; the job
+                         * lists them once they are unpacked) */
     int full;           /* the full game (freeware), not a demo: Get the game */
     const char *part;   /* a .tar.gz's tree: only this path of it (below `dir`, kept), else `dir` whole */
     struct {
         const char *url, *sha256, *as;              /* as: its place below the tree's folder */
         long long size;
     } extra[8];         /* files downloaded one by one beside a tree's (GLExcess's soundtrack) */
+    const char *as;     /* a tree's download no archive but a file alone: its place below the tree's folder, as
+                         * extra[]'s (Voodoo Lights's textures, loose files with no archive that holds them) */
 } demo_src;
 
 static const demo_src DEMOS[] = {
@@ -1288,7 +1290,7 @@ static const demo_src DEMOS[] = {
       "ec6c9d34b1ae0252ac0066045b6611a7919c2a0d78a3a66d9387a8f597553239", "", 9094045,
       { { "id1/pak0.pak", NULL, 18689235 }, { "slicnse.txt", "id1/slicnse.txt", 10036 },
         { "licinfo.txt", "id1/licinfo.txt", 9311 }, { NULL, NULL, 0 } }, "resource.1", 0, NULL, NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* id's Quake III Arena demo 1.11 for Linux from the same mirror: a shell installer, a .tar.gz after
      * its 5,468 bytes, with demoq3/pak0.pk3 (the port runs its own game code, not the demo's 1999
      * QVMs) and the demo's EULA, which goes along */
@@ -1296,7 +1298,7 @@ static const demo_src DEMOS[] = {
       "ftp.gwdg.de", "64dee3f69b6e792d1da4fe0ac98fedc7eb1e37ea1027fb609a9fadd06150a4ec", "", 49289300,
       { { "demoq3/pak0.pk3", NULL, 46853694 }, { "Help/Q3A_EULA.txt", "demoq3/Q3A_EULA.txt", 9958 },
         { NULL, NULL, 0 } }, NULL, 5468, NULL, NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* 3D Realms' shareware Duke Nukem 3D 1.3D (the first episode) from the Internet Archive:
      * 3dduke13.zip holds DN3DSW13.SHR, a zip, with DUKE3D.GRP (the full game's file has the same
      * name: the shareware's goes into shareware/, run.sh plays it when the game's directory has
@@ -1305,7 +1307,7 @@ static const demo_src DEMOS[] = {
       "c67efd179022bc6d9bde54f404c707cbcbdc15423c20be72e277bc2bdddf3d0e", "", 5924374,
       { { "DUKE3D.GRP", "shareware/DUKE3D.GRP", 11035779 }, { "DUKE.RTS", "shareware/DUKE.RTS", 188954 },
         { "LICENSE.TXT", "shareware/LICENSE.TXT", 9108 }, { NULL, NULL, 0 } }, NULL, 0, "DN3DSW13.SHR", NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* id's shareware Doom 1.9 (the first episode) from the mirror Quake's comes from: doom19s.zip
      * holds the installer's two files, DOOMS_19.1 and DOOMS_19.2, which put one behind the other are
      * a zip that unpacks itself (a DOS program in front; the MiSTer's unzip reads it as it is), with
@@ -1314,7 +1316,7 @@ static const demo_src DEMOS[] = {
       "cacf0142b31ca1af00796b4a0339e07992ac5f21bc3f81e7532fe1b5e1b486e6", "", 2450688,
       { { "DOOM1.WAD", "shareware/doom1.wad", 4196020 }, { "README.TXT", "shareware/README.TXT", 21631 },
         { "ORDER.FRM", "shareware/ORDER.FRM", 4617 }, { NULL, NULL, 0 } }, NULL, 0, "DOOMS_19.1", "DOOMS_19.2", 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* Raven's shareware Heretic 1.2 (the first episode) from the same mirror: htic_v12.zip holds the
      * installer's two files, which put one behind the other are a zip as Doom's, with HERETIC1.WAD,
      * and LICENSE.DOC and VENDOR.DOC, the shareware's terms, which go along */
@@ -1323,7 +1325,7 @@ static const demo_src DEMOS[] = {
       { { "HERETIC1.WAD", "heretic/shareware/heretic1.wad", 5120920 },
         { "LICENSE.DOC", "heretic/shareware/LICENSE.DOC", 7685 }, { "VENDOR.DOC", "heretic/shareware/VENDOR.DOC", 556 },
         { NULL, NULL, 0 } }, NULL, 0, "HTIC_V12.1", "HTIC_V12.2", 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* Studio Pixel's Cave Story (2004), freeware, in Aeon Genesis' English translation, from the Cave
      * Story Tribute Site: the archive NXEngine-evo's own install takes (its flatpak's source,
      * sarcasticat.com, served the same bytes at about 4 KB a second; cavestory.org in a second). Its
@@ -1332,7 +1334,7 @@ static const demo_src DEMOS[] = {
     { "cavestory", "https://www.cavestory.org/downloads/cavestoryen.zip", "cavestory.org",
       "aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f", "CaveStory", 1136575,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4517009, 1, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
     /* GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own
      * site (GPL 2: the folder data/ of glexcess.tar.gz, the build's same file), and its original
      * soundtrack, the seven full tracks of the site's music page (his own music, which no package
@@ -1354,14 +1356,35 @@ static const demo_src DEMOS[] = {
           "a2115c834f492a5c2860015ce290d6ebadad99165f922bb3c695ad32c1690c03", "music/endcred.mp3", 4098016 },
         { "https://www.glexcess.com/songs/outro.mp3",
           "80719b26138588e35798f30267b2d0b462871ec33c905192b00ee47bef991d01", "music/outro.mp3", 790962 },
-        { NULL, NULL, NULL, 0 } } },
+        { NULL, NULL, NULL, 0 } }, NULL },
     /* Eclipse Software's Tyrian 2.1 (1995, freeware since 2004), from the host OpenTyrian's own
      * instructions name (camanis.net). Its folder tyrian21 whole, 106 files: the levels, pictures,
      * music and sounds the engine plays, the DOS programs, the manual and license.doc */
     { "tyrian", "https://camanis.net/tyrian/tyrian21.zip", "camanis.net",
       "7790d09a2a3addcd33c66ef063d5900eb81cc9c342f4807eb8356364dd1d9277", "tyrian21", 4754048,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 11483700, 1, NULL,
-      { { NULL, NULL, NULL, 0 } } },
+      { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Voodoo Lights (Sergio Duarte's 3dfx screensaver of 1997 its five textures, the original's .3df files, which the program reads as
+     * they are, from the screensaver's folder on the CD "The Best of Down Under Games" (1997) as
+     * discmaster.textfiles.com serves its files, one by one (no archive holds them): the first as the
+     * download, the other four beside it, into textures/. flare2.3df and glow.3df are the same bytes */
+    { "voodoo-lights", "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
+      "3dfx%20Screen%20Savers/VoodooLights/Textures/flare1.3df", "discmaster.textfiles.com",
+      "06478a3e71dcd7ee456601abc03a89b88b639366670bb652ea49157737c15747", "VoodooLights", 174813,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4 * 174813 + 87428, 1, NULL,
+      { { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
+          "3dfx%20Screen%20Savers/VoodooLights/Textures/flare2.3df",
+          "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d", "textures/flare2.3df", 174813 },
+        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
+          "3dfx%20Screen%20Savers/VoodooLights/Textures/flare3.3df",
+          "55d2a8b8e4fad1b67b45e109d5c43afc22c618b17e14259d4bf77e4353513363", "textures/flare3.3df", 87428 },
+        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
+          "3dfx%20Screen%20Savers/VoodooLights/Textures/glow.3df",
+          "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d", "textures/glow.3df", 174813 },
+        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
+          "3dfx%20Screen%20Savers/VoodooLights/Textures/title.3df",
+          "3b1fe8099eff13b68083b1c7d6fa139f4923d4d311420ff0cc3d039a12f562e5", "textures/title.3df", 174813 },
+        { NULL, NULL, NULL, 0 } }, "textures/flare1.3df" },
 #ifdef PND_OVERLAY
 #include "overlay/install_demos.inc"
 #endif
@@ -1732,7 +1755,14 @@ static int fetch(const char *stage)
         /* its folder whole (a .tar.gz: its part), then the files beside it; the job lists them all
          * (tree_list) */
         size_t ul = strlen(d->url);
-        if (ul > 7 && !strcmp(d->url + ul - 7, ".tar.gz")) {
+        if (d->as) {
+            /* a file alone: into its place in the folder, as extra[]'s go */
+            char to[PATHLEN + 256];
+            snprintf(to, sizeof to, "%s/%s/%s", dir, d->dir, d->as);
+            mkdirs(to);
+            if (rename(arch, to) != 0)
+                return fail("Couldn't unpack the game from %s: %s", d->host);
+        } else if (ul > 7 && !strcmp(d->url + ul - 7, ".tar.gz")) {
             char *tx[] = { "tar", "-b", "2048", "-xzf", arch, "--no-same-owner", "-C", dir,
                            (char *)(d->part ? d->part : d->dir), NULL };
             if (!run(tx, NULL, 0))
@@ -1759,7 +1789,7 @@ static int fetch(const char *stage)
             int ok = run(get, to, d->extra[i].size);
             grow_base = 0;
             if (!ok)
-                return fail("Couldn't download the music from %s (%s)", d->host);
+                return fail("Couldn't download a file from %s (%s)", d->host);
             snprintf(cmd, sizeof cmd, "sha256sum '%s'", to);
             sum[0] = 0;
             if ((p = popen(cmd, "r"))) {
