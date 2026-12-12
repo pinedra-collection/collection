@@ -55,11 +55,12 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   with its process group when it leads one). They go on (SIGCONT) at the next load of Pinedra
   Collection or of another core, and when the daemon ends. Until then Zaparoo's cards and
   MisterZine's exit chord do nothing, and the OSD leaves the game. Pinedra Collection's Settings,
-  CPU Activity has a switch for each (`all.cfg`'s `hold_hybrid=`, `hold_zaparoo=`, `hold_misterzine=`,
-  `hold_frontier=`: 0 keeps it running).
-  To keep Zaparoo checking for cards while giving games priority, set **Zaparoo** to **Keeps running**
-  and **Other programs** to **Lowest priority in games**. A pid file is read with or without a line end
-  (Zaparoo's has none).
+  CPU Activity has a switch for each (`all.cfg`'s `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`,
+  `hold_frontier=`: 0 keeps it running). Zaparoo keeps running without a line, so that its cards switch
+  games: with **Other programs** at **Lowest priority in games** its threads take only the time the game
+  leaves. Its key before, `hold_zaparoo=`, was written while its pid file went unread and the switch did
+  nothing: Pinedra Collection drops the line. A pid file is read with or without a line end (Zaparoo's
+  has none).
 - **Every other program at the lowest priority during a game.** At a game's load the daemon starts
   `pinedra_idle.py hold` in the background, which puts the threads of every other program into Linux's
   `SCHED_IDLE` class: they get a processor core only when the game leaves one, and keep working. Each

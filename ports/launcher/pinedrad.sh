@@ -170,13 +170,14 @@ corename() { cat /tmp/CORENAME 2>/dev/null; }
 # of Pinedra Collection or of another core, and at this daemon's end. (Zaparoo's cards and
 # MisterZine's exit chord do nothing until then: the OSD leaves the game. Frontier's cores start as
 # before: it is let go at the core's load, before it looks.) Pinedra Collection's
-# Settings, CPU Activity, has a switch for each (all.cfg's KEY=0: it keeps running). A daemon that
+# Settings, CPU Activity, has a switch for each (all.cfg's KEY=0: it keeps running; Zaparoo keeps running
+# without a line, so that its cards switch games, pause_zaparoo=1 pauses it). A daemon that
 # leads its own process group (setsid) is held together with the programs it is running at that
 # moment. Lines "PIDFILE|NAME|KEY": the process the file names, if its command line has NAME in it; PIDFILE
 # "-" for a daemon that keeps none: the script NAME that bash or sh runs (script_pid) (Pinedra
 # Collection's bgcheck.c names the same four)
 HOLD_DAEMONS='/tmp/danik_hybrid_ports.pid|danik_hybrid_ports.sh|hold_hybrid
-/tmp/zaparoo/core.pid|zaparoo|hold_zaparoo
+/tmp/zaparoo/core.pid|zaparoo|pause_zaparoo
 /media/fat/misterzine/watch.pid|misterzine|hold_misterzine
 -|Master_Daemon.sh|hold_frontier'
 # the process of bash or sh that runs the script NAME (an argument that is NAME, or ends in /NAME): its
@@ -210,7 +211,9 @@ hold_list() {
         if [ "$3" = "$p" ]; then echo "-$p $1 $k $n"; else echo "$p $1 $k $n"; fi
     done <<< "$HOLD_DAEMONS"
 }
-# all.cfg's KEY: 0 keeps the daemon running during games, anything else (or no line) holds it
+# all.cfg's KEY: 0 keeps the daemon running during games, anything else holds it. No line: held, but
+# Zaparoo (pause_zaparoo) keeps running. Its key before, hold_zaparoo, is not read: written while its pid
+# file went unread, so that the switch did nothing (Pinedra Collection drops the line)
 hold_wanted() {
     local k v
     while IFS='=' read -r k v; do
@@ -218,7 +221,7 @@ hold_wanted() {
         [ "${v%$'\r'}" != 0 ]
         return
     done 2> /dev/null < "$PND/settings/all.cfg"
-    return 0
+    [ "$1" != pause_zaparoo ]
 }
 others_hold() {
     local t s k n

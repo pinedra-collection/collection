@@ -2515,16 +2515,20 @@ static setting ASETTINGS[] = {
       "mode as you set it. Takes effect from the next start of a game. For all games.", 2, 1, { "Off", "On" },
       { "0", "1" } },
     /* other projects' daemons that keep working on a timer while a core not their own runs (0.33.0): held
-     * while one of Pinedra's games runs, or not. All.cfg's hold_hybrid=, hold_zaparoo=, hold_misterzine=,
+     * while one of Pinedra's games runs, or not. All.cfg's hold_hybrid=, pause_zaparoo=, hold_misterzine=,
      * hold_frontier= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
-     * BG_KNOWN. The category CPU Activity, with the background check's list under its button Processes */
+     * BG_KNOWN. The category CPU Activity, with the background check's list under its button Processes. Zaparoo
+     * keeps running by default, so that its cards switch games: during a game its threads are at the lowest
+     * priority with the other programs' (pinedra_idle.py, thread by thread). Its key before, hold_zaparoo=,
+     * was written while the daemon did not read Zaparoo's pid file and the switch did nothing (all_stale) */
     { "Hybrid ports", "hold_hybrid", "The hybrid ports' launcher (danik_hybrid_ports.sh) starts small programs "
       "several times a second while other cores run, which can make games stutter. Paused, it waits while one of "
       "Pinedra's games runs and carries on when you leave the game.", 2, 0,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
-    { "Zaparoo", "hold_zaparoo", "Zaparoo keeps checking its card readers and moves itself onto the processor "
-      "core a game runs on. Paused, it waits while one of Pinedra's games runs, and cards do nothing until you "
-      "leave the game with the OSD. Keeps running lets you switch games with a card.", 2, 0,
+    { "Zaparoo", "pause_zaparoo", "Zaparoo keeps checking its card readers and moves itself onto the processor "
+      "core a game runs on. Keeps running lets you switch games with a card, and with Other programs at the lowest "
+      "priority it only takes the time the game leaves. Paused, it waits while one of Pinedra's games runs, and "
+      "cards do nothing until you leave the game with the OSD.", 2, 1,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
     { "MisterZine", "hold_misterzine", "MisterZine's launcher checks ten times a second whether a core has "
       "started. Paused, it waits while one of Pinedra's games runs, and its button combination for leaving a "
@@ -2768,8 +2772,9 @@ static int save_file(const char *id, const char *title, const setting *set, int 
 /* a line of settings/all.cfg that no longer means anything and is dropped (save_all): crt_240p=, the
  * Settings switch "Enable 240p mode" until 0.18.0 (640 x 240 is a game's Resolution since); gibletto's
  * launchers took a line left from then for every start of his games in 240p (0.21.0: Marvel vs. Capcom 2
- * at 640 x 240, where 640 x 480 is its default) */
-static int all_stale(const char *line) { return !strncmp(line, "crt_240p=", 9); }
+ * at 640 x 240, where 640 x 480 is its default). hold_zaparoo=, Zaparoo's switch before pause_zaparoo=:
+ * saved with every other row while the switch did nothing, so that a 1 there was never a choice */
+static int all_stale(const char *line) { return !strncmp(line, "crt_240p=", 9) || !strncmp(line, "hold_zaparoo=", 13); }
 
 /* settings/all.cfg holds a stale line */
 static int all_has_stale(void)
@@ -2958,7 +2963,7 @@ static void osd_settle(unsigned held)
         }
         save_all();
     } else if (all_has_stale() && save_all())
-        printf("settings/all.cfg: the line of the 240p switch from before 0.18.0 taken out\n");
+        printf("settings/all.cfg: lines that no longer mean anything taken out (all_stale)\n");
     osd_files(1);
 }
 

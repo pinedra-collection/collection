@@ -58,7 +58,8 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
   runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
   that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s
-  `hold_hybrid=`, `hold_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running).
+  `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running, Zaparoo's
+  default. `hold_zaparoo=`, its key while the switch did nothing, is dropped).
 - **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
   seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
   started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and
