@@ -1977,6 +1977,137 @@ static int shared_core(void)
     return access(p, F_OK) == 0;
 }
 
+/* ---- the GPU's clock (0.39.0) -------------------------------------------------------------------
+ * The package has the core for two clocks in config/cores: "Pinedra Collection 125 MHz.rbf", the
+ * default, which is also its config/Pinedra Collection.rbf, and "Pinedra Collection 100 MHz.rbf", the
+ * GPU's design clock. Every shortcut (Collection's own, the games', other projects') and the daemon load
+ * config/Pinedra Collection.rbf, older shortcuts config/Pinedra Config.rbf, so the player's choice, the
+ * row GPU clock (all.cfg's gpu_mhz=), is the chosen core's bytes in those files: written as a new file and
+ * renamed into place (a core that runs was read at its load), from the next core load on. An update puts
+ * the package's core back into them (update_all only checks that a file is there, unless the database's
+ * file changed), so the choice is put back at each start: here and with --sync-menu, which the daemon
+ * runs at its own start. settings/core_clock.txt keeps the sizes and times seen after the last check, so
+ * a start reads the files only after something changed them */
+#define CLOCK_DIR "config/cores"
+static const char *const CLOCK_TO[] = { SHARED_CORE ".rbf", "config/" OLD_CORE ".rbf" };
+#define NCLOCK_TO ((int)(sizeof CLOCK_TO / sizeof CLOCK_TO[0]))
+static pthread_mutex_t clock_mu = PTHREAD_MUTEX_INITIALIZER;
+
+/* the chosen clock, the core file for it and the files it goes into, each by its size and time */
+static void clock_stamp(char *s, size_t n, const char *mhz, const char *src)
+{
+    snprintf(s, n, "%s", mhz);
+    for (int i = -1; i < NCLOCK_TO; i++) {
+        char p[1200];
+        struct stat st;
+        size_t k = strlen(s);
+        snprintf(p, sizeof p, "%s/%s", root, i < 0 ? src : CLOCK_TO[i]);
+        if (stat(p, &st) == 0)
+            snprintf(s + k, n - k, " %lld:%lld.%09ld", (long long)st.st_size, (long long)st.st_mtim.tv_sec,
+                     st.st_mtim.tv_nsec);
+        else
+            snprintf(s + k, n - k, " -");
+    }
+}
+
+/* whether files A and B hold the same bytes */
+static int clock_same(const char *a, const char *b)
+{
+    struct stat sa, sb;
+    if (stat(a, &sa) != 0 || stat(b, &sb) != 0 || sa.st_size != sb.st_size)
+        return 0;
+    FILE *x = fopen(a, "rb"), *y = fopen(b, "rb");
+    char *p = malloc(1 << 16), *q = malloc(1 << 16);
+    int same = x && y && p && q;
+    while (same) {
+        size_t i = fread(p, 1, 1 << 16, x), j = fread(q, 1, 1 << 16, y);
+        if (i != j || memcmp(p, q, i) != 0 || ferror(x) || ferror(y))
+            same = 0;
+        else if (i == 0)
+            break;
+    }
+    if (x)
+        fclose(x);
+    if (y)
+        fclose(y);
+    free(p);
+    free(q);
+    return same;
+}
+
+/* file FROM copied to TO, on the card before it returns; 0 when done */
+static int clock_copy(const char *from, const char *to)
+{
+    int in = open(from, O_RDONLY), out = in >= 0 ? open(to, O_WRONLY | O_CREAT | O_TRUNC, 0644) : -1;
+    char *b = malloc(1 << 20);
+    int ok = out >= 0 && b;
+    ssize_t k = 0;
+    while (ok && (k = read(in, b, 1 << 20)) > 0)
+        ok = write(out, b, (size_t)k) == k;
+    ok = ok && k == 0 && fsync(out) == 0;
+    if (out >= 0)
+        ok = close(out) == 0 && ok;
+    if (in >= 0)
+        close(in);
+    free(b);
+    return ok ? 0 : -1;
+}
+
+/* the core for MHZ ("100", "125") where every shortcut loads it from: the number of files written, 0
+ * when they had it already, -1 when one could not be written, -2 when the package has no core for that
+ * clock (one from before 0.39.0) */
+static int core_clock_apply(const char *mhz)
+{
+    char src[300], from[1200], stamp[1100], now[600], was[600];
+    snprintf(src, sizeof src, CLOCK_DIR "/" CONFIG_CORE " %s MHz.rbf", mhz);
+    snprintf(from, sizeof from, "%s/%s", root, src);
+    if (access(from, R_OK) != 0)
+        return -2;
+    pthread_mutex_lock(&clock_mu);
+    snprintf(stamp, sizeof stamp, "%s/settings/core_clock.txt", root);
+    clock_stamp(now, sizeof now, mhz, src);
+    first_line(stamp, was, sizeof was);
+    int n = 0, err = 0;
+    if (strcmp(now, was) != 0) {
+        for (int i = 0; i < NCLOCK_TO && n >= 0; i++) {
+            char to[1200], tmp[1300];
+            snprintf(to, sizeof to, "%s/%s", root, CLOCK_TO[i]);
+            if (i > 0 && access(to, F_OK) != 0)     /* the old name only where the package still has it */
+                continue;
+            if (clock_same(from, to))
+                continue;
+            snprintf(tmp, sizeof tmp, "%s.new", to);
+            if (clock_copy(from, tmp) == 0 && rename(tmp, to) == 0)
+                n++;
+            else {
+                err = errno;
+                unlink(tmp);
+                n = -1;
+            }
+        }
+        if (n >= 0) {
+            clock_stamp(now, sizeof now, mhz, src);
+            FILE *f = fopen(stamp, "w");
+            if (f) {
+                fprintf(f, "%s\n", now);
+                fclose(f);
+            }
+        }
+    }
+    pthread_mutex_unlock(&clock_mu);
+    if (n > 0)
+        printf("GPU clock: the %s MHz core put in place (%d file%s)\n", mhz, n, n > 1 ? "s" : "");
+    else if (n < 0)
+        printf("GPU clock: the %s MHz core could not be put in place: %s\n", mhz, strerror(err));
+    return n;
+}
+
+static void *clock_thread(void *mhz)
+{
+    core_clock_apply(mhz);
+    return NULL;
+}
+
 /* the cores' names p_ (0.10.0): what MiSTer keeps by a core's name before is copied to the new name
  * where it has nothing yet (its settings, config/NAME.CFG and NAME_*.cfg, and the controller maps,
  * config/inputs/NAME_input_*.map: copied, not moved, as a core of another project with the same name
@@ -2496,6 +2627,12 @@ static setting ASETTINGS[] = {
       "comes. Most boards also run at 1000 MHz, and that helps upcoming titles. 1200 MHz runs on fewer boards "
       "and needs good cooling. A higher clock is tested before it's kept.", 3, 0,
       { "800 MHz", "1000 MHz", "1200 MHz" }, { "800", "1000", "1200" } },
+    /* the GPU's clock (0.39.0): which of the package's two cores every shortcut loads (core_clock_apply),
+     * all.cfg's gpu_mhz=; 125 MHz unless the player chose 100 */
+    { "GPU clock", "gpu_mhz", "The GPU's clock. At 125 MHz it draws about a fifth faster in high resolutions. "
+      "100 MHz is the clock it was designed for: choose it if a game shows wrong pixels or freezes. Takes effect "
+      "from the next start of a game, and of Pinedra Collection. For all games.", 2, 1,
+      { "100 MHz", "125 MHz" }, { "100", "125" } },
     /* the driver's overlay in Collection's games (0.22.0): all.cfg's overlay=, which the driver reads
      * itself (0.5.58) where one of Collection's games has no PND_HUD (0.5.59: not others' programs); not
      * in Collection itself (run.sh). A key of its own: old hud= lines are left on players' cards */
@@ -2549,13 +2686,14 @@ static setting ASETTINGS[] = {
 static int asetv[NASET];
 #define ASET_FILL 8                     /* Aspect ratio's place in ASETTINGS (0.27.0) */
 #define ASET_CPU 9                      /* Processor clock's */
-#define ASET_OVERLAY 10                 /* Performance overlay's */
-#define ASET_SPLASH 11                  /* Start animation's */
-#define ASET_TVGAME 12                  /* TV game mode's (0.31.0) */
-#define ASET_HOLD 13                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
+#define ASET_GPU 10                     /* GPU clock's (0.39.0) */
+#define ASET_OVERLAY 11                 /* Performance overlay's */
+#define ASET_SPLASH 12                  /* Start animation's */
+#define ASET_TVGAME 13                  /* TV game mode's (0.31.0) */
+#define ASET_HOLD 14                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
 #define ASET_IDLE (ASET_HOLD + BG_NKNOWN)       /* Other programs' (0.33.0) */
 _Static_assert(ASET_IDLE == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
-               ASET_OVERLAY == ASET_SPLASH - 1,
+               ASET_OVERLAY == ASET_SPLASH - 1 && ASET_GPU == ASET_OVERLAY - 1 && ASET_CPU == ASET_GPU - 1,
                "Other programs is ASETTINGS' last row, the held daemons the ones before, then TV game mode and "
                "Start animation");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
@@ -2566,6 +2704,7 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define VPOS_ROW (NCSET + 2)
 #define FILL_ROW (NCSET + ASET_FILL)    /* Aspect ratio's */
 #define CPU_ROW (NCSET + ASET_CPU)      /* Processor clock's */
+#define GPU_ROW (NCSET + ASET_GPU)      /* GPU clock's */
 #define OVERLAY_ROW (NCSET + ASET_OVERLAY)
 #define SPLASH_ROW (NCSET + ASET_SPLASH)
 #define TVGAME_ROW (NCSET + ASET_TVGAME)
@@ -2631,7 +2770,7 @@ static const setting *srow(int r, int **v)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
 static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
-    { "General", 6, { CSET_WARN, MENU_ROW, CPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
+    { "General", 7, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
@@ -3837,7 +3976,8 @@ static void sys_scan(void)
     else
         versions_get("core", cv, sizeof cv);
     if (id == 0x52444E50u)
-        sys_add("Pinedra GPU", "core %s, driver %s, interface level %u", cv[0] ? cv : "?", dv ? dv + 8 : "unknown", ver);
+        sys_add("Pinedra GPU", "core %s at %u MHz, driver %s, interface level %u", cv[0] ? cv : "?",
+                ver >= 15 && rel_hi >> 16 ? rel_hi >> 16 : 100, dv ? dv + 8 : "unknown", ver);
     else
         sys_add("Pinedra GPU", "core not found (another core, or not a MiSTer), driver %s", dv ? dv + 8 : "unknown");
     file_date("/media/fat/MiSTer", d, sizeof d);
@@ -5613,6 +5753,20 @@ static void srow_set(int r, int nv)
         }
         *v = nv, cpu_chosen = 1;
         say(save_all() ? "Saved" : "Couldn't save the settings");
+        return;
+    }
+    if (r == GPU_ROW) {
+        /* the GPU's clock: its core file into place at once, loaded from the next core load on */
+        *v = nv;
+        if (!save_all()) {
+            *v = was;
+            say("Couldn't save the settings");
+            return;
+        }
+        int k = core_clock_apply(ASETTINGS[ASET_GPU].val[nv]);
+        say(k == -2 ? "Saved, but this installation has one core only: update Pinedra Collection"
+            : k < 0 ? "Saved, but the core couldn't be replaced. Is the SD card full?"
+                    : "Saved: games start with the GPU at that clock");
         return;
     }
     if (r == GAMES_ROW) {
@@ -10750,6 +10904,7 @@ int main(int argc, char **argv)
         main_sync();                    /* the rows gibletto's files hold */
         all_options();
         osd_settle(load_file("all", ASETTINGS, NASET, asetv));
+        core_clock_apply(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);    /* the GPU's clock (0.39.0) */
         char changed[128];
         cores_sync(changed, sizeof changed);
         filter_sync();                  /* update_all's filter: the games whose files are there */
@@ -10766,6 +10921,11 @@ int main(int argc, char **argv)
     all_options();
     unsigned all_held = load_file("all", ASETTINGS, NASET, asetv);
     cpu_chosen = all_held >> ASET_CPU & 1;
+    {
+        pthread_t th;                   /* the GPU's clock (0.39.0): its core file back after an update */
+        if (pthread_create(&th, NULL, clock_thread, (void *)ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]) == 0)
+            pthread_detach(th);
+    }
     /* a clock test that did not end (clock.c): its board froze, most likely; the last clock passed */
     int clk_froze = 0;
     {

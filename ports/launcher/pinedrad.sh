@@ -26,7 +26,8 @@
 # 0. Pinedra's own table comes first: a name there is Pinedra's. Only on Pinedra's core (/tmp/RBFNAME
 # Pinedra Collection or Pinedra): the daemon writes into the core's control block.
 # At its start it brings the menu's shortcuts up to date (Pinedra Collection's --sync-menu, which makes
-# the menu folder too: update_all's files alone put nothing into the menu) and marks
+# the menu folder too: update_all's files alone put nothing into the menu, and puts the core for the
+# player's GPU clock back into config/ where an update replaced it) and marks
 # Pinedra's programs executable (files from update_all can come without the bit, where the card's
 # file system keeps it). update_all replaces this file while it runs: at the next core load with no
 # program on the core it starts the new one in its place.
