@@ -2632,7 +2632,7 @@ static setting ASETTINGS[] = {
       { "800 MHz", "1000 MHz", "1200 MHz" }, { "800", "1000", "1200" } },
     /* the GPU's clock (0.39.0): which of the package's two cores every shortcut loads (core_clock_apply),
      * all.cfg's gpu_mhz=; 125 MHz unless the player chose 100 */
-    { "GPU clock", "gpu_mhz", "The GPU's clock. At 125 MHz it draws about a fifth faster in high resolutions. "
+    { "GPU clock", "gpu_mhz", "The GPU's clock. At 125 MHz it draws about 20 % faster in high resolutions. "
       "100 MHz is the clock it was designed for: choose it if a game shows wrong pixels or freezes. Takes effect "
       "from the next start of a game, and of Pinedra Collection. For all games.", 2, 1,
       { "100 MHz", "125 MHz" }, { "100", "125" } },
