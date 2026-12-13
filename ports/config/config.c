@@ -1193,6 +1193,8 @@ static void data_settle(void)
  * leave empty. The package's files stay where they are. Without FILES nothing moves (mv_open). */
 static float now;                       /* (the clock, defined with the pages' state below) */
 static void say(const char *msg);
+static void gsw_start(const char *mhz);   /* the GPU clock's switch (0.39.0) */
+static int gsw_open;
 static void mu_stop(void);              /* the music player (below) */
 enum { ENG_NONE, ENG_PLAY, ENG_UPDATE };   /* what follows a game's engine installed (eng_start); ENG_UPDATE: his
                                            latest release from the page's Update (main_newer), nothing after */
@@ -2099,6 +2101,7 @@ static int core_clock_apply(const char *mhz)
         printf("GPU clock: the %s MHz core put in place (%d file%s)\n", mhz, n, n > 1 ? "s" : "");
     else if (n < 0)
         printf("GPU clock: the %s MHz core could not be put in place: %s\n", mhz, strerror(err));
+    fflush(stdout);
     return n;
 }
 
@@ -5756,17 +5759,15 @@ static void srow_set(int r, int nv)
         return;
     }
     if (r == GPU_ROW) {
-        /* the GPU's clock: its core file into place at once, loaded from the next core load on */
+        /* the GPU's clock: its core file into place, in a thread behind a dialog (a few seconds on the
+         * SD card), loaded from the next core load on */
         *v = nv;
         if (!save_all()) {
             *v = was;
             say("Couldn't save the settings");
             return;
         }
-        int k = core_clock_apply(ASETTINGS[ASET_GPU].val[nv]);
-        say(k == -2 ? "Saved, but this installation has one core only: update Pinedra Collection"
-            : k < 0 ? "Saved, but the core couldn't be replaced. Is the SD card full?"
-                    : "Saved: games start with the GPU at that clock");
+        gsw_start(ASETTINGS[ASET_GPU].val[nv]);
         return;
     }
     if (r == GAMES_ROW) {
@@ -6475,6 +6476,8 @@ static void action(int a)
             news_close();
         return;
     }
+    if (gsw_open)
+        return;                         /* the GPU clock's switch: nothing until its core is in place */
     if (clk_mode) {
         clk_action(a);
         return;
@@ -10123,6 +10126,67 @@ static float t_clk;
 static int clk_set_mhz(void) { return atoi(ASETTINGS[ASET_CPU].val[asetv[ASET_CPU]]); }
 
 /* the player's clock from now on (MHz), saved */
+/* ---- the GPU clock's switch (0.39.0) -----------------------------------------------------------
+ * The chosen clock's core copied into place (core_clock_apply: two files of 4.6 MB, written to the SD
+ * card before it returns) in a thread, while a dialog says so and takes no input; at its end the toast
+ * says how it went. Shown for at least 0.6 s, so that a quick one does not just flash */
+static void gsw_frame(void);
+static atomic_int gsw_done;             /* the copy has ended */
+static int gsw_res;                     /* core_clock_apply's result */
+static const char *gsw_mhz = "";        /* the clock switched to ("100", "125") */
+static float t_gsw;
+
+static void *gsw_thread(void *mhz)
+{
+    gsw_res = core_clock_apply(mhz);
+    atomic_store(&gsw_done, 1);
+    return NULL;
+}
+
+static void gsw_start(const char *mhz)
+{
+    pthread_t th;
+    gsw_mhz = mhz, t_gsw = now, gsw_open = 1;
+    atomic_store(&gsw_done, 0);
+    if (pthread_create(&th, NULL, gsw_thread, (void *)mhz) == 0)
+        pthread_detach(th);
+    else
+        gsw_thread((void *)mhz);
+}
+
+static void gsw_frame(void)
+{
+    if (!gsw_open)
+        return;
+    if (atomic_load(&gsw_done) && now - t_gsw >= 0.6f) {
+        gsw_open = 0;
+        say(gsw_res == -2 ? "Saved, but this installation has one core only: update Pinedra Collection"
+            : gsw_res < 0 ? "Saved, but the core couldn't be replaced. Is the SD card full?"
+                          : "Saved: games start with the GPU at that clock");
+        return;
+    }
+    float a = fminf(1, (now - t_gsw) / 0.2f);
+    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
+    int tf = compact ? F_HEAD : F_TITLE;
+    float w = fminf(ui_w - 2 * M, compact ? 560 : 680), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
+    float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
+    char title[64], msg[300];
+    snprintf(title, sizeof title, "Switching to %s MHz", gsw_mhz);
+    snprintf(msg, sizeof msg, "Please wait. Pinedra Collection puts the GPU's core for %s MHz in place, which "
+             "takes a few seconds.", gsw_mhz);
+    float h = 2 * pad + ui_line_height(tf) + 12 + ui_text_wrap_height(F_BODY, msg, iw) + 22 + bh2;
+    float y = (ui_h - h) / 2, yy = y + pad;
+    panel(x, y, w, h, a);
+    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
+    ui_text(tf, x + pad, yy, fit(tf, title, iw), C(P_TEXT, a), 0);
+    yy += ui_line_height(tf) + 12;
+    yy += ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_TEXT, 0.9f * a), iw) + 22;
+    /* a block that runs to and fro: how long the card takes is not known */
+    float seg = (iw - 8) * 0.3f, ph = fmodf((now - t_gsw) * 0.8f, 2.0f), f = ph < 1 ? ph : 2 - ph;
+    ui_rect_outline(x + pad, yy, iw, bh2, 2, C(P_TEXT, 0.5f * a));
+    ui_rect(x + pad + 4 + (iw - 8 - seg) * f, yy + 4, seg, bh2 - 8, C(P_ACCENT, a));
+}
+
 static void clk_keep(int mhz)
 {
     asetv[ASET_CPU] = mhz >= 1200 ? 2 : mhz >= 1000 ? 1 : 0;
@@ -10350,6 +10414,8 @@ static void footer(void)
         hint(&x, y, "A", "Close");
         return;
     }
+    if (gsw_open)
+        return;
     if (clk_mode) {
         clk_hints(&x, y);
         return;
@@ -10763,6 +10829,7 @@ static void draw(float t, float dt)
     if (proc_open)
         proc_dialog();
     clk_frame();
+    gsw_frame();
     ins_frame();
     footer();
 
