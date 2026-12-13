@@ -4,6 +4,11 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-13
+Turning in Hexen after half an hour
+
+- In Hexen, Heretic and Deathkings the right stick stopped turning after about 35 minutes of play, and the view could slowly turn on its own. A counter in the engine ran out of room at that point, and from then on the game swallowed nearly all mouse movement, which is what the right stick sends. Now it keeps turning however long you play. A mouse had the same problem and is fixed too. Thanks to ReadyPlayer29 for reporting it.
+
+2026-12-13
 Game names for the RetroTINK 4K
 
 - MiSTer now sends each game's own name over HDMI, like p_Quake or p_Doom II, instead of Pinedra Collection for all of them. So a RetroTINK 4K can load its own profile for every game, for example one for the 240p games and another for the 480p ones. With Direct Video it sees the first 14 characters of the name. Thanks to dazzer69 for reporting it.
