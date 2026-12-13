@@ -1196,8 +1196,6 @@ static void data_settle(void)
  * leave empty. The package's files stay where they are. Without FILES nothing moves (mv_open). */
 static float now;                       /* (the clock, defined with the pages' state below) */
 static void say(const char *msg);
-static void gsw_start(const char *mhz);   /* the GPU clock's switch (0.39.0) */
-static int gsw_open;
 static void mu_stop(void);              /* the music player (below) */
 enum { ENG_NONE, ENG_PLAY, ENG_UPDATE };   /* what follows a game's engine installed (eng_start); ENG_UPDATE: his
                                            latest release from the page's Update (main_newer), nothing after */
@@ -1928,6 +1926,40 @@ static void del_start(void)
  * none. same_dir="1" as a port outside the package does with the same file (the driver's notes) */
 #define SHARED_CORE "config/" CONFIG_CORE      /* below root, without .rbf */
 
+/* ---- the GPU's clock (0.39.0; 0.39.1: Collection always at 100 MHz) -------------------------------
+ * The package has the core for two clocks: config/Pinedra Collection.rbf at 100 MHz, the GPU's design
+ * clock, which Pinedra Collection itself, its shortcut in MiSTer's menu and other projects' shortcuts
+ * load (so Collection and its settings are within reach on every MiSTer), and CORE_125. The games'
+ * shortcuts (mgl_write_f, cores_sync) load the one the row GPU clock chose (all.cfg's gpu_mhz=, 125
+ * unless the player chose 100): a change writes them anew. The daemon makes the first game on the 125
+ * MHz core a trial (pinedrad.sh, gpu_trial): 30 s of frames keep it (settings/gpu125.ok); frames that
+ * stop, or a MiSTer switched off during it, set gpu_mhz=100 and leave settings/gpu125.froze, which
+ * Collection explains once (CLK_GPU_BACK). After the update, everyone is told once what 125 MHz means
+ * and how to go back (CLK_GPU_NOTE, settings/gpu_notice) */
+#define CORE_125 "config/cores/" CONFIG_CORE " 125 MHz"   /* below root, without .rbf */
+static int gpu_mhz_now = 125;           /* the row's value (set where all.cfg is read and at its change) */
+
+/* the core file the games' shortcuts load: the 125 MHz one where it was chosen and is there */
+static const char *game_core(void)
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s.rbf", root, CORE_125);
+    return gpu_mhz_now == 125 && access(p, F_OK) == 0 ? CORE_125 : SHARED_CORE;
+}
+
+/* settings/NAME, the daemon's notes of the 125 MHz trial and Collection's of its notice */
+static void gpu_file(char *p, size_t n, const char *name) { snprintf(p, n, "%s/settings/%s", root, name); }
+
+/* the player chose a clock: a 125 MHz game is a trial again, and an old note of a stop is answered */
+static void gpu_clear(void)
+{
+    char p[1100];
+    gpu_file(p, sizeof p, "gpu125.ok");
+    unlink(p);
+    gpu_file(p, sizeof p, "gpu125.froze");
+    unlink(p);
+}
+
 static const char *card_rel(void)
 {
     const char *top = "/media/fat/", *r = root;
@@ -1944,7 +1976,7 @@ static int mgl_write_f(const char *mgl, const char *name, const char *file)
     FILE *f = fopen(mgl, "w");
     if (!f)
         return -1;
-    fprintf(f, "<mistergamedescription>\n  <rbf>%s/%s</rbf>\n", card_rel(), SHARED_CORE);
+    fprintf(f, "<mistergamedescription>\n  <rbf>%s/%s</rbf>\n", card_rel(), name ? game_core() : SHARED_CORE);
     if (name)
         fprintf(f, "  <setname same_dir=\"1\">%s</setname>\n", name);
     if (file)
@@ -1964,7 +1996,7 @@ static int mgl_names_f(const char *mgl, const char *name, const char *file)
 {
     char rbf[1200], set[300], fp[200], buf[2048];
     snprintf(fp, sizeof fp, "path=\"%s\"", file ? file : "");
-    snprintf(rbf, sizeof rbf, "<rbf>%s/%s</rbf>", card_rel(), SHARED_CORE);
+    snprintf(rbf, sizeof rbf, "<rbf>%s/%s</rbf>", card_rel(), name ? game_core() : SHARED_CORE);
     snprintf(set, sizeof set, "<setname same_dir=\"1\">%s</setname>", name);
     FILE *f = fopen(mgl, "r");
     if (!f)
@@ -1982,137 +2014,6 @@ static int shared_core(void)
     return access(p, F_OK) == 0;
 }
 
-/* ---- the GPU's clock (0.39.0) -------------------------------------------------------------------
- * The package has the core for two clocks in config/cores: "Pinedra Collection 125 MHz.rbf", the
- * default, which is also its config/Pinedra Collection.rbf, and "Pinedra Collection 100 MHz.rbf", the
- * GPU's design clock. Every shortcut (Collection's own, the games', other projects') and the daemon load
- * config/Pinedra Collection.rbf, older shortcuts config/Pinedra Config.rbf, so the player's choice, the
- * row GPU clock (all.cfg's gpu_mhz=), is the chosen core's bytes in those files: written as a new file and
- * renamed into place (a core that runs was read at its load), from the next core load on. An update puts
- * the package's core back into them (update_all only checks that a file is there, unless the database's
- * file changed), so the choice is put back at each start: here and with --sync-menu, which the daemon
- * runs at its own start. settings/core_clock.txt keeps the sizes and times seen after the last check, so
- * a start reads the files only after something changed them */
-#define CLOCK_DIR "config/cores"
-static const char *const CLOCK_TO[] = { SHARED_CORE ".rbf", "config/" OLD_CORE ".rbf" };
-#define NCLOCK_TO ((int)(sizeof CLOCK_TO / sizeof CLOCK_TO[0]))
-static pthread_mutex_t clock_mu = PTHREAD_MUTEX_INITIALIZER;
-
-/* the chosen clock, the core file for it and the files it goes into, each by its size and time */
-static void clock_stamp(char *s, size_t n, const char *mhz, const char *src)
-{
-    snprintf(s, n, "%s", mhz);
-    for (int i = -1; i < NCLOCK_TO; i++) {
-        char p[1200];
-        struct stat st;
-        size_t k = strlen(s);
-        snprintf(p, sizeof p, "%s/%s", root, i < 0 ? src : CLOCK_TO[i]);
-        if (stat(p, &st) == 0)
-            snprintf(s + k, n - k, " %lld:%lld.%09ld", (long long)st.st_size, (long long)st.st_mtim.tv_sec,
-                     st.st_mtim.tv_nsec);
-        else
-            snprintf(s + k, n - k, " -");
-    }
-}
-
-/* whether files A and B hold the same bytes */
-static int clock_same(const char *a, const char *b)
-{
-    struct stat sa, sb;
-    if (stat(a, &sa) != 0 || stat(b, &sb) != 0 || sa.st_size != sb.st_size)
-        return 0;
-    FILE *x = fopen(a, "rb"), *y = fopen(b, "rb");
-    char *p = malloc(1 << 16), *q = malloc(1 << 16);
-    int same = x && y && p && q;
-    while (same) {
-        size_t i = fread(p, 1, 1 << 16, x), j = fread(q, 1, 1 << 16, y);
-        if (i != j || memcmp(p, q, i) != 0 || ferror(x) || ferror(y))
-            same = 0;
-        else if (i == 0)
-            break;
-    }
-    if (x)
-        fclose(x);
-    if (y)
-        fclose(y);
-    free(p);
-    free(q);
-    return same;
-}
-
-/* file FROM copied to TO, on the card before it returns; 0 when done */
-static int clock_copy(const char *from, const char *to)
-{
-    int in = open(from, O_RDONLY), out = in >= 0 ? open(to, O_WRONLY | O_CREAT | O_TRUNC, 0644) : -1;
-    char *b = malloc(1 << 20);
-    int ok = out >= 0 && b;
-    ssize_t k = 0;
-    while (ok && (k = read(in, b, 1 << 20)) > 0)
-        ok = write(out, b, (size_t)k) == k;
-    ok = ok && k == 0 && fsync(out) == 0;
-    if (out >= 0)
-        ok = close(out) == 0 && ok;
-    if (in >= 0)
-        close(in);
-    free(b);
-    return ok ? 0 : -1;
-}
-
-/* the core for MHZ ("100", "125") where every shortcut loads it from: the number of files written, 0
- * when they had it already, -1 when one could not be written, -2 when the package has no core for that
- * clock (one from before 0.39.0) */
-static int core_clock_apply(const char *mhz)
-{
-    char src[300], from[1200], stamp[1100], now[600], was[600];
-    snprintf(src, sizeof src, CLOCK_DIR "/" CONFIG_CORE " %s MHz.rbf", mhz);
-    snprintf(from, sizeof from, "%s/%s", root, src);
-    if (access(from, R_OK) != 0)
-        return -2;
-    pthread_mutex_lock(&clock_mu);
-    snprintf(stamp, sizeof stamp, "%s/settings/core_clock.txt", root);
-    clock_stamp(now, sizeof now, mhz, src);
-    first_line(stamp, was, sizeof was);
-    int n = 0, err = 0;
-    if (strcmp(now, was) != 0) {
-        for (int i = 0; i < NCLOCK_TO && n >= 0; i++) {
-            char to[1200], tmp[1300];
-            snprintf(to, sizeof to, "%s/%s", root, CLOCK_TO[i]);
-            if (i > 0 && access(to, F_OK) != 0)     /* the old name only where the package still has it */
-                continue;
-            if (clock_same(from, to))
-                continue;
-            snprintf(tmp, sizeof tmp, "%s.new", to);
-            if (clock_copy(from, tmp) == 0 && rename(tmp, to) == 0)
-                n++;
-            else {
-                err = errno;
-                unlink(tmp);
-                n = -1;
-            }
-        }
-        if (n >= 0) {
-            clock_stamp(now, sizeof now, mhz, src);
-            FILE *f = fopen(stamp, "w");
-            if (f) {
-                fprintf(f, "%s\n", now);
-                fclose(f);
-            }
-        }
-    }
-    pthread_mutex_unlock(&clock_mu);
-    if (n > 0)
-        printf("GPU clock: the %s MHz core put in place (%d file%s)\n", mhz, n, n > 1 ? "s" : "");
-    else if (n < 0)
-        printf("GPU clock: the %s MHz core could not be put in place: %s\n", mhz, strerror(err));
-    fflush(stdout);
-    return n;
-}
-
-static void *clock_thread(void *mhz)
-{
-    core_clock_apply(mhz);
-    return NULL;
-}
 
 /* the cores' names p_ (0.10.0): what MiSTer keeps by a core's name before is copied to the new name
  * where it has nothing yet (its settings, config/NAME.CFG and NAME_*.cfg, and the controller maps,
@@ -2633,11 +2534,11 @@ static setting ASETTINGS[] = {
       "comes. Most boards also run at 1000 MHz, and that helps upcoming titles. 1200 MHz runs on fewer boards "
       "and needs good cooling. A higher clock is tested before it's kept.", 3, 0,
       { "800 MHz", "1000 MHz", "1200 MHz" }, { "800", "1000", "1200" } },
-    /* the GPU's clock (0.39.0): which of the package's two cores every shortcut loads (core_clock_apply),
-     * all.cfg's gpu_mhz=; 125 MHz unless the player chose 100 */
-    { "GPU clock", "gpu_mhz", "The GPU's clock. At 125 MHz it draws about 20 % faster in high resolutions. "
-      "100 MHz is the clock it was designed for: choose it if a game shows wrong pixels or freezes. Takes effect "
-      "from the next start of a game, and of Pinedra Collection. For all games.", 2, 1,
+    /* the GPU's clock in games (0.39.0, 0.39.1): which of the package's two cores the games' shortcuts load
+     * (game_core), all.cfg's gpu_mhz=; 125 MHz unless the player chose 100 */
+    { "GPU clock", "gpu_mhz", "The GPU's clock in games. At 125 MHz it draws about 20% faster. 100 MHz is the "
+      "clock it was designed for: choose it if a game freezes or shows wrong pixels. Pinedra Collection itself "
+      "always runs at 100 MHz. Takes effect from the next start of a game. For all games.", 2, 1,
       { "100 MHz", "125 MHz" }, { "100", "125" } },
     /* the driver's overlay in Collection's games (0.22.0): all.cfg's overlay=, which the driver reads
      * itself (0.5.58) where one of Collection's games has no PND_HUD (0.5.59: not others' programs); not
@@ -3985,10 +3886,13 @@ static void sys_scan(void)
     else
         versions_get("core", cv, sizeof cv);
     if (id == 0x52444E50u)
-        sys_add("Pinedra GPU", "core %s at %u MHz, driver %s, interface level %u", cv[0] ? cv : "?",
-                ver >= 15 && rel_hi >> 16 ? rel_hi >> 16 : 100, dv ? dv + 8 : "unknown", ver);
+        sys_add("Pinedra GPU", "core %s, driver %s, interface level %u", cv[0] ? cv : "?", dv ? dv + 8 : "unknown",
+                ver);
     else
         sys_add("Pinedra GPU", "core not found (another core, or not a MiSTer), driver %s", dv ? dv + 8 : "unknown");
+    /* the GPU's clock (0.39.1): the games' as chosen, Collection's as its core says (0x58 [63:48], 0: 100) */
+    sys_add("GPU clock", "%d MHz in games, %u MHz here", strcmp(game_core(), CORE_125) ? 100 : 125,
+            id == 0x52444E50u && ver >= 15 && rel_hi >> 16 ? rel_hi >> 16 : 100);
     file_date("/media/fat/MiSTer", d, sizeof d);
     sys_add("MiSTer main", "%s", d);
     struct statvfs vf;
@@ -5765,15 +5669,18 @@ static void srow_set(int r, int nv)
         return;
     }
     if (r == GPU_ROW) {
-        /* the GPU's clock: its core file into place, in a thread behind a dialog (a few seconds on the
-         * SD card), loaded from the next core load on */
+        /* the GPU's clock in games: their shortcuts written anew (Collection stays at 100 MHz) */
         *v = nv;
         if (!save_all()) {
             *v = was;
             say("Couldn't save the settings");
             return;
         }
-        gsw_start(ASETTINGS[ASET_GPU].val[nv]);
+        gpu_mhz_now = atoi(ASETTINGS[ASET_GPU].val[nv]);
+        gpu_clear();                    /* 125 again: its next game is a trial again */
+        char m[128];
+        cores_sync(m, sizeof m);
+        say("Saved: games start with the GPU at that clock");
         return;
     }
     if (r == GAMES_ROW) {
@@ -6482,8 +6389,6 @@ static void action(int a)
             news_close();
         return;
     }
-    if (gsw_open)
-        return;                         /* the GPU clock's switch: nothing until its core is in place */
     if (clk_mode) {
         clk_action(a);
         return;
@@ -10128,74 +10033,43 @@ static void picker(float dt)
  * clock, which Collection's games take from then on (the driver, 0.5.57/0.5.59). A test (clock.c) keeps the
  * highest clock passed; a test that did not end (a freeze) is found at the next start (clock_left) and
  * said. */
-enum { CLK_NONE, CLK_ASK, CLK_TEST, CLK_RESULT, CLK_FROZE };
+enum { CLK_NONE, CLK_ASK, CLK_TEST, CLK_RESULT, CLK_FROZE, CLK_GPU_NOTE, CLK_GPU_BACK };
 static int clk_pending, clk_btn, clk_step, clk_good, clk_result;
+/* the GPU clock's notices (0.39.1), in the same dialog after the processor's: what 125 MHz means, once
+ * after the update, and that the daemon set 100 MHz after a game stopped at 125 */
+static int gpu_pending;
+
+static int gpu_note_due(void)
+{
+    char p[1100];
+    gpu_file(p, sizeof p, "gpu125.froze");
+    if (access(p, F_OK) == 0)
+        return CLK_GPU_BACK;
+    gpu_file(p, sizeof p, "gpu_notice");
+    if (access(p, F_OK) == 0)
+        return CLK_NONE;
+    snprintf(p, sizeof p, "%s/%s.rbf", root, CORE_125);
+    return access(p, F_OK) == 0 ? CLK_GPU_NOTE : CLK_NONE;
+}
+
+/* a notice read: not again */
+static void gpu_note_done(void)
+{
+    char p[1100];
+    gpu_file(p, sizeof p, "gpu125.froze");
+    unlink(p);
+    gpu_file(p, sizeof p, "gpu_notice");
+    FILE *f = fopen(p, "w");
+    if (f) {
+        fputs("seen\n", f);
+        fclose(f);
+    }
+}
 static float t_clk;
 
 static int clk_set_mhz(void) { return atoi(ASETTINGS[ASET_CPU].val[asetv[ASET_CPU]]); }
 
 /* the player's clock from now on (MHz), saved */
-/* ---- the GPU clock's switch (0.39.0) -----------------------------------------------------------
- * The chosen clock's core copied into place (core_clock_apply: two files of 4.6 MB, written to the SD
- * card before it returns) in a thread, while a dialog says so and takes no input; at its end the toast
- * says how it went. Shown for at least 0.6 s, so that a quick one does not just flash */
-static void gsw_frame(void);
-static atomic_int gsw_done;             /* the copy has ended */
-static int gsw_res;                     /* core_clock_apply's result */
-static const char *gsw_mhz = "";        /* the clock switched to ("100", "125") */
-static float t_gsw;
-
-static void *gsw_thread(void *mhz)
-{
-    gsw_res = core_clock_apply(mhz);
-    atomic_store(&gsw_done, 1);
-    return NULL;
-}
-
-static void gsw_start(const char *mhz)
-{
-    pthread_t th;
-    gsw_mhz = mhz, t_gsw = now, gsw_open = 1;
-    atomic_store(&gsw_done, 0);
-    if (pthread_create(&th, NULL, gsw_thread, (void *)mhz) == 0)
-        pthread_detach(th);
-    else
-        gsw_thread((void *)mhz);
-}
-
-static void gsw_frame(void)
-{
-    if (!gsw_open)
-        return;
-    if (atomic_load(&gsw_done) && now - t_gsw >= 0.6f) {
-        gsw_open = 0;
-        say(gsw_res == -2 ? "Saved, but this installation has one core only: update Pinedra Collection"
-            : gsw_res < 0 ? "Saved, but the core couldn't be replaced. Is the SD card full?"
-                          : "Saved: games start with the GPU at that clock");
-        return;
-    }
-    float a = fminf(1, (now - t_gsw) / 0.2f);
-    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
-    int tf = compact ? F_HEAD : F_TITLE;
-    float w = fminf(ui_w - 2 * M, compact ? 560 : 680), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
-    float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
-    char title[64], msg[300];
-    snprintf(title, sizeof title, "Switching to %s MHz", gsw_mhz);
-    snprintf(msg, sizeof msg, "Please wait. Pinedra Collection puts the GPU's core for %s MHz in place, which "
-             "takes a few seconds.", gsw_mhz);
-    float h = 2 * pad + ui_line_height(tf) + 12 + ui_text_wrap_height(F_BODY, msg, iw) + 22 + bh2;
-    float y = (ui_h - h) / 2, yy = y + pad;
-    panel(x, y, w, h, a);
-    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    ui_text(tf, x + pad, yy, fit(tf, title, iw), C(P_TEXT, a), 0);
-    yy += ui_line_height(tf) + 12;
-    yy += ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_TEXT, 0.9f * a), iw) + 22;
-    /* a block that runs to and fro: how long the card takes is not known */
-    float seg = (iw - 8) * 0.3f, ph = fmodf((now - t_gsw) * 0.8f, 2.0f), f = ph < 1 ? ph : 2 - ph;
-    ui_rect_outline(x + pad, yy, iw, bh2, 2, C(P_TEXT, 0.5f * a));
-    ui_rect(x + pad + 4 + (iw - 8 - seg) * f, yy + 4, seg, bh2 - 8, C(P_ACCENT, a));
-}
-
 static void clk_keep(int mhz)
 {
     asetv[ASET_CPU] = mhz >= 1200 ? 2 : mhz >= 1000 ? 1 : 0;
@@ -10224,9 +10098,12 @@ static void clk_start(int target)
 static void clk_dialog(void);
 static void clk_frame(void)
 {
-    if (clk_pending && !clk_mode && !news_open && !keep_open && !pk.open && eng_g < 0 && mv_g < 0 &&
-        del_g < 0 && ini_g < 0 && warn_g < 0 && !vis_on && !err_mode && !ins_mode)
+    int quiet = !clk_mode && !news_open && !keep_open && !pk.open && eng_g < 0 && mv_g < 0 && del_g < 0 &&
+                ini_g < 0 && warn_g < 0 && !vis_on && !err_mode && !ins_mode;
+    if (clk_pending && quiet)
         clk_mode = clk_pending, clk_pending = 0, clk_btn = 0, t_clk = now;
+    else if (gpu_pending && !clk_pending && quiet)
+        clk_mode = gpu_pending, gpu_pending = 0, clk_btn = 0, t_clk = now;
     if (clk_mode == CLK_TEST) {
         int step, good;
         float k;
@@ -10265,8 +10142,11 @@ static void clk_action(int a)
     } else if (clk_mode == CLK_TEST) {
         if (a == A_BACK)
             clock_test_stop();
-    } else if (ok || a == A_BACK)
+    } else if (ok || a == A_BACK) {
+        if (clk_mode == CLK_GPU_NOTE || clk_mode == CLK_GPU_BACK)
+            gpu_note_done();
         clk_mode = CLK_NONE;
+    }
 }
 
 static void clk_hints(float *x, float y)
@@ -10318,6 +10198,22 @@ static void clk_dialog(void)
         snprintf(p[np++], 400, "Both processor cores work at full load, half a minute for each clock. If the "
                  "picture freezes, turn your MiSTer off and on again. Pinedra Collection then goes back to %d "
                  "MHz by itself.", good);
+        break;
+    case CLK_GPU_NOTE:
+        snprintf(title, sizeof title, "Pinedra GPU at 125 MHz");
+        snprintf(p[np++], 400, "Pinedra's games now run with the GPU at 125 MHz, about 20%% faster. Some MiSTers "
+                 "can't keep up with that, and a game may freeze or show wrong pixels.");
+        snprintf(p[np++], 400, "If a game freezes the first time it runs at 125 MHz, wait half a minute, or "
+                 "switch your MiSTer off and on again. Pinedra then goes back to 100 MHz by itself.");
+        snprintf(p[np++], 400, "You can switch to 100 MHz any time in Settings, General, GPU clock. Pinedra "
+                 "Collection itself always runs at 100 MHz, so you can always get there.");
+        break;
+    case CLK_GPU_BACK:
+        snprintf(title, sizeof title, "Games back at 100 MHz");
+        snprintf(p[np++], 400, "A game at 125 MHz didn't get through its first half minute, most likely because "
+                 "the GPU stopped. Pinedra's games run at 100 MHz now.");
+        snprintf(p[np++], 400, "You can try 125 MHz again in Settings, General, GPU clock. Please let us know on "
+                 "Patreon or GitHub which MiSTer board you have, so that 125 MHz can work on more of them.");
         break;
     case CLK_FROZE:
         snprintf(title, sizeof title, "Back to %d MHz", good);
@@ -10423,8 +10319,6 @@ static void footer(void)
         hint(&x, y, "A", "Close");
         return;
     }
-    if (gsw_open)
-        return;
     if (clk_mode) {
         clk_hints(&x, y);
         return;
@@ -10838,7 +10732,6 @@ static void draw(float t, float dt)
     if (proc_open)
         proc_dialog();
     clk_frame();
-    gsw_frame();
     ins_frame();
     footer();
 
@@ -10980,7 +10873,7 @@ int main(int argc, char **argv)
         main_sync();                    /* the rows gibletto's files hold */
         all_options();
         osd_settle(load_file("all", ASETTINGS, NASET, asetv));
-        core_clock_apply(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);    /* the GPU's clock (0.39.0) */
+        gpu_mhz_now = atoi(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);  /* the games' shortcuts by it */
         char changed[128];
         cores_sync(changed, sizeof changed);
         filter_sync();                  /* update_all's filter: the games whose files are there */
@@ -10997,10 +10890,11 @@ int main(int argc, char **argv)
     all_options();
     unsigned all_held = load_file("all", ASETTINGS, NASET, asetv);
     cpu_chosen = all_held >> ASET_CPU & 1;
+    gpu_mhz_now = atoi(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);  /* the games' shortcuts by it (0.39.1) */
     {
-        pthread_t th;                   /* the GPU's clock (0.39.0): its core file back after an update */
-        if (pthread_create(&th, NULL, clock_thread, (void *)ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]) == 0)
-            pthread_detach(th);
+        char old[1100];                 /* 0.39.0's record of its copies: no copies since 0.39.1 */
+        snprintf(old, sizeof old, "%s/settings/core_clock.txt", root);
+        unlink(old);
     }
     /* a clock test that did not end (clock.c): its board froze, most likely; the last clock passed */
     int clk_froze = 0;
@@ -11105,8 +10999,10 @@ int main(int argc, char **argv)
         news_show(1);
     /* then the processor clock's question (a first start with it), or what a test that did not end
      * left (clk_frame shows it once What's new is closed) */
-    if (!err_mode && !demo)
+    if (!err_mode && !demo) {
         clk_pending = clk_froze ? CLK_FROZE : !cpu_chosen ? CLK_ASK : CLK_NONE;
+        gpu_pending = gpu_note_due();   /* then the GPU clock's notice (0.39.1) */
+    }
     if (demo) {
         /* fixed steps: a key every 0.4 s, a frame every 1/30 s */
         char buf[2048];

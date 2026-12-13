@@ -51,9 +51,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   right-stick mouse. Off undoes it only where Pinedra had inverted it (`settings/GAME.invert`). Game files shows where the data folder is, with Move and
   Delete. The resolution goes into the game's own configuration file once it has one (`gamecfg.c`).
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
-  kept), GPU clock (which of the package's two cores in `config/cores`, 125 MHz or 100 MHz, goes into
-  `config/Pinedra Collection.rbf`, the file every shortcut loads: `all.cfg`'s `gpu_mhz=`, put back at each
-  start and with `--sync-menu` where an update replaced it, `settings/core_clock.txt`), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
+  kept), GPU clock (the games' shortcuts load `config/cores/Pinedra Collection 125 MHz.rbf` or, at 100 MHz,
+  `config/Pinedra Collection.rbf`, which Collection itself always loads: `all.cfg`'s `gpu_mhz=`; the daemon's
+  trial of the first game at 125 MHz, `settings/gpu125.trial`, `.ok`, `.froze`, and the notices about it), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
   program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.

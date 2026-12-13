@@ -26,8 +26,8 @@
 # 0. Pinedra's own table comes first: a name there is Pinedra's. Only on Pinedra's core (/tmp/RBFNAME
 # Pinedra Collection or Pinedra): the daemon writes into the core's control block.
 # At its start it brings the menu's shortcuts up to date (Pinedra Collection's --sync-menu, which makes
-# the menu folder too: update_all's files alone put nothing into the menu, and puts the core for the
-# player's GPU clock back into config/ where an update replaced it) and marks
+# the menu folder too: update_all's files alone put nothing into the menu, and points the games'
+# shortcuts at the core for the player's GPU clock) and marks
 # Pinedra's programs executable (files from update_all can come without the bit, where the card's
 # file system keeps it). update_all replaces this file while it runs: at the next core load with no
 # program on the core it starts the new one in its place.
@@ -301,8 +301,77 @@ lookup() {
 }
 # a program of others: its path ("/media/fat/..." or below /media/fat)
 user_prog() { case "$1" in /*) echo "$1" ;; *) echo "$FAT/$1" ;; esac; }
-# the shared core's file, without .rbf, from the card's top (a shortcut's <rbf>)
+# the shared core's file, without .rbf, from the card's top (a shortcut's <rbf>): at 100 MHz, Pinedra
+# Collection's own (Collection 0.39.1); the games' at 125 MHz where its GPU clock says so (game_shared)
 SHARED="pinedra/config/Pinedra Collection"
+SHARED125="pinedra/config/cores/Pinedra Collection 125 MHz"
+game_shared() {
+    local m
+    m=$(sed -n 's/^gpu_mhz=\([0-9]*\).*/\1/p' "$PND/settings/all.cfg" 2> /dev/null | tail -n 1)
+    if [ "${m:-125}" = 125 ] && [ -f "$FAT/$SHARED125.rbf" ]; then echo "$SHARED125"; else echo "$SHARED"; fi
+}
+
+# The GPU at 125 MHz on this MiSTer (Pinedra Collection's GPU clock, 0.39.1): the first game on the 125
+# MHz core is a trial. 30 seconds with frames keep it (settings/gpu125.ok holds the core file's size and
+# time: a new core file is tried again). Frames that stop for 15 s (45 s before the game's first frame),
+# or that had stopped for 5 s when the game's core went away, set 100 MHz for the games (all.cfg's gpu_mhz=100) and leave settings/gpu125.froze,
+# which Pinedra Collection explains once; a stop sends the player back to Collection, which runs at 100
+# MHz. A MiSTer switched off during a trial: the same at the daemon's next start. The frames: the core's
+# count at its control block's 0x08, read once a second
+G125="$FAT/$SHARED125.rbf"
+GPU_TRIAL=$PND/settings/gpu125.trial GPU_OK=$PND/settings/gpu125.ok GPU_FROZE=$PND/settings/gpu125.froze
+gpu_stamp() { stat -c '%s %Y' "$G125" 2> /dev/null; }
+gpu_back() {
+    local f=$PND/settings/all.cfg
+    if grep -q '^gpu_mhz=' "$f" 2> /dev/null; then sed -i 's/^gpu_mhz=.*/gpu_mhz=100/' "$f"
+    else echo gpu_mhz=100 >> "$f"; fi
+    echo "$1" > "$GPU_FROZE"
+    rm -f "$GPU_TRIAL"
+    sync
+    log "GPU clock: back to 100 MHz for the games ($1)"
+}
+# a game on the 125 MHz core that this MiSTer has not kept yet: its trial (in the background, while it runs)
+gpu_trial_due() {
+    local v
+    [ -f "$G125" ] || return 1
+    v=$(devmem 0x3100005C 32 2> /dev/null) || return 1
+    [ $(( v >> 16 )) -eq 125 ] && [ "$(cat "$GPU_OK" 2> /dev/null)" != "$(gpu_stamp)" ]
+}
+gpu_trial() {
+    local core=$1 last f t=0 seen=0 moved=0 still=0
+    echo "$core $(date +%s)" > "$GPU_TRIAL"
+    sync
+    log "GPU clock: $core, the first game on the 125 MHz core here, is its trial"
+    last=$(devmem 0x31000008 32 2> /dev/null) || return 0
+    while sleep 1; do
+        t=$((t + 1))
+        if [ "$(corename)" != "$core" ]; then
+            # left by the OSD or another core: with its frames stopped (or none in 20 s) a stop, else no verdict
+            if { [ $seen = 1 ] && [ $still -ge 5 ]; } || { [ $seen = 0 ] && [ $t -ge 20 ]; }; then
+                gpu_back "$core's frames had stopped when its core went away"
+            else
+                rm -f "$GPU_TRIAL"
+                log "GPU clock: $core ended before the trial's end, the next game on 125 MHz tries again"
+            fi
+            return 0
+        fi
+        f=$(devmem 0x31000008 32 2> /dev/null) || return 0
+        if [ "$f" != "$last" ]; then last=$f seen=1 moved=$((moved + 1)) still=0; else still=$((still + 1)); fi
+        if [ $moved -ge 30 ]; then
+            gpu_stamp > "$GPU_OK"
+            rm -f "$GPU_TRIAL"
+            sync
+            log "GPU clock: 30 s of frames at 125 MHz, kept on this MiSTer"
+            return 0
+        fi
+        # 15 s without a frame once it drew, 45 s before its first (a long first load)
+        if { [ $seen = 1 ] && [ $still -ge 15 ]; } || { [ $seen = 0 ] && [ $t -ge 45 ]; }; then
+            gpu_back "$core's frames stopped"
+            mister_cmd "load_core $PND/config/Pinedra Collection.rbf"
+            return 0
+        fi
+    done
+}
 
 # a game that dies of a fault writes where into the log (segv_report.so)
 [ -f "$PND/lib/segv_report.so" ] && export LD_PRELOAD="$PND/lib/segv_report.so"
@@ -414,6 +483,7 @@ run_game() {
         [ "$dir" = - ] || last_game "$dir" "$script"
         note=/tmp/pinedra_gone.$BASHPID                 # the driver's note that the core went away
         rm -f "$note"
+        [ "$dir" != config ] && gpu_trial_due && gpu_trial "$core" &
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
         gone=; [ -f "$note" ] && gone=1; rm -f "$note"
@@ -450,7 +520,7 @@ run_game() {
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/$SHARED.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)
                 printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname same_dir="1">%s</setname>\n</mistergamedescription>\n' \
-                    "$SHARED" "$name" > "$rbf"
+                    "$(game_shared)" "$name" > "$rbf"
             fi
             [ -f "$rbf" ] || rbf=$PND/$d/$name.rbf
             [ -f "$rbf" ] || rbf=$CORES/$name.rbf
@@ -723,6 +793,11 @@ _pnd_f=
 for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
 find "$PND" -maxdepth 4 -type f \( -name '*.sh' $_pnd_f \) ! -perm -u+x -exec chmod +x {} + 2> /dev/null
 unset _pnd_x _pnd_f _pnd_n
+# a trial of the GPU at 125 MHz that never ended: the MiSTer was switched off during it (a freeze, most
+# likely), before Collection's --sync-menu writes the games' shortcuts by the clock
+if [ -f "$GPU_TRIAL" ] && [ -z "$(programs)" ]; then
+    gpu_back "the MiSTer was switched off during $(cut -d ' ' -f 1 "$GPU_TRIAL" 2> /dev/null)'s trial"
+fi
 # the menu's shortcuts by the games' data (a database update brings a game, a demo, along)
 menu_old "$(menu_dir)"
 [ -x "$PND/config/run.sh" ] && "$PND/config/run.sh" --sync-menu 2>&1 < /dev/null 9>&- | sed "s/^/$(date +%T) /"

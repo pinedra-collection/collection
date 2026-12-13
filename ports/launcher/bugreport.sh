@@ -95,7 +95,7 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     # the loaded one's checksum (reading all of them takes seconds), the others' size and date
     section "Pinedra's cores (in the menu, and waiting for their game's data)"
     menu=$(sed -n 's/^menu=//p' "$PND/settings/paths.cfg" 2> /dev/null | tail -n 1)
-    # (config/cores: the core for each GPU clock, Pinedra Collection's GPU clock copies one into config/)
+    # (config/cores: the games' core at 125 MHz, Pinedra Collection's GPU clock)
     find "$FAT/_Pinedra Collection" "$FAT/_Pinedra GPU" ${menu:+"$FAT/$menu/_Pinedra Collection" "$FAT/$menu/_Pinedra GPU"} "$PND" -maxdepth 3 -name '*.rbf' 2> /dev/null | sort |
         while IFS= read -r c; do
         n=${c##*/}
@@ -107,7 +107,7 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
         fi
         echo "$sum  $(date -r "$c" '+%Y-%m-%d %H:%M')  ${c#"$FAT"/}"
     done
-    echo "GPU clock chosen: $(sed -n 's/^gpu_mhz=//p' "$PND/settings/all.cfg" 2> /dev/null | tail -n 1 | grep . || echo "125 (no line)"); last check: $(cat "$PND/settings/core_clock.txt" 2> /dev/null || echo none)"
+    echo "GPU clock in games: $(sed -n 's/^gpu_mhz=//p' "$PND/settings/all.cfg" 2> /dev/null | tail -n 1 | grep . || echo "125 (no line)"); 125 MHz kept: $(cat "$PND/settings/gpu125.ok" 2> /dev/null || echo no); trial running: $(cat "$PND/settings/gpu125.trial" 2> /dev/null || echo no); set back: $(cat "$PND/settings/gpu125.froze" 2> /dev/null || echo no)"
 
     section "The games' settings (Pinedra Collection's)"
     for s in "$PND"/settings/*.cfg; do

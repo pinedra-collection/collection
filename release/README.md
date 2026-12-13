@@ -272,15 +272,16 @@ again, and Pinedra Collection goes back to the clock that worked. The clock
 goes back to 800 MHz when the game ends, and other cores aren't affected.
 Pinedra Collection asks about it once, at its first start after the update.
 
-Settings, General, GPU clock sets how fast Pinedra's GPU runs: 125 MHz, which
-draws about 20 % faster in high resolutions, or 100 MHz, the clock the GPU was
-designed for. Choose 100 MHz if a game shows wrong pixels or freezes. The
-new clock takes effect from the next start of a game, and of Pinedra
-Collection. Pinedra Collection keeps the core for each clock in
-pinedra/config/cores and copies the one you chose to
-pinedra/config/Pinedra Collection.rbf, the file every shortcut loads. The
-start animation shows the clock of the core that runs, in its corner under the
-core's version.
+Settings, General, GPU clock sets how fast Pinedra's GPU runs in games: 125
+MHz, about 20% faster, or 100 MHz, the clock the GPU was designed for. Some
+MiSTers can't keep up with 125 MHz: choose 100 MHz if a game freezes or shows
+wrong pixels. The new clock takes effect from the next start of a game.
+Pinedra Collection itself always runs at 100 MHz, so its settings are always
+within reach. The first game on 125 MHz is a test: if its picture stops in
+the first half minute, Pinedra sets 100 MHz and goes back to Pinedra
+Collection by itself, and if your MiSTer froze completely, switching it off
+and on again does the same. The start animation shows the clock of the core
+that runs, in its corner under the core's version.
 
 Settings, General, Performance overlay shows the frame rate and where each
 frame's time goes (processor, driver, GPU) in the top right corner of every
