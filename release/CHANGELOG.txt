@@ -4,6 +4,13 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-13
+Abuse, and a faster GPU
+
+- Abuse, Crack dot Com's side-scrolling action game from 1996, is in Pinedra Collection, ported by Turbochop. Get the game downloads it from the Abuse 1.0.9 release. Move with the left stick and aim with the right one. Its new lights, shadows and other effects can be set in Display Options, under Enhancements.
+- Pinedra's GPU now runs at 125 MHz instead of 100, making the GPU about 20% faster. The start animation shows the clock in its corner, under the core's version. If a game shows wrong pixels or freezes, Settings, General, GPU clock goes back to 100 MHz. Please let me know when that happens, on Patreon (patreon.com/pinedragpu) or GitHub (github.com/pinedra-collection/collection/issues), with your MiSTer's board and the game, so that 125 MHz can work on every MiSTer.
+- Some of Duke Nukem 3D's big views had become slow with an earlier update. They run at full speed again.
+
+2026-12-13
 Voodoo Lights, and Zaparoo cards during games
 
 - Voodoo Lights: Sergio Duarte's 1997 screensaver for 3dfx's Voodoo joins Pinedra Collection, built from his own sources. Sparks, flares and streaks of light drift past in a slow flight, at the Voodoo's 25 frames a second. Get the game downloads its textures from the archive of the CD it came on. Any button ends it. Thanks to jschulbach for the port.
