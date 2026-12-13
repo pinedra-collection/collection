@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-13
+Game names for the RetroTINK 4K
+
+- MiSTer now sends each game's own name over HDMI, like p_Quake or p_Doom II, instead of Pinedra Collection for all of them. So a RetroTINK 4K can load its own profile for every game, for example one for the 240p games and another for the 480p ones. With Direct Video it sees the first 14 characters of the name. Thanks to dazzer69 for reporting it.
+- This works for Ikaruga, Marvel vs. Capcom 2 and Capcom vs. SNK 2 too, when you start them from Pinedra Collection or its folder in MiSTer's menu. Their own shortcuts under Other still send Pinedra Collection.
+- MiSTer's screenshots of a game now go to a folder with the game's name, like screenshots/p_Quake.
+- The shortcuts in MiSTer's menu change by themselves after the update, there's nothing to do.
+
+2026-12-13
 125 MHz made safer
 
 - Pinedra Collection itself now always runs at 100 MHz, so its settings are always within reach. Only the games run at 125 MHz.
