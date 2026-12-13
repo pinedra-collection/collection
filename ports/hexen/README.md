@@ -40,6 +40,10 @@ in the `pinedra-arm` container (the runtime dev bundle's `toolchain/Dockerfile`)
   two textures for it at each change of scene and never freed them, until texture memory ran out.
 - **The engine's questions** (quit, end the game, overwrite a save, Nightmare) take Enter as yes and
   Backspace as no, as in the Doom port.
+- **The engine's clock after 35 minutes** (upstream's fix 71b59e3bf, from 0.27.0). On the MiSTer's 32-bit
+  ARM the elapsed time's seconds times a million ran over a 32-bit number 35.8 minutes after the start.
+  From then on the mouse's stutter correction swallowed nearly all mouse motion, so the right stick,
+  which turns as the mouse does, stopped turning until the game was started again.
 
 ## On the MiSTer
 

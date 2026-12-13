@@ -31,6 +31,26 @@ index 6fcc0a4..4633c09 100644
  }
  
  dboolean dsda_SkipWipe(void) {
+diff --git a/prboom2/src/dsda/time.c b/prboom2/src/dsda/time.c
+index 997dfc9..b62f99e 100644
+--- a/prboom2/src/dsda/time.c
++++ b/prboom2/src/dsda/time.c
+@@ -63,8 +63,13 @@ unsigned long long dsda_ElapsedTime(int timer) {
+ 
+   clock_gettime(CLOCK_MONOTONIC, &now);
+ 
+-  return (now.tv_nsec - dsda_time[timer].tv_nsec) / 1000 +
+-         (now.tv_sec - dsda_time[timer].tv_sec) * 1000000;
++  // Pinedra: upstream's 71b59e3bf (0.27.0). On the MiSTer's ARM time_t is 32 bits, and the seconds
++  // times a million ran over 2^31 after 35.8 minutes: the elapsed time went wild from then on, and the
++  // mouse's stutter correction (on by default) swallowed nearly all mouse motion, the right stick's too
++  return (unsigned long long) (
++           (signed long long) (now.tv_nsec - dsda_time[timer].tv_nsec) / 1000 +
++           (signed long long) (now.tv_sec - dsda_time[timer].tv_sec) * 1000000
++         );
+ }
+ 
+ unsigned long long dsda_ElapsedTimeMS(int timer) {
 diff --git a/prboom2/src/gl_main.c b/prboom2/src/gl_main.c
 index eb25433..3191c65 100644
 --- a/prboom2/src/gl_main.c
