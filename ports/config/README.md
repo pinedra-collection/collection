@@ -85,7 +85,10 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   General, Menu folder) with Collection's shortcut and one `.mgl` shortcut per game whose data is there.
   Every game runs on Collection's core, loaded under the game's own core name (the shortcut's
   `<setname>`: `p_` and the game's name; gibletto's ports keep his names), so MiSTer keeps its per-core
-  settings apart.
+  settings apart. The games' shortcuts name it without `same_dir="1"`, so MiSTer also sends the game's
+  name over HDMI (the SPD InfoFrame, also with Direct Video, by which a RetroTINK 4K picks a profile per
+  game, up to 14 characters of it there) and puts its screenshots in a folder of that name. gibletto's and
+  hust's ports keep `same_dir="1"`, as their setups write it.
 - **The OSD.** For Collection and its games the core's analog video lines are Collection's settings
   (Settings, Display), held in the core at every load; a game's OSD offers Quit to Pinedra Collection.
 - **Guide, What's new, System, About.** The player's guide and the changelog as the package installs

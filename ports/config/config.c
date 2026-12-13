@@ -1923,7 +1923,10 @@ static void del_start(void)
  * controller maps and MiSTer.ini's sections, as the core's own name did before (on a MiSTer:
  * CORENAME p_Doom on Pinedra Collection's core, the daemon started Doom), so no game needs a compile
  * of its own. The core's own name, "Pinedra Collection", is Config's: its shortcut names
- * none. same_dir="1" as a port outside the package does with the same file (the driver's notes) */
+ * none. The games' shortcuts name it without same_dir="1" (0.39.2): with it Main sent the core file's
+ * own name over HDMI (the SPD InfoFrame, also Direct Video's, by which a RetroTINK 4K picks a profile),
+ * "Pinedra Collec" for every game; now the game's, and MiSTer's screenshots go to a folder of the
+ * game's name. gibletto's and hust's ports (main_game) keep same_dir="1", as their setups write it */
 #define SHARED_CORE "config/" CONFIG_CORE      /* below root, without .rbf */
 
 /* ---- the GPU's clock (0.39.0; 0.39.1: Collection always at 100 MHz) -------------------------------
@@ -1968,17 +1971,26 @@ static const char *card_rel(void)
     return r;
 }
 
+/* a shortcut's <setname> line for NAME: same_dir="1" for SAME (gibletto's and hust's ports) */
+static void mgl_setname(char *s, size_t n, const char *name, int same)
+{
+    snprintf(s, n, "<setname%s>%s</setname>", same ? " same_dir=\"1\"" : "", name);
+}
+
 /* a shortcut to the shared core under the name NAME (NULL: its own, Config's), with FILE as the
- * <file> path main passes on (gibletto's ports: the version, as his shortcuts have it; NULL none); 0 when
- * written */
-static int mgl_write_f(const char *mgl, const char *name, const char *file)
+ * <file> path main passes on (gibletto's ports: the version, as his shortcuts have it; NULL none) and
+ * same_dir="1" for SAME; 0 when written */
+static int mgl_write_f(const char *mgl, const char *name, const char *file, int same)
 {
     FILE *f = fopen(mgl, "w");
     if (!f)
         return -1;
     fprintf(f, "<mistergamedescription>\n  <rbf>%s/%s</rbf>\n", card_rel(), name ? game_core() : SHARED_CORE);
-    if (name)
-        fprintf(f, "  <setname same_dir=\"1\">%s</setname>\n", name);
+    if (name) {
+        char set[300];
+        mgl_setname(set, sizeof set, name, same);
+        fprintf(f, "  %s\n", set);
+    }
     if (file)
         fprintf(f, "  <file delay=\"0\" type=\"f\" index=\"0\" path=\"%s\"/>\n", file);
     fprintf(f, "</mistergamedescription>\n");
@@ -1989,15 +2001,16 @@ static int mgl_write_f(const char *mgl, const char *name, const char *file)
     return 0;
 }
 
-static int mgl_write(const char *mgl, const char *name) { return mgl_write_f(mgl, name, NULL); }
+static int mgl_write(const char *mgl, const char *name) { return mgl_write_f(mgl, name, NULL, 0); }
 
-/* whether the shortcut MGL is mgl_write_f's for NAME and FILE (NULL: any) */
-static int mgl_names_f(const char *mgl, const char *name, const char *file)
+/* whether the shortcut MGL is mgl_write_f's for NAME, FILE (NULL: any) and SAME (a shortcut of a
+ * version before, with same_dir="1", is not: it is made anew) */
+static int mgl_names_f(const char *mgl, const char *name, const char *file, int same)
 {
     char rbf[1200], set[300], fp[200], buf[2048];
     snprintf(fp, sizeof fp, "path=\"%s\"", file ? file : "");
     snprintf(rbf, sizeof rbf, "<rbf>%s/%s</rbf>", card_rel(), name ? game_core() : SHARED_CORE);
-    snprintf(set, sizeof set, "<setname same_dir=\"1\">%s</setname>", name);
+    mgl_setname(set, sizeof set, name, same);
     FILE *f = fopen(mgl, "r");
     if (!f)
         return 0;
@@ -2167,15 +2180,16 @@ static int cores_sync(char *msg, size_t n)
         snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
         int have = access(mgl, F_OK) == 0, want = ready(g) && shared;
         const char *fp = main_path(g);
-        if (want && have && !mgl_names_f(mgl, core_of(g), fp)) {
+        if (want && have && !mgl_names_f(mgl, core_of(g), fp, main_game(g))) {
             /* a shortcut to a game's own core file (before 0.13.0): made anew, to the shared one;
-             * gibletto's ports': to the version the Version row chose */
-            if (mgl_write_f(mgl, core_of(g), fp) == 0) {
+             * gibletto's ports': to the version the Version row chose; one with same_dir="1" (before
+             * 0.39.2): without */
+            if (mgl_write_f(mgl, core_of(g), fp, main_game(g)) == 0) {
                 snprintf(msg, n, "Shortcut made anew: %s", GAMES[g].name);
                 printf("%s\n", msg);
             }
         } else if (want && !have) {
-            if (mgl_write_f(mgl, core_of(g), fp) != 0)
+            if (mgl_write_f(mgl, core_of(g), fp, main_game(g)) != 0)
                 continue;
             snprintf(msg, n, "In MiSTer's menu now: %s", GAMES[g].name);
             printf("%s\n", msg);
@@ -11141,8 +11155,8 @@ int main(int argc, char **argv)
             if (rate_row(play_game))
                 main_rate_files(play_game);     /* the Frame rate of the version it starts, in his files */
             snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[play_game].name);
-            if (!mgl_names_f(mgl, core_of(play_game), main_path(play_game)))
-                mgl_write_f(mgl, core_of(play_game), main_path(play_game));
+            if (!mgl_names_f(mgl, core_of(play_game), main_path(play_game), 1))
+                mgl_write_f(mgl, core_of(play_game), main_path(play_game), 1);
             fprintf(f, "mgl %s\n", mgl);
             fclose(f);
         } else if (f) {

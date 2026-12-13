@@ -519,7 +519,7 @@ run_game() {
             rbf=$CORES/${name#p_}.mgl           # (a game's core p_NAME, its shortcut NAME.mgl)
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/$SHARED.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)
-                printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname same_dir="1">%s</setname>\n</mistergamedescription>\n' \
+                printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>%s</setname>\n</mistergamedescription>\n' \
                     "$(game_shared)" "$name" > "$rbf"
             fi
             [ -f "$rbf" ] || rbf=$PND/$d/$name.rbf
