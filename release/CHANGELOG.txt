@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-13
+125 MHz made safer
+
+- Pinedra Collection itself now always runs at 100 MHz, so its settings are always within reach. Only the games run at 125 MHz.
+- The first game at 125 MHz is now a test. If its picture stops in the first half minute, or your MiSTer freezes and you switch it off and on again, Pinedra goes back to 100 MHz by itself and tells you so.
+- After the update, Pinedra Collection explains once what 125 MHz means and how to go back to 100 MHz.
+- What's new now also opens by itself after a second update on the same day. Today's earlier update with Abuse is in there too.
+
+2026-12-13
 Abuse, and a faster GPU
 
 - Abuse, Crack dot Com's side-scrolling action game from 1996, is in Pinedra Collection, ported by Turbochop. Get the game downloads it from the Abuse 1.0.9 release. Move with the left stick and aim with the right one. Its new lights, shadows and other effects can be set in Display Options, under Enhancements.
