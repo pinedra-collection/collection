@@ -9132,7 +9132,8 @@ static void about_page(void)
  * it is the entry's title ("Smoothness Update"), then paragraphs (a blank line between them) and
  * items ("- "), ASCII as the guide's. It opens by itself at
  * Config's first start after an update, when the file's newest date is later than the one seen
- * last (settings/news: "SEEN BEFORE", the newest date shown and the one before that update), and
+ * last (settings/news: "SEEN BEFORE N", the newest date shown, the one before that update and the number
+ * of entries the newest date had: a second release on one day opens it too, 0.39.1), and
  * from the About page. The entries later than BEFORE are the new ones: bright, with "NEW" beside
  * their date; the older ones are fainter, and stay so. They keep that until the next update, on the
  * About page too. On a card that has no settings/news yet the newest entry counts as new. */
@@ -9148,6 +9149,7 @@ static float nb_w = -1, nb_total, sm_news, t_news = -10;
 static int news_unseen;                 /* opened by itself: closing it writes settings/news */
 static float t_news_close;              /* when it began to roll up (news_closing) */
 static char news_newest[11], news_before[11];
+static int news_count;                  /* the entries of the newest date (several releases on one day) */
 
 static int iso_date(const char *t)
 {
@@ -9229,19 +9231,26 @@ static int news_load(void)
             snprintf(second, sizeof second, "%s", nb[i].date);
     if (!nnb)
         return 0;
+    news_count = 0;
+    for (int i = 0; i < nnb; i++)
+        news_count += nb[i].kind == NB_DATE && !strcmp(nb[i].date, news_newest);
+    int seen_n = 1;                     /* the seen date's entries shown (a file before 0.39.1: one) */
     snprintf(path, sizeof path, "%s/settings/news", root);
     if ((f = fopen(path, "r"))) {
         char a[16] = "", b[16] = "";
-        int n = fscanf(f, "%15s %15s", a, b);
+        int c = 0, n = fscanf(f, "%15s %15s %d", a, b, &c);
         if (n >= 1 && iso_date(a))
             snprintf(seen, sizeof seen, "%.10s", a);
         if (n >= 2 && iso_date(b))
             snprintf(news_before, sizeof news_before, "%.10s", b);
+        if (n >= 3 && c > 0)
+            seen_n = c;
         fclose(f);
     }
-    int unseen = !seen[0] || strcmp(news_newest, seen) > 0;
-    if (unseen)
-        snprintf(news_before, sizeof news_before, "%s", seen[0] ? seen : second);
+    int later = !seen[0] || strcmp(news_newest, seen) > 0;
+    int unseen = later || (!strcmp(news_newest, seen) && news_count > seen_n);
+    if (unseen)                         /* (another entry of the same day: that day's entries are the new ones) */
+        snprintf(news_before, sizeof news_before, "%s", later && seen[0] ? seen : second);
     for (int i = 0; i < nnb; i++)
         nb[i].fresh = strcmp(nb[i].date, news_before) > 0;
     return unseen;
@@ -9268,7 +9277,7 @@ static void news_close(void)
     snprintf(path, sizeof path, "%s/settings/news", root);
     FILE *f = fopen(path, "w");
     if (f) {
-        fprintf(f, "%s %s\n", news_newest, news_before);
+        fprintf(f, "%s %s %d\n", news_newest, news_before, news_count);
         fclose(f);
     }
 }
