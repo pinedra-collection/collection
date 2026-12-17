@@ -38,9 +38,13 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   and holds Collection's values in the core (`analog`, `crt_lines`, `crt_50hz`, `vsync_analog`,
   `hdmi_fill`), applies a game's own Analog video row (`analog_scan`, `crt_240p` in its settings file)
   and arms the OSD's Quit to Pinedra Collection.
-- **At its start** it runs Pinedra Collection's `--sync-menu` (update_all's files alone put nothing into
-  MiSTer's menu) and marks the package's scripts and engines executable (files from update_all can
-  arrive without the bit).
+- **At its start** it marks the package's scripts and engines executable where the card's file system
+  keeps that bit (files from update_all can arrive without it, and on exFAT and FAT every file has it),
+  starts the program of the core that is loaded already, and then runs Pinedra Collection's
+  `--sync-menu` (update_all's files alone put nothing into MiSTer's menu). The program comes first so
+  that a core chosen right after switching on does not show black while the shortcuts are looked at.
+  `--sync-menu` runs in the background while no program is on the core, at once or at the first core
+  load that leaves the core without one, and a core load waits for it to end.
 - **Screenshots.** Pinedra's framework keeps no scaler buffer for MiSTer's main program to read, so a
   screenshot saved under one of Pinedra's cores is replaced by the core's own picture (`pinedra_shot.py`).
 - **Programs of other projects.** A file `/media/fat/pinedra/cores.d/*.txt` with lines `NAME|PROGRAM`
