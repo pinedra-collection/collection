@@ -74,7 +74,9 @@
 #include <strings.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/statvfs.h>
 #include <time.h>
 #include <spawn.h>
@@ -7369,22 +7371,33 @@ static void meta_write(void)
     pthread_mutex_unlock(&meta_mx);
 }
 
-/* the tiles: ROOT/meta/tiles/ID.png for every game the pictures' thread has a picture of, made again when
- * the picture's source changes (ID.src keeps art_source's number). The picture is read again from the
- * kept one (art_get2: a JPEG's decoding), so the page's own pictures do not wait for a PNG's packing;
- * then pnd_titles.json again, for the tiles' paths. The pictures' thread alone runs this */
+/* the tiles: ROOT/meta/tiles/ID.png for every title of the list (one that has its shortcut) the pictures'
+ * thread has a picture of, made again when the picture's source changes (ID.src keeps art_source's number).
+ * A title that is not in the list has none, and one it had goes (0.40.1: a title waiting for its update,
+ * and one outside the release whose files lay on a drive, got a tile no list named). The picture is read
+ * again from the kept one (art_get2: a JPEG's decoding), so the page's own pictures do not wait for a PNG's
+ * packing, which takes about a second a picture on the MiSTer: at the lowest priority here, the page's
+ * drawing first. Then pnd_titles.json again, for the tiles' paths. The pictures' thread alone runs this */
 static void meta_tiles(const char *cache)
 {
-    char p[1400], s[1400], dir[1100], pkg[1100], have[32], want[32];
+    char p[1400], s[1400], mgl[1400], dir[1100], pkg[1100], have[32], want[32];
+    int tid = (int)syscall(SYS_gettid), was = getpriority(PRIO_PROCESS, (id_t)tid);
+    setpriority(PRIO_PROCESS, (id_t)tid, 19);
     snprintf(p, sizeof p, "%s/meta", root);
     mkdir(p, 0755);
     snprintf(p, sizeof p, "%s/meta/tiles", root);
     mkdir(p, 0755);
     for (int g = 0; g < NGAMES; g++) {
-        if (!tile_src[g])
-            continue;
         meta_tile_path(g, p, sizeof p, "png");
         meta_tile_path(g, s, sizeof s, "src");
+        snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
+        if (access(mgl, F_OK) != 0) {
+            unlink(p);
+            unlink(s);
+            continue;
+        }
+        if (!tile_src[g])
+            continue;
         snprintf(want, sizeof want, "%016llx", (unsigned long long)tile_src[g]);
         first_line(s, have, sizeof have);
         if (!strcmp(have, want) && access(p, F_OK) == 0)
@@ -7401,6 +7414,7 @@ static void meta_tiles(const char *cache)
         }
         free(px);
     }
+    setpriority(PRIO_PROCESS, (id_t)tid, was);
     meta_write();
 }
 

@@ -185,7 +185,8 @@ every game ready to play:
 
 Pinedra Collection writes the file whenever it brings the menu's shortcuts up to date: at each of its starts,
 at the MiSTer's start, and after a game is installed or removed. It writes the tiles after its own pictures,
-so a game's `tile` can be `null` until Pinedra Collection has run once with the game installed. The file is
+so a game's `tile` can be `null` until Pinedra Collection has run once with the game installed. Only the
+titles of the list have a tile, and a title's tile goes when it leaves the list. The file is
 replaced as a whole, never written in place, and only when something in it changed. Fields may be added
 later, and `format` goes up when one changes its meaning.
 
