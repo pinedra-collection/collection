@@ -30,8 +30,9 @@
 #
 # Out: WORKDIR/homeworld-mister/ with run.sh, VERSION, homeworld, lib/ (FFmpeg's four libraries under
 # their sonames), the upstream's licence files and FFmpeg's (its LGPL text and how it was built). The game
-# data (Homeworld.big, Update.big, HW_Comp.vce, HW_Music.wxd: the English game, patched to 1.05; Movies/,
-# the CD's Bink videos, for the cutscenes) go into its data folder on the device.
+# data (Homeworld.big, HW_Comp.vce, HW_Music.wxd: the English game, the Homeworld Remastered Collection's
+# classic one or a CD version at 1.05 with its Update.big; Movies/, the Bink videos, for the cutscenes) go
+# into its data folder on the device.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"

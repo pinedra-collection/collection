@@ -1,8 +1,9 @@
 #!/bin/sh
 # Homeworld (Gardens of Kadesh) on the Pinedra GPU (the Pinedra core loaded). Arguments go to the game,
 # after the port's own (/window: on the Pinedra GPU a window is the screen; /vanilla with HW_VANILLA=1:
-# the original 16 simulation updates a second). The game data (Homeworld.big, Update.big,
-# HW_Comp.vce, HW_Music.wxd: the English game, patched to 1.05) lie in the game's data folder (settings.sh's pnd_data,
+# the original 16 simulation updates a second). The game data (Homeworld.big, HW_Comp.vce, HW_Music.wxd:
+# the English game, the Homeworld Remastered Collection's classic one or a CD version at 1.05 with its
+# Update.big. The engine stops without one of the three) lie in the game's data folder (settings.sh's pnd_data,
 # /media/fat/games/pinedra/homeworld unless Pinedra Collection moved it); the game keeps its settings,
 # saved games and screenshots in settings/ there.
 cd "$(dirname "$0")"
@@ -12,7 +13,7 @@ export LD_LIBRARY_PATH="$PKG/lib:/media/fat/pinedra/lib"
 [ -f /media/fat/pinedra/settings.sh ] && . /media/fat/pinedra/settings.sh "${PND_GAME:-homeworld}"
 D=${pnd_data:-$PWD}
 [ "${pnd_data_ok-1}" ] || exit 1
-for f in Homeworld.big Update.big; do
+for f in Homeworld.big HW_Comp.vce HW_Music.wxd; do
     ls "$D" 2> /dev/null | grep -qix "$f" || { echo "run.sh: no $f in $D (Pinedra Collection's Get the game)" >&2; exit 1; }
 done
 export HW_Data="$D"

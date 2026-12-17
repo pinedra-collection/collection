@@ -1,10 +1,12 @@
 #!/bin/bash
 # homeworld_install.sh - the host check of Homeworld's install rules (install.c): the plans Config
-# makes for the installed game's folder copied whole (with the CD's MOVIES folder beside it, in the
-# CD's capitals), for the two needed files alone, for a folder without Update.big, for speech and
+# makes for the CD version's installed folder copied whole (with the CD's MOVIES folder beside it, in
+# the CD's capitals), for the Homeworld Remastered Collection's three files alone and for its classic
+# game's folder as it is (no Update.big, homeworld.big in lower case, the films inside), for the
+# game's data without speech and music (not complete: the engine stops without them), for speech and
 # music that do not lie beside Homeworld.big (not taken), and into a game directory that has the
-# files already; then the first plan run as Config runs it. The stand-in files are empty or sparse:
-# no game data. Status 0 when every plan is as meant.
+# files already; then the CD's and the Remastered Collection's plans run as Config runs them. The
+# stand-in files are empty or sparse: no game data. Status 0 when every plan is as meant.
 cd "$(dirname "$0")/.." || exit 1
 T=$(mktemp -d "${TMPDIR:-/tmp}/hwinst.XXXXXX")
 trap 'rm -rf "$T"' EXIT
@@ -42,20 +44,22 @@ has folder Homeworld/Homeworld.big Homeworld.big; has folder Homeworld/Update.bi
 has folder Homeworld/HW_Comp.vce HW_Comp.vce; has folder Homeworld/HW_Music.wxd HW_Music.wxd
 has folder MOVIES/SIERRA.BIK Movies/sierra.bik; has folder MOVIES/16_17.BIK Movies/16_17.bik
 not folder Homeworld.exe; not folder readme.txt; not folder stray.big
-# 2 the two needed files alone, loose in the install folder, in lower case
+# 2 the Remastered Collection's three files alone, loose in the install folder, under its names: complete
+#   without Update.big, and its homeworld.big under the name the engine opens
 mkdir -p "$T/alone/install" "$T/alone/homeworld"
-truncate -s 400M "$T/alone/install/homeworld.big"; truncate -s 4M "$T/alone/install/update.big"
-plan alone; check alone 2 1 ""
-has alone homeworld.big homeworld.big; has alone update.big update.big
-# 3 a folder without Update.big (the game not patched to 1.05): not complete
-mkdir -p "$T/unpatched/install/Homeworld" "$T/unpatched/homeworld"
-truncate -s 400M "$T/unpatched/install/Homeworld/Homeworld.big"
-plan unpatched; check unpatched 1 0 "update.big"
-# 4 speech and music that do not lie beside Homeworld.big: not taken
+truncate -s 61M "$T/alone/install/homeworld.big"; truncate -s 56M "$T/alone/install/HW_Comp.vce"
+truncate -s 103M "$T/alone/install/HW_Music.wxd"
+plan alone; check alone 3 1 ""
+has alone homeworld.big Homeworld.big; has alone HW_Comp.vce HW_Comp.vce; has alone HW_Music.wxd HW_Music.wxd
+# 3 the game's data without speech and music: not complete (the engine stops without them)
+mkdir -p "$T/silent/install/Homeworld" "$T/silent/homeworld"
+truncate -s 400M "$T/silent/install/Homeworld/Homeworld.big"; truncate -s 4M "$T/silent/install/Homeworld/Update.big"
+plan silent; check silent 2 0 "hw_comp.vce, hw_music.wxd"
+# 4 speech and music that do not lie beside Homeworld.big: not taken, and so not complete
 mkdir -p "$T/stray/install/Homeworld" "$T/stray/install/elsewhere" "$T/stray/homeworld"
 truncate -s 400M "$T/stray/install/Homeworld/Homeworld.big"; truncate -s 4M "$T/stray/install/Homeworld/Update.big"
 truncate -s 90M "$T/stray/install/elsewhere/HW_Comp.vce"; truncate -s 90M "$T/stray/install/elsewhere/HW_Music.wxd"
-plan stray; check stray 2 1 ""
+plan stray; check stray 2 0 "hw_comp.vce, hw_music.wxd"
 not stray HW_Comp.vce; not stray HW_Music.wxd
 # 5 a game directory that has the files: nothing to do, nothing written over
 mkdir -p "$T/there/homeworld/Movies"; game_folder "$T/there/install"
@@ -71,6 +75,22 @@ done
 [ "$(ls "$T/folder/homeworld/Movies" | wc -l)" = 19 ] || { echo "FAILED: the install: not 19 films"; bad=1; }
 [ ! -e "$T/folder/install/Homeworld/Homeworld.big" ] || { echo "FAILED: the install: Homeworld.big still in the install folder"; bad=1; }
 echo "install: $(tail -1 "$T/folder.out")"
+# 7 the Remastered Collection's classic game's folder as it is: its three files, its 17 films from inside
+#   Data, nothing else; then run: Homeworld.big by that very name in the game's directory
+G="$T/remastered/install/Homeworld1Classic"
+mkdir -p "$G/Data/Movies" "$G/exe" "$T/remastered/homeworld"
+truncate -s 61M "$G/Data/homeworld.big"; truncate -s 56M "$G/Data/HW_Comp.vce"; truncate -s 103M "$G/Data/HW_Music.wxd"
+: > "$G/Data/AutoLock.txt"; echo x > "$G/exe/Homeworld.exe"; : > "$G/readme.txt"
+for m in $MOVIES; do case $m in SIERRA.BIK | RELIC.BIK) ;; *) truncate -s 4M "$G/Data/Movies/${m,,}";; esac; done
+plan remastered; check remastered 20 1 ""
+has remastered Homeworld1Classic/Data/homeworld.big Homeworld.big
+has remastered Homeworld1Classic/Data/Movies/16_17.bik Movies/16_17.bik
+not remastered Homeworld.exe; not remastered AutoLock.txt; not remastered readme.txt
+plan remastered install
+tail -1 "$T/remastered.out" | grep -qx "state 2, error ''" || { echo "FAILED: the Remastered Collection's install: $(tail -1 "$T/remastered.out")"; bad=1; }
+ls "$T/remastered/homeworld" | grep -qx Homeworld.big || { echo "FAILED: the Remastered Collection's install: no Homeworld.big by that name ($(ls "$T/remastered/homeworld" | tr '\n' ' '))"; bad=1; }
+[ "$(ls "$T/remastered/homeworld/Movies" | wc -l)" = 17 ] || { echo "FAILED: the Remastered Collection's install: not 17 films"; bad=1; }
+echo "install: $(tail -1 "$T/remastered.out")"
 # the page's words
 sed -n '/^1: /,$p' "$T/alone.out" | sed 's/^/  /'
 [ $bad = 0 ] && echo "homeworld_install: ok" || echo "homeworld_install: FAILED"

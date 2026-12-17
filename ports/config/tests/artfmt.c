@@ -324,6 +324,43 @@ int main(int argc, char **argv)
     if (make("homeworld", "homeworld"))
         check("homeworld", px, 0.5f, 0.5f, 230, 140, 20, 2), check("homeworld's corner", px, 0.02f, 0.02f, 230, 140, 20, 2);
 
+    /* the Homeworld Remastered Collection's BIG: 36 bytes an entry (the time 8 bytes, the packed mark after it),
+     * no screenshot in it: the second recipe's loading screens, the last mission's packed (not read), the one
+     * before stored, its folder's name with a capital; the file's name in lower case */
+    {
+        static buf t, b;
+        t.n = b.n = 0;
+        uint8_t hd[18] = { 0, 0, 2 };
+        hd[12] = 16, hd[14] = 12, hd[16] = 24, hd[17] = 0x20;
+        wbytes(&t, hd, 18);
+        for (int i = 0; i < 16 * 12; i++)
+            w8(&t, 200), w8(&t, 60), w8(&t, 30);                /* BGR */
+        const char *nm[] = { "singleplayer\\mission16\\loading.jpg", "singleplayer\\Mission15\\loading.jpg" };
+        unsigned at = 15 + 2 * 36;
+        wbytes(&b, "RBF1.23", 7), w32(&b, 2), w32(&b, 1);
+        for (int e = 0; e < 2; e++) {
+            unsigned ln = (unsigned)strlen(nm[e]);
+            w32(&b, 0), w32(&b, 0), w16(&b, ln), w16(&b, 0), w32(&b, (unsigned)t.n), w32(&b, e ? (unsigned)t.n : 999);
+            w32(&b, at), w32(&b, 0x571e9419), w32(&b, 0), w32(&b, e ? 0 : 1);
+            at += ln + 1 + (unsigned)t.n;
+        }
+        for (int e = 0; e < 2; e++) {
+            unsigned m = 213;
+            for (const char *c = nm[e]; *c; c++)
+                w8(&b, (uint8_t)*c ^ m), m = (uint8_t)*c;
+            w8(&b, 0);
+            if (e)
+                wbytes(&b, t.b, t.n);
+            else
+                for (size_t i = 0; i < t.n; i++)
+                    w8(&b, 0x55);
+        }
+        mkdirs("homeworld36");
+        put_file("homeworld36/homeworld.big", b.b, b.n);
+    }
+    if (make("homeworld36", "homeworld"))
+        check("homeworld (the Remastered Collection's archive)", px, 0.5f, 0.5f, 30, 60, 200, 2);
+
     /* a game without its files: no picture, and art_get keeps nothing */
     {
         char d[1024], cache[1024];

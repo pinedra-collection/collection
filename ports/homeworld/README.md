@@ -6,21 +6,28 @@ Relic's released source, drawing with the Pinedra GPU.
 
 ## The game's data
 
-Your own copy of the English game, patched to version 1.05. The port needs four files of it, in the
-game's data folder (`/media/fat/games/pinedra/homeworld` unless Pinedra Collection moved it); their
-names in any case:
+Your own copy of the English game: the classic game in the Homeworld Remastered Collection (GOG,
+Steam), or an original CD version patched to 1.05. The port needs three files of it, in the game's data
+folder (`/media/fat/games/pinedra/homeworld` unless Pinedra Collection moved it):
 
 | File | What it is |
 |---|---|
 | `Homeworld.big` | the game's data |
-| `Update.big` | the 1.05 patch's data |
 | `HW_Comp.vce` | speech |
 | `HW_Music.wxd` | music |
-| `Movies/` | the cutscenes: the CD's `MOVIES` folder, its 19 `.bik` files (not needed to play) |
+| `Update.big` | the 1.05 patch's data: a CD version's. The Remastered Collection has none and needs none |
+| `Movies/` | the cutscenes, `.bik` files (not needed to play): the Remastered Collection's `Movies` folder with 17, the CD's `MOVIES` folder with 19 |
 
-Tested with the Sold Out reissue's CD, installed on a PC and patched to 1.05; Gardens of Kadesh's
-documentation lists the files' checksums. Other releases (other languages, the Homeworld Remastered
-Collection's classic game) are not tested.
+In the Remastered Collection they are in `Homeworld1Classic/Data`. Pinedra Collection's Install game
+files takes them from its install folder, loose or in their folders. The engine stops at its start
+when the game's data, the speech or the music is missing ("Unable to open file"), so all three are
+needed. It finds the speech and the music in any case, but opens `Homeworld.big` and `Update.big` by
+these spellings alone. The Remastered Collection's file is `homeworld.big`: Install game files puts
+it in place as `Homeworld.big`, which matters on a drive that tells the cases apart (ext4).
+
+Tested with the Remastered Collection's classic game from GOG (setup 2.1) and with the Sold Out
+reissue's CD, installed on a PC and patched to 1.05. Gardens of Kadesh's documentation lists the CD
+files' checksums. Other languages are not tested.
 
 ## Playing
 

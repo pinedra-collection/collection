@@ -182,18 +182,39 @@ static uint8_t *grp_entry(FILE *f, const uint8_t *h, const char *name, size_t *n
 /* Relic's BIG (Homeworld): "RBF1.23", the count, the flags, then 32 bytes an entry (two CRCs, the
  * name's length, its stored and real sizes, its offset, a time, whether packed). At the offset the
  * name, each byte XORed with the one before it (213 for the first), a 0, then the data. Only stored
- * entries (not packed): the names are read only of entries whose length is the one asked for */
+ * entries (not packed): the names are read only of entries whose length is the one asked for.
+ * The Homeworld Remastered Collection's classic game has 36 bytes an entry (its time is 8 bytes, the
+ * packed mark after it). The table ends where the first file begins: the archive's entry size is
+ * the one whose smallest offset is the table's end (neither: 32, as the CD's) */
+static unsigned big_esize(FILE *f, unsigned cnt)
+{
+    for (unsigned es = 36; es >= 32; es -= 4) {
+        uint8_t *d = read_at(f, 15, cnt * es);
+        unsigned lo = 0xffffffffu;
+        for (unsigned i = 0; d && i < cnt; i++) {
+            unsigned off = rd32(d + es * i + 20);
+            if (off < lo)
+                lo = off;
+        }
+        free(d);
+        if (lo == 15 + cnt * es)
+            return es;
+    }
+    return 32;
+}
+
 static uint8_t *big_entry(FILE *f, const uint8_t *h, const char *name, size_t *n)
 {
     unsigned cnt = rd32(h + 7);
     size_t want = strlen(name);
-    if (cnt > 65536 || want == 0 || want > 255)
+    if (cnt == 0 || cnt > 65536 || want == 0 || want > 255)
         return NULL;
-    uint8_t *d = read_at(f, 15, cnt * 32), *r = NULL;
+    unsigned es = big_esize(f, cnt);
+    uint8_t *d = read_at(f, 15, cnt * es), *r = NULL;
     for (unsigned i = 0; d && i < cnt; i++) {
-        const uint8_t *e = d + 32 * i;
+        const uint8_t *e = d + es * i;
         unsigned nlen = rd16(e + 8), stored = rd32(e + 12), real = rd32(e + 16), off = rd32(e + 20);
-        if (nlen != want || e[28] || stored != real)
+        if (nlen != want || e[es - 4] || stored != real)
             continue;
         uint8_t *nm = read_at(f, off, nlen);
         if (!nm)
@@ -988,6 +1009,12 @@ static const recipe RECIPES[] = {
      * screenshots/r1mothership.jpg, 800 x 600, stored) */
     { "homeworld", SP_NONE, { { "Homeworld.big", "screenshots/r1mothership.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE,
                 FIT_STRETCH } } },
+    /* the Homeworld Remastered Collection's classic game has no screenshots in its archive: the galaxy
+     * map of a mission's loading screen (640 x 480, the map in its right panel), the last mission's
+     * with the whole journey drawn in, or the one before where that one is packed */
+    { "homeworld", SP_NONE, { { "Homeworld.big", "singleplayer/mission16/loading.jpg|singleplayer/mission15/loading.jpg|"
+                "singleplayer/mission14/loading.jpg", K_PIC, NULL, NULL, { 0.36f, 0.275f, 0.935f, 0.685f }, WHOLE,
+                FIT_COVER } } },
     { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
