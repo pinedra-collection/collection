@@ -7,8 +7,7 @@ frame. Each game gets its own entry in MiSTer's menu.
 
 Each Pinedra Collection release ships the Pinedra GPU core and driver it was
 tested with. Pinedra GPU stands on its own: developers can use the core and
-the driver for their own programs (github.com/catallo/pinedra-gpu and
-github.com/catallo/pinedra-driver).
+the driver for their own programs (github.com/catallo/pinedra-gpu).
 
 Pinedra is said "Pin-eh-dra". Its "Pi" sounds like the "Pi" in Pinterest,
 not like the Pi in Raspberry Pi.
@@ -460,10 +459,10 @@ folders to remove them too.
 
 ## Licences
 
-Pinedra's own parts are open source: the core under the GPL 3
-(https://github.com/catallo/pinedra-gpu), the driver under the LGPL 3
-(https://github.com/catallo/pinedra-driver), Pinedra Collection and its scripts
-under the MPL 2.0 (https://github.com/pinedra-collection/collection). Each game
+Pinedra's own parts are open source: the core under the GPL 3 and the driver
+under the LGPL 3 (https://github.com/catallo/pinedra-gpu), Pinedra Collection
+and its scripts under the MPL 2.0
+(https://github.com/pinedra-collection/collection). Each game
 runs on a source port under its own
 licence, as do the libraries (SDL2, OpenAL Soft and others). Their texts are
 in `pinedra/licenses`. The source code of every port and library as built

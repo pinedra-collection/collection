@@ -26,7 +26,7 @@ folder. The patches are changes to those projects and are under the same licence
 | The music player's visualizer | projectM 2.2.1 and its presets | github.com/projectM-visualizer/projectm | LGPL 2.1 (the presets come with projectM; their individual authors' terms are not all stated) |
 
 The engines link against the Pinedra driver's OpenGL library (`libGL.so.1`), the platform's system
-library, under the GNU Lesser General Public License, version 3 (github.com/catallo/pinedra-driver).
+library, under the GNU Lesser General Public License, version 3 (github.com/catallo/pinedra-gpu).
 
 ## Ports by others (referenced, not included)
 

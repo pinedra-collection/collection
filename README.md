@@ -43,9 +43,9 @@ and driver:
 
 Not in this repository:
 
-- **The GPU core and the driver.** They have repositories of their own:
-  [pinedra-gpu](https://github.com/catallo/pinedra-gpu) (the core, GPL 3) and
-  [pinedra-driver](https://github.com/catallo/pinedra-driver) (the driver and the runtime, LGPL 3).
+- **The GPU core and the driver.** They have a repository of their own,
+  [pinedra-gpu](https://github.com/catallo/pinedra-gpu): the core (GPL 3), and the driver and the
+  runtime (LGPL 3).
   Each Pinedra Collection release ships them. For building, the runtime dev bundle (`runtime.lock`) brings
   the headers, the open libraries and a link stub of the driver.
 - **The engines' source trees.** Each recipe clones its upstream at a pinned commit and applies our
