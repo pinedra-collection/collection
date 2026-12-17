@@ -24,6 +24,9 @@ int art_get2(const char *cache, const char *dir, const char *alt, const char *id
 
 /* whether art_make knows a picture for ID at all */
 int art_known(const char *id);
+/* an ART_W x ART_H picture as a PNG at PATH, without its alpha (the pictures are opaque): written beside it
+ * and renamed into place, for other programs (config.c's pnd_titles.json); 1 when it is there */
+int art_png(const char *path, const uint8_t *rgba);
 /* scaling in linear light with a Lanczos filter (0.35.0): art_init makes its tables (once, before threads);
  * art_scale an RGBA picture SW x SH to DW x DH (OUT, its own buffer: opaque black under it); art_mip the next mipmap
  * level of the S x S RGBA image LV into OUT (S / 2 a side; OUT may be LV) */

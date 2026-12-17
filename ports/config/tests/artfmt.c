@@ -361,6 +361,29 @@ int main(int argc, char **argv)
     if (make("homeworld36", "homeworld"))
         check("homeworld (the Remastered Collection's archive)", px, 0.5f, 0.5f, 30, 60, 200, 2);
 
+    /* a picture as a PNG for other programs (art_png): read back, its pixels are the picture's without the alpha */
+    {
+        static uint8_t src[ART_W * ART_H * 4];
+        char png[1100];
+        for (int i = 0; i < ART_W * ART_H; i++)
+            src[4 * i] = (uint8_t)(i % ART_W), src[4 * i + 1] = (uint8_t)(i / ART_W), src[4 * i + 2] = 77,
+            src[4 * i + 3] = (uint8_t)i;
+        snprintf(png, sizeof png, "%s/tile.png", base);
+        int w = 0, h = 0, c = 0, same = 0;
+        size_t fn = 0;
+        uint8_t *file = art_png(png, src) ? file_all(png, &fn) : NULL;
+        uint8_t *back = file ? stbi_load_from_memory(file, (int)fn, &w, &h, &c, 0) : NULL;
+        free(file);
+        if (back && w == ART_W && h == ART_H && c == 3) {
+            same = 1;
+            for (int i = 0; i < ART_W * ART_H && same; i++)
+                same = back[3 * i] == src[4 * i] && back[3 * i + 1] == src[4 * i + 1] && back[3 * i + 2] == src[4 * i + 2];
+        }
+        if (!same)
+            printf("FAILED: art_png: the PNG read back is %d x %d with %d channels%s\n", w, h, c, back ? ", other pixels" : ", not there"), bad = 1;
+        stbi_image_free(back);
+    }
+
     /* a game without its files: no picture, and art_get keeps nothing */
     {
         char d[1024], cache[1024];

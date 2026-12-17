@@ -152,6 +152,42 @@ without changing the public tables. A public build never defines `PND_OVERLAY`.
 | `/media/fat/pinedra/settings/last`, `news`, `view.cfg`, `input.cfg`, `art/` | The game that ran last, the changelog seen, the grid's view, the input hints, the pictures kept |
 | `/media/fat/games/pinedra/<dir>/` | A game's data folder by default (a USB drive's or the share's `games/pinedra/<dir>` comes first) |
 | `/media/fat/pinedra/install/` | The install folder |
+| `/media/fat/pinedra/meta/pnd_titles.json`, `meta/tiles/ID.png` | The games ready to play and their pictures, for other programs (below) |
+
+### `pnd_titles.json`, for other programs
+
+A launcher, a card reader or a frontend that wants to list or start Pinedra's games reads
+`/media/fat/pinedra/meta/pnd_titles.json`. It names every game that has a shortcut in MiSTer's menu, which is
+every game ready to play:
+
+```json
+{
+  "format": 1,
+  "collection": "0.40.0",
+  "release": "20261217b",
+  "titles": [
+    { "id": "quake", "name": "Quake", "setname": "p_Quake",
+      "shortcut": "/media/fat/_Pinedra Collection/Quake.mgl",
+      "description": "id Software's 1996 shooter ...",
+      "tile": "/media/fat/pinedra/meta/tiles/quake.png" }
+  ]
+}
+```
+
+| Field | What |
+|---|---|
+| `id` | Pinedra's own short name of the game. It stays the same from release to release |
+| `name` | The name as Pinedra Collection shows it |
+| `setname` | The core's name while the game runs, as `/tmp/CORENAME` has it |
+| `shortcut` | The MGL file that starts the game, in the menu folder the player chose |
+| `description` | The text of the game's page |
+| `tile` | The game's picture as the Games page shows it, a PNG of 512 x 384, or `null` while Pinedra Collection has not made it yet |
+
+Pinedra Collection writes the file whenever it brings the menu's shortcuts up to date: at each of its starts,
+at the MiSTer's start, and after a game is installed or removed. It writes the tiles after its own pictures,
+so a game's `tile` can be `null` until Pinedra Collection has run once with the game installed. The file is
+replaced as a whole, never written in place, and only when something in it changed. Fields may be added
+later, and `format` goes up when one changes its meaning.
 
 ## Building
 

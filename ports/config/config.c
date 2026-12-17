@@ -2166,6 +2166,8 @@ static void menu_old_name(void)
     menu_clear(old);
 }
 
+static void meta_write(void);
+
 static int cores_sync(char *msg, size_t n)
 {
     struct stat st;
@@ -2223,6 +2225,7 @@ static int cores_sync(char *msg, size_t n)
     }
     if (changed > 1)
         snprintf(msg, n, "MiSTer's menu: %d games added or taken out", changed);
+    meta_write();                       /* pnd_titles.json: the games that have a shortcut now */
     return changed;
 }
 
@@ -4157,6 +4160,11 @@ static uint64_t art_source(int g, const char *cache, const char *dir, const char
 
 /* the grid's copy of PX, the large picture from the kept one of HASH, unless the one handed over early was that
  * one's (EARLY): read where kept, else made and kept, into ar_gnew */
+/* each picture's source as the pictures' thread saw it last (art_source's number; 0: no picture), and the
+ * PNGs made from them (meta_tiles, below the thread's tables) */
+static uint64_t tile_src[NGAMES];
+static void meta_tiles(const char *cache);
+
 static void art_grid_new(int g, const char *cache, const uint8_t *px, uint64_t hash, uint64_t early)
 {
     int w, h, sz = grid_wh(&w, &h);
@@ -4229,7 +4237,9 @@ static void *art_thread(void *arg)
             t_dec += secs(&tp);
             if (px) {
                 clock_gettime(CLOCK_MONOTONIC, &tp);
-                art_grid_new(g, cache, px, art_source(g, cache, dir, pkg, own), early[g]);
+                uint64_t src = art_source(g, cache, dir, pkg, own);
+                art_grid_new(g, cache, px, src, early[g]);
+                tile_src[g] = src;
                 t_src += secs(&tp);
                 clock_gettime(CLOCK_MONOTONIC, &tp);
                 lv = art_levels(px);
@@ -4256,13 +4266,17 @@ static void *art_thread(void *arg)
                 char dir[1100], pkg[1100];
                 game_dir(g, dir, sizeof dir);
                 snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
-                art_grid_new(g, cache, px, art_source(g, cache, dir, pkg, 0), 0);
+                uint64_t src = art_source(g, cache, dir, pkg, 0);
+                art_grid_new(g, cache, px, src, 0);
+                tile_src[g] = src;
                 lv = art_levels(px);
             }
             free(px);
             ar_px[g] = lv;
             atomic_store(&ar_state[g], lv ? AR_READY : AR_NONE);
         }
+        /* the pictures as PNGs for other programs, after the page has its own (meta_tiles) */
+        meta_tiles(cache);
         /* one marked again meanwhile: another round, unless a new thread took it */
         atomic_store(&ar_running, 0);
         int more = 0, exp = 0;
@@ -7242,6 +7256,152 @@ static const char *game_desc(int g)
             return DESCS[i].text;
     return "Description coming soon: what kind of game it is, who made it and when, and what to know before playing "
            "it on Pinedra.";
+}
+
+/* ---- pnd_titles.json: the titles ready to play, for other programs (0.40.0) -------------------- */
+
+/* ROOT/meta/pnd_titles.json names every game that has a shortcut in MiSTer's menu (ready to play: its program and
+ * its data there), for programs that list or start Pinedra's games (a launcher, a card reader):
+ *
+ *   { "format": 1, "collection": "0.40.0", "release": "20261217b", "titles": [
+ *     { "id": "quake", "name": "Quake", "setname": "p_Quake",
+ *       "shortcut": "/media/fat/_Pinedra Collection/Quake.mgl",
+ *       "description": "...", "tile": "/media/fat/pinedra/meta/tiles/quake.png" }, ... ] }
+ *
+ * id: Pinedra's own short name of the game, which stays. setname: the core's name while the game runs
+ * (/tmp/CORENAME). shortcut: the MGL that starts it. tile: the game's picture as the Games page shows it, a
+ * PNG of 512 x 384, null while Pinedra Collection has not made it (its pictures' thread writes the PNGs after
+ * the page's own: meta_tiles). The file is written with the menu's shortcuts (cores_sync: every start,
+ * --sync-menu, an install, a removal) and after the tiles, only when its text changes, beside its place and
+ * renamed into it. Fields may be added later: a reader takes the ones it knows */
+static pthread_mutex_t meta_mx = PTHREAD_MUTEX_INITIALIZER;
+
+static void js_str(FILE *f, const char *s)
+{
+    fputc('"', f);
+    for (const unsigned char *c = (const unsigned char *)s; *c; c++) {
+        if (*c == '"' || *c == '\\')
+            fputc('\\', f), fputc(*c, f);
+        else if (*c == '\n')
+            fputs("\\n", f);
+        else if (*c < 0x20)
+            fprintf(f, "\\u%04x", *c);
+        else
+            fputc(*c, f);
+    }
+    fputc('"', f);
+}
+
+static void meta_tile_path(int g, char *out, size_t n, const char *ext)
+{
+    snprintf(out, n, "%s/meta/tiles/%s.%s", root, GAMES[g].id, ext);
+}
+
+static void meta_write(void)
+{
+    char path[1100], tmp[1110], p[1400], rel[32];
+    char *text = NULL, *old = NULL;
+    size_t len = 0;
+    pthread_mutex_lock(&meta_mx);
+    FILE *m = open_memstream(&text, &len);
+    if (!m) {
+        pthread_mutex_unlock(&meta_mx);
+        return;
+    }
+    snprintf(p, sizeof p, "%s/VERSION", root);
+    first_line(p, rel, sizeof rel);
+    fputs("{\n  \"format\": 1,\n  \"collection\": ", m);
+    js_str(m, CONFIG_VERSION);
+    fputs(",\n  \"release\": ", m);
+    js_str(m, rel);
+    fputs(",\n  \"titles\": [", m);
+    int n = 0;
+    for (int g = 0; g < NGAMES; g++) {
+        snprintf(p, sizeof p, "%s/%s.mgl", menu_dir(), GAMES[g].name);
+        if (access(p, F_OK) != 0)
+            continue;
+        const char *d = "";
+        for (size_t i = 0; i < sizeof DESCS / sizeof DESCS[0]; i++)
+            if (!strcmp(DESCS[i].id, GAMES[g].id))
+                d = DESCS[i].text;
+        fputs(n++ ? ",\n    { \"id\": " : "\n    { \"id\": ", m);
+        js_str(m, GAMES[g].id);
+        fputs(", \"name\": ", m);
+        js_str(m, GAMES[g].name);
+        fputs(", \"setname\": ", m);
+        js_str(m, core_of(g));
+        fputs(",\n      \"shortcut\": ", m);
+        js_str(m, p);
+        fputs(",\n      \"description\": ", m);
+        js_str(m, d);
+        fputs(",\n      \"tile\": ", m);
+        meta_tile_path(g, p, sizeof p, "png");
+        if (access(p, F_OK) == 0)
+            js_str(m, p);
+        else
+            fputs("null", m);
+        fputs(" }", m);
+    }
+    fputs(n ? "\n  ]\n}\n" : "]\n}\n", m);
+    if (fclose(m) == 0 && text) {
+        snprintf(p, sizeof p, "%s/meta", root);
+        mkdir(p, 0755);
+        snprintf(path, sizeof path, "%s/meta/pnd_titles.json", root);
+        FILE *f = fopen(path, "rb");
+        size_t have = 0;
+        if (f && (old = malloc(len + 1)))
+            have = fread(old, 1, len + 1, f);
+        if (f)
+            fclose(f);
+        if (!old || have != len || memcmp(old, text, len)) {
+            snprintf(tmp, sizeof tmp, "%s.new", path);
+            f = fopen(tmp, "wb");
+            if (f) {
+                int ok = fwrite(text, 1, len, f) == len;
+                ok = fclose(f) == 0 && ok;
+                if (!ok || rename(tmp, path) != 0)
+                    unlink(tmp);
+            }
+        }
+    }
+    free(old);
+    free(text);
+    pthread_mutex_unlock(&meta_mx);
+}
+
+/* the tiles: ROOT/meta/tiles/ID.png for every game the pictures' thread has a picture of, made again when
+ * the picture's source changes (ID.src keeps art_source's number). The picture is read again from the
+ * kept one (art_get2: a JPEG's decoding), so the page's own pictures do not wait for a PNG's packing;
+ * then pnd_titles.json again, for the tiles' paths. The pictures' thread alone runs this */
+static void meta_tiles(const char *cache)
+{
+    char p[1400], s[1400], dir[1100], pkg[1100], have[32], want[32];
+    snprintf(p, sizeof p, "%s/meta", root);
+    mkdir(p, 0755);
+    snprintf(p, sizeof p, "%s/meta/tiles", root);
+    mkdir(p, 0755);
+    for (int g = 0; g < NGAMES; g++) {
+        if (!tile_src[g])
+            continue;
+        meta_tile_path(g, p, sizeof p, "png");
+        meta_tile_path(g, s, sizeof s, "src");
+        snprintf(want, sizeof want, "%016llx", (unsigned long long)tile_src[g]);
+        first_line(s, have, sizeof have);
+        if (!strcmp(have, want) && access(p, F_OK) == 0)
+            continue;
+        uint8_t *px = malloc((size_t)ART_W * ART_H * 4);
+        game_dir(g, dir, sizeof dir);
+        snprintf(pkg, sizeof pkg, "%s/%s", root, GAMES[g].dir);
+        if (px && (art_get2(cache, dir, pkg, GAMES[g].id, px) || art_thumb_get(g, cache, px, 0)) && art_png(p, px)) {
+            FILE *f = fopen(s, "w");
+            if (f) {
+                fprintf(f, "%s\n", want);
+                fclose(f);
+            }
+        }
+        free(px);
+    }
+    meta_write();
 }
 
 /* gibletto's port set up by his setup in a version older than the one Pinedra names (update_all brings

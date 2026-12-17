@@ -93,19 +93,19 @@ typedef struct {
     const char *setup;      /* GOG's setup file's name as we know it (NULL: not known) */
 } game_rules;
 
-#define R(...) { __VA_ARGS__, NULL, NULL, NULL }
-#define RP(...) { __VA_ARGS__, NULL, NULL }  /* with a prefix */
-#define RS(sizes, ...) { __VA_ARGS__, NULL, NULL, sizes }   /* of these sizes only */
+#define R(...) { __VA_ARGS__, NULL, NULL, NULL, NULL }
+#define RP(...) { __VA_ARGS__, NULL, NULL, NULL }  /* with a prefix */
+#define RS(sizes, ...) { __VA_ARGS__, NULL, NULL, sizes, NULL }   /* of these sizes only */
 #define RA(as, ...) { __VA_ARGS__, NULL, NULL, NULL, as }   /* installed under this name */
 /* Quake's paks are known by a map each holds as well (a player's lay in the install folder
  * without their folder id1, and nothing was found): the first episode's first map in
  * pak0.pak, the second's in pak1.pak (the registered game's), the packs' first maps in theirs */
 static const rule Q1[] = {
-    { "id1", "pak0.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e1m1.bsp", NULL },
-    { "id1", "pak1.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e2m1.bsp", NULL },
+    { "id1", "pak0.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e1m1.bsp", NULL, NULL },
+    { "id1", "pak1.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e2m1.bsp", NULL, NULL },
 };
-static const rule ARMAGON[] = { { "hipnotic", "pak0.pak", "hipnotic", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/hip1m1.bsp", NULL } };
-static const rule DISSOLUTION[] = { { "rogue", "pak0.pak", "rogue", 1, 1, PAK_Q1, NULL, NULL, NULL, "maps/r1m1.bsp", NULL } };
+static const rule ARMAGON[] = { { "hipnotic", "pak0.pak", "hipnotic", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/hip1m1.bsp", NULL, NULL } };
+static const rule DISSOLUTION[] = { { "rogue", "pak0.pak", "rogue", 1, 1, PAK_Q1, NULL, NULL, NULL, "maps/r1m1.bsp", NULL, NULL } };
 /* Quake II's music (Yamagi's doc/020_installation.md): GOG's music/Track02.ogg to Track21.ogg (the
  * packs' tracks too) and the 2023 release's track02.ogg and up, both in a music/ beside baseq2/
  * (Quake's music/ lies in id1/: not taken), or in the install folder itself; a CD's tracks ripped

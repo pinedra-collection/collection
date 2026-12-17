@@ -1188,6 +1188,34 @@ static void mem_put(void *ctx, void *data, int size)
     m->n += (size_t)size;
 }
 
+int art_png(const char *path, const uint8_t *rgba)
+{
+    uint8_t *rgb = malloc((size_t)ART_W * ART_H * 3);
+    if (!rgb)
+        return 0;
+    for (size_t i = 0; i < (size_t)ART_W * ART_H; i++)
+        rgb[3 * i] = rgba[4 * i], rgb[3 * i + 1] = rgba[4 * i + 1], rgb[3 * i + 2] = rgba[4 * i + 2];
+    membuf m = { 0 };
+    int ok = stbi_write_png_to_func(mem_put, &m, ART_W, ART_H, 3, rgb, ART_W * 3) && m.b;
+    free(rgb);
+    if (ok) {
+        char tmp[1400];
+        snprintf(tmp, sizeof tmp, "%s.new", path);
+        FILE *f = fopen(tmp, "wb");
+        ok = f != NULL;
+        if (f) {
+            ok = fwrite(m.b, 1, m.n, f) == m.n;
+            ok = fclose(f) == 0 && ok;
+            if (!ok || rename(tmp, path) != 0) {
+                unlink(tmp);
+                ok = 0;
+            }
+        }
+    }
+    free(m.b);
+    return ok;
+}
+
 int art_kept(const char *cache, const char *dir, const char *alt, const char *id, uint64_t *hash)
 {
     const recipe *r = recipe_of(id);
