@@ -3,6 +3,11 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-18
+A list of your games for other programs
+
+- Pinedra Collection now keeps a list of the games that are ready to play, for other programs such as launchers and card readers: each game's name, its shortcut in MiSTer's menu, its description and its picture. The list is the file /media/fat/pinedra/meta/pnd_titles.json, and the pictures are PNG files beside it. Nothing changes in Pinedra Collection itself. If you write such a program, Pinedra Collection's README on GitHub describes the format (github.com/pinedra-collection/collection).
+
 2026-12-17
 Homeworld and Under Defeat
 
