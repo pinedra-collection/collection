@@ -4442,8 +4442,8 @@ static int dlg_addons;              /* the dialog installs such add-ons */
 static int dlg = -1;                /* the install dialog's game, -1 closed */
 static int dlg_demo;                /* the dialog downloads the game's demo (install_demo) */
 static int dlg_ps1_launch, dlg_ps1_choice; /* optional media offered before launching Tomb Raider */
-static int dlg_row;                 /* the install window's found view with a Language row: 1 on that row,
-                                     * 0 on the button under it */
+static int dlg_row;                 /* the install window's found view with a Language row: 1 on that row
+                                     * (where the window opens), 0 on the button under it */
 static int dlg_rescan;              /* a language was taken from the row's menu: the plan anew once the
                                      * menu has folded back */
 static int dlg_wait;                /* frames before the scan: the dialog says it looks first (a new
@@ -4674,7 +4674,7 @@ static void dlg_open(int g)
     dlg = g;
     dlg_demo = 0;
     install_language(NULL);             /* English, until the window's Language row chooses another */
-    dlg_row = dlg_rescan = 0;
+    dlg_row = 1, dlg_rescan = 0;        /* where there is a Language row, it has the focus first */
     dlg_ps1_launch = 0;
     dlg_addons = addon_inst[g];
     t_dlg = now;
