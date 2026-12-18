@@ -4442,6 +4442,10 @@ static int dlg_addons;              /* the dialog installs such add-ons */
 static int dlg = -1;                /* the install dialog's game, -1 closed */
 static int dlg_demo;                /* the dialog downloads the game's demo (install_demo) */
 static int dlg_ps1_launch, dlg_ps1_choice; /* optional media offered before launching Tomb Raider */
+static int dlg_row;                 /* the install window's found view with a Language row: 1 on that row,
+                                     * 0 on the button under it */
+static int dlg_rescan;              /* a language was taken from the row's menu: the plan anew once the
+                                     * menu has folded back */
 static int dlg_wait;                /* frames before the scan: the dialog says it looks first (a new
                                      * setup file is innoextract's to read, and the scan blocks) */
 static inst_plan plan;
@@ -4640,7 +4644,8 @@ static int plan_7z(void)
 }
 
 /* a setup file's language by its name (innoextract's code where the list has none): the install
- * window's Language row, shown when a setup file holds the game's files once per language (0.41.0) */
+ * window's Language row, shown when a setup file holds the game's files once per language (0.41.0).
+ * The row is a setting's row: A opens its menu (pk_open_lang), as on the pages */
 static const char *lang_name(const char *code)
 {
     static const struct { const char *code, *name; } L[] = {
@@ -4669,6 +4674,7 @@ static void dlg_open(int g)
     dlg = g;
     dlg_demo = 0;
     install_language(NULL);             /* English, until the window's Language row chooses another */
+    dlg_row = dlg_rescan = 0;
     dlg_ps1_launch = 0;
     dlg_addons = addon_inst[g];
     t_dlg = now;
@@ -4697,6 +4703,7 @@ static void dlg_close(void)
 {
     dlg = -1;
     install_language(NULL);
+    dlg_row = dlg_rescan = 0;
     dlg_demo = 0;
     dlg_ps1_launch = 0;
     dlg_addons = 0;
@@ -6037,6 +6044,20 @@ static void pk_open_set(int r)
     pk_start(-1, r, *v);
 }
 
+/* the install window's Language row (g -2: neither a game's row nor the Settings page's): the plan's
+ * languages by their names, an entry's value its place among them */
+static void pk_open_lang(void)
+{
+    int cur = 0;
+    pk.n = 0;
+    for (int i = 0; i < plan.nlang; i++) {
+        pk_add(i, lang_name(plan.lang[i]));
+        if (!strcmp(plan.lang[i], plan.language))
+            cur = i;
+    }
+    pk_start(-2, -1, cur);
+}
+
 /* the rows whose value shows at once (on the picture): the lit entry's while the menu is open */
 static int pk_live(int r) { return r == AREA_ROW || r == HPOS_ROW || r == VPOS_ROW || r == MIX_ROW; }
 
@@ -6064,6 +6085,17 @@ static void pk_take(void)
 {
     int v = pk.val[pk.sel], g = pk.g;
     pk.closing = 1, pk.t_close = now, pk.chosen = pk.sel != pk.cur;
+    if (g == -2) {
+        /* the install window's language: shown in its row at once, the plan anew for it once the menu
+         * has folded back (the listing's sizes are that language's files') */
+        if (pk.chosen && v >= 0 && v < plan.nlang) {
+            snprintf(plan.language, sizeof plan.language, "%s", plan.lang[v]);
+            install_language(plan.language);
+            t_value = now;
+            dlg_rescan = 1;
+        }
+        return;
+    }
     if (g < 0) {
         int *p;
         srow(pk.row, &p);
@@ -6647,6 +6679,10 @@ static void action(int a)
         return;
     }
     if (dlg >= 0) {
+        if (pk.open) {                      /* the Language row's menu */
+            pk_action(a);
+            return;
+        }
         int st = atomic_load(&iprog.state);
         if (st == 1)
             return;                         /* running: it finishes by itself */
@@ -6685,18 +6721,12 @@ static void action(int a)
                 }
             }
         }
-        else if ((a == A_LEFT || a == A_RIGHT) && st == 0 && plan.nlang > 1) {
-            /* the Language row: the next or the one before, and the plan anew for it (the listing's sizes
-             * are that language's files') */
-            int i = 0;
-            while (i < plan.nlang - 1 && strcmp(plan.lang[i], plan.language))
-                i++;
-            i = (i + (a == A_RIGHT ? 1 : plan.nlang - 1)) % plan.nlang;
-            char code[sizeof plan.lang[0]];
-            snprintf(code, sizeof code, "%s", plan.lang[i]);
-            install_language(code);
-            dlg_look();
-        }
+        else if (dlg_rescan)
+            ;                               /* a language was taken: the plan comes anew */
+        else if ((a == A_UP || a == A_DOWN) && st == 0 && plan.nlang > 1)
+            dlg_row = a == A_UP;            /* the Language row above the button */
+        else if (a == A_OK && st == 0 && plan.nlang > 1 && dlg_row == 1)
+            pk_open_lang();
         else if ((a == A_OK || a == A_PLAY) && st == 0 && plan.complete && (plan.nfiles || *plan.ps1_image)) {
             install_start(&plan, root, now);
         }
@@ -8265,6 +8295,10 @@ static void error_screen(void)
 
 static void install_dialog(float dt)
 {
+    if (dlg_rescan && !pk.open) {
+        dlg_rescan = 0;
+        dlg_look();                     /* (dlg_row stays: the row keeps the focus) */
+    }
     static const char ps1_option[] = "Optional: put a USA Tomb Raider PlayStation CHD or CUE/BIN beside the GOG setup in the install folder for its movies, music and loading screens.";
     int g = dlg, st = atomic_load(&iprog.state);
     int openlara = !strcmp(GAMES[g].id, "openlara");
@@ -8459,9 +8493,16 @@ static void install_dialog(float dt)
         snprintf(t, sizeof t, "To %s", gdata[g]);
         yy += ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.9f * a), iw);
         if (plan.nlang > 1 && !dlg_ps1_launch) {
-            /* the setup file holds the game's files once per language: Left and Right step through them */
-            snprintf(t, sizeof t, "Language: %s", lang_name(plan.language));
-            yy += ui_text_wrap(F_BODY, px, yy, t, C(P_ACCENT, a), iw);
+            /* the setup file holds the game's files once per language: a setting's row, whose menu lists
+             * them (Up from the button reaches it) */
+            float rh = compact ? 36 : 46, e = fmaxf(0, (ui_line_height(F_ROW) + 4 - (rh - 6)) / 2);
+            int foc = dlg_row == 1;
+            yy += 6;
+            if (foc)
+                focus_box(px, yy - e, iw, rh - 6 + 2 * e, a, 1);
+            setting_row(px, yy, iw, rh - 6, "Language", lang_name(plan.language), foc,
+                        foc ? 1 + 0.12f * expf(-(now - t_value) * 10) : 1, a);
+            yy += rh + 2;
         }
         if (openlara) {
             if (plan.ps1_multiple)
@@ -8523,7 +8564,7 @@ static void install_dialog(float dt)
             if (!plan.ps1_multiple)
                 button(px + bw + 16, by, ui_text_width(F_ROW, "Import PS1") + 80, bh, "Import PS1", a, dlg_ps1_choice);
         } else
-            button(px, by, ui_text_width(F_ROW, "Install") + 80, bh, "Install", a, 1);
+            button(px, by, ui_text_width(F_ROW, "Install") + 80, bh, "Install", a, !(plan.nlang > 1 && dlg_row == 1));
         return;
     }
 
@@ -10338,7 +10379,7 @@ static void picker(float dt)
     float k = (pk.closing ? 1 : fminf(1, e * 3)) * fa;  /* the light */
 
     ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.45f * e));
-    if (pk.g < 0 && frame_due())
+    if (pk.g == -1 && frame_due())
         area_frame(1);                  /* the picture's frame stays clear: the value lit shows on it */
     /* the column on a panel's near black, as the rows' boxes are: the page stays out of the gaps */
     ui_halo(l0 - PK_GAP, y0 - PK_GAP, w0 + 2 * PK_GAP, h0 + 2 * PK_GAP, 22, C(P_BACKGROUND, 0.7f * e * fa));
@@ -10730,6 +10771,12 @@ static void footer(void)
     }
     if (dlg >= 0) {
         int st = atomic_load(&iprog.state);
+        if (pk.open) {                      /* the Language row's menu */
+            hint(&x, y, "Up Down", "Choose");
+            hint(&x, y, "A", "OK");
+            hint(&x, y, "B", "Cancel");
+            return;
+        }
         if (st == 1)
             hint(&x, y, "...", dlg_demo ? "Downloading: keep Pinedra Collection open until it's done"
                                         : "Installing: keep Pinedra Collection open until it's done");
@@ -10749,8 +10796,8 @@ static void footer(void)
             hint(&x, y, "B", "Back");
         } else if (st == 0 && plan.complete && (plan.nfiles || *plan.ps1_image)) {
             if (plan.nlang > 1)
-                hint(&x, y, "Left Right", "Language");
-            hint(&x, y, "A", "Install");
+                hint(&x, y, "Up Down", "Choose");
+            hint(&x, y, "A", plan.nlang > 1 && dlg_row == 1 ? "Change" : "Install");
             hint(&x, y, "B", "Cancel");
         } else {
             if (dlg_most > 0)
