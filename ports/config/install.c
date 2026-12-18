@@ -17,7 +17,11 @@
  * build.sh) go through the same rules, as if they lay below "<setup file>.contents/". A pak's
  * contents cannot be read there, so the setup file's other files decide: id1/pak0.pak makes it
  * Quake's, baseq2/pak0.pak Quake II's. Installing unpacks just the needed files (innoextract -I)
- * into install/.unpack, moves them, and removes the setup file. The progress is innoextract's own
+ * into install/.unpack, moves them, and removes the setup file. A setup file can hold a file once for
+ * each of its languages (GOG's MDK: MISC/mdkfont.fti, the game's texts, six times): both calls name
+ * GOG_LANGUAGE as the default language, so that the listing's sizes and the unpacked files are that
+ * language's where there is a choice, and the only one's where there is none. Without it
+ * innoextract takes one by its own rule, which gave MDK's menus in Spanish. The progress is innoextract's own
  * (its progress bar, -p1, read from a pipe: "] 24.9%", and ' - "file"' for each file it writes):
  * the setup file is one compressed stream, so the files it skips cost time too, and the unpacked
  * bytes alone would stand still while it goes through them.
@@ -57,6 +61,10 @@
 inst_progress iprog;
 
 enum { PAK_ANY, PAK_Q1, PAK_Q2 };
+
+/* the language taken where a setup file holds a file once per language (innoextract's names: GOG's
+ * setup files call theirs en-US, de-DE, ...) */
+#define GOG_LANGUAGE "en-US"
 
 typedef struct {
     const char *anchor;     /* the directory it sits in, its last components; "" any */
@@ -505,7 +513,8 @@ static void list_setup(const char *path, const struct stat *st, int arch)
     if (arch)                           /* 7zr's technical list: "Path = ", "Size = ", "Folder = +" a file each */
         snprintf(cmd, sizeof cmd, "'%s/7zr' l -slt -ba '%s' 2>/dev/null", tools, path);
     else
-        snprintf(cmd, sizeof cmd, "'%s/innoextract' -l -s --list-sizes '%s' 2>/dev/null", tools, path);
+        snprintf(cmd, sizeof cmd, "'%s/innoextract' -l -s --list-sizes --default-language " GOG_LANGUAGE
+                 " '%s' 2>/dev/null", tools, path);
     FILE *p = popen(cmd, "r");
     if (!p)
         return;
@@ -1588,7 +1597,7 @@ static int unpack(int k, const char *stage)
     for (int i = 0; i < job->nfiles; i++)
         if (job->files[i].inst == k)
             n++, bytes += job->files[i].size;
-    char **argv = calloc((size_t)(2 * n + 8), sizeof *argv), **keep = calloc((size_t)n + 1, sizeof *keep);
+    char **argv = calloc((size_t)(2 * n + 12), sizeof *argv), **keep = calloc((size_t)n + 1, sizeof *keep);
     int nk = 0;
     char exe[PATHLEN], out[PATHLEN + 4];
     int sz = setups_arch(job->inst[k]);
@@ -1606,6 +1615,8 @@ static int unpack(int k, const char *stage)
                 argv[a++] = job->files[i].src;
     } else {
         argv[a++] = "-p1";
+        argv[a++] = "--default-language";
+        argv[a++] = GOG_LANGUAGE;
         argv[a++] = "-d";
         argv[a++] = (char *)stage;
         /* each file by its whole path inside (a leading /: no suffix matches) */

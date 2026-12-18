@@ -242,6 +242,7 @@ The host tests build with a plain C compiler and include the source they test:
 |---|---|
 | `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
 | `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `gog_language.sh` | Both of innoextract's calls, the listing and the unpacking, name the default language (a setup file can hold a file once per language) |
 | `addontest.c`, `addons_test.sh` | Which `addons/` entries each Doom-engine game is offered, and the arguments the Doom and Hexen ports' `run.sh` give their engines (`doom-gog-setup.list`; `ADDON_WADS=DIR` adds real add-ons) |
 | `artfmt.c` | The picture containers and formats on files made by the test |
 | `hztest.c` | The Frame rate options offered for each kind of TV |
