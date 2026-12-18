@@ -4639,6 +4639,22 @@ static int plan_7z(void)
     return plan.ninst > 0;
 }
 
+/* a setup file's language by its name (innoextract's code where the list has none): the install
+ * window's Language row, shown when a setup file holds the game's files once per language (0.41.0) */
+static const char *lang_name(const char *code)
+{
+    static const struct { const char *code, *name; } L[] = {
+        { "en", "English" }, { "de", "German" }, { "fr", "French" }, { "es", "Spanish" }, { "it", "Italian" },
+        { "pl", "Polish" }, { "pt", "Portuguese" }, { "ru", "Russian" }, { "ja", "Japanese" }, { "zh", "Chinese" },
+        { "ko", "Korean" }, { "nl", "Dutch" }, { "cs", "Czech" }, { "hu", "Hungarian" }, { "sv", "Swedish" },
+        { "tr", "Turkish" },
+    };
+    for (size_t i = 0; i < sizeof L / sizeof L[0]; i++)
+        if (!strncasecmp(code, L[i].code, 2) && (code[2] == '-' || !code[2]))
+            return L[i].name;
+    return code;
+}
+
 /* the scan after two frames that say it looks (main's loop) */
 static void dlg_look(void)
 {
@@ -4652,6 +4668,7 @@ static void dlg_open(int g)
 {
     dlg = g;
     dlg_demo = 0;
+    install_language(NULL);             /* English, until the window's Language row chooses another */
     dlg_ps1_launch = 0;
     dlg_addons = addon_inst[g];
     t_dlg = now;
@@ -4679,6 +4696,7 @@ static void dlg_open_demo(int g)
 static void dlg_close(void)
 {
     dlg = -1;
+    install_language(NULL);
     dlg_demo = 0;
     dlg_ps1_launch = 0;
     dlg_addons = 0;
@@ -6667,6 +6685,18 @@ static void action(int a)
                 }
             }
         }
+        else if ((a == A_LEFT || a == A_RIGHT) && st == 0 && plan.nlang > 1) {
+            /* the Language row: the next or the one before, and the plan anew for it (the listing's sizes
+             * are that language's files') */
+            int i = 0;
+            while (i < plan.nlang - 1 && strcmp(plan.lang[i], plan.language))
+                i++;
+            i = (i + (a == A_RIGHT ? 1 : plan.nlang - 1)) % plan.nlang;
+            char code[sizeof plan.lang[0]];
+            snprintf(code, sizeof code, "%s", plan.lang[i]);
+            install_language(code);
+            dlg_look();
+        }
         else if ((a == A_OK || a == A_PLAY) && st == 0 && plan.complete && (plan.nfiles || *plan.ps1_image)) {
             install_start(&plan, root, now);
         }
@@ -8428,6 +8458,11 @@ static void install_dialog(float dt)
         yy += ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.9f * a), iw);
         snprintf(t, sizeof t, "To %s", gdata[g]);
         yy += ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.9f * a), iw);
+        if (plan.nlang > 1 && !dlg_ps1_launch) {
+            /* the setup file holds the game's files once per language: Left and Right step through them */
+            snprintf(t, sizeof t, "Language: %s", lang_name(plan.language));
+            yy += ui_text_wrap(F_BODY, px, yy, t, C(P_ACCENT, a), iw);
+        }
         if (openlara) {
             if (plan.ps1_multiple)
                 yy += ui_text_wrap(F_SMALL, px, yy, "Leave one verified Tomb Raider disc image in the install folder.", C(P_ACCENT, a), iw);
@@ -10713,6 +10748,8 @@ static void footer(void)
             }
             hint(&x, y, "B", "Back");
         } else if (st == 0 && plan.complete && (plan.nfiles || *plan.ps1_image)) {
+            if (plan.nlang > 1)
+                hint(&x, y, "Left Right", "Language");
             hint(&x, y, "A", "Install");
             hint(&x, y, "B", "Cancel");
         } else {
