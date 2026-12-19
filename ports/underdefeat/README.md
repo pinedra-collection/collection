@@ -9,7 +9,7 @@ carried here.
 ## Upstream
 
 - <https://archive.org/details/underdefeat-mister>, by hust. Licence: AGPL 3.
-- The release Pinedra Collection installs: `VERSION` here (0.2), its MiSTer package
+- The release Pinedra Collection installs: `VERSION` here (0.2.2), its MiSTer package
   `underdefeat-mister-VERSION.tar.gz` from that item, pinned by its SHA-256 in `build.sh`.
 
 ## Building
