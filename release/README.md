@@ -299,6 +299,12 @@ game: Compact, or Detailed with each processor core's load, the clock, the
 free memory and the busiest other programs. Alt + Print Screen switches it in
 a game, through compact, detailed and off.
 
+Settings, Themes changes Pinedra Collection's look. Go up and down the list
+and the theme changes at once. Pinedra is its own look. Christmas has four
+candles, one more burning each Sunday of Advent, and snow. On the first Sunday
+of Advent Pinedra Collection switches to Christmas by itself. If you pick
+another theme, it stays, and at the turn of the year your own theme is back.
+
 While one of Pinedra's games runs, the other programs in the background get the
 processor only when the game doesn't need it, so they can't make it stutter.
 They keep working, just more slowly (Settings, CPU Activity, Other programs).
