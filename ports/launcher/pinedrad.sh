@@ -343,6 +343,9 @@ game_shared() {
 # which Pinedra Collection explains once; a stop sends the player back to Collection, which runs at 100
 # MHz. A MiSTer switched off during a trial: the same at the daemon's next start. The frames: the core's
 # count at its control block's 0x08, read once a second
+# For a game that its own MiSTer main starts (cores.txt's script "main") the daemon starts no program, so
+# run_game's trial never ran for it, and a MiSTer with only such games stayed at 125 MHz untested:
+# handle starts the trial for them (gpu_trial_main)
 G125="$FAT/$SHARED125.rbf"
 GPU_TRIAL=$PND/settings/gpu125.trial GPU_OK=$PND/settings/gpu125.ok GPU_FROZE=$PND/settings/gpu125.froze
 gpu_stamp() { stat -c '%s %Y' "$G125" 2> /dev/null; }
@@ -400,6 +403,18 @@ gpu_trial() {
 
 # a game that dies of a fault writes where into the log (segv_report.so)
 [ -f "$PND/lib/segv_report.so" ] && export LD_PRELOAD="$PND/lib/segv_report.so"
+
+# The trial for a game that its own main starts (handle). Main writes CORENAME more than once a load, so
+# one trial at a time; and the core's clock is read two seconds after the load, when the core has
+# written it for certain (right at the load the word can still be the core's before)
+gpu_trial_pid=
+gpu_trial_main() {
+    [ -n "$gpu_trial_pid" ] && [ -d "/proc/$gpu_trial_pid" ] && return 0
+    [ -z "$(own_core "$1")" ] || return 0
+    ( sleep 2; [ "$(corename)" = "$1" ] && gpu_trial_due && gpu_trial "$1" ) &
+    gpu_trial_pid=$!
+    disown "$gpu_trial_pid"
+}
 
 # the programs on the core: processes with Pinedra's libGL mapped
 programs() {
@@ -778,6 +793,7 @@ handle() {
     if [[ $line == *"|main" ]]; then
         IFS='|' read -r _ d s <<< "$line"
         last_game "$d" "$s"
+        gpu_trial_main "$name"
         p=$(cat /tmp/pinedra_from_collection 2> /dev/null)
         if [[ $p =~ ^[0-9]+$ ]] && [ $(( $(date +%s) - p )) -lt 20 ]; then
             # Pinedra Collection's position and flicker filter too (Collection 0.27.1 no longer writes his
