@@ -38,6 +38,14 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   and holds Collection's values in the core (`analog`, `crt_lines`, `crt_50hz`, `vsync_analog`,
   `hdmi_fill`), applies a game's own Analog video row (`analog_scan`, `crt_240p` in its settings file)
   and arms the OSD's Quit to Pinedra Collection.
+- **What it asks a core for** is the core's interface level alone (`core_interface`): the level of what
+  every core of Pinedra's shares, the control block's words, the OSD's lines and the framework, counted
+  as the GL core counts its levels. The level a core shows at 0x14 belongs to its driver, and a variant
+  such as the OpenGL ES 2 profile's core counts its own from 1. A core says its interface level in a
+  word of its own (0xC0). For the cores that do not, the tag decides: the GL core's level, 21 for the
+  ES2 profile's core, 0 for a core the daemon does not know. Quit to Pinedra Collection needs 17. The
+  rule is Pinedra GPU's (`doc/CORE.md`, section 6, "Levels"), and a start script or a tool that looks at
+  a core follows it too.
 - **At its start** it marks the package's scripts and engines executable where the card's file system
   keeps that bit (files from update_all can arrive without it, and on exFAT and FAT every file has it),
   starts the program of the core that is loaded already, and then runs Pinedra Collection's

@@ -695,24 +695,47 @@ game_scan() {
     [ -z "$sc$p240" ] || log "$1: its own analog video from Pinedra Collection:${sc:+ $sc kHz}${p240:+ 240p progressive}"
 }
 
+# A core's interface level (Pinedra GPU's doc/CORE.md, section 6, "Levels"). A core of Pinedra's says two
+# things about itself at 0x10: its tag (the variant: "PNDR" the GL core, "PES2" the OpenGL ES 2
+# profile's, pinedra/config/Pinedra ES2) and its level, which each variant counts from 1 and which is its
+# driver's alone. What the daemon uses is shared by every variant: the control block's words, the OSD's
+# lines, the framework. How far those go is the interface level, counted as the GL core counts its
+# levels, and it is the only number the daemon asks a core for: never the word at 0x14 by itself.
+# In this order: the core's own word at 0xC0 (bits 15:0, beside a copy of the core's level and tag
+# that must be those at 0x10: an older core does not write the word, and the memory keeps what another
+# core left there; no core writes it yet), else by the tag (the GL core: its level; the ES2 profile's
+# core: 21, the GL core's level of the parts it shares), else 0, a core that is asked for nothing that
+# came with a level. A new variant writes the word, so this table gets no new rows. Prints the level
+core_interface() {
+    local t l i h
+    t=$(devmem 0x31000010 32 2> /dev/null) && l=$(devmem 0x31000014 32 2> /dev/null) || { echo 0; return 0; }
+    if i=$(devmem 0x310000C0 32 2> /dev/null) && h=$(devmem 0x310000C4 32 2> /dev/null) &&
+        [ $(( h )) = $(( t )) ] && [ $(( i >> 16 )) = $(( l )) ]; then
+        echo $(( i & 0xFFFF ))
+    elif [ $(( t )) = $(( 0x52444E50 )) ]; then
+        echo $(( l ))
+    elif [ $(( t )) = $(( 0x32534550 )) ]; then
+        echo 21
+    else
+        echo 0
+    fi
+}
+
 # Quit to Pinedra Collection (a player's idea): the line in the OSD of Pinedra's games (core 1.3.0)
 # pulses status bit 63 for microseconds, which the core keeps as a flip of bit 63 of its trigger
 # word (the control block's 0x2018: bit 31 of the word at 0x201C).
 # While a game of Pinedra's is loaded the daemon reads it once a second (quit_check, from the main
 # loop); a flip loads Pinedra Collection's core, and the game ends as its core goes away (a game
 # that hangs is stopped by handle after 5 s). quit_bit: the bit at the game's load; empty when no
-# game of Pinedra's is loaded, for Pinedra Collection itself and for a core before identity level 17.
-# The OpenGL ES 2 profile's core ("PES2" at 0x10, pinedra/config/Pinedra ES2) counts its own levels at
-# 0x14, from 1; its control block, OSD lines and trigger word are those of the GL core's level 21
-# (Pinedra GPU's driver/src/dev.h, PND_ES2_SHARED), so its games have Quit to Pinedra Collection too
+# game of Pinedra's is loaded, for Pinedra Collection itself and for a core whose interface level
+# (core_interface) is below 17. So the games of the OpenGL ES 2 profile's core, which counts its own
+# levels from 1 and has the GL core's shared parts of level 21, have Quit to Pinedra Collection too
 quit_bit=
 quit_arm() {
-    local w t
+    local w
     quit_bit=
     [ "$1" = "Pinedra Collection" ] && return 0
-    w=$(devmem 0x31000014 32 2> /dev/null) || return 0
-    t=$(devmem 0x31000010 32 2> /dev/null) && [ $(( t )) = $(( 0x32534550 )) ] && w=21
-    [ $(( w )) -ge 17 ] || return 0
+    [ "$(core_interface)" -ge 17 ] || return 0
     w=$(devmem 0x3100201C 32 2> /dev/null) || return 0
     quit_bit=$(( w >> 31 & 1 ))
 }

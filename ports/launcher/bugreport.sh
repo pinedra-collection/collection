@@ -27,7 +27,9 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     # core has nothing behind the bridge could stall the bus
     if [ "$core" = Pinedra ] || grep -q "^$core|" "$PND/cores.txt" 2> /dev/null; then
         dm=$(command -v devmem || echo /usr/sbin/devmem)
-        echo "Core identity: $("$dm" 0x31000010 32 2> /dev/null), interface version $("$dm" 0x31000014 32 2> /dev/null)"
+        # the tag and the level (the core's driver's), and the word a core writes its interface level into
+        # (pinedrad.sh, core_interface): upper half, lower half
+        echo "Core identity: $("$dm" 0x31000010 32 2> /dev/null), level $("$dm" 0x31000014 32 2> /dev/null), interface word $("$dm" 0x310000C4 32 2> /dev/null) $("$dm" 0x310000C0 32 2> /dev/null)"
     fi
     for x in "$PND/lib/libGL.so.1" "$PND/lib/libSDL2-2.0.so.0" "$PND/config/pinedra-config" "$FAT/MiSTer"; do
         [ -f "$x" ] && echo "$(md5sum < "$x" | cut -c1-32)  $(date -r "$x" '+%Y-%m-%d %H:%M')  ${x#"$FAT"/}"

@@ -2,7 +2,7 @@
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
 # the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the background
 # check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), the add-on lists (addons_test), the install rules for GOG's
-# Heretic + Hexen (hh_install), Tomb Raider's (openlara_install) and Homeworld's (homeworld_install), the language asked of innoextract (gog_language), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
+# Heretic + Hexen (hh_install), Tomb Raider's (openlara_install) and Homeworld's (homeworld_install), the language asked of innoextract (gog_language), the daemon's reading of a core's interface level (core_interface), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
 # stb_image.h and stb_image_write.h, else a checkout at build.sh's pin, which needs git). Status 0 when
 # every test passes.
 #
@@ -35,6 +35,7 @@ run openlara_install bash tests/openlara_install.sh
 run homeworld_install bash tests/homeworld_install.sh
 run mdk_install bash tests/mdk_install.sh
 run gog_language bash tests/gog_language.sh
+run core_interface bash tests/core_interface.sh
 if [ -z "${STB:-}" ]; then
     pin=$(sed -n 's/^STB=\([0-9a-f]*\).*/\1/p' build.sh)
     git clone -q https://github.com/nothings/stb.git "$T/stb" && git -C "$T/stb" checkout -q "$pin" && STB=$T/stb
