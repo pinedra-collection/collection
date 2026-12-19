@@ -29,17 +29,28 @@ This release has:
 - Quake III Arena (ioquake3) with Team Arena
 - Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
   TNT: Evilution)
+- Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
 - Tomb Raider (OpenLara)
 - Duke Nukem 3D (EDuke32)
+- Homeworld (Gardens of Kadesh, ported by jschulbach)
+- MDK (MDK SDL, ported by Andrea Bogazzi)
+- Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Tyrian (OpenTyrian)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
+- Ikaruga and Under Defeat (hust's ports, which Pinedra Collection installs
+  from archive.org)
+- Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
+  from their GitHub)
+- GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
+  3dfx's Voodoo from 1997
 
-Pinedra Collection downloads the Quake, Doom and Duke Nukem 3D shareware
-episodes and the Quake III Arena demo for you ("Get the demo"), and Cave
-Story and Tyrian, which are freeware, whole ("Get the game"). More games are coming in
-later releases.
+Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
+shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
+Cave Story and Tyrian, which are freeware, whole ("Get the game"). "Get the
+game" also downloads Abuse, GLExcess, Voodoo Lights and Super Geometry Dust.
+More games are coming in later releases.
 
 This is a beta: please report anything that breaks (see "When something goes
 wrong"). News and new versions: https://www.patreon.com/pinedragpu
@@ -68,9 +79,10 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
   SNK 2's arcade games take about 150 MB each once unpacked (on their first
   start), a Dreamcast disc about 1.2 GB.
 - For the full games and mission packs: the files from your own copy (GOG or
-  Steam). The demos, Cave Story and Tyrian need nothing else. For Marvel vs.
-  Capcom 2 and Capcom vs. SNK 2: the arcade's ROM set or GD-ROM, or an image
-  of your own Dreamcast disc.
+  Steam). The demos and the titles "Get the game" downloads need nothing
+  else. For Marvel vs. Capcom 2 and Capcom vs. SNK 2: the arcade's ROM set or
+  GD-ROM, or an image of your own Dreamcast disc. For Ikaruga and Under
+  Defeat: the arcade's GD-ROM.
 - Keyboard and mouse, or a controller.
 - Any display the MiSTer can drive: HDMI, or analog video including 15 kHz
   CRTs. Games start at 640 × 480, which works everywhere.
@@ -139,8 +151,8 @@ The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
 installs it, and it plays the demo's three levels until you add the full
 game (with update_all it's there right away). Other demos can't ship with
 Pinedra, so Pinedra Collection downloads them on the MiSTer ("Get the demo" on the
-game's page): the Quake, Doom and Duke Nukem 3D shareware episodes and the
-Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
+game's page): the Quake, Doom, Heretic and Duke Nukem 3D shareware episodes
+and the Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
 of it, with Aeon Genesis' English translation. So is Tyrian 2.1, which "Get
 the game" downloads too. Tyrian 2000 (GOG) works as well: put its folder into
 the install folder and use "Install game files".
@@ -221,6 +233,19 @@ Files packed in a `.7z` archive can go into the install folder as they are:
 Pinedra Collection unpacks the archive while it installs.
 
 Mission packs need the full version of their game.
+
+Homeworld needs three files from your own copy: `Homeworld.big`,
+`HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
+`Homeworld1Classic/Data` of the Homeworld Remastered Collection (GOG or
+Steam). An original CD version works too, in English and patched to 1.05.
+Add the `Movies` folder if you want the cutscenes. The game takes about
+0.3 GB on the card.
+
+MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
+from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the installed
+game. GOG's setup file holds the game's texts in several languages: the
+install window has a Language row for them, set to English. The game takes
+about 150 MB on the card.
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
