@@ -7361,7 +7361,7 @@ static const struct { const char *id, *text; } DESCS[] = {
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
-             "Ported to Mister by Andrea Bogazzi using Pinedra GPU. "
+             "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
              "Set resolution, FPS cap and filtering in Options > Video. "
              "https://github.com/asturur/mdk-sdl" },
 #ifdef PND_OVERLAY

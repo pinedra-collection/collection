@@ -1,8 +1,9 @@
 # MDK
 
-Shiny Entertainment's 1997 game through the
-[MiSTer fork of MDK SDL](https://github.com/asturur/mdk-sdl),
-originally by Marek Draškaba. The ARM CPU runs the game and
+Shiny Entertainment's 1997 game through
+[MDK SDL](https://github.com/nautilusbits/mdk-sdl),
+originally by Marek Draškaba, with the MiSTer port as patches in this
+folder. The ARM CPU runs the game and
 Pinedra draws the scene. The Collection launcher uses the shared runtime.
 
 ## Install and play
@@ -56,11 +57,11 @@ shows **MSAA: Off (driver)**, check for `msaa=0` in Collection's
 
 ## Build
 
-From the Collection root, with Docker, Git, curl and an authenticated GitHub CLI,
+From the Collection root, with Docker, Git and curl,
 run `PND_NO_COLLECTION=1 ./build.sh work mdk`. The output is `work/mdk-mister/`.
-The recipe exports MDK SDL at `367cc6fcddf34de3195a0ece71a010deb06820fd`.
-The fork preserves that revision as `mdk-mister-base-367cc6fc`. The build
-clones only the fork and applies the patches here. It uses Zig 0.16.0
+The recipe clones MDK SDL from its upstream, exports it at
+`367cc6fcddf34de3195a0ece71a010deb06820fd` and applies the patches here.
+It uses Zig 0.16.0
 inside pinedra-arm for C++20 and links
 against the SDL2 and GL interfaces pinned by Collection's runtime.lock.
 

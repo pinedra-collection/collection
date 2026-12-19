@@ -28,14 +28,12 @@ if [ ! -f "$W/$wheel" ]; then
 fi
 echo "$sha  $W/$wheel" | sha256sum -c --quiet
 
-if [ ! -d "$W/mdk-sdl-asturur/.git" ]; then
-    gh repo clone asturur/mdk-sdl "$W/mdk-sdl-asturur" --no-upstream -- --no-checkout
-fi
+[ -d "$W/mdk-sdl/.git" ] || git clone -q --no-checkout https://github.com/nautilusbits/mdk-sdl.git "$W/mdk-sdl"
 # Apply patches to an export. Never clean a developer's checkout.
 D=$(mktemp -d "$W/mdk-build.XXXXXX")
 trap 'rm -rf "$D"' EXIT
 mkdir "$D/mdk-sdl"
-git -C "$W/mdk-sdl-asturur" archive "$PIN" | tar xf - -C "$D/mdk-sdl"
+git -C "$W/mdk-sdl" archive "$PIN" | tar xf - -C "$D/mdk-sdl"
 for patch in "$HERE"/*.patch; do
     (cd "$D/mdk-sdl" && GIT_CEILING_DIRECTORIES="$D" git apply --no-index "$patch")
 done
