@@ -59,25 +59,6 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
 
 - A MiSTer (DE10-Nano) with an up-to-date setup (MiSTer main and Linux as
   installed by `update_all` or the downloader).
-- About 25 MB on the SD card for Pinedra itself, plus each game's engine
-  data, which only gets installed along with the game: Quake II with its
-  demo 70 MB, Quake 15 MB, Quake III Arena 12 MB, Doom (all four games)
-  20 MB plus 71 MB of instruments for its music (33 MB of them come with
-  Pinedra, 38 MB are downloaded when its music first plays),
-  Duke Nukem 3D 2 MB plus the same instruments, Tomb Raider 5 MB, Cave
-  Story 5 MB, Tyrian under 1 MB, Marvel vs. Capcom 2 and Capcom vs. SNK 2
-  5 MB each. The
-  offline package also keeps a copy of itself on the card (about 100 MB) for
-  the engine data of games you install later. Then the game data. Demos take
-  about 5 to 50 MB each (Quake III's needs 99 MB during install). Full games:
-  Quake II with both mission packs about 0.5 GB, Quake with both about
-  0.2 GB, Quake III Arena about 0.5 GB plus 0.35 GB for Team Arena, Doom's
-  four games about 60 MB, Duke Nukem 3D about 45 MB (its shareware
-  episode 12 MB), Tomb Raider about 0.2 GB with its videos and music. Cave
-  Story is about 6 MB, in almost 600 small files, which take up to 80 MB on
-  a card formatted with large clusters. Tyrian is about 12 MB. Marvel vs. Capcom 2's and Capcom vs.
-  SNK 2's arcade games take about 150 MB each once unpacked (on their first
-  start), a Dreamcast disc about 1.2 GB.
 - For the full games and mission packs: the files from your own copy (GOG or
   Steam). The demos and the titles "Get the game" downloads need nothing
   else. For Marvel vs. Capcom 2 and Capcom vs. SNK 2: the arcade's ROM set or
@@ -238,14 +219,13 @@ Homeworld needs three files from your own copy: `Homeworld.big`,
 `HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
 `Homeworld1Classic/Data` of the Homeworld Remastered Collection (GOG or
 Steam). An original CD version works too, in English and patched to 1.05.
-Add the `Movies` folder if you want the cutscenes. The game takes about
-0.3 GB on the card.
+Add the `Movies` folder if you want the cutscenes.
 
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
-from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the installed
-game. GOG's setup file holds the game's texts in several languages: the
-install window has a Language row for them, set to English. The game takes
-about 150 MB on the card.
+from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
+installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
+several languages: the install window has a Language row for them, set to
+English.
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
