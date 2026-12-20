@@ -1,8 +1,8 @@
 #!/bin/bash
 # pinedra_engine.py's pinned program (a game whose program is its own repository's release: source.txt "URL SHA256
-# SIZE unpack"), on a made-up tree and package: unpacked into the game's folder with its list, Pinedra's own file of
-# the same name kept, nothing done the second time, a package of another SHA-256 refused, and a newer package's
-# files in place of the older one's.
+# SIZE unpack"), on a made-up tree and package: unpacked into the game's folder with its list, the release's own file
+# of the same name kept, nothing done the second time, a package of another SHA-256 refused, a newer package's files
+# in place of the older one's, and an unpacking that was cut short made whole by the next run.
 set -eu
 cd "$(dirname "$0")/../../launcher"
 T=$(mktemp -d "${TMPDIR:-/tmp}/pinned.XXXXXX")
@@ -36,6 +36,37 @@ pin "$T/two.tar.gz"
 run > /dev/null
 [ "$(cat "$G/program")" = two ] && [ ! -e "$G/extra.bin" ]
 ! grep -qx extra.bin "$G/pinned.txt"
+# an unpacking that was cut short before its list was written: every file there, no list
+pin "$T/one.tar.gz"
+run > /dev/null
+rm "$G/pinned.txt"
+run > /dev/null
+grep -qx program "$G/pinned.txt" && grep -qx extra.bin "$G/pinned.txt"
+[ "$(cat "$G/program")" = one ]
+# cut short earlier: some files there, no list
+rm "$G/pinned.txt" "$G/extra.bin"
+run > /dev/null
+grep -qx program "$G/pinned.txt" && grep -qx extra.bin "$G/pinned.txt" && [ -f "$G/extra.bin" ]
+# the same state and the next release's pin: its program arrives
+rm "$G/pinned.txt"
+pin "$T/two.tar.gz"
+run > /dev/null
+[ "$(cat "$G/program")" = two ]
+grep -qx program "$G/pinned.txt"
+# a file the release lists for the folder (pinedra/FILES) is its own, whatever the package holds
+echo "pinedra/game/extra.bin" > "$T/pinedra/FILES"
+echo "the release's" > "$G/extra.bin"
+rm "$G/pinned.txt"
+pin "$T/one.tar.gz"
+run > /dev/null
+[ "$(cat "$G/extra.bin")" = "the release's" ] && ! grep -qx extra.bin "$G/pinned.txt"
+[ "$(cat "$G/run.sh")" = "Pinedra's" ]
+# an address that gives more than the size named is not read to its end
+echo "file://$T/one.tar.gz $(sha256sum "$T/one.tar.gz" | cut -d' ' -f1) 10 unpack" > "$G/source.txt"
+rm "$G/pinned.txt"
+if run > "$T/out"; then exit 1; fi
+grep -q "^error " "$T/out"
+[ ! -e "$G/pinned.download" ]
 # a folder without such a pin is left alone
 echo "https://example.invalid/x.tar.gz 00 1" > "$G/source.txt"
 [ -z "$(run)" ]

@@ -323,9 +323,11 @@ def instruments():
 def pinned(d):
     """A game whose program is its own repository's release: pinedra/DIR/source.txt says where ("URL SHA256
     SIZE unpack"). The package (a .tar.gz, its files at its top) is downloaded, checked and unpacked into
-    pinedra/DIR: plain files alone, none over a file of the folder that is Pinedra's own. pinedra/DIR/pinned.txt
-    is written last: the package's SHA-256, then each file it gave. With a pinned.txt that names this package and
-    its files there nothing is done; the files of a package before that the new one lacks are removed."""
+    pinedra/DIR: plain files alone, none over a file of the folder that is the release's own (pinedra/FILES's,
+    and the three every such folder has). pinedra/DIR/pinned.txt is written last: the package's SHA-256, then
+    each file it gave. With a pinned.txt that names this package and its files there nothing is done; the files
+    of a package before that the new one lacks are removed. An unpacking that was cut short left no list, or the
+    list before: the next run writes every file again."""
     base = os.path.join(PND, d)
     try:
         v = open(os.path.join(base, "source.txt"), encoding="utf-8", errors="replace").read().split()
@@ -338,6 +340,14 @@ def pinned(d):
         size = int(v[2])
     except ValueError:
         fail("%s/source.txt does not name the program's size" % d)
+    # the release's own files of the folder, which no package's file of the same name replaces
+    own = {"run.sh", "VERSION", "source.txt"}
+    try:
+        for line in open(os.path.join(PND, "FILES"), encoding="utf-8", errors="replace"):
+            if line.startswith("pinedra/%s/" % d):
+                own.add(line.strip()[len("pinedra/%s/" % d):])
+    except OSError:
+        pass
     note = os.path.join(base, "pinned.txt")
     try:
         old = [l for l in open(note, encoding="utf-8").read().split("\n") if l]
@@ -360,6 +370,8 @@ def pinned(d):
                 f.write(b)
                 h.update(b)
                 got += len(b)
+                if got > size:
+                    break                       # more than the release names: not it, and not written to its end
                 if got - said >= 1 << 20:
                     said = got
                     say("files", 0, 1, min(got, size), size)
@@ -379,8 +391,8 @@ def pinned(d):
                         rel in ("pinned.txt", "pinned.download"):
                     continue
                 dst = os.path.join(base, rel)
-                if os.path.exists(dst) and rel not in old[1:]:
-                    continue                    # Pinedra's own file of that name (run.sh, VERSION, source.txt) stays
+                if rel in own:
+                    continue                    # the release's own file of that name stays
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 with t.extractfile(m) as i, open(dst + ".new", "wb") as o:
                     shutil.copyfileobj(i, o, 1 << 20)
