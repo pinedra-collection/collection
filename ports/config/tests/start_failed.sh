@@ -53,6 +53,17 @@ want no "$([ -f "$FAILED" ] && echo yes || echo no)" "the note is gone once show
 want no "$([ -f "$T/cmd" ] && echo yes || echo no)" "nothing is loaded"
 
 fresh
+at=$(stat -c %s "$FAILED_FROM")
+printf 'expect 18\nnaomi.zip is not there\n' >> "$FAILED_FROM"
+failed_keep "p_Crazy Taxi" 1 collection "$at"
+want "expect 18|naomi.zip is not there|" "$(tr '\n' '|' < "$FAILED.log")" "with the log's size at the start: this start's lines alone"
+failed_keep "p_Crazy Taxi" 1 collection 99999999
+want 40 "$(wc -l < "$FAILED.log" | tr -d ' ')" "a size past the log's end (the log was made anew): its last 40 lines"
+seq 1 60 >> "$FAILED_FROM"
+failed_keep "p_Crazy Taxi" 1 collection "$at"
+want "40 60" "$(wc -l < "$FAILED.log" | tr -d ' ') $(tail -n 1 "$FAILED.log")" "a start that wrote more: its last 40 lines"
+
+fresh
 failed_keep "p_Crazy Taxi" 139 menu
 failed_show "Pinedra Collection"
 want "1 load_core $MENU" "$? $(cat "$T/cmd" 2> /dev/null)" "started from MiSTer's menu: the menu after the screen, no Pinedra Collection"

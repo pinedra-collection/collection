@@ -506,8 +506,11 @@ main_program() {
 # ended, the log's last lines, Save a bug report. After it Pinedra Collection starts, or MiSTer's menu is loaded
 # for a game that was started from there.
 FAILED=/tmp/pinedra_failed FAILED_FROM=/tmp/pinedra_launch.log
-failed_keep() {                 # failed_keep CORE STATUS menu|collection
-    tail -n 40 "$FAILED_FROM" > "$FAILED.log" 2> /dev/null
+failed_keep() {                 # failed_keep CORE STATUS menu|collection [the log's size at the game's start]
+    local at=${4:-0}
+    # (the log is every program's: the lines of this start alone, so that the reason is not below others' lines)
+    [[ $at =~ ^[0-9]+$ ]] && [ "$at" -le "$(stat -c %s "$FAILED_FROM" 2> /dev/null || echo 0)" ] || at=0
+    tail -c +$(( at + 1 )) "$FAILED_FROM" 2> /dev/null | tail -n 40 > "$FAILED.log"
     printf '%s|%s|%s|%s\n' "$(date +%s)" "$3" "$2" "$1" > "$FAILED"
 }
 failed_show() {                 # failed_show CORE: 0 Pinedra Collection starts now, 1 nothing does (another core)
@@ -558,6 +561,7 @@ run_game() {
         rm -f "$note"
         # (not for a game on a core of its own: the shared core's clock, and its frame count, are not that core's)
         [ "$dir" != config ] && [ -z "$(own_core "$core")" ] && gpu_trial_due && gpu_trial "$core" &
+        log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
         gone=; [ -f "$note" ] && gone=1; rm -f "$note"
@@ -575,7 +579,8 @@ run_game() {
                 [ "$(corename)" = "$core" ] || exit 0
             elif [ "$dir" != config ] && [ -x "$PND/config/run.sh" ] && [ -f "$PND/config/Pinedra Collection.rbf" ]; then
                 # a game on a core of its own: the screen on Pinedra Collection's core (failed_show, at its load)
-                if [ "$back" = "$MENU" ]; then failed_keep "$core" "$status" menu; else failed_keep "$core" "$status" collection; fi
+                if [ "$back" = "$MENU" ]; then p=menu; else p=collection; fi
+                failed_keep "$core" "$status" "$p" "$log_at"
                 back="$PND/config/Pinedra Collection.rbf" where="Pinedra Collection, for the error screen"
             fi
             log "back to $where"
