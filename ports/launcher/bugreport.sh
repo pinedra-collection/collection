@@ -48,6 +48,26 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
              "MANIFEST $([ -f "$g/MANIFEST" ] && echo yes || echo no), MiSTer_$up $([ -f "$FAT/MiSTer_$up" ] && echo yes || echo no)"
     done
 
+    # Where the card's updates come from: the ini files of MiSTer's Downloader that name Pinedra's database (the
+    # first one in its order is the one it uses, pinedra_engine.py's db_home) with that section's lines, and the
+    # package an offline install kept. A game's files come from one of the two (pinedra_engine.py install)
+    section "update_all: Pinedra's database, and the offline package"
+    n=0
+    for i in "$FAT/downloader.ini" "$FAT"/downloader/*.ini "$FAT"/downloader_*.ini; do
+        [ -f "$i" ] || continue
+        case "${i##*/}" in .*) continue ;; esac
+        grep -qi '^[[:space:]]*\[pinedra_gpu\]' "$i" || continue
+        n=$((n + 1))
+        echo "${i#"$FAT"/}:"
+        tr -d '\r' < "$i" | awk 'tolower($0) ~ /^[ \t]*\[pinedra_gpu\]/ { on = 1; next } /^[ \t]*\[/ { on = 0 } on && NF { print "  " $0 }'
+    done
+    [ "$n" -gt 0 ] || echo "no ini file names Pinedra's database: update_all does not update this card"
+    if [ -f "$PND/package.tar.gz" ]; then
+        echo "offline package: $(wc -c < "$PND/package.tar.gz") bytes, $(date -r "$PND/package.tar.gz" '+%Y-%m-%d %H:%M')"
+    else
+        echo "offline package: none"
+    fi
+
     # The main program that runs now, and what could make it another one for a core: a main= line
     # in a section of an ini file that applies to the core (its name, a prefix with *, a + line).
     # Sections named as one of Pinedra's cores come from elsewhere (Pinedra's block is
