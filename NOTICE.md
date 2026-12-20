@@ -38,9 +38,15 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Marvel vs. Capcom 2 | gibletto's | github.com/gibletto/mvc2-naomi-dc | AGPL 3 |
 | Capcom vs. SNK 2 | gibletto's | github.com/gibletto/cvs2-naomi-dc | AGPL 3 |
 | Super Geometry Dust | Turbochop's port of wermy's game | github.com/Turbochop/super-geometry-dust-pinedra | as stated there |
+| Crazy Taxi Arcade | Pinedra's port for the SPEC VR2 core | gitlab.com/catallo/crazy-taxi-naomi-port | as stated there |
+| Crazy Taxi Dreamcast | Pinedra's port for the SPEC VR2 core, on the crazy-taxi-decomp project's decompilation | gitlab.com/catallo/crazy-taxi-dreamcast-port | as stated there |
 
 The catalogue pins each tested release by its SHA-256. Pinedra Collection downloads it from its author's
-GitHub when a player installs the game.
+repository when a player installs the game.
+
+The Pinedra SPEC VR2 core, which Crazy Taxi's two games run on, comes with Pinedra Collection's release as its own
+repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256 in
+`ports/vr2core`), under that repository's terms.
 
 ## Pinedra Collection's own components
 

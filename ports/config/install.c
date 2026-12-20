@@ -243,6 +243,25 @@ static const rule IKARUGA[] = {
     R("", "ikaruga.zip", "roms/ikaruga", 1, 1, PAK_ANY, NULL, NULL),
     R("", "317-5081-jpn.pic", "roms/ikaruga", 0, 1, PAK_ANY, NULL, NULL),
 };
+/* Crazy Taxi, the arcade game (ports/crazytaxi, Pinedra's own port): the game's ROM set and the NAOMI BIOS set as
+ * MAME names them, both needed, into the game's folder as they are. The program's first start makes what it reads
+ * from them (the port's prepare.py) */
+static const rule CRAZYTAXI[] = {
+    R("", "crzytaxi.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "naomi.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+/* Crazy Taxi, the Dreamcast game (ports/crazytaxi-dc): the player's own European disc's image, named "Crazy Taxi"
+ * as the dumps are, a .gdi or a .cue with its track files, into disc/ as Marvel vs. Capcom 2's. The program's
+ * first start takes the disc's files out of it */
+static const rule CRAZYTAXI_DC[] = {
+    R("", "*crazy*taxi*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*crazy*taxi*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*crazy*taxi*.bin", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*crazy*taxi*.raw", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*crazy*taxi*.gdi", ""),
+    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.gdi", ""),
+    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.cue", ""),
+};
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
  * (317-5117-jpn.pic) along when it is there */
@@ -402,6 +421,10 @@ static const game_rules GAMES[] = {
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
       "gdl-0035.chd and undefeat.zip, both.", "gdl-0035.chd and undefeat.zip"),
+    G("crazytaxi", CRAZYTAXI, -1, "Crazy Taxi Arcade needs the arcade game's ROM set and the NAOMI BIOS set as MAME "
+      "names them: crzytaxi.zip and naomi.zip, both.", "crzytaxi.zip and naomi.zip"),
+    G("crazytaxi-dc", CRAZYTAXI_DC, -1, "Crazy Taxi Dreamcast needs the image of your own European disc.",
+      "the disc's image (.gdi with its tracks, or .cue with its .bins) with Crazy Taxi in its name"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
     G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
@@ -1648,6 +1671,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
+        { "crazytaxi", 240 }, { "crazytaxi-dc", 1320 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif

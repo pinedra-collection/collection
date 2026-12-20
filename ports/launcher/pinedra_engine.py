@@ -10,6 +10,11 @@ default, only once the game's demo data is installed or downloaded, or its full 
                                      database (the drop-in's db_url), each file checked (the
                                      manifest's SHA-256, the database's MD5 and size) and put in
                                      place, a file the player keeps (overwrite false, KEEP) left
+                                     A game whose program is its own repository's release (the folder's
+                                     source.txt: "URL SHA256 SIZE unpack") gets it then: downloaded,
+                                     checked and unpacked into pinedra/DIR, plain files alone, and
+                                     pinedra/DIR/pinned.txt written last (the package's SHA-256, then the
+                                     files it gave), which Pinedra Collection reads
     pinedra_engine.py instruments    the MIDI instruments (EAWPats, below) when a game with MIDI music
                                      is installed (the package's pinedra/timidity is there) and they
                                      are not: Pinedra Collection runs it, in sight, the first time a
@@ -315,12 +320,102 @@ def instruments():
     return True
 
 
+def pinned(d):
+    """A game whose program is its own repository's release: pinedra/DIR/source.txt says where ("URL SHA256
+    SIZE unpack"). The package (a .tar.gz, its files at its top) is downloaded, checked and unpacked into
+    pinedra/DIR: plain files alone, none over a file of the folder that is Pinedra's own. pinedra/DIR/pinned.txt
+    is written last: the package's SHA-256, then each file it gave. With a pinned.txt that names this package and
+    its files there nothing is done; the files of a package before that the new one lacks are removed."""
+    base = os.path.join(PND, d)
+    try:
+        v = open(os.path.join(base, "source.txt"), encoding="utf-8", errors="replace").read().split()
+    except OSError:
+        return
+    if len(v) != 4 or v[3] != "unpack":
+        return
+    url, sha = os.environ.get("PND_PIN_URL", v[0]), v[1].lower()
+    try:
+        size = int(v[2])
+    except ValueError:
+        fail("%s/source.txt does not name the program's size" % d)
+    note = os.path.join(base, "pinned.txt")
+    try:
+        old = [l for l in open(note, encoding="utf-8").read().split("\n") if l]
+    except OSError:
+        old = []
+    if old and old[0] == sha and all(os.path.isfile(os.path.join(base, f)) for f in old[1:]):
+        return
+    say("files", 0, 1, 0, size)
+    # onto the card as it comes, not into memory (a program is tens of megabytes), and unpacked from there
+    tmp = os.path.join(base, "pinned.download")
+    h, got, said = hashlib.sha256(), 0, 0
+    try:
+        r = open(url[7:], "rb") if url.startswith("file://") else urllib.request.urlopen(url, timeout=60,
+                                                                                       context=context())
+        with r, open(tmp, "wb") as f:
+            while True:
+                b = r.read(1 << 16)
+                if not b:
+                    break
+                f.write(b)
+                h.update(b)
+                got += len(b)
+                if got - said >= 1 << 20:
+                    said = got
+                    say("files", 0, 1, min(got, size), size)
+    except Exception as e:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        fail("the game's program could not be downloaded, is the MiSTer online? (%s)" % e)
+    if got != size or h.hexdigest() != sha:
+        os.remove(tmp)
+        fail("the game's program as downloaded is not the one this release names")
+    names = []
+    try:
+        with tarfile.open(tmp, mode="r:gz") as t:
+            for m in t:
+                rel = m.name[2:] if m.name.startswith("./") else m.name
+                if not m.isfile() or not rel or rel.startswith("/") or ".." in rel.split("/") or \
+                        rel in ("pinned.txt", "pinned.download"):
+                    continue
+                dst = os.path.join(base, rel)
+                if os.path.exists(dst) and rel not in old[1:]:
+                    continue                    # Pinedra's own file of that name (run.sh, VERSION, source.txt) stays
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with t.extractfile(m) as i, open(dst + ".new", "wb") as o:
+                    shutil.copyfileobj(i, o, 1 << 20)
+                os.chmod(dst + ".new", 0o755)
+                if os.path.exists(dst):         # (a rename over a file leaks space on exFAT: place())
+                    os.remove(dst)
+                os.rename(dst + ".new", dst)
+                names.append(rel)
+    except (tarfile.TarError, OSError, EOFError) as e:
+        os.remove(tmp)
+        fail("the game's program could not be unpacked (%s)" % e)
+    os.remove(tmp)
+    if not names:
+        fail("the game's program as downloaded holds no file")
+    for f in old[1:]:
+        if f not in names and ".." not in f.split("/") and not f.startswith("/"):
+            try:
+                os.remove(os.path.join(base, f))
+            except OSError:
+                pass
+    with open(note + ".new", "w", encoding="utf-8") as f:
+        f.write("\n".join([sha] + names) + "\n")
+    if os.path.exists(note):
+        os.remove(note)
+    os.rename(note + ".new", note)
+    say("files", 1, 1, size, size)
+
+
 def install(d):
     if not d or "/" in d or d.startswith("."):
         fail("not a game folder: %r" % d)
     pkg = os.path.join(PND, "package.tar.gz")
     if not (os.path.exists(pkg) and from_package(d, pkg)):
         from_database(d)
+    pinned(d)
     say("ok")
 
 

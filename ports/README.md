@@ -5,7 +5,9 @@ folder here holds a title's recipe: `build.sh` clones the engine's upstream at a
 applies the patches in the folder and builds it in the `pinedra-arm` container; `run.sh` starts it on the
 MiSTer with the player's settings (`ports/launcher/settings.sh`). A title by someone else has only its
 pin: the release and its SHA-256, which Pinedra Collection downloads from its author when a player
-installs it.
+installs it. A title whose program is the game's own code has only its pin too, and a start script: its
+program is released in a repository of its own, and Pinedra Collection unpacks that release into its own
+folder for the game (`crazytaxi/README.md` describes the pattern).
 
 | Title (Collection's id) | Folder | Engine, pinned | Game data |
 |---|---|---|---|
@@ -38,8 +40,11 @@ installs it.
 | Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
 | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) with MiSTer patches | your copy (GOG setup or installed game folder) |
 | [Homeworld](homeworld/) (`homeworld`) | `homeworld` | Gardens of Kadesh (commit `0b843e9a`) | your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05) |
+| [Crazy Taxi Arcade](crazytaxi/) (`crazytaxi`) | `crazytaxi` | Pinedra's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`) |
+| [Crazy Taxi Dreamcast](crazytaxi-dc/) (`crazytaxi-dc`) | `crazytaxi-dc` | Pinedra's port for the SPEC VR2 core, its release | your copy: your European disc's image |
 
-The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`).
+The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). The core that Crazy Taxi's two games
+run on is in [`vr2core`](vr2core/) (the Pinedra SPEC VR2 core, its release pinned by SHA-256).
 
 "Your copy" means the game's own files from a copy you own: Pinedra Collection installs them from its
 install folder (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in

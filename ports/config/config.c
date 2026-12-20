@@ -224,6 +224,19 @@ static const game GAMES[] = {
       NULL, NULL },
     { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
+    /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
+     * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
+     * as Pinedra's own titles are: the package's folder holds the start script and the pin of the port's release
+     * (source.txt, "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program from the port's repository with
+     * the game's engine and unpacks it beside (pin_ok), the player's own files go into the data folder as they are
+     * (install.c) and the program's first start makes what it reads from them. No setup of the port's, no main of
+     * its own, no MiSTer.ini section */
+    { "crazytaxi", "Crazy Taxi Arcade", "crazytaxi", "run", "crzytaxi", "Crazy Taxi for the SPEC VR2 core",
+      { "crzytaxi.zip" }, { "Arcade game" }, "", "crzytaxi.zip and naomi.zip, as MAME names them", NULL, NULL },
+    { "crazytaxi-dc", "Crazy Taxi Dreamcast", "crazytaxi-dc", "run", "crazytaxi-dc",
+      "Crazy Taxi for the SPEC VR2 core",
+      { "1ST_READ.BIN", "disc" }, { "Dreamcast game", "Dreamcast game" }, "",
+      "your European disc's image (a .gdi or a .cue with its tracks)", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -251,7 +264,12 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
  * fourth field naming the core). One clock, 100 MHz; a game whose core is missing is not in MiSTer's
  * menu */
 #define ES2_CORE "config/Pinedra ES2"   /* below root, without .rbf */
+/* The Pinedra SPEC VR2 core (0.44.0) takes the command words of the Dreamcast's and NAOMI's graphics chip, for
+ * games of those machines whose own program runs on the ARM. It lies in a folder its games share
+ * (ports/launcher/shared.txt), so it comes with the first of them and not before */
+#define VR2_CORE "vr2core/Pinedra SPEC VR2"
 static const struct { const char *id, *core; } CORE_FILES[] = {
+    { "crazytaxi", VR2_CORE }, { "crazytaxi-dc", VR2_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -266,6 +284,13 @@ static const char *core_file_of(int g)
         if (!strcmp(GAMES[g].id, CORE_FILES[i].id))
             return CORE_FILES[i].core;
     return NULL;
+}
+/* a game on the SPEC VR2 core: the game's own program, which draws through that core and not through the driver.
+ * Its page has Analog video alone: no window to size, no textures or frame rate of the driver's */
+static int vr2_game(int g)
+{
+    const char *c = core_file_of(g);
+    return c && !strcmp(c, VR2_CORE);
 }
 static const char *core_of(int g)
 {
@@ -310,6 +335,40 @@ static int exists(const char *dir, const char *rel)
     char p[1024];
     snprintf(p, sizeof p, "%s/%s/%s", root, dir, rel);
     return access(p, F_OK) == 0;
+}
+
+/* A game whose program is its own repository's release (0.44.0; DIR/source.txt: "URL SHA256 SIZE unpack"):
+ * pinedra_engine.py install downloads the package, unpacks it into DIR and writes DIR/pinned.txt last, the
+ * package's SHA-256 and then each file it gave. pin_sha: the SHA-256 source.txt names, 0 for a folder without
+ * such a pin. pin_ok: no pin, or the program unpacked is the one named (an update of Pinedra's brings a new
+ * source.txt alone: the game then counts as not installed, and its Launch fetches the new program first) */
+static int pin_sha(const char *dir, char *sha, size_t n)
+{
+    char p[1024], a[4][600];
+    snprintf(p, sizeof p, "%s/%s/source.txt", root, dir);
+    FILE *f = fopen(p, "r");
+    if (!f)
+        return 0;
+    int k = fscanf(f, "%599s %599s %599s %599s", a[0], a[1], a[2], a[3]);
+    fclose(f);
+    if (k != 4 || strcmp(a[3], "unpack"))
+        return 0;
+    snprintf(sha, n, "%s", a[1]);
+    return 1;
+}
+static int pin_ok(const char *dir)
+{
+    char p[1024], want[600], have[100] = "";
+    if (!pin_sha(dir, want, sizeof want))
+        return 1;
+    snprintf(p, sizeof p, "%s/%s/pinned.txt", root, dir);
+    FILE *f = fopen(p, "r");
+    if (f) {
+        if (fscanf(f, "%99s", have) != 1)
+            have[0] = 0;
+        fclose(f);
+    }
+    return !strcasecmp(have, want);
 }
 
 /* each game's data folder (0.9.0): its own files and all it writes, apart from the
@@ -448,7 +507,7 @@ static void games_scan(void)
         char p[1024];
         snprintf(p, sizeof p, "%s/%s/VERSION", root, GAMES[i].dir);
         first_line(p, gs[i].pver, sizeof gs[i].pver);
-        gs[i].installed = exists(GAMES[i].dir, GAMES[i].engine);
+        gs[i].installed = exists(GAMES[i].dir, GAMES[i].engine) && pin_ok(GAMES[i].dir);
         gs[i].avail = in_release(i);
         snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
         ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
@@ -1052,6 +1111,36 @@ static int pkg_load(void)
         pkg_files[npkg++] = strdup(r);
     }
     fclose(f);
+    /* and what a game's pinned program gave its folder (pin_ok; DIR/pinned.txt, from its second line on), with
+     * that list itself: they are the package's as the engine's files are, though no release lists them */
+    for (int g = 0; g < NGAMES; g++) {
+        int dup = 0;
+        for (int h = 0; h < g; h++)
+            dup |= !strcmp(GAMES[h].dir, GAMES[g].dir);
+        snprintf(p, sizeof p, "%s/%s/pinned.txt", root, GAMES[g].dir);
+        FILE *q = dup ? NULL : fopen(p, "r");
+        for (int k = 0; q && (k == 0 || fgets(line, sizeof line, q)); k++) {
+            char rel[1400];
+            if (k == 0)
+                snprintf(rel, sizeof rel, "%s/pinned.txt", GAMES[g].dir);
+            else {
+                line[strcspn(line, "\r\n")] = 0;
+                if (k == 1 || !line[0])
+                    continue;           /* its first line: the package's SHA-256 */
+                snprintf(rel, sizeof rel, "%s/%s", GAMES[g].dir, line);
+            }
+            if (npkg == cap) {
+                cap = cap ? cap * 2 : 1024;
+                char **t = realloc(pkg_files, (size_t)cap * sizeof *t);
+                if (!t)
+                    break;
+                pkg_files = t;
+            }
+            pkg_files[npkg++] = strdup(rel);
+        }
+        if (q)
+            fclose(q);
+    }
     qsort(pkg_files, (size_t)npkg, sizeof *pkg_files, str_cmp);
     return 1;
 }
@@ -1798,6 +1887,30 @@ static int del_rm(const char *p, const struct stat *st, int flag, struct FTW *f)
     return 0;
 }
 
+/* A game's pinned program (pin_ok) goes with its files: no release lists what its package gave the package's
+ * folder, so update_all would leave it there for good. What pinned.txt names, and the list itself; the folder's
+ * own files (the start script, the pin) are the release's and stay until update_all takes them */
+static void pin_remove(const char *dir)
+{
+    char p[1400], line[1200], want[600];
+    if (!pin_sha(dir, want, sizeof want))
+        return;
+    snprintf(p, sizeof p, "%s/%s/pinned.txt", root, dir);
+    FILE *f = fopen(p, "r");
+    if (!f)
+        return;
+    for (int k = 0; fgets(line, sizeof line, f); k++) {
+        char q[2700];
+        line[strcspn(line, "\r\n")] = 0;
+        if (k == 0 || !line[0] || line[0] == '/' || strstr(line, ".."))
+            continue;                   /* its first line: the package's SHA-256 */
+        snprintf(q, sizeof q, "%s/%s/%s", root, dir, line);
+        unlink(q);
+    }
+    fclose(f);
+    unlink(p);
+}
+
 /* counting (ARG 0), then, once the player said so, deleting (1) */
 static void *del_thread(void *arg)
 {
@@ -1829,6 +1942,8 @@ static void *del_thread(void *arg)
         char v2[600];
         if (paths_raw(del.key, v2, sizeof v2))
             paths_put(del.key, NULL);
+        if (!strncmp(del.key, "data.", 5))
+            pin_remove(del.key + 5);    /* and the program its own repository gave (0.44.0) */
     }
     atomic_store(&del.state, 4);
     return NULL;
@@ -3455,12 +3570,14 @@ static int nset(int g)
 {
     int rows[MAX_ROWS];
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
+           : vr2_game(g) ? 1 : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
 {
     if (r < 0 || r >= nset(g))
         return -1;
+    if (vr2_game(g))                    /* a game on the SPEC VR2 core: Analog video alone */
+        return SET_SCAN;
     if (main_game(g)) {
         int rows[MAX_ROWS];
         main_rows(g, rows);
@@ -7399,6 +7516,25 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
+    { "crazytaxi", "Sega's 1999 arcade hit: pick up passengers and race them through the city before their time "
+                   "runs out. This is the arcade game itself. Its program was turned back into C and built to run "
+                   "natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as the arcade board's "
+                   "graphics chip did. It needs your own copy of MAME's crzytaxi.zip and naomi.zip. The first "
+                   "start makes the game's files from them, in about half a minute. Steer with the stick or the "
+                   "D-pad. The right trigger is the accelerator and the left trigger the brake. A is the drive "
+                   "gear and B the reverse gear. X puts in a coin, then press Start. It runs at full speed with "
+                   "the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit "
+                   "to Pinedra Collection. The port: https://gitlab.com/catallo/crazy-taxi-naomi-port" },
+    { "crazytaxi-dc", "Sega's Dreamcast version of its arcade hit, from 2000: the arcade's city, a second one and "
+                      "the Crazy Box challenges. This is the Dreamcast game itself. Its program was turned back "
+                      "into C by the crazy-taxi-decomp project and is built here to run natively on the MiSTer, "
+                      "drawn by the Pinedra SPEC VR2 core. It needs the image of your own European disc, as a .gdi "
+                      "or a .cue with its track files. The first start takes the disc's files out of the image, "
+                      "in about a minute. The pad works as the Dreamcast's: the right trigger accelerates, the "
+                      "left trigger brakes, A is the drive gear and B the reverse gear. Your saves go to a memory "
+                      "card kept with the game's files. It runs at full speed with the Processor clock at "
+                      "1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra "
+                      "Collection. The port: https://gitlab.com/catallo/crazy-taxi-dreamcast-port" },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "

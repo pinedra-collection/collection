@@ -34,6 +34,8 @@ This release has:
 - Duke Nukem 3D (EDuke32)
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
+- Crazy Taxi, the arcade game and the Dreamcast game (the games' own programs,
+  drawn by the Pinedra SPEC VR2 core)
 - Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Tyrian (OpenTyrian)
@@ -227,6 +229,14 @@ from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
 installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
 several languages: the install window has a Language row for them, set to
 English.
+
+Crazy Taxi Arcade needs MAME's `crzytaxi.zip` and `naomi.zip`, both. Crazy
+Taxi Dreamcast needs the image of your own European disc, as a `.gdi` or a
+`.cue` with its track files, with Crazy Taxi in its name. Their programs are
+downloaded when you install them, so the MiSTer has to be online then. The
+first start of each prepares the game's files, which takes up to a minute.
+They run at full speed with the Processor clock at 1000 MHz (Settings,
+General). To leave a game, open the OSD and choose Quit to Pinedra Collection.
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
