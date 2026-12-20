@@ -295,8 +295,14 @@ static int vr2_game(int g)
  * versions whose files are there. A row: the game, and for each of the row's values in its order up to two files of
  * the data folder that say the version is there. Crazy Taxi: the arcade game's ROM set in arcade/; the Dreamcast
  * disc's image in dc/disc, its files in dc/ once they are made (prepare.sh) */
-static const struct { const char *id; const char *file[2][2]; } VR2_VERS[] = {
-    { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } } },
+static const struct { const char *id; const char *file[2][2]; const char *name[2], *need[2]; } VR2_VERS[] = {
+    /* (name, need: a version as the install window calls it, and its files as a player has them, for the window's
+     * text when the other version is there already, vr2_other) */
+    { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
+      { "arcade", "Dreamcast" },
+      { "crzytaxi.zip and naomi.zip, as MAME names them, both",
+        "the image of your own European disc, as a .gdi with its tracks or a .cue with its .bins, with Crazy Taxi "
+        "in its name" } },
 };
 static int vr2_two(int g)
 {
@@ -3589,6 +3595,20 @@ static int vr2_eff(int g)
     return k;
 }
 static int vr2_more(int g) { return vr2_two(g) >= 0 && gmask[g] != 3u; }
+/* One of its two versions is there and the install folder has nothing of the other (0.45.1): what the other one
+ * needs, for the install window. Until then the window said that all files were in place, which a player who
+ * asked for the other version's files could do nothing with. NULL: none or both are there */
+static const char *vr2_other(int g)
+{
+    static char t[512];
+    int v = vr2_two(g);
+    if (v < 0 || (gmask[g] != 1u && gmask[g] != 2u))
+        return NULL;
+    int have = gmask[g] == 1u ? 0 : 1;
+    snprintf(t, sizeof t, "The %s version is installed. The %s version needs %s. Put the files into the install "
+             "folder, then check again.", VR2_VERS[v].name[have], VR2_VERS[v].name[!have], VR2_VERS[v].need[!have]);
+    return t;
+}
 /* that row's values as this game's page names them: the arcade game by its board */
 static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dreamcast"; }
 
@@ -4847,6 +4867,48 @@ static int main_more(int g)
     const char *labels[4], *paths[4];
     int n = main_list(GAMES[g].id, labels, paths);
     return gmask[g] != (1u << n) - 1;
+}
+/* ... and what each of the versions that are not there needs (0.45.1), for the install window: with one version
+ * installed and nothing of another in the install folder it said that all files were in place. A version by its
+ * <file path> (MAIN_VERS): how the window calls it, and its files as a player has them. NULL: none or all are
+ * there, or a game without such lines */
+static const struct { const char *id, *path, *name, *need; } MAIN_NEED[] = {
+    { "mvc2", "arcade", "arcade", "MAME's mvsc2.zip, the arcade's ROM set" },
+    { "mvc2", "dc", "Dreamcast", "the image of your own USA Dreamcast disc, as a .chd, a .gdi with its tracks, a .cue "
+      "with its .bins or an .iso, with Marvel in its name" },
+    { "cvs2", "arcade", "arcade", "MAME's gdl-0007a.chd with cvs2gd.zip, the arcade's Japanese GD-ROM" },
+    { "cvs2", "arcade-0008", "USA arcade", "MAME's gdl-0008.chd with cvs2gd.zip, the arcade's US GD-ROM" },
+    { "cvs2", "dc", "Dreamcast", "the image of your own Japanese Dreamcast disc, as a .chd, a .gdi with its tracks, a "
+      ".cue with its .bins or an .iso, with Capcom vs. SNK in its name" },
+};
+static const char *main_other(int g)
+{
+    static char t[1100];
+    if (!main_more(g) || !gmask[g])
+        return NULL;
+    const char *labels[4], *paths[4], *have[4];
+    int n = main_list(GAMES[g].id, labels, paths), nh = 0, nm = 0;
+    char miss[900] = "";
+    for (int k = 0; k < n; k++)
+        for (size_t i = 0; i < sizeof MAIN_NEED / sizeof MAIN_NEED[0]; i++) {
+            if (strcmp(MAIN_NEED[i].id, GAMES[g].id) || strcmp(MAIN_NEED[i].path, paths[k]))
+                continue;
+            if (gmask[g] & (1u << k))
+                have[nh++] = MAIN_NEED[i].name;
+            else {
+                snprintf(miss + strlen(miss), sizeof miss - strlen(miss), " The %s version needs %s.", MAIN_NEED[i].name,
+                         MAIN_NEED[i].need);
+                nm++;
+            }
+        }
+    if (!nh || !nm)
+        return NULL;
+    if (nh == 1)
+        snprintf(t, sizeof t, "The %s version is installed.", have[0]);
+    else
+        snprintf(t, sizeof t, "The %s and %s versions are installed.", have[0], have[1]);
+    snprintf(t + strlen(t), sizeof t - strlen(t), "%s Put the files into the install folder, then check again.", miss);
+    return t;
 }
 
 static int partial(int g)
@@ -8366,7 +8428,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
     else if (row == ri2 && addon_inst[g])
         snprintf(help, sizeof help, "Add-ons for this game are in the install folder (from DOOM + DOOM II). Install puts "
                  "them where Selected Add-on finds them.");
-    else if (row == ri2 && main_game(g))
+    else if (row == ri2 && (main_game(g) || vr2_two(g) >= 0))
         snprintf(help, sizeof help, "Another version's files: install them from the install folder, or see what "
                  "they are.");
     else if (row == ri2 && music_missing(g))
@@ -8754,7 +8816,16 @@ static void install_dialog(float dt)
         float yy = cy0;
         if (plan.complete) {
             const char *mw = music_missing(g) ? install_music_way(GAMES[g].id) : NULL;
-            yy += ui_text_wrap(F_BODY, px, yy, mw ? mw : "All files are already in place.", C(P_TEXT, a), iw);
+            /* a version that is not there yet: its files */
+            const char *ow = mw ? NULL : vr2_two(g) >= 0 ? vr2_other(g) : main_other(g);
+            yy += ui_text_wrap(F_BODY, px, yy, mw ? mw : ow ? ow : "All files are already in place.", C(P_TEXT, a), iw);
+            if (ow) {
+                yy += 10;
+                ui_text(F_SMALL, px, yy, "The install folder:", C(P_TEXT, 0.62f * a), 0);
+                yy += ui_line_height(F_SMALL) * 1.4f;
+                snprintf(t, sizeof t, "%s/install", root);
+                yy += ui_text_wrap(F_BODY, px, yy, t, C(P_ACCENT, a), iw);
+            }
             if (openlara)
                 ui_text_wrap(F_SMALL, px, yy + 6, ps1_option, C(P_TEXT, 0.8f * a), iw);
             return;
