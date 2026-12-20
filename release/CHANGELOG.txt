@@ -4,6 +4,18 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-20
+Crazy Taxi
+
+- Crazy Taxi: Sega's arcade game of 1999 and its Dreamcast version of 2000 join Pinedra Collection, in one entry. They are not emulated. Each is the game's own program running natively on the MiSTer's processor, and a new core, Pinedra SPEC VR2, draws for it as the original graphics chip did.
+- You need your own files. The arcade game needs MAME's crzytaxi.zip and naomi.zip, both. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue with its track files, with Crazy Taxi in its name. Either one is enough. Put them into the install folder and use Install game files. With both installed, Version on the game's page chooses which one starts.
+- The programs are downloaded when you install the game, so the MiSTer has to be online then. Right after that, Pinedra Collection prepares the game's files, which takes up to a minute.
+- Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection.
+- The SPEC VR2 core has its own setting for the picture's width on a 15 kHz CRT. CRT visible area doesn't apply to its games, which fill the whole picture. You find it under Settings, Display, as CRT picture width (SPEC VR2), once Crazy Taxi is installed. It loads the core with a test picture, where left and right make the picture narrower or wider. A keeps the width and B leaves it as it was.
+- The SPEC VR2 core's clock is in Settings, General, as GPU clock (SPEC VR2), once Crazy Taxi is installed. 133 MHz is the clock the core is made to run at. Choose a lower one if a game freezes or shows wrong pixels.
+- Other versions on a game's page now says which files a missing version needs, for Crazy Taxi, Marvel vs. Capcom 2 and Capcom vs. SNK 2, and Launch then starts the version you just installed.
+- The 125 MHz test now also runs when the first game you start is Marvel vs. Capcom 2, Capcom vs. SNK 2, Ikaruga or Under Defeat. Until now these four skipped it.
+
+2026-12-20
 Themes
 
 - Pinedra Collection has themes now.
