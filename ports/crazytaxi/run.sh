@@ -20,6 +20,15 @@ cd "$(dirname "$0")"
 PKG=$PWD
 D=${pnd_data:-$PWD/data}
 [ "${pnd_data_ok-1}" ] || exit 1
+# A version's first start takes up to a minute before the game appears, while its files are made. A core just
+# loaded shows its first framebuffer until its program's first frame (the daemon puts Pinedra's logo there): the
+# same picture with a line that says what is going on, while prepare.py runs (preparing.bgra.gz: 640 x 480 words)
+preparing() {
+    python3 -c 'import gzip, mmap, os, sys
+p = gzip.decompress(open(sys.argv[1], "rb").read())
+m = mmap.mmap(os.open("/dev/mem", os.O_RDWR | os.O_SYNC), len(p), offset=0x30000000)
+m.write(p)' "$PKG/preparing.bgra.gz" 2> /dev/null
+}
 V=${PND_CT_VERSION-$(sed -n 's/^version=\([a-z]*\).*/\1/p' /media/fat/pinedra/settings/crazytaxi.cfg 2> /dev/null | tail -n 1)}
 has_arcade= has_dc=
 [ -f "$D/arcade/crzytaxi.zip" ] && has_arcade=1
@@ -30,6 +39,7 @@ if [ "$V" = dc ]; then
     [ -x "$PKG/dc/crazytaxi-dc" ] || { echo "run.sh: the Dreamcast game's program is not installed ($PKG/dc/crazytaxi-dc)"; exit 1; }
     if [ ! -f "$D/dc/prepared" ]; then
         echo "run.sh: the disc's files are taken out of the image in $D/dc/disc (about a minute)"
+        preparing
         python3 "$PKG/dc/prepare.py" "$D/dc/disc" "$D/dc" || exit 1
     fi
     mkdir -p "$D/dc/vmu"
@@ -37,6 +47,7 @@ else
     [ -x "$PKG/arcade/crzytaxi" ] || { echo "run.sh: the arcade game's program is not installed ($PKG/arcade/crzytaxi)"; exit 1; }
     if [ ! -f "$D/arcade/prepared" ]; then
         echo "run.sh: the game's files are made from the ROM files in $D/arcade (about half a minute)"
+        preparing
         python3 "$PKG/arcade/prepare.py" "$D/arcade/crzytaxi.zip" "$D/arcade/naomi.zip" "$D/arcade" || exit 1
     fi
 fi

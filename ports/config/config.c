@@ -233,7 +233,7 @@ static const game GAMES[] = {
      * port's, no main of its own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a
      * folder of its own in the data folder, arcade/ and dc/, and a Version row on its page (VR2_VERS) */
     { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
-      { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade", "Dreamcast", "Dreamcast" }, "",
+      { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade (NAOMI)", "Dreamcast", "Dreamcast" }, "",
       "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
@@ -3540,6 +3540,8 @@ static int vr2_eff(int g)
     return k;
 }
 static int vr2_more(int g) { return vr2_two(g) >= 0 && gmask[g] != 3u; }
+/* that row's values as this game's page names them: the arcade game by its board */
+static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dreamcast"; }
 
 /* the <file> path of that version for his main; NULL for every other game */
 static const char *main_path(int g)
@@ -6258,7 +6260,7 @@ static void pk_open_game(int g, int r)
         cur = vr2_eff(g);
         for (int i = 0; i < SETTINGS[s].n; i++)
             if ((gmask[g] & (1u << i)) || i == cur)
-                pk_add(i, SETTINGS[s].opt[i]);
+                pk_add(i, vr2_ver_name(i));
     } else {
         int s = set_at(g, r);
         cur = setv[g][s];
@@ -8089,7 +8091,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     char kinds[96];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
     if (vr2_two(g) >= 0 && gmask[g] == 3u)
-        kd = "Arcade and Dreamcast";
+        kd = "Arcade (NAOMI) and Dreamcast";
     if (main_game(g) && gs[g].data >= 0) {
         const char *labels[4], *paths[4];
         int n = main_list(GAMES[g].id, labels, paths), c = 0;
@@ -8177,7 +8179,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         const char *vt = k == 0 ? size_text(g, val, sizeof val)
                        : k == SET_ADDON ? addon_text(g, val, sizeof val)
                        : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)]
-                       : vr2_set(g) >= 0 && k == vr2_set(g) ? SETTINGS[k].opt[vr2_eff(g)] : opt_text(g, k, setv[g][k]);
+                       : vr2_set(g) >= 0 && k == vr2_set(g) ? vr2_ver_name(vr2_eff(g)) : opt_text(g, k, setv[g][k]);
         if (k == SET_RATE_ARCADE || k == SET_RATE_DC) {
             /* "59.79 Hz, Arcade 31kHz": the rate alone where the name would cover the label (640 x 480;
              * the menu names them in full) */

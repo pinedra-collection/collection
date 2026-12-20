@@ -27,6 +27,7 @@ the next: a port with a release of its own that installs and behaves as Pinedra'
 | `VERSION` | The entry's own version, which Pinedra Collection shows |
 | `build.sh` | Downloads the two pinned packages, checks their SHA-256 and writes `source.txt` |
 | `run.sh` | Pinedra's start script: it starts the version chosen on the game's page |
+| `preparing.bgra.gz` | The picture a version's first start shows while its files are made: Pinedra's loading picture with a line that says so (640 x 480 words, as `ports/launcher/loading.bgra.gz`) |
 
 ## Building
 
