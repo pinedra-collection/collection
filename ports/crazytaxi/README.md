@@ -27,7 +27,7 @@ the next: a port with a release of its own that installs and behaves as Pinedra'
 | `VERSION` | The entry's own version, which Pinedra Collection shows |
 | `build.sh` | Downloads the two pinned packages, checks their SHA-256 and writes `source.txt` |
 | `run.sh` | Pinedra's start script: it starts the version chosen on the game's page |
-| `preparing.bgra.gz` | The picture a version's first start shows while its files are made: Pinedra's loading picture with a line that says so (640 x 480 words, as `ports/launcher/loading.bgra.gz`) |
+| `prepare.sh` | Makes a version's files from the player's own, with the ports' `prepare.py`: Pinedra Collection runs it after the install, `run.sh` for a folder filled by hand |
 
 ## Building
 
@@ -46,16 +46,19 @@ outside that folder: Pinedra's release carries the three small files alone.
   files it downloads the packages `source.txt` names, checks their SHA-256 and unpacks them into
   `pinedra/crazytaxi/arcade` and `pinedra/crazytaxi/dc`, plain files alone. `pinned.txt` lists what the packages
   gave. No script of a package runs at the install. The MiSTer has to be online for this step.
+- **The game's files are made** right after that, in the same window: `prepare.sh` runs each version's
+  `prepare.py`. The arcade game's makes the ROM board's image, the BIOS ROM and the machine as the BIOS hands it to
+  the game from the two zip files, in about half a minute; the Dreamcast game's takes the disc's files out of the
+  image. A ROM set of another revision, or one that lacks a file, is told there. The SPEC VR2 core shows nothing
+  before a program's first frame, so this is not left to the game's first start, which would be a black screen for
+  that time. `run.sh` still does it for a data folder that was filled by hand.
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), a folder the SPEC VR2 titles share. It
   comes with the first of them.
 - **Its page** has Version, which lists the versions whose files are there, and Analog video. The picture is the
   game's 640 x 480, so there is no Resolution row.
 - **Launch.** The shortcut loads the core as "p_Crazy Taxi" (`cores.txt`'s fourth field), and the daemon starts
   `run.sh`, which reads the page's Version (`version=` in `settings/crazytaxi.cfg`) and takes the other version
-  where the chosen one's files are not there. A version's first start runs its package's `prepare.py`: the arcade
-  game's makes the ROM board's image, the BIOS ROM and the machine as the BIOS hands it to the game from the two
-  zip files, in about half a minute; the Dreamcast game's takes the disc's files out of the image, in about a
-  minute. Then the game starts, with the processor at the clock chosen in Settings.
+  where the chosen one's files are not there. The game starts with the processor at the clock chosen in Settings.
 - **Leaving.** The OSD's Quit to Pinedra Collection. The game ends when its core is taken away.
 - **Update.** A new pin here reaches a player with Pinedra's update. The game then counts as not installed until
   its Launch has fetched the new packages.

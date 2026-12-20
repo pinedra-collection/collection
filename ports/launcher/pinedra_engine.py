@@ -16,6 +16,11 @@ default, only once the game's demo data is installed or downloaded, or its full 
                                      unpacked into pinedra/DIR, plain files alone, and pinedra/DIR/pinned.txt
                                      written last (the packages' SHA-256, then the files they gave), which
                                      Pinedra Collection reads
+                                     Last, the folder's own prepare.sh where it has one: what the game's
+                                     program reads, made from the player's files (a game that draws through
+                                     a core that shows nothing before its first frame)
+    pinedra_engine.py prepare DIR    that last step alone, for a game whose program is there: Pinedra
+                                     Collection runs it after it has installed more of the game's files
     pinedra_engine.py instruments    the MIDI instruments (EAWPats, below) when a game with MIDI music
                                      is installed (the package's pinedra/timidity is there) and they
                                      are not: Pinedra Collection runs it, in sight, the first time a
@@ -36,6 +41,7 @@ import json
 import os
 import shutil
 import ssl
+import subprocess
 import sys
 import tarfile
 import urllib.request
@@ -366,6 +372,7 @@ def pinned(d):
     if old and old[0] == ident and all(os.path.isfile(os.path.join(base, f)) for f in old[1:]):
         return
     total, done, names = sum(p[2] for p in pins), 0, []
+    say("phase", 3)                             # for Pinedra Collection's window: the program from its repository
     say("files", 0, len(pins), 0, total)
     # onto the card as it comes, not into memory (a program is tens of megabytes), and unpacked from there
     tmp = os.path.join(base, "pinned.download")
@@ -434,6 +441,37 @@ def pinned(d):
     os.rename(note + ".new", note)
 
 
+def prepare(d):
+    """A game folder's own step once the game's files and its program are there: pinedra/DIR/prepare.sh, where the
+    folder has one. It makes what the program reads from the player's files, which would otherwise be the game's
+    first start's work, before any picture. Its first line is "expect N", the lines to come, and each line after
+    it counts as a step of the progress; when it ends with a status that is not 0, its last line is why."""
+    hook = os.path.join(PND, d, "prepare.sh")
+    if not os.path.exists(hook):
+        return
+    p = subprocess.Popen(["sh", hook], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         universal_newlines=True)
+    expect, seen, last = 0, 0, ""
+    for line in p.stdout:
+        line = line.rstrip()
+        if line.startswith("expect "):
+            try:
+                expect = int(line.split()[1])
+            except (IndexError, ValueError):
+                expect = 0
+            if expect:
+                say("phase", 4)                 # the game's files are made
+                say("files", 0, expect, 0, expect)
+            continue
+        if not line:
+            continue
+        seen, last = seen + 1, line
+        if expect:
+            say("files", min(seen, expect), expect, min(seen, expect), expect)
+    if p.wait() != 0:
+        fail(last or "the game's files could not be made")
+
+
 def install(d):
     if not d or "/" in d or d.startswith("."):
         fail("not a game folder: %r" % d)
@@ -441,6 +479,7 @@ def install(d):
     if not (os.path.exists(pkg) and from_package(d, pkg)):
         from_database(d)
     pinned(d)
+    prepare(d)
     say("ok")
 
 
@@ -492,6 +531,12 @@ def write_filter(dirs):
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "install":
         install(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "prepare":
+        d = sys.argv[2]
+        if not d or "/" in d or d.startswith("."):
+            fail("not a game folder: %r" % d)
+        prepare(d)
+        say("ok")
     elif len(sys.argv) == 2 and sys.argv[1] == "instruments":
         instruments()
         say("ok")

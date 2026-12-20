@@ -9,7 +9,7 @@
 #
 #     ports/crazytaxi/build.sh WORKDIR
 #
-# Out: WORKDIR/crazytaxi-mister/ with run.sh, VERSION, preparing.bgra.gz and source.txt (a line a package, "URL SHA256 SIZE unpack
+# Out: WORKDIR/crazytaxi-mister/ with run.sh, prepare.sh, VERSION and source.txt (a line a package, "URL SHA256 SIZE unpack
 # FOLDER": the word says that the package is unpacked, into that folder of pinedra/crazytaxi), the pins checked
 # against the releases: each package downloaded and its SHA-256 compared, as ports/ikaruga fetches its own. The
 # packages themselves stay in WORKDIR, outside that folder.
@@ -33,5 +33,5 @@ pin dc crazy-taxi-dreamcast-port 0.1.0 crazytaxi-dc-mister-0.1.0.tar.gz \
     0b1641bcab02d612e049d3cec9b120b94072a5773b0e835a0fbe0e7fd952497a
 cp "$HERE/VERSION" "$O/VERSION"
 install -m 755 "$HERE/run.sh" "$O/run.sh"
-install -m 644 "$HERE/preparing.bgra.gz" "$O/preparing.bgra.gz"     # the first start's picture (run.sh)
+install -m 755 "$HERE/prepare.sh" "$O/prepare.sh"
 cat "$O/source.txt"

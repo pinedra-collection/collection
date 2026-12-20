@@ -7,11 +7,11 @@
 # The data folder (settings.sh's pnd_data, /media/fat/games/pinedra/crazytaxi unless Pinedra Collection moved it)
 # has a folder a version:
 #   arcade/   the player's own ROM files, crzytaxi.zip and naomi.zip as MAME names them, and what the arcade
-#             program's prepare.py makes from them at the first start: the ROM board's image, the BIOS ROM and the
+#             program's prepare.py makes from them (prepare.sh): the ROM board's image, the BIOS ROM and the
 #             machine as the BIOS hands it to the game. The game's settings and scores too (eeprom.bin, sram.bin)
 #   dc/       the player's own disc image in disc/ (the European release, a .gdi or a .cue with its tracks) and the
-#             disc's files, which the Dreamcast program's prepare.py takes out of it at the first start. The memory
-#             card is the folder vmu/ there
+#             disc's files, which the Dreamcast program's prepare.py takes out of it (prepare.sh). The memory card
+#             is the folder vmu/ there
 # Which version starts: Pinedra Collection's Version row (version=arcade or version=dc in settings/crazytaxi.cfg;
 # PND_CT_VERSION names one for a test), else the arcade game; the other one where the chosen one's files are not
 # there.
@@ -20,15 +20,6 @@ cd "$(dirname "$0")"
 PKG=$PWD
 D=${pnd_data:-$PWD/data}
 [ "${pnd_data_ok-1}" ] || exit 1
-# A version's first start takes up to a minute before the game appears, while its files are made. A core just
-# loaded shows its first framebuffer until its program's first frame (the daemon puts Pinedra's logo there): the
-# same picture with a line that says what is going on, while prepare.py runs (preparing.bgra.gz: 640 x 480 words)
-preparing() {
-    python3 -c 'import gzip, mmap, os, sys
-p = gzip.decompress(open(sys.argv[1], "rb").read())
-m = mmap.mmap(os.open("/dev/mem", os.O_RDWR | os.O_SYNC), len(p), offset=0x30000000)
-m.write(p)' "$PKG/preparing.bgra.gz" 2> /dev/null
-}
 V=${PND_CT_VERSION-$(sed -n 's/^version=\([a-z]*\).*/\1/p' /media/fat/pinedra/settings/crazytaxi.cfg 2> /dev/null | tail -n 1)}
 has_arcade= has_dc=
 [ -f "$D/arcade/crzytaxi.zip" ] && has_arcade=1
@@ -37,20 +28,14 @@ case $V in dc) [ "$has_dc" ] || V=arcade ;; *) V=arcade; [ "$has_arcade" ] || V=
 if [ "$V" = dc ]; then
     [ "$has_dc" ] || { echo "run.sh: no version's files in $D"; exit 1; }
     [ -x "$PKG/dc/crazytaxi-dc" ] || { echo "run.sh: the Dreamcast game's program is not installed ($PKG/dc/crazytaxi-dc)"; exit 1; }
-    if [ ! -f "$D/dc/prepared" ]; then
-        echo "run.sh: the disc's files are taken out of the image in $D/dc/disc (about a minute)"
-        preparing
-        python3 "$PKG/dc/prepare.py" "$D/dc/disc" "$D/dc" || exit 1
-    fi
-    mkdir -p "$D/dc/vmu"
 else
     [ -x "$PKG/arcade/crzytaxi" ] || { echo "run.sh: the arcade game's program is not installed ($PKG/arcade/crzytaxi)"; exit 1; }
-    if [ ! -f "$D/arcade/prepared" ]; then
-        echo "run.sh: the game's files are made from the ROM files in $D/arcade (about half a minute)"
-        preparing
-        python3 "$PKG/arcade/prepare.py" "$D/arcade/crzytaxi.zip" "$D/arcade/naomi.zip" "$D/arcade" || exit 1
-    fi
 fi
+# The version's files made from the player's, where they are not yet: Pinedra Collection does this right after its
+# install (prepare.sh, with its progress on the screen). Here for a folder filled by hand: up to a minute before the
+# game appears, and the core shows black meanwhile
+sh "$PKG/prepare.sh" "$V" || exit 1
+[ "$V" != dc ] || mkdir -p "$D/dc/vmu"
 # The processor's clock while the game runs: the player's choice in Pinedra Collection (settings/all.cfg's cpu_mhz=;
 # this game's own line wins, settings.sh's PND_CPU_FORCE), set through Pinedra's library, which knows the kernel's
 # order for it, and put back when the game ends. The game's speed was measured at 1000 MHz.

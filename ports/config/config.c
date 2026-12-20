@@ -5494,8 +5494,9 @@ static void *eng_thread(void *arg)
         atomic_store(&eng_state, ext_setup(eng_g) ? 2 : 3);
         return NULL;
     }
-    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' install '%s' 2>&1", fat_base(), root,
-             GAMES[eng_g].dir);
+    /* (a game on the SPEC VR2 core whose program is there: its files made alone, after an install of more of them) */
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s' 2>&1", fat_base(), root,
+             vr2_game(eng_g) && gs[eng_g].installed ? "prepare" : "install", GAMES[eng_g].dir);
     FILE *f = popen(cmd, "r");
     char line[400];
     int ok = 0;
@@ -5506,6 +5507,8 @@ static void *eng_thread(void *arg)
         if (sscanf(line, "files %d %d %lld %lld", &a, &b, &c, &d) == 4) {
             atomic_store(&eng_file, a), atomic_store(&eng_files, b);
             atomic_store(&eng_done, c), atomic_store(&eng_total, d);
+        } else if (sscanf(line, "phase %d", &a) == 1 && (a == 3 || a == 4)) {
+            atomic_store(&eng_phase, a);    /* 3: a pinned program from its repository; 4: the game's files made */
         } else if (!strcmp(line, "ok"))
             ok = 1;
         else if (!strncmp(line, "error ", 6))
@@ -10338,7 +10341,9 @@ static void engine_dialog(void)
     float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
     char t[400], msg[400], d1[32], d2[32];
     int ph = atomic_load(&eng_phase);
-    if (st == 3)
+    if (st == 3 && ph == 4)
+        snprintf(msg, sizeof msg, "Couldn't prepare the game's files: %s", eng_err[0] ? eng_err : "it failed");
+    else if (st == 3)
         snprintf(msg, sizeof msg, "Couldn't install the engine data: %s", eng_err[0] ? eng_err : "it failed");
     else if (ph == 1 && !strncmp(eng_from, "archive.org/", 12))         /* hust's ports */
         snprintf(msg, sizeof msg, "Downloading the port from %s.", eng_from);
@@ -10346,6 +10351,10 @@ static void engine_dialog(void)
         snprintf(msg, sizeof msg, "Downloading the port from its author's GitHub, %s.", eng_from);
     else if (ph == 2)
         snprintf(msg, sizeof msg, "Its own setup installs it. Please wait.");
+    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_ok) */
+        snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
+    else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
+        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes up to a minute.");
 
     else
         snprintf(msg, sizeof msg, "Getting the engine data from the Pinedra release.");
@@ -10372,7 +10381,9 @@ static void engine_dialog(void)
     yy += bh2 + 12;
     bytes_text(d1, sizeof d1, dn);
     bytes_text(d2, sizeof d2, tot);
-    if (ph)
+    if (ph == 4)
+        snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), atomic_load(&eng_files));
+    else if (ph)
         snprintf(t, sizeof t, "%s of %s", d1, d2);
     else
         snprintf(t, sizeof t, "%d of %d files, %s of %s", atomic_load(&eng_file), atomic_load(&eng_files), d1, d2);
@@ -11469,8 +11480,10 @@ static void draw(float t, float dt)
         install_state();
         sizes_start();
         sys_scan();
-        /* the files are there: the game's program now, when it is not yet */
-        if (atomic_load(&iprog.state) == 2 && gs[dlg].data >= 0 && !gs[dlg].installed && gs[dlg].avail)
+        /* the files are there: the game's program now, when it is not yet; for a game on the SPEC VR2 core always,
+         * so that what its program reads is made here and not at its first start, behind a black screen (0.44.1) */
+        if (atomic_load(&iprog.state) == 2 && gs[dlg].data >= 0 && gs[dlg].avail &&
+            (!gs[dlg].installed || vr2_game(dlg)))
             eng_start(dlg, ENG_NONE);
     }
     static int rep_seen;
