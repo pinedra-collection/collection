@@ -12,8 +12,27 @@ Such a game needs this core and no driver. In MiSTer's menu and OSD it is "Pined
 `build.sh WORKDIR` downloads that zip, checks it and takes the core file out as `WORKDIR/vr2core-mister/Pinedra SPEC
 VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. Nothing is compiled here.
 
+Beside the core it lays the core's adjust program, `adjust.sh` and `adjust.py`: two files of the same repository
+(`tools/vr2/`) at a tag of their own, each pinned by its SHA-256 in `build.sh`. A change to the program is a new
+tag and a new pin here.
+
 The folder is shared by the core's titles (`ports/launcher/shared.txt`): the core reaches a player with the first
 of them and not before. A title names it in `ports/launcher/cores.txt`'s fourth field and in Pinedra Collection's
 `CORE_FILES`. The daemon asks the core for its interface level as it asks every core (the core says 20), writes the
 picture's position and the held OSD lines into it and arms Quit to Pinedra Collection. It runs no GPU clock trial:
 the core's own clock is an option in its OSD, 133 MHz without a saved choice.
+
+## The picture's width on a CRT
+
+Pinedra Collection's CRT visible area is made by the driver, which this core's games do not draw through: they
+fill the whole analog picture. The core narrows its picture itself instead, by its video clock: the width alone,
+with all 640 pixels kept, 100 down to 80 percent.
+
+- The value is `vr2_width=` in `settings/all.cfg` (80 to 100, none: the full width). The daemon writes it into the
+  core's analog word at every load of this core (the control block's 0x48, bits 24:20: 100 less the value) and
+  gives those bits to no other core.
+- It is set on the core itself, where its own picture shows it: the row CRT picture width (SPEC VR2) in Pinedra
+  Collection's Settings, Display, is there once this folder is on the card. A on it ends Pinedra Collection, and
+  the daemon loads the core as "p_SPEC VR2 picture" and starts `adjust.sh` (`ports/launcher/cores.txt`). The
+  program draws a test picture with the outermost pixels marked. Left and right change the width, A saves it, B
+  leaves it as it was, and Pinedra Collection comes back.

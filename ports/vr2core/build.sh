@@ -8,8 +8,11 @@
 #
 #     ports/vr2core/build.sh WORKDIR
 #
-# Out: WORKDIR/vr2core-mister/ with "Pinedra SPEC VR2.rbf" and nothing else, for /media/fat/pinedra/vr2core/ on the
-# MiSTer (the folder named as every title's build folder is).
+# With it the core's adjust program, adjust.sh and adjust.py, two files of the same repository at a tag of their own:
+# Pinedra Collection's Settings start it on this core to set the width of its picture on a CRT.
+#
+# Out: WORKDIR/vr2core-mister/ with "Pinedra SPEC VR2.rbf", adjust.sh and adjust.py and nothing else, for
+# /media/fat/pinedra/vr2core/ on the MiSTer (the folder named as every title's build folder is).
 # VERSION here is the core's own version, which its OSD shows.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,4 +30,18 @@ rm -rf "$O"
 mkdir -p "$O"
 unzip -p "$W/$ZIP" "$RBF" > "$O/Pinedra SPEC VR2.rbf"
 [ -s "$O/Pinedra SPEC VR2.rbf" ] || { echo "$ZIP holds no $RBF"; exit 1; }
+# The tool that sets the core's analog picture width by eye (Pinedra Collection's Settings start it with the core
+# loaded: ports/launcher/cores.txt, "adjust"): two files of the core's repository at the tag below, each by its
+# SHA-256.
+TOOLS=adjust-20261220
+RAW=https://raw.githubusercontent.com/pinedra-collection/pinedra-gpu-spec-vr2/$TOOLS/tools/vr2
+while read -r sha name; do
+    [ -f "$W/$TOOLS-$name" ] || curl -fsSL -m 60 -o "$W/$TOOLS-$name" "$RAW/$name"
+    echo "$sha  $W/$TOOLS-$name" | sha256sum -c --quiet
+    cp "$W/$TOOLS-$name" "$O/$name"
+done <<TOOLFILES
+250ad0742a01d169596676a21467c4a30184a4a0a3a59cfc466f13201c8d546e  adjust.py
+37f070f8f2557d057e0328d0ebea0f5b4bbd2e16ed7cd10ca19731cfb6eb0eeb  adjust.sh
+TOOLFILES
+chmod 755 "$O/adjust.sh" "$O/adjust.py"
 ls -l "$O"
