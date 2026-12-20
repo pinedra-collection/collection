@@ -2839,6 +2839,19 @@ static setting ASETTINGS[] = {
       "the processor only when the game doesn't need it, so they can't make it stutter. They keep working, "
       "just more slowly. Normal priority leaves them as they are. Processes, below, lists them.", 2, 0,
       { "Lowest priority in games", "Normal priority" }, { "1", "0" } },
+    /* the analog picture's width on the Pinedra SPEC VR2 core (0.45.0): a setting of that core's own, the first of
+     * its kind. Its games draw through the core and not through the driver, so the visible area above, which the
+     * driver makes, does not reach them, and the core narrows its picture by its video clock instead: the width
+     * alone, the 640 pixels kept. all.cfg's vr2_width= (80 to 100), which the daemon writes into the core's analog
+     * word at every load of that core (pinedrad.sh, position()). It is not chosen from a list here, where
+     * another core draws: A loads that core with its adjust program (pinedra/vr2core/adjust.sh, tool_start),
+     * which shows the core's own picture, changes the width on it and writes the line. The row is there once the
+     * core and that program are (vr2_adjust_there) */
+    { "CRT picture width (SPEC VR2)", "vr2_width", "The picture's width on a 15 kHz CRT in the games of the Pinedra "
+      "SPEC VR2 core, such as Crazy Taxi. These games fill the whole picture, and CRT visible area doesn't reach "
+      "them. A narrower picture brings its left and right edges into view. The height stays as it is. Press A to "
+      "set it: the SPEC VR2 core loads with a test picture, where left and right change the width, A keeps it and "
+      "B leaves it as it was. HDMI isn't affected.", 21, 20, { 0 }, { 0 } },
 };
 #define NASET ((int)(sizeof ASETTINGS / sizeof ASETTINGS[0]))
 static int asetv[NASET];
@@ -2850,10 +2863,11 @@ static int asetv[NASET];
 #define ASET_TVGAME 13                  /* TV game mode's (0.31.0) */
 #define ASET_HOLD 14                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
 #define ASET_IDLE (ASET_HOLD + BG_NKNOWN)       /* Other programs' (0.33.0) */
-_Static_assert(ASET_IDLE == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
+#define ASET_VR2W (ASET_IDLE + 1)       /* the SPEC VR2 core's picture width (0.45.0) */
+_Static_assert(ASET_VR2W == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
                ASET_OVERLAY == ASET_SPLASH - 1 && ASET_GPU == ASET_OVERLAY - 1 && ASET_CPU == ASET_GPU - 1,
-               "Other programs is ASETTINGS' last row, the held daemons the ones before, then TV game mode and "
-               "Start animation");
+               "The SPEC VR2 core's picture width is ASETTINGS' last row, Other programs before it, the held "
+               "daemons the ones before, then TV game mode and Start animation");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
 #define NSROW (NCSET + NASET + NPSET)
 #define AREA_ROW NCSET                  /* the visible area's row on the settings page */
@@ -2868,6 +2882,7 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define TVGAME_ROW (NCSET + ASET_TVGAME)
 #define HOLD_ROW(k) (NCSET + ASET_HOLD + (k))
 #define IDLE_ROW (NCSET + ASET_IDLE)
+#define VR2W_ROW (NCSET + ASET_VR2W)    /* the SPEC VR2 core's picture width */
 #define ASET_OSD 4                      /* the analog video settings' places, four from here (0.14.0) */
 #define OSD_ROW(i) (NCSET + ASET_OSD + (i))
 #define OSD_KEYS (0xFu << ASET_OSD)     /* their bits in load_file's answer */
@@ -2887,6 +2902,16 @@ static void all_options(void)
             snprintf(alab[i], sizeof alab[i], "Whole screen");
         ASETTINGS[0].opt[i] = alab[i];
         ASETTINGS[0].val[i] = aval[i];
+    }
+    /* the SPEC VR2 core's picture width: the same values, 100 the full width */
+    static char wlab[NOPT][16];
+    for (int i = 0; i < ASETTINGS[ASET_VR2W].n; i++) {
+        if (80 + i < 100)
+            snprintf(wlab[i], sizeof wlab[i], "%d %%", 80 + i);
+        else
+            snprintf(wlab[i], sizeof wlab[i], "Full width");
+        ASETTINGS[ASET_VR2W].opt[i] = wlab[i];
+        ASETTINGS[ASET_VR2W].val[i] = aval[i];
     }
     for (int i = 0; i < NOPT; i++) {
         int x = 2 * (i - 16), y = i - 16;
@@ -2926,14 +2951,15 @@ static const setting *srow(int r, int **v)
  * list of rows of srow's numbering, in their order on the page */
 #define MENU_ROW (NCSET + NASET + PSET_MENU)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
-static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
+static const struct { const char *name; int n; int rows[16]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
     { "General", 7, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
-    { "Display", 11, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
-                       AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW } },
+    /* (its last row, the SPEC VR2 core's picture width: only with that core on the card, scat_n) */
+    { "Display", 12, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
+                       AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW, VR2W_ROW } },
     { "Storage", 1, { GAMES_ROW } },
     /* the games' music (0.20.0: a music player for the installed games' music files): no rows of
      * settings, its own list (music_panel); named "Music Player" */
@@ -2946,10 +2972,33 @@ static const struct { const char *name; int n; int rows[12]; } SCATS[] = {
     { "Themes", 0, { CSET_THEME } },
 };
 #define NSCAT ((int)(sizeof SCATS / sizeof SCATS[0]))
+#define SCAT_DISPLAY 1
 #define SCAT_MUSIC 3
 #define SCAT_BG 4
 #define SCAT_THEMES 5
 static int scat, sfocus, sidx;          /* the category; 0 the categories chosen from, 1 its rows; the row in it */
+
+/* A setting that is a core's own and is set on that core (0.45.0): the core is loaded with a program of its
+ * folder that shows the core's own picture and changes the setting on it, then Pinedra Collection comes back.
+ * The first: the Pinedra SPEC VR2 core's picture width (VR2W_ROW; pinedra/vr2core/adjust.sh, which the daemon
+ * starts for cores.txt's line "vr2core adjust"). There when the core and its program are */
+static int vr2_adjust_there(void)
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s.rbf", root, VR2_CORE);
+    if (access(p, F_OK) != 0)
+        return 0;
+    snprintf(p, sizeof p, "%s/vr2core/adjust.sh", root);
+    return access(p, F_OK) == 0;
+}
+/* a category's rows: its list's, less the row of a core that is not on the card */
+static int scat_n(int c)
+{
+    int n = SCATS[c].n;
+    if (c == SCAT_DISPLAY && SCATS[c].rows[n - 1] == VR2W_ROW && !vr2_adjust_there())
+        n--;
+    return n;
+}
 static int s_top;                       /* the category's first row in view, where its rows scroll */
 static float sm_stop;
 
@@ -4243,6 +4292,7 @@ static float pulse;
 static float scene_hz;          /* where the horizon's line lies (scene_draw), a fraction of the height */
 static char toast[128];
 static int quit_code = -1, play_game = -1;
+static const char *tool_next;           /* a core's adjust program to start as Collection ends ("DIR SCRIPT", tool_start) */
 static float now;
 
 /* the Games page (games_page): the pictures, a game's page, its settings */
@@ -6781,6 +6831,14 @@ static void clk_frame(void);
 static int news_open, news_closing, nnb;
 static float news_scroll;
 
+/* A setting that is set on its own core (vr2_adjust_there): Collection ends as for a game's Launch, and the
+ * daemon loads the core cores.txt names for WHAT ("DIR SCRIPT") and starts that program, which ends back here */
+static void tool_start(const char *what)
+{
+    tool_next = what;
+    t_exit = now;
+}
+
 static void action(int a)
 {
     if (t_exit >= 0)
@@ -7067,13 +7125,15 @@ static void action(int a)
         return;
     }
     if (page == PG_SETTINGS) {
-        int n = SCATS[scat].n, last = n - 1 + (scat == SCAT_BG);   /* (CPU Activity: its button after the rows) */
+        int n = scat_n(scat), last = n - 1 + (scat == SCAT_BG);    /* (CPU Activity: its button after the rows) */
         if (a == A_UP && sidx > 0)
             sidx--;
         else if (a == A_DOWN && sidx < last)
             sidx++;
         else if (a == A_OK && proc_btn())
             proc_show();
+        else if (a == A_OK && crow == VR2W_ROW)
+            tool_start("vr2core adjust");       /* set on its own core, not from a list here */
         else if (a == A_OK)
             pk_open_set(crow);
         else if (a == A_LEFT)
@@ -7317,6 +7377,7 @@ static float chip(float x, float y, const char *s, int style, float a, int right
 }
 
 /* a setting's row: its label, its value in a box (a mark beside it when focused) */
+static int row_leaves;                  /* the row drawn next: A does not open a list, it starts another core */
 static void setting_row(float x, float y, float w, float h, const char *label, const char *value, int focused,
                         float pop, float a)
 {
@@ -7330,10 +7391,13 @@ static void setting_row(float x, float y, float w, float h, const char *label, c
     ui_rect(cx + cw / 2 - pw / 2, cy + ch / 2 - ph / 2, pw, ph, C(P_BUTTON, 0.92f * a));
     ui_text(F_SMALL, cx + cw / 2, cy + 5 + (ch - 28) / 2, value, C(P_ON_BUTTON, a), 1);
     if (focused) {
-        /* its menu's mark, pointing down: A opens the list there (picker) */
+        /* its menu's mark, pointing down: A opens the list there (picker); to the right for a row that A leaves
+         * Collection for (row_leaves: a setting made on its own core) */
         float my = y + h / 2, rx = cx + cw + 6;
         vbox_x = cx, vbox_y = cy, vbox_w = cw, vbox_h = ch;
-        if (!pk.open)
+        if (row_leaves)
+            ui_tri(rx + 3, my - 6, rx + 3, my + 6, rx + 11, my, C(P_ACCENT, a));
+        else if (!pk.open)
             ui_tri(rx, my - 4, rx + 14, my - 4, rx + 7, my + 4, C(P_ACCENT, a));
     }
 }
@@ -9099,7 +9163,7 @@ static const char *bg_in_games(const bg_entry *e)
                   "took in the last 30 seconds, how often a second it woke up, and what happens to it in games."
 
 /* the button under CPU Activity's rows is chosen (its place: the row after the last) */
-static int proc_btn(void) { return page == PG_SETTINGS && sfocus && scat == SCAT_BG && sidx == SCATS[scat].n; }
+static int proc_btn(void) { return page == PG_SETTINGS && sfocus && scat == SCAT_BG && sidx == scat_n(scat); }
 
 /* the list in the box X, Y, W to BOTTOM (the note about the numbers at its foot) */
 static void proc_list(float kx, float y, float iw, float bottom, float a)
@@ -9548,7 +9612,7 @@ static void settings_page(float dt)
     }
     float rh2 = compact ? 39 : 48;
     sm_row = sm(sm_row, (float)sidx, dt, 18);
-    int *v, n = SCATS[scat].n, slots = n + (scat == SCAT_BG);     /* (CPU Activity's button: a row's place) */
+    int *v, n = scat_n(scat), slots = n + (scat == SCAT_BG);      /* (CPU Activity's button: a row's place) */
 
     /* the rows' view: what the help under them leaves, the most any row of the category needs, so
      * that the view keeps its size from row to row. Where the rows do not fit it scrolls by whole
@@ -9588,7 +9652,9 @@ static void settings_page(float dt)
         int r = SCATS[scat].rows[i], foc = sfocus && sidx == i;
         const setting *st = srow(r, &v);
         float pop = foc ? 1 + 0.12f * expf(-(now - t_value) * 10) : 1;
+        row_leaves = r == VR2W_ROW;
         setting_row(px, ry, iw, rh2 - 6, st->label, st->opt[*v], foc, pop, ca);
+        row_leaves = 0;
     }
     if (scat == SCAT_BG) {
         /* Processes: a button in the place of a row, after the last */
@@ -12016,6 +12082,13 @@ int main(int argc, char **argv)
             fclose(f);
         } else if (f) {
             fprintf(f, "%s %s\n", GAMES[play_game].dir, GAMES[play_game].script);
+            fclose(f);
+        }
+    } else if (tool_next) {
+        /* a core's adjust program: the daemon's next start, as a game's */
+        FILE *f = fopen("/tmp/pinedra_next", "w");
+        if (f) {
+            fprintf(f, "%s\n", tool_next);
             fclose(f);
         }
     }

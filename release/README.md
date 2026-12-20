@@ -409,7 +409,12 @@ Higher resolutions (HDMI) aren't affected. Pick the largest value where
 Pinedra Collection's yellow frame shows on all four sides (with Pinedra Collection's Screen at
 640 × 480). If your CRT shows the picture off-center, the same page shifts
 it left, right, up and down for every game, like a TV's own position
-controls (HDMI isn't affected). Higher resolutions (800 × 600 up to
+controls (HDMI isn't affected). The games of the Pinedra SPEC VR2 core, such
+as Crazy Taxi, fill the whole picture, and the visible area doesn't reach
+them. For them the same page has "CRT picture width (SPEC VR2)", once such a
+game is installed: it loads that core with a test picture, where left and
+right make the picture narrower or wider, A keeps the width and B leaves it
+as it was. The height stays as it is. Higher resolutions (800 × 600 up to
 1920 × 1080) are for HDMI and VGA monitors: set them in Pinedra Collection or in the
 game. Pinedra Collection shows each resolution's aspect ratio (4:3, 16:9, 5:4).
 Pinedra Collection's own Screen setting is Auto: 1280 × 720 when a display is on HDMI

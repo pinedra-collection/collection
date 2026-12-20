@@ -69,7 +69,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   trial of the first game at 125 MHz, `settings/gpu125.trial`, `.ok`, `.froze`, and the notices about it), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
-  program), and the CRT's visible area, picture position and flicker filter. Storage: Default games folder. Music Player.
+  program), the CRT's visible area, picture position and flicker filter, and with the Pinedra SPEC VR2 core on the card that core's picture width on a CRT (`all.cfg`'s `vr2_width=`): a setting of a core's own, which is not chosen from a list but made on that core, so A ends Collection and has the daemon load the core with its adjust program (`cores.txt`'s line `vr2core adjust`), which ends back in Collection. Storage: Default games folder. Music Player.
   CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
   runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
   that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s

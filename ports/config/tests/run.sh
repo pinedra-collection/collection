@@ -2,7 +2,7 @@
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
 # the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the background
 # check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), the add-on lists (addons_test), the install rules for GOG's
-# Heretic + Hexen (hh_install), Tomb Raider's (openlara_install) and Homeworld's (homeworld_install) and Crazy Taxi's two (crazytaxi_install), a game's program from its own repository's release (pinned) and its files made after the install (prepare), the language asked of innoextract (gog_language), the daemon's reading of a core's interface level (core_interface), its trial of the 125 MHz core (gpu_trial), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
+# Heretic + Hexen (hh_install), Tomb Raider's (openlara_install) and Homeworld's (homeworld_install) and Crazy Taxi's two (crazytaxi_install), a game's program from its own repository's release (pinned) and its files made after the install (prepare), the language asked of innoextract (gog_language), the daemon's reading of a core's interface level (core_interface), its trial of the 125 MHz core (gpu_trial), its analog word with the SPEC VR2 core's picture width (position), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
 # stb_image.h and stb_image_write.h, else a checkout at build.sh's pin, which needs git). Status 0 when
 # every test passes.
 #
@@ -39,6 +39,7 @@ run pinned bash tests/pinned.sh
 run prepare bash tests/prepare.sh
 run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh
+run position bash tests/position.sh
 run gpu_trial bash tests/gpu_trial.sh
 if [ -z "${STB:-}" ]; then
     pin=$(sed -n 's/^STB=\([0-9a-f]*\).*/\1/p' build.sh)

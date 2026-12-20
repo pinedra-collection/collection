@@ -228,6 +228,14 @@ MVC2 Pinedra|mvc2|main
 - `DIR`: the folder below `/media/fat/pinedra`.
 - `SCRIPT`: the script in it, without `.sh`. `main` means the game's own MiSTer main program starts it
   (gibletto's ports): the daemon starts nothing for that name.
+- A fourth field: the core file the name is loaded with, below `/media/fat` and without `.rbf`, for a game on
+  a core of its own.
+- A line need not be a game. `p_SPEC VR2 picture|vr2core|adjust|...` is the Pinedra SPEC VR2 core's adjust
+  program, `pinedra/vr2core/adjust.sh`: Pinedra Collection's Settings start it on that core to set the width
+  of its picture on a CRT, and it ends back in Pinedra Collection. It writes `settings/all.cfg`'s
+  `vr2_width=` (80 to 100, percent), which the daemon puts into the core's analog word (the control block's
+  0x48, bits 24:20: 100 less the value) at every load of a core whose tag is "PVR2". Another core is not
+  given those bits.
 
 ## shared.txt
 

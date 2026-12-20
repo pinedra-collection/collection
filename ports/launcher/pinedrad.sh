@@ -477,6 +477,7 @@ game_core=                      # the core name it was started for
 # "DIR SCRIPT"; written only when it changes)
 last_game() {
     [ "$1" = config ] && return 0
+    [ "$2" = adjust ] && return 0       # a core's adjust program (pinedra/vr2core/adjust.sh): no game to come back to
     [ "$(cat "$PND/settings/last" 2> /dev/null)" = "$1 $2" ] && return 0
     mkdir -p "$PND/settings" && echo "$1 $2" > "$PND/settings/last"
 }
@@ -622,19 +623,27 @@ hello() {
 # with the tag "APOS" in the high word (cores before 0.9.0 do not read it). In the same word, bits
 # 17:16: the interlaced modes' lines mixed against their flicker, crt_mix (0 not, 1 lightly, 2 half
 # and half; cores from 0.12.0 on, older ones do not read the bits).
+# Bits 24:20, for the Pinedra SPEC VR2 core alone (its tag at 0x10, "PVR2"): the analog picture's width, which
+# that core narrows by its video clock, 100 percent less the value (0 to 20). settings/all.cfg's vr2_width
+# (80 to 100, none: the full width), which the player sets on that core itself (pinedra/vr2core/adjust.sh,
+# started from Pinedra Collection's Settings). With the word's tag that core takes its width from the word
+# and no longer from its OSD, so without this the picture has the full width whatever is set anywhere.
+# Another core is not given the bits: the width is that core's own, and so is what another core may read there.
 position() {
-    local x=0 y=0 m=0 k v
+    local x=0 y=0 m=0 w=0 k v
     if [ -f "$PND/settings/all.cfg" ]; then
         while IFS='=' read -r k v; do
             case "$k" in
                 crt_hpos) [[ $v =~ ^-?[0-9]+$ ]] && x=$v ;;
                 crt_vpos) [[ $v =~ ^-?[0-9]+$ ]] && y=$v ;;
                 crt_mix) [[ $v =~ ^[012]$ ]] && m=$v ;;
+                vr2_width) [[ $v =~ ^(8[0-9]|9[0-9]|100)$ ]] && w=$(( 100 - v )) ;;
             esac
         done < "$PND/settings/all.cfg"
     fi
     x=$(( x < -32 ? -32 : x > 30 ? 30 : x )) y=$(( y < -16 ? -16 : y > 15 ? 15 : y ))
-    devmem 0x31000048 32 $(( m << 16 | (y & 31) << 8 | (x >> 1 & 31) )) 2> /dev/null || return 0
+    [ "$w" = 0 ] || [ $(( $(devmem 0x31000010 32 2> /dev/null || echo 0) )) = $(( 0x32525650 )) ] || w=0
+    devmem 0x31000048 32 $(( w << 20 | m << 16 | (y & 31) << 8 | (x >> 1 & 31) )) 2> /dev/null || return 0
     devmem 0x3100004C 32 0x534F5041 2> /dev/null
 }
 
