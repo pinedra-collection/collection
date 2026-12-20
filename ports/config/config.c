@@ -11689,7 +11689,23 @@ static void draw(float t, float dt)
             if (!main_game(dlg) && !paths_raw(key, v, sizeof v))   /* (gibletto's ports: found where they are) */
                 paths_put(key, gdata[dlg]);
         }
+        unsigned v_before = gmask[dlg];         /* the versions that were there before this install */
         games_scan();
+        /* A version that this install brought becomes the one Launch starts (0.46.1), for a game with a Version
+         * row: with the arcade version there and the Dreamcast version just installed, Launch started the arcade
+         * version, and the player had to find the row first. The row's version stays where it is among the ones
+         * just brought (a first install of both keeps the row's first) */
+        {
+            int s = vr2_two(dlg) >= 0 ? vr2_set(dlg) : main_game(dlg) ? main_set(dlg) : -1;
+            unsigned added = gmask[dlg] & ~v_before;
+            if (s >= 0 && added && atomic_load(&iprog.state) == 2 && !(added & (1u << setv[dlg][s])))
+                for (int i = 0; i < SETTINGS[s].n; i++)
+                    if (added & (1u << i)) {
+                        setv[dlg][s] = i;
+                        save_game(dlg);
+                        break;
+                    }
+        }
         filter_sync();
         art_redo(dlg);
         char msg[128];
