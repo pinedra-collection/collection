@@ -8,7 +8,8 @@
 #
 #     ports/vr2core/build.sh WORKDIR
 #
-# Out: WORKDIR/vr2core/ with "Pinedra SPEC VR2.rbf" and nothing else, for /media/fat/pinedra/vr2core/ on the MiSTer.
+# Out: WORKDIR/vr2core-mister/ with "Pinedra SPEC VR2.rbf" and nothing else, for /media/fat/pinedra/vr2core/ on the
+# MiSTer (the folder named as every title's build folder is).
 # VERSION here is the core's own version, which its OSD shows.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -21,7 +22,7 @@ RBF=Pinedra_SPEC_VR2_beta_20261220/Pinedra_SPEC_VR2_20261220.rbf            # th
 URL=https://github.com/pinedra-collection/pinedra-gpu-spec-vr2/releases/download/$TAG/$ZIP
 [ -f "$W/$ZIP" ] || curl -fsSL -m 300 -o "$W/$ZIP" "$URL"
 echo "$SHA  $W/$ZIP" | sha256sum -c --quiet
-O=$W/vr2core
+O=$W/vr2core-mister
 rm -rf "$O"
 mkdir -p "$O"
 unzip -p "$W/$ZIP" "$RBF" > "$O/Pinedra SPEC VR2.rbf"

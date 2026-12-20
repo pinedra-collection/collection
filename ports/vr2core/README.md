@@ -9,7 +9,7 @@ Such a game needs this core and no driver. In MiSTer's menu and OSD it is "Pined
 - The release this folder pins: `build.sh`'s tag and the SHA-256 of its zip. `VERSION` is the core's own version,
   which its OSD shows.
 
-`build.sh WORKDIR` downloads that zip, checks it and takes the core file out as `WORKDIR/vr2core/Pinedra SPEC
+`build.sh WORKDIR` downloads that zip, checks it and takes the core file out as `WORKDIR/vr2core-mister/Pinedra SPEC
 VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. Nothing is compiled here.
 
 The folder is shared by the core's titles (`ports/launcher/shared.txt`): the core reaches a player with the first
