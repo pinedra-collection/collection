@@ -26,8 +26,7 @@ of its own and writes its interface level's word at 0xC0.
 Three places, and all three are needed:
 
 1. **`ports/launcher/cores.txt`, the fourth field**: the core's file below `/media/fat`, without
-   `.rbf`. The daemon loads the title with that file, and runs no GPU clock trial and shows no error
-   screen of Pinedra Collection's on it.
+   `.rbf`. The daemon loads the title with that file and runs no GPU clock trial on it.
 
    ```
    p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
@@ -67,7 +66,7 @@ For the name MiSTer loaded the core under, `pinedrad.sh` finds the line in `core
 | Arms the OSD's Quit to Pinedra Collection | Every core of interface level 17 or more |
 | Chooses the 100 or the 125 MHz core file, and runs the first 125 MHz game as a trial | The shared GL core alone |
 | Starts `DIR/SCRIPT.sh`. When it ends: back to Pinedra Collection, or to MiSTer's menu | Every core |
-| Shows Pinedra Collection's error screen after a start that failed | The shared GL core alone |
+| Shows Pinedra Collection's error screen after a start that failed | Every core. For a game on another core than the shared one, on Pinedra Collection's core, which is loaded for it |
 
 A program ends with status 75 when its core was taken away, and the daemon then starts nothing and
 loads nothing. The device layer that the GL driver and the ES2 profile's driver share does this for a
@@ -149,7 +148,9 @@ run, and Pinedra Collection's value is back at its next start.
 5. **The page's rule**: the settings rows the title's driver honours (above, "A game's page").
 6. **`run.sh`**: source `settings.sh` for the data folder and the settings. Put the driver's libraries
    first in the library path where the core has a driver of its own. Set the processor clock where the
-   driver does not. A program without a driver ends with status 75 when its core was taken away.
+   driver does not. A program without a driver ends with status 75 when its core was taken away. Any
+   other status than 0 brings the error screen with the log's last lines, so the last line a failing
+   start prints should say why.
 7. **Say what was tried.** Which of the settings above were seen working on a MiSTer with the title,
    and which were not.
 

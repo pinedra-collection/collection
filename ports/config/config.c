@@ -3673,6 +3673,23 @@ static int vr2_eff(int g)
     return k;
 }
 static int vr2_more(int g) { return vr2_two(g) >= 0 && gmask[g] != 3u; }
+/* The version Launch starts has its files made from the player's (0.46.2)? Its folder of the data folder holds
+ * `prepared`, which the game's prepare.sh writes last. *ver: that folder's name, which is the version's name for
+ * prepare.sh. A game without versions has nothing to make */
+static int vr2_prepared(int g, const char **ver)
+{
+    static char v[16];
+    int t = vr2_two(g);
+    *ver = "";
+    if (t < 0)
+        return 1;
+    const char *f = VR2_VERS[t].file[vr2_eff(g)][0];
+    snprintf(v, sizeof v, "%.*s", (int)strcspn(f, "/"), f);
+    *ver = v;
+    char p[1100];
+    snprintf(p, sizeof p, "%.511s/%s/prepared", gdata[g], v);
+    return access(p, F_OK) == 0;
+}
 /* One of its two versions is there and the install folder has nothing of the other (0.45.1): what the other one
  * needs, for the install window. Until then the window said that all files were in place, which a player who
  * asked for the other version's files could do nothing with. NULL: none or both are there */
@@ -5186,6 +5203,10 @@ static _Atomic int eng_state;           /* 0 idle, 1 running, 2 done, 3 failed *
 static _Atomic long long eng_done, eng_total;
 static _Atomic int eng_file, eng_files;
 static char eng_err[200];
+/* the one version a Launch has the engine make the files of (play_now, 0.46.2): the engine's "prepare DIR WHAT".
+ * eng_arg is this run's, taken from eng_arg_next at its start: empty for an install and for the step after one */
+static char eng_arg[16], eng_arg_next[16];
+static int eng_prep;                    /* this run makes a game's files alone: nothing is installed (eng_start) */
 static float t_eng;
 
 /* gibletto's ports: what the engine step is at (engine_dialog): 0 the Pinedra package's files, 1 his release
@@ -5685,8 +5706,9 @@ static void *eng_thread(void *arg)
         return NULL;
     }
     /* (a game on the SPEC VR2 core whose program is there: its files made alone, after an install of more of them) */
-    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s' 2>&1", fat_base(), root,
-             vr2_game(eng_g) && gs[eng_g].installed ? "prepare" : "install", GAMES[eng_g].dir);
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s'%s%s 2>&1", fat_base(), root,
+             eng_prep ? "prepare" : "install", GAMES[eng_g].dir, eng_prep && eng_arg[0] ? " " : "",
+             eng_prep ? eng_arg : "");
     FILE *f = popen(cmd, "r");
     char line[400];
     int ok = 0;
@@ -5732,6 +5754,8 @@ static void eng_start(int g, int next)
         return;
     }
     eng_g = g, eng_next = next, t_eng = now;
+    snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
+    eng_prep = vr2_game(g) && gs[g].installed;
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
     atomic_store(&eng_state, 1);
@@ -6084,6 +6108,7 @@ static int keep_open, keep_closing, keep_row, keep_was;
 static float t_keep, t_keep_close;
 static void keep_back(void);
 
+static int eng_played = -1;         /* the game the engine's step just ended well for, while its Launch goes on */
 static void play_now(int g)
 {
     if (!gs[g].installed && gs[g].avail && (gs[g].data >= 0 || data_free(g))) {
@@ -6116,6 +6141,18 @@ static void play_now(int g)
     }
     if (midi_game(g) && ins_first(INS_GAME, g))
         return;                         /* the MIDI instruments first (0.22.2), then this again */
+    /* A game on the SPEC VR2 core whose version's files are not made yet (0.46.2: an install that could not make
+     * them, a folder filled by hand): made here first, with the progress on the screen and, where it fails, the
+     * reason. Its start script would make them with nothing on the screen, and a start that fails there came back
+     * to Pinedra Collection without a word: players whose card was full, or whose files were another revision,
+     * saw only that. Once a Launch (eng_played): a folder with nothing to make starts as it is */
+    const char *ver;
+    if (vr2_game(g) && eng_played != g && !vr2_prepared(g, &ver)) {
+        snprintf(eng_arg_next, sizeof eng_arg_next, "%s", ver);
+        eng_start(g, ENG_PLAY);
+        eng_arg_next[0] = 0;
+        return;
+    }
     warn_g = -1;
     play_game = g;
     t_exit = now;
@@ -10559,6 +10596,8 @@ static void engine_dialog(void)
     float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
     char t[400], msg[400], d1[32], d2[32];
     int ph = atomic_load(&eng_phase);
+    if (eng_prep && !ph)
+        ph = 4;                         /* the files made alone: that step from the window's first frame */
     if (st == 3 && ph == 4)
         snprintf(msg, sizeof msg, "Couldn't prepare the game's files: %s", eng_err[0] ? eng_err : "it failed");
     else if (st == 3)
@@ -10583,7 +10622,8 @@ static void engine_dialog(void)
     float y = (ui_h - h) / 2, yy = y + pad;
     panel(x, y, w, h, a);
     ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    snprintf(t, sizeof t, eng_next == ENG_UPDATE || main_older(g) ? "Updating %s" : "Installing %s", GAMES[g].name);
+    snprintf(t, sizeof t, eng_prep ? "Preparing %s" : eng_next == ENG_UPDATE || main_older(g) ? "Updating %s"
+             : "Installing %s", GAMES[g].name);
     ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
     yy += ui_line_height(tf) + 12;
     if (st == 3) {
@@ -10599,7 +10639,9 @@ static void engine_dialog(void)
     yy += bh2 + 12;
     bytes_text(d1, sizeof d1, dn);
     bytes_text(d2, sizeof d2, tot);
-    if (ph == 4)
+    if (ph == 4 && !atomic_load(&eng_files))
+        t[0] = 0;                       /* (before the step has said how many lines it will take) */
+    else if (ph == 4)
         snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), atomic_load(&eng_files));
     else if (ph)
         snprintf(t, sizeof t, "%s of %s", d1, d2);
@@ -11367,7 +11409,8 @@ static void footer(void)
         if (atomic_load(&eng_state) == 3)
             hint(&x, y, "A", "Close");
         else
-            hint(&x, y, "...", "Installing: keep Pinedra Collection open until it's done");
+            hint(&x, y, "...", eng_prep ? "Preparing: keep Pinedra Collection open until it's done"
+                                         : "Installing: keep Pinedra Collection open until it's done");
         return;
     }
     if (mv_g >= 0) {
@@ -11777,9 +11820,11 @@ static void draw(float t, float dt)
         atomic_store(&eng_state, 0);
         if (!gs[g].installed)
             say("The engine data is incomplete: try again");
-        else if (next == ENG_PLAY)
+        else if (next == ENG_PLAY) {
+            eng_played = g;
             play(g);
-        else if (next == ENG_UPDATE)
+            eng_played = -1;
+        } else if (next == ENG_UPDATE)
             upd_g = g, upd_btn = 0, t_upd = now;
         else
             say("Installed");

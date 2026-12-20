@@ -27,7 +27,9 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   Collection when Collection launched it, else to MiSTer's menu. Status 75 means the core went away
   (another core loaded from the OSD): the daemon leaves that load alone. Any other status shows
   Collection's error screen (`config/run.sh --error`: how it ended, the log's last lines, a bug report)
-  before going back the same way.
+  before going back the same way. The screen draws through the GL driver. For a game on another core
+  the daemon keeps the log's end, loads Pinedra Collection's core and shows the screen there first
+  (`failed_keep`, `failed_show`).
 - **Launch from Pinedra Collection.** Collection's Play writes `/tmp/pinedra_next` (`DIR SCRIPT`, or
   `mgl PATH` for a shortcut to load as it is) and leaves; the daemon loads that game's shortcut, which
   loads Collection's core (`pinedra/config/Pinedra Collection.rbf`) under the game's core name.

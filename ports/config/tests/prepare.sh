@@ -21,3 +21,11 @@ printf '#!/bin/sh\necho "expect 0"\n' > "$G/prepare.sh"
 printf '#!/bin/sh\necho "expect 2"\necho one\necho "the set is another revision"\nexit 1\n' > "$G/prepare.sh"
 if run > "$T/out"; then exit 1; fi
 [ "$(tail -n 1 "$T/out")" = "error the set is another revision" ]
+# a version named: the script gets it as its argument, and a name that is no plain word is refused
+printf '#!/bin/sh\necho "expect 1"\necho "making $1"\necho "$1" > "$(dirname "$0")/asked"\n' > "$G/prepare.sh"
+PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py prepare game dc > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/asked")" = dc ]
+run > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ -z "$(cat "$G/asked")" ]
+if PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py prepare game 'dc; true' > "$T/out"; then exit 1; fi
+grep -q "^error not a version's name" "$T/out"

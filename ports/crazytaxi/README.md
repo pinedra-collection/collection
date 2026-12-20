@@ -27,7 +27,7 @@ the next: a port with a release of its own that installs and behaves as Pinedra'
 | `VERSION` | The entry's own version, which Pinedra Collection shows |
 | `build.sh` | Downloads the two pinned packages, checks their SHA-256 and writes `source.txt` |
 | `run.sh` | Pinedra's start script: it starts the version chosen on the game's page |
-| `prepare.sh` | Makes a version's files from the player's own, with the ports' `prepare.py`: Pinedra Collection runs it after the install, `run.sh` for a folder filled by hand |
+| `prepare.sh` | Makes a version's files from the player's own, with the ports' `prepare.py`: Pinedra Collection runs it after the install and before a Launch of a version whose files are not made, `run.sh` for a folder filled by hand |
 
 ## Building
 
@@ -52,6 +52,10 @@ outside that folder: Pinedra's release carries the three small files alone.
   image. A ROM set of another revision, or one that lacks a file, is told there. The SPEC VR2 core shows nothing
   before a program's first frame, so this is not left to the game's first start, which would be a black screen for
   that time. `run.sh` still does it for a data folder that was filled by hand.
+- **A version whose files could not be made** (a full card, a set of another revision, a disc of another region)
+  has no `prepared` file in its folder. Launch then makes them first, in Pinedra Collection's window
+  (`pinedra_engine.py prepare crazytaxi VERSION`), and shows the reason where that fails again. A start that fails
+  for another reason brings Pinedra Collection's error screen with the log's last lines.
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), a folder the SPEC VR2 titles share. It
   comes with the first of them.
 - **Its page** has Version, which lists the versions whose files are there, and Analog video. The picture is the

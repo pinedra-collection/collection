@@ -137,6 +137,8 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     fi
 
     tail_of /tmp/pinedra_launch.log 300
+    # the log's end at the last start that failed on a core of its own (the daemon's failed_keep)
+    tail_of /tmp/pinedra_failed.log 40
     tail_of /tmp/pinedrad.log 80
     tail_of "$PND/install.log" 60
 

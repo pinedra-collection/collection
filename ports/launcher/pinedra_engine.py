@@ -19,8 +19,11 @@ default, only once the game's demo data is installed or downloaded, or its full 
                                      Last, the folder's own prepare.sh where it has one: what the game's
                                      program reads, made from the player's files (a game that draws through
                                      a core that shows nothing before its first frame)
-    pinedra_engine.py prepare DIR    that last step alone, for a game whose program is there: Pinedra
-                                     Collection runs it after it has installed more of the game's files
+    pinedra_engine.py prepare DIR [WHAT]
+                                     that last step alone, for a game whose program is there: Pinedra
+                                     Collection runs it after it has installed more of the game's files,
+                                     and before a Launch of a version whose files are not made yet, which
+                                     it names (WHAT is prepare.sh's own argument)
     pinedra_engine.py instruments    the MIDI instruments (EAWPats, below) when a game with MIDI music
                                      is installed (the package's pinedra/timidity is there) and they
                                      are not: Pinedra Collection runs it, in sight, the first time a
@@ -441,16 +444,17 @@ def pinned(d):
     os.rename(note + ".new", note)
 
 
-def prepare(d):
+def prepare(d, what=None):
     """A game folder's own step once the game's files and its program are there: pinedra/DIR/prepare.sh, where the
     folder has one. It makes what the program reads from the player's files, which would otherwise be the game's
     first start's work, before any picture. Its first line is "expect N", the lines to come, and each line after
-    it counts as a step of the progress; when it ends with a status that is not 0, its last line is why."""
+    it counts as a step of the progress; when it ends with a status that is not 0, its last line is why. `what` is
+    the script's own argument: the one version of the game to make the files of, where it has more than one."""
     hook = os.path.join(PND, d, "prepare.sh")
     if not os.path.exists(hook):
         return
-    p = subprocess.Popen(["sh", hook], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         universal_newlines=True)
+    p = subprocess.Popen(["sh", hook] + ([what] if what else []), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, universal_newlines=True)
     expect, seen, last = 0, 0, ""
     for line in p.stdout:
         line = line.rstrip()
@@ -531,11 +535,14 @@ def write_filter(dirs):
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "install":
         install(sys.argv[2])
-    elif len(sys.argv) == 3 and sys.argv[1] == "prepare":
+    elif len(sys.argv) in (3, 4) and sys.argv[1] == "prepare":
         d = sys.argv[2]
         if not d or "/" in d or d.startswith("."):
             fail("not a game folder: %r" % d)
-        prepare(d)
+        what = sys.argv[3] if len(sys.argv) == 4 else None
+        if what is not None and not (what.isalnum() and what.isascii()):
+            fail("not a version's name: %r" % what)
+        prepare(d, what)
         say("ok")
     elif len(sys.argv) == 2 and sys.argv[1] == "instruments":
         instruments()
