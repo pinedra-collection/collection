@@ -45,6 +45,9 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). The core that Crazy Taxi's two versions
 run on is in [`vr2core`](vr2core/) (the Pinedra SPEC VR2 core, its release pinned by SHA-256).
 
+A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pinedra Collection handles the
+cores, which settings reach which of them, and what such a title needs.
+
 "Your copy" means the game's own files from a copy you own: Pinedra Collection installs them from its
 install folder (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
 this repository or in Pinedra GPU's package.
