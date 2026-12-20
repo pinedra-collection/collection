@@ -1,62 +1,77 @@
-# Crazy Taxi Arcade (Pinedra's port)
+# Crazy Taxi (Pinedra's ports)
 
-Sega's arcade game of 1999 for the NAOMI board, as a program of its own on the MiSTer's ARM: the game's program
-turned back into C and built to run natively, without emulating the board. The
-[Pinedra SPEC VR2 core](https://github.com/pinedra-collection/pinedra-gpu-spec-vr2) draws for it as the board's
-graphics chip did. The port has a repository of its own, and Pinedra Collection offers its MiSTer package as
-released there. Nothing of it is built or carried here.
+Sega's arcade game of 1999 for the NAOMI board and its Dreamcast version of 2000, each as a program of its own on
+the MiSTer's ARM: the game's program turned back into C and built to run natively, without emulating the machine.
+The [Pinedra SPEC VR2 core](https://github.com/pinedra-collection/pinedra-gpu-spec-vr2) draws for them as the
+machines' graphics chip did. The ports have repositories of their own, and Pinedra Collection offers their MiSTer
+packages as released there. Nothing of them is built or carried here.
 
-It is the first title laid out this way, and the pattern for the next: a port with a release of its own that
-installs and behaves as Pinedra's own titles do.
+One entry in Pinedra Collection holds both versions. It is the first title laid out this way, and the pattern for
+the next: a port with a release of its own that installs and behaves as Pinedra's own titles do.
 
 ## Upstream
 
-- <https://gitlab.com/catallo/crazy-taxi-naomi-port>. Its README says what it stands on and what is whose.
-- The release Pinedra Collection installs: `VERSION` here, its MiSTer package `crazytaxi-mister-VERSION.tar.gz`,
-  pinned by its SHA-256 in `build.sh`. The package holds the program, a script that prepares the data folder and
-  a recording for the attract mode. Nothing of the ROM set or the BIOS is in it.
+- The arcade game: <https://gitlab.com/catallo/crazy-taxi-naomi-port>.
+- The Dreamcast game: <https://gitlab.com/catallo/crazy-taxi-dreamcast-port>, the
+  [crazy-taxi-decomp](https://github.com/consolesplayingconsoles/crazy-taxi-decomp) project's decompilation and its
+  native port, carried to the core.
+- Each README says what the port stands on and what is whose.
+- The releases Pinedra Collection installs: each port's MiSTer package, pinned by its SHA-256 in `build.sh`. A
+  package holds the program and a script that prepares the data folder, the arcade one also a recording for the
+  attract mode. Nothing of the ROM set, the BIOS or the disc is in them.
 
 ## This folder
 
 | File | What |
 |---|---|
-| `VERSION` | The port's release that the catalogue names |
-| `build.sh` | Downloads the pinned package, checks its SHA-256 and writes `source.txt` |
-| `run.sh` | Pinedra's start script for the game |
+| `VERSION` | The entry's own version, which Pinedra Collection shows |
+| `build.sh` | Downloads the two pinned packages, checks their SHA-256 and writes `source.txt` |
+| `run.sh` | Pinedra's start script: it starts the version chosen on the game's page |
 
 ## Building
 
-`build.sh WORKDIR` (or `./build.sh work crazytaxi` from the repository's top) downloads the release's package and
-checks it against the pinned SHA-256. Out: `WORKDIR/crazytaxi-mister/` with `run.sh`, `VERSION` and `source.txt`
-(`URL SHA256 SIZE unpack`), for `/media/fat/pinedra/crazytaxi/` on the MiSTer. The package stays outside that
-folder: Pinedra's release carries the three small files alone.
+`build.sh WORKDIR` (or `./build.sh work crazytaxi` from the repository's top) downloads the two packages and checks
+them against the pinned SHA-256. Out: `WORKDIR/crazytaxi-mister/` with `run.sh`, `VERSION` and `source.txt` (a line
+a package, `URL SHA256 SIZE unpack FOLDER`), for `/media/fat/pinedra/crazytaxi/` on the MiSTer. The packages stay
+outside that folder: Pinedra's release carries the three small files alone.
 
 ## How Pinedra Collection installs and starts it
 
-- **Install game files** takes `crzytaxi.zip` and `naomi.zip` from the install folder into the game's data folder,
-  `games/pinedra/crazytaxi`, as they are.
-- **The program** comes with the game's engine step (`pinedra_engine.py install crazytaxi`): after the folder's own
-  files it downloads the package `source.txt` names, checks its SHA-256 and unpacks it into `pinedra/crazytaxi`,
-  plain files alone. `pinned.txt` there lists what the package gave. No script of the package runs at the install.
-  The MiSTer has to be online for this step.
+- **Install game files** takes what it finds in the install folder into the game's data folder,
+  `games/pinedra/crazytaxi`: `crzytaxi.zip` and `naomi.zip`, both, into `arcade/`; the Dreamcast disc's image, a
+  `.gdi` or a `.cue` with its track files with Crazy Taxi in its name, or a folder of that name that holds them,
+  into `dc/disc`. Either version is enough. The other can be installed later (the page's install row offers it).
+- **The programs** come with the game's engine step (`pinedra_engine.py install crazytaxi`): after the folder's own
+  files it downloads the packages `source.txt` names, checks their SHA-256 and unpacks them into
+  `pinedra/crazytaxi/arcade` and `pinedra/crazytaxi/dc`, plain files alone. `pinned.txt` lists what the packages
+  gave. No script of a package runs at the install. The MiSTer has to be online for this step.
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), a folder the SPEC VR2 titles share. It
   comes with the first of them.
-- **Launch.** The shortcut loads that core as "p_Crazy Taxi Arcade" (`cores.txt`'s fourth field), and the daemon
-  starts `run.sh`. Its first start runs the package's `prepare.py`, which makes the ROM board's image, the BIOS ROM
-  and the machine as the BIOS hands it to the game from the two zip files, in about half a minute. Then the game
-  starts, with the processor at the clock chosen in Settings.
-- **Its page** has Analog video. The picture is the game's 640 x 480, so there is no Resolution row.
+- **Its page** has Version, which lists the versions whose files are there, and Analog video. The picture is the
+  game's 640 x 480, so there is no Resolution row.
+- **Launch.** The shortcut loads the core as "p_Crazy Taxi" (`cores.txt`'s fourth field), and the daemon starts
+  `run.sh`, which reads the page's Version (`version=` in `settings/crazytaxi.cfg`) and takes the other version
+  where the chosen one's files are not there. A version's first start runs its package's `prepare.py`: the arcade
+  game's makes the ROM board's image, the BIOS ROM and the machine as the BIOS hands it to the game from the two
+  zip files, in about half a minute; the Dreamcast game's takes the disc's files out of the image, in about a
+  minute. Then the game starts, with the processor at the clock chosen in Settings.
 - **Leaving.** The OSD's Quit to Pinedra Collection. The game ends when its core is taken away.
-- **Update.** A new `VERSION` and pin here reach a player with Pinedra's update. The game then counts as not
-  installed until its Launch has fetched the new package.
-- **Delete** removes the data folder and the unpacked program. Move works as for Pinedra's other titles.
+- **Update.** A new pin here reaches a player with Pinedra's update. The game then counts as not installed until
+  its Launch has fetched the new packages.
+- **Delete** removes the data folder and the unpacked programs. Move works as for Pinedra's other titles.
 
-There is no setup script of the port's, no main program of its own, no section in `MiSTer.ini` and no entry under
+There is no setup script of a port's, no main program of its own, no section in `MiSTer.ini` and no entry under
 `_Other`.
 
 ## The game data
 
-The player's own: MAME's `crzytaxi.zip` (the game's ROM set) and `naomi.zip` (the NAOMI BIOS set, of which the
-game takes `epr-21576h.ic27`). `prepare.py` finds each ROM by its CRC-32, so a set with other file names is taken
-too, and says which file is missing or another revision. The game keeps its settings and scores in the data
-folder (`eeprom.bin`, `sram.bin`).
+The player's own.
+
+- The arcade game: MAME's `crzytaxi.zip` (the game's ROM set) and `naomi.zip` (the NAOMI BIOS set, of which the
+  game takes `epr-21576h.ic27`). `prepare.py` finds each ROM by its CRC-32, so a set with other file names is taken
+  too, and says which file is missing or another revision. The game keeps its settings and scores in `arcade/`
+  (`eeprom.bin`, `sram.bin`).
+- The Dreamcast game: the European release's disc, "Crazy Taxi (Europe) (En,Ja)". The program is built from that
+  release's code, and `prepare.py` knows the disc by its program file. Another release's image is told and not
+  unpacked. A `.chd` is not read: `chdman extractcd` turns it into a `.cue` with its tracks. Saves go to `dc/vmu`,
+  the game's memory card.

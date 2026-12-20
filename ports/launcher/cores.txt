@@ -39,5 +39,4 @@ p_Tyrian|tyrian|run
 p_Voodoo Lights|voodoo-lights|run
 p_Homeworld|homeworld|run
 p_MDK|mdk|run
-p_Crazy Taxi Arcade|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
-p_Crazy Taxi Dreamcast|crazytaxi-dc|run|pinedra/vr2core/Pinedra SPEC VR2
+p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2

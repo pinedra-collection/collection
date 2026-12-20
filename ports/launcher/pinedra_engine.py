@@ -11,10 +11,11 @@ default, only once the game's demo data is installed or downloaded, or its full 
                                      manifest's SHA-256, the database's MD5 and size) and put in
                                      place, a file the player keeps (overwrite false, KEEP) left
                                      A game whose program is its own repository's release (the folder's
-                                     source.txt: "URL SHA256 SIZE unpack") gets it then: downloaded,
-                                     checked and unpacked into pinedra/DIR, plain files alone, and
-                                     pinedra/DIR/pinned.txt written last (the package's SHA-256, then the
-                                     files it gave), which Pinedra Collection reads
+                                     source.txt, a line a package: "URL SHA256 SIZE unpack" and a folder of
+                                     DIR where it has several) gets it then: downloaded, checked and
+                                     unpacked into pinedra/DIR, plain files alone, and pinedra/DIR/pinned.txt
+                                     written last (the packages' SHA-256, then the files they gave), which
+                                     Pinedra Collection reads
     pinedra_engine.py instruments    the MIDI instruments (EAWPats, below) when a game with MIDI music
                                      is installed (the package's pinedra/timidity is there) and they
                                      are not: Pinedra Collection runs it, in sight, the first time a
@@ -321,25 +322,34 @@ def instruments():
 
 
 def pinned(d):
-    """A game whose program is its own repository's release: pinedra/DIR/source.txt says where ("URL SHA256
-    SIZE unpack"). The package (a .tar.gz, its files at its top) is downloaded, checked and unpacked into
-    pinedra/DIR: plain files alone, none over a file of the folder that is the release's own (pinedra/FILES's,
-    and the three every such folder has). pinedra/DIR/pinned.txt is written last: the package's SHA-256, then
-    each file it gave. With a pinned.txt that names this package and its files there nothing is done; the files
-    of a package before that the new one lacks are removed. An unpacking that was cut short left no list, or the
-    list before: the next run writes every file again."""
+    """A game whose program is its own repository's release: pinedra/DIR/source.txt says where, a line a package,
+    "URL SHA256 SIZE unpack" and, where the game has several, the folder of DIR that package goes into. Each
+    package (a .tar.gz, its files at its top) is downloaded, checked and unpacked: plain files alone, none over a
+    file of the folder that is the release's own (pinedra/FILES's, and the three every such folder has).
+    pinedra/DIR/pinned.txt is written last: the packages' SHA-256 with a '+' between them, then each file they
+    gave. With a pinned.txt that names these packages and its files there nothing is done; the files of a package
+    before that the new ones lack are removed. An unpacking that was cut short left no list, or the list before:
+    the next run writes every file again."""
     base = os.path.join(PND, d)
     try:
-        v = open(os.path.join(base, "source.txt"), encoding="utf-8", errors="replace").read().split()
+        lines = open(os.path.join(base, "source.txt"), encoding="utf-8", errors="replace").read().splitlines()
     except OSError:
         return
-    if len(v) != 4 or v[3] != "unpack":
+    pins = []
+    for line in lines:
+        v = line.split()
+        if len(v) not in (4, 5) or v[3] != "unpack":
+            continue
+        sub = v[4] if len(v) == 5 else ""
+        if sub and not sub.replace("-", "").replace("_", "").isalnum():
+            fail("%s/source.txt names a folder that is not one: %r" % (d, sub))
+        try:
+            pins.append((v[0], v[1].lower(), int(v[2]), sub))
+        except ValueError:
+            fail("%s/source.txt does not name the program's size" % d)
+    if not pins:
         return
-    url, sha = os.environ.get("PND_PIN_URL", v[0]), v[1].lower()
-    try:
-        size = int(v[2])
-    except ValueError:
-        fail("%s/source.txt does not name the program's size" % d)
+    ident = "+".join(p[1] for p in pins)
     # the release's own files of the folder, which no package's file of the same name replaces
     own = {"run.sh", "VERSION", "source.txt"}
     try:
@@ -353,60 +363,64 @@ def pinned(d):
         old = [l for l in open(note, encoding="utf-8").read().split("\n") if l]
     except OSError:
         old = []
-    if old and old[0] == sha and all(os.path.isfile(os.path.join(base, f)) for f in old[1:]):
+    if old and old[0] == ident and all(os.path.isfile(os.path.join(base, f)) for f in old[1:]):
         return
-    say("files", 0, 1, 0, size)
+    total, done, names = sum(p[2] for p in pins), 0, []
+    say("files", 0, len(pins), 0, total)
     # onto the card as it comes, not into memory (a program is tens of megabytes), and unpacked from there
     tmp = os.path.join(base, "pinned.download")
-    h, got, said = hashlib.sha256(), 0, 0
-    try:
-        r = open(url[7:], "rb") if url.startswith("file://") else urllib.request.urlopen(url, timeout=60,
-                                                                                       context=context())
-        with r, open(tmp, "wb") as f:
-            while True:
-                b = r.read(1 << 16)
-                if not b:
-                    break
-                f.write(b)
-                h.update(b)
-                got += len(b)
-                if got > size:
-                    break                       # more than the release names: not it, and not written to its end
-                if got - said >= 1 << 20:
-                    said = got
-                    say("files", 0, 1, min(got, size), size)
-    except Exception as e:
-        if os.path.exists(tmp):
+    for k, (url, sha, size, sub) in enumerate(pins):
+        h, got, said = hashlib.sha256(), 0, 0
+        try:
+            r = open(url[7:], "rb") if url.startswith("file://") else urllib.request.urlopen(url, timeout=60,
+                                                                                           context=context())
+            with r, open(tmp, "wb") as f:
+                while True:
+                    b = r.read(1 << 16)
+                    if not b:
+                        break
+                    f.write(b)
+                    h.update(b)
+                    got += len(b)
+                    if got > size:
+                        break                   # more than the release names: not it, and not written to its end
+                    if got - said >= 1 << 20:
+                        said = got
+                        say("files", k, len(pins), done + min(got, size), total)
+        except Exception as e:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            fail("the game's program could not be downloaded, is the MiSTer online? (%s)" % e)
+        if got != size or h.hexdigest() != sha:
             os.remove(tmp)
-        fail("the game's program could not be downloaded, is the MiSTer online? (%s)" % e)
-    if got != size or h.hexdigest() != sha:
+            fail("the game's program as downloaded is not the one this release names")
+        had = len(names)
+        try:
+            with tarfile.open(tmp, mode="r:gz") as t:
+                for m in t:
+                    rel = m.name[2:] if m.name.startswith("./") else m.name
+                    if not m.isfile() or not rel or rel.startswith("/") or ".." in rel.split("/"):
+                        continue
+                    rel = sub + "/" + rel if sub else rel
+                    if rel in own or rel in ("pinned.txt", "pinned.download"):
+                        continue                # the release's own file of that name stays
+                    dst = os.path.join(base, rel)
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with t.extractfile(m) as i, open(dst + ".new", "wb") as o:
+                        shutil.copyfileobj(i, o, 1 << 20)
+                    os.chmod(dst + ".new", 0o755)
+                    if os.path.exists(dst):     # (a rename over a file leaks space on exFAT: place())
+                        os.remove(dst)
+                    os.rename(dst + ".new", dst)
+                    names.append(rel)
+        except (tarfile.TarError, OSError, EOFError) as e:
+            os.remove(tmp)
+            fail("the game's program could not be unpacked (%s)" % e)
         os.remove(tmp)
-        fail("the game's program as downloaded is not the one this release names")
-    names = []
-    try:
-        with tarfile.open(tmp, mode="r:gz") as t:
-            for m in t:
-                rel = m.name[2:] if m.name.startswith("./") else m.name
-                if not m.isfile() or not rel or rel.startswith("/") or ".." in rel.split("/") or \
-                        rel in ("pinned.txt", "pinned.download"):
-                    continue
-                dst = os.path.join(base, rel)
-                if rel in own:
-                    continue                    # the release's own file of that name stays
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                with t.extractfile(m) as i, open(dst + ".new", "wb") as o:
-                    shutil.copyfileobj(i, o, 1 << 20)
-                os.chmod(dst + ".new", 0o755)
-                if os.path.exists(dst):         # (a rename over a file leaks space on exFAT: place())
-                    os.remove(dst)
-                os.rename(dst + ".new", dst)
-                names.append(rel)
-    except (tarfile.TarError, OSError, EOFError) as e:
-        os.remove(tmp)
-        fail("the game's program could not be unpacked (%s)" % e)
-    os.remove(tmp)
-    if not names:
-        fail("the game's program as downloaded holds no file")
+        if len(names) == had:
+            fail("the game's program as downloaded holds no file")
+        done += size
+        say("files", k + 1, len(pins), done, total)
     for f in old[1:]:
         if f not in names and ".." not in f.split("/") and not f.startswith("/"):
             try:
@@ -414,11 +428,10 @@ def pinned(d):
             except OSError:
                 pass
     with open(note + ".new", "w", encoding="utf-8") as f:
-        f.write("\n".join([sha] + names) + "\n")
+        f.write("\n".join([ident] + names) + "\n")
     if os.path.exists(note):
         os.remove(note)
     os.rename(note + ".new", note)
-    say("files", 1, 1, size, size)
 
 
 def install(d):

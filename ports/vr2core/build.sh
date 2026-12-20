@@ -1,7 +1,7 @@
 #!/bin/bash
 # build.sh - The Pinedra SPEC VR2 core for Pinedra's package, as its repository releases it: the core that takes
 # the command words of the Dreamcast's and NAOMI's graphics chip, for the games of those machines whose own program
-# runs on the ARM (ports/crazytaxi, ports/crazytaxi-dc). Nothing is compiled here: the release's zip is downloaded
+# runs on the ARM (ports/crazytaxi). Nothing is compiled here: the release's zip is downloaded
 # from the core's repository by its address and the SHA-256 pinned below, and its core file taken out under the name
 # the games' shortcuts load, "Pinedra SPEC VR2.rbf". The folder is one that those games share
 # (ports/launcher/shared.txt), so the core reaches a player with the first of them and not before.

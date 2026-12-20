@@ -67,6 +67,26 @@ rm "$G/pinned.txt"
 if run > "$T/out"; then exit 1; fi
 grep -q "^error " "$T/out"
 [ ! -e "$G/pinned.download" ]
+# two packages, each into a folder of its own, whose files may have the same names
+rm -f "$T/pinedra/FILES" "$G/pinned.txt" "$G/program" "$G/extra.bin"
+line() { echo "file://$1 $(sha256sum "$1" | cut -d' ' -f1) $(wc -c < "$1") unpack $2"; }
+{ line "$T/one.tar.gz" first; line "$T/two.tar.gz" second; } > "$G/source.txt"
+run > "$T/out"
+grep -q "^files 2 2 " "$T/out"
+[ "$(cat "$G/first/program")" = one ] && [ "$(cat "$G/second/program")" = two ] && [ -f "$G/first/extra.bin" ]
+[ "$(cat "$G/first/run.sh")" = "the package's" ]     # run.sh in a folder below is not the release's own
+[ "$(sed -n 1p "$G/pinned.txt")" = "$(sha256sum "$T/one.tar.gz" | cut -d' ' -f1)+$(sha256sum "$T/two.tar.gz" | cut -d' ' -f1)" ]
+grep -qx first/program "$G/pinned.txt" && grep -qx second/program "$G/pinned.txt"
+[ -z "$(run)" ]
+# one of the two replaced by a newer one: both are looked at again, the list is the new pair's
+pack "$T/p1" "$T/three.tar.gz"
+{ line "$T/one.tar.gz" first; line "$T/three.tar.gz" second; } > "$G/source.txt"
+run > /dev/null
+[ "$(cat "$G/second/program")" = one ] && grep -qx second/extra.bin "$G/pinned.txt"
+# a folder's name that is not one
+echo "file://$T/one.tar.gz $(sha256sum "$T/one.tar.gz" | cut -d' ' -f1) $(wc -c < "$T/one.tar.gz") unpack ../out" > "$G/source.txt"
+if run > "$T/out"; then exit 1; fi
+grep -q "^error " "$T/out"
 # a folder without such a pin is left alone
 echo "https://example.invalid/x.tar.gz 00 1" > "$G/source.txt"
 [ -z "$(run)" ]

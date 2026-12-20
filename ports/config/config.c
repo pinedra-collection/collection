@@ -226,17 +226,15 @@ static const game GAMES[] = {
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
      * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
-     * as Pinedra's own titles are: the package's folder holds the start script and the pin of the port's release
-     * (source.txt, "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program from the port's repository with
-     * the game's engine and unpacks it beside (pin_ok), the player's own files go into the data folder as they are
-     * (install.c) and the program's first start makes what it reads from them. No setup of the port's, no main of
-     * its own, no MiSTer.ini section */
-    { "crazytaxi", "Crazy Taxi Arcade", "crazytaxi", "run", "crzytaxi", "Crazy Taxi for the SPEC VR2 core",
-      { "crzytaxi.zip" }, { "Arcade game" }, "", "crzytaxi.zip and naomi.zip, as MAME names them", NULL, NULL },
-    { "crazytaxi-dc", "Crazy Taxi Dreamcast", "crazytaxi-dc", "run", "crazytaxi-dc",
-      "Crazy Taxi for the SPEC VR2 core",
-      { "1ST_READ.BIN", "disc" }, { "Dreamcast game", "Dreamcast game" }, "",
-      "your European disc's image (a .gdi or a .cue with its tracks)", NULL, NULL },
+     * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
+     * (source.txt, a line a package: "URL SHA256 SIZE unpack FOLDER"), pinedra_engine.py fetches the programs from the
+     * ports' repositories with the game's engine and unpacks them beside (pin_ok), the player's own files go into the
+     * data folder as they are (install.c) and a program's first start makes what it reads from them. No setup of a
+     * port's, no main of its own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a
+     * folder of its own in the data folder, arcade/ and dc/, and a Version row on its page (VR2_VERS) */
+    { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
+      { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade", "Dreamcast", "Dreamcast" }, "",
+      "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -269,7 +267,7 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
  * (ports/launcher/shared.txt), so it comes with the first of them and not before */
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
 static const struct { const char *id, *core; } CORE_FILES[] = {
-    { "crazytaxi", VR2_CORE }, { "crazytaxi-dc", VR2_CORE },
+    { "crazytaxi", VR2_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -291,6 +289,21 @@ static int vr2_game(int g)
 {
     const char *c = core_file_of(g);
     return c && !strcmp(c, VR2_CORE);
+}
+/* A game on that core with two versions (0.44.1): one entry, each version's files in a folder of its own in the data
+ * folder, and on its page the Version row of gibletto's ports (SET_VER_MVC2: Arcade, Dreamcast), which lists the
+ * versions whose files are there. A row: the game, and for each of the row's values in its order up to two files of
+ * the data folder that say the version is there. Crazy Taxi: the arcade game's ROM set in arcade/; the Dreamcast
+ * disc's image in dc/disc, its files in dc/ after the first start */
+static const struct { const char *id; const char *file[2][2]; } VR2_VERS[] = {
+    { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } } },
+};
+static int vr2_two(int g)
+{
+    for (size_t i = 0; i < sizeof VR2_VERS / sizeof VR2_VERS[0]; i++)
+        if (!strcmp(GAMES[g].id, VR2_VERS[i].id))
+            return (int)i;
+    return -1;
 }
 static const char *core_of(int g)
 {
@@ -337,34 +350,40 @@ static int exists(const char *dir, const char *rel)
     return access(p, F_OK) == 0;
 }
 
-/* A game whose program is its own repository's release (0.44.0; DIR/source.txt: "URL SHA256 SIZE unpack"):
- * pinedra_engine.py install downloads the package, unpacks it into DIR and writes DIR/pinned.txt last, the
- * package's SHA-256 and then each file it gave. pin_sha: the SHA-256 source.txt names, 0 for a folder without
- * such a pin. pin_ok: no pin, or the program unpacked is the one named (an update of Pinedra's brings a new
+/* A game whose program is its own repository's release (0.44.0; DIR/source.txt: "URL SHA256 SIZE unpack", from
+ * 0.44.1 a line a package and a fifth word, the folder of DIR it is unpacked into): pinedra_engine.py install
+ * downloads the packages, unpacks them into DIR and writes DIR/pinned.txt last, the packages' SHA-256 (with a '+'
+ * between them) and then each file they gave. pin_sha: what source.txt names, in that form, 0 for a folder without
+ * such a pin. pin_ok: no pin, or the programs unpacked are the ones named (an update of Pinedra's brings a new
  * source.txt alone: the game then counts as not installed, and its Launch fetches the new program first) */
 static int pin_sha(const char *dir, char *sha, size_t n)
 {
-    char p[1024], a[4][600];
+    char p[1024], line[1400], a[4][600];
     snprintf(p, sizeof p, "%s/%s/source.txt", root, dir);
     FILE *f = fopen(p, "r");
     if (!f)
         return 0;
-    int k = fscanf(f, "%599s %599s %599s %599s", a[0], a[1], a[2], a[3]);
+    int found = 0;
+    sha[0] = 0;
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%599s %599s %599s %599s", a[0], a[1], a[2], a[3]) != 4 || strcmp(a[3], "unpack"))
+            continue;
+        size_t k = strlen(sha);
+        snprintf(sha + k, n - k, "%s%.64s", found ? "+" : "", a[1]);
+        found = 1;
+    }
     fclose(f);
-    if (k != 4 || strcmp(a[3], "unpack"))
-        return 0;
-    snprintf(sha, n, "%s", a[1]);
-    return 1;
+    return found;
 }
 static int pin_ok(const char *dir)
 {
-    char p[1024], want[600], have[100] = "";
+    char p[1024], want[600], have[600] = "";
     if (!pin_sha(dir, want, sizeof want))
         return 1;
     snprintf(p, sizeof p, "%s/%s/pinned.txt", root, dir);
     FILE *f = fopen(p, "r");
     if (f) {
-        if (fscanf(f, "%99s", have) != 1)
+        if (fscanf(f, "%599s", have) != 1)
             have[0] = 0;
         fclose(f);
     }
@@ -480,6 +499,20 @@ static int in_release(int g)
 }
 
 static unsigned gmask[NGAMES];          /* gibletto's ports: the versions whose data is there (main_versions) */
+/* ... and a two-version game's on the SPEC VR2 core (VR2_VERS): bit k, the Version row's value k */
+static unsigned vr2_versions(int g)
+{
+    int t = vr2_two(g);
+    unsigned m = 0;
+    char p[1100];
+    for (int k = 0; t >= 0 && k < 2; k++)
+        for (int f = 0; f < 2 && VR2_VERS[t].file[k][f]; f++) {
+            snprintf(p, sizeof p, "%.511s/%s", gdata[g], VR2_VERS[t].file[k][f]);
+            if (access(p, F_OK) == 0)
+                m |= 1u << k;
+        }
+    return m;
+}
 /* gibletto's ports: his latest release on GitHub (gl_thread): its version, address, SHA-256 and size, whether
  * or not it is newer than the one Pinedra carries, and his notes for it (gh_body: Markdown, NULL for none);
  * NULL until GitHub has answered. The check asks again while Collection runs (0.32.1) and puts a newer
@@ -534,6 +567,8 @@ static void games_scan(void)
             gs[i].data = gmask[i] ? 0 : -1;
             ggone[i] = 0;
         }
+        if (vr2_two(i) >= 0)
+            gmask[i] = vr2_versions(i);  /* (its data is found as any game's: GAMES' alternatives) */
         if (ext_game(i)) {
             /* the release ext_setup installed (its note in the data folder; none: set up by hand, taken
              * as it is): older than the package's, Launch updates it (main_older) */
@@ -3485,6 +3520,22 @@ static int main_eff(int g)
     return k;
 }
 
+/* a two-version game on the SPEC VR2 core: its Version row (gibletto's ports' Arcade and Dreamcast), -1 for a
+ * game without; the version Launch starts, as main_eff; a version's files not there yet (the install row
+ * offers it). Its run.sh reads version= and takes the other version where the row's has no files, as here */
+static int vr2_set(int g) { return vr2_two(g) >= 0 ? SET_VER_MVC2 : -1; }
+static int vr2_eff(int g)
+{
+    int s = vr2_set(g), k = s < 0 ? 0 : setv[g][s];
+    if (gmask[g] & (1u << k))
+        return k;
+    for (int i = 0; s >= 0 && i < SETTINGS[s].n; i++)
+        if (gmask[g] & (1u << i))
+            return i;
+    return k;
+}
+static int vr2_more(int g) { return vr2_two(g) >= 0 && gmask[g] != 3u; }
+
 /* the <file> path of that version for his main; NULL for every other game */
 static const char *main_path(int g)
 {
@@ -3570,14 +3621,14 @@ static int nset(int g)
 {
     int rows[MAX_ROWS];
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : vr2_game(g) ? 1 : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
+           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 : NCOMMON + 1 + (set_own(g) >= 0) + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
 {
     if (r < 0 || r >= nset(g))
         return -1;
-    if (vr2_game(g))                    /* a game on the SPEC VR2 core: Analog video alone */
-        return SET_SCAN;
+    if (vr2_game(g))                    /* a game on the SPEC VR2 core: its Version where it has two, Analog video */
+        return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : SET_SCAN;
     if (main_game(g)) {
         int rows[MAX_ROWS];
         main_rows(g, rows);
@@ -3909,6 +3960,12 @@ static int save_game(int g)
         if (ok && rate_row(g))
             ok = main_rate_files(g);
         return ok && main_file_put(g);
+    }
+    if (vr2_game(g)) {                  /* a game on the SPEC VR2 core: version= where it has two, and Analog video */
+        for (int s = 0; s < NSET; s++)
+            if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0))
+                v[s] = -1;
+        return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
@@ -4773,7 +4830,7 @@ static void install_state(void)
         /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
          * alone, no install folder */
         can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
-                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g));
+                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g));
         found_inst[g] = 0;
         addon_inst[g] = 0;
         if (can_inst[g] && install_known(GAMES[g].id)) {
@@ -6190,6 +6247,13 @@ static void pk_open_game(int g, int r)
         for (int i = 0; i < SETTINGS[s].n; i++)
             if ((gmask[g] & (1u << i)) || i == cur)
                 pk_add(i, SETTINGS[s].opt[i]);
+    } else if (vr2_set(g) >= 0 && set_at(g, r) == vr2_set(g)) {
+        /* the same row of a two-version game on the SPEC VR2 core */
+        int s = set_at(g, r);
+        cur = vr2_eff(g);
+        for (int i = 0; i < SETTINGS[s].n; i++)
+            if ((gmask[g] & (1u << i)) || i == cur)
+                pk_add(i, SETTINGS[s].opt[i]);
     } else {
         int s = set_at(g, r);
         cur = setv[g][s];
@@ -7516,25 +7580,20 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
-    { "crazytaxi", "Sega's 1999 arcade hit: pick up passengers and race them through the city before their time "
-                   "runs out. This is the arcade game itself. Its program was turned back into C and built to run "
-                   "natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as the arcade board's "
-                   "graphics chip did. It needs your own copy of MAME's crzytaxi.zip and naomi.zip. The first "
-                   "start makes the game's files from them, in about half a minute. Steer with the stick or the "
-                   "D-pad. The right trigger is the accelerator and the left trigger the brake. A is the drive "
-                   "gear and B the reverse gear. X puts in a coin, then press Start. It runs at full speed with "
-                   "the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit "
-                   "to Pinedra Collection. The port: https://gitlab.com/catallo/crazy-taxi-naomi-port" },
-    { "crazytaxi-dc", "Sega's Dreamcast version of its arcade hit, from 2000: the arcade's city, a second one and "
-                      "the Crazy Box challenges. This is the Dreamcast game itself. Its program was turned back "
-                      "into C by the crazy-taxi-decomp project and is built here to run natively on the MiSTer, "
-                      "drawn by the Pinedra SPEC VR2 core. It needs the image of your own European disc, as a .gdi "
-                      "or a .cue with its track files. The first start takes the disc's files out of the image, "
-                      "in about a minute. The pad works as the Dreamcast's: the right trigger accelerates, the "
-                      "left trigger brakes, A is the drive gear and B the reverse gear. Your saves go to a memory "
-                      "card kept with the game's files. It runs at full speed with the Processor clock at "
-                      "1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra "
-                      "Collection. The port: https://gitlab.com/catallo/crazy-taxi-dreamcast-port" },
+    { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
+                   "through the city before their time runs out. These are the games themselves. Their programs "
+                   "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
+                   "draws for them as the machines' graphics chip did. The Dreamcast game's C is the "
+                   "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
+                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue "
+                   "with its track files. With both installed, Version on this page chooses which one Launch "
+                   "starts. The first start of each prepares its files, in up to a minute. Steer with the stick "
+                   "or the D-pad. The right trigger is the accelerator and the left trigger the brake. A is the "
+                   "drive gear and B the reverse gear. In the arcade game X puts in a coin, then press Start. "
+                   "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "
+                   "open the OSD and choose Quit to Pinedra Collection. The ports: "
+                   "https://gitlab.com/catallo/crazy-taxi-naomi-port and "
+                   "https://gitlab.com/catallo/crazy-taxi-dreamcast-port" },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
@@ -8024,6 +8083,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     /* what its data is; gibletto's ports: the versions there */
     char kinds[96];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
+    if (vr2_two(g) >= 0 && gmask[g] == 3u)
+        kd = "Arcade and Dreamcast";
     if (main_game(g) && gs[g].data >= 0) {
         const char *labels[4], *paths[4];
         int n = main_list(GAMES[g].id, labels, paths), c = 0;
@@ -8110,7 +8171,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         char val[64];
         const char *vt = k == 0 ? size_text(g, val, sizeof val)
                        : k == SET_ADDON ? addon_text(g, val, sizeof val)
-                       : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)] : opt_text(g, k, setv[g][k]);
+                       : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)]
+                       : vr2_set(g) >= 0 && k == vr2_set(g) ? SETTINGS[k].opt[vr2_eff(g)] : opt_text(g, k, setv[g][k]);
         if (k == SET_RATE_ARCADE || k == SET_RATE_DC) {
             /* "59.79 Hz, Arcade 31kHz": the rate alone where the name would cover the label (640 x 480;
              * the menu names them in full) */
@@ -8133,7 +8195,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         float ry = y + ri2 * rh2, rh3 = rh2 - 6, cw = ui_text_width(F_SMALL, what) + 26;
         float bh = rh3 < 30 ? rh3 - 2 : 28, by = ry + (rh3 - bh) / 2;   /* as setting_row's boxes */
         ui_text(F_ROW, x + 14, ry + (rh3 - ui_line_height(F_ROW)) / 2 - 1,
-                music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons" : main_game(g) ? "Other versions" : "Full game",
+                music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons"
+                : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
                 C(P_TEXT, a), 0);
         if (found_inst[g]) {
             ui_rect(x + iw - 34 - cw, by, cw, bh, C(P_ACCENT, a));
