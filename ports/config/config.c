@@ -1941,6 +1941,11 @@ static void pin_remove(const char *dir)
             continue;                   /* its first line: the package's SHA-256 */
         snprintf(q, sizeof q, "%s/%s/%s", root, dir, line);
         unlink(q);
+        /* a package's own folder below the game's (0.44.1) goes with its last file: not empty before, it stays */
+        if (strchr(line, '/')) {
+            *strrchr(q, '/') = 0;
+            rmdir(q);
+        }
     }
     fclose(f);
     unlink(p);
