@@ -95,7 +95,7 @@ works only for a program that draws through that driver.
 | Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | No animation | Its ports play their own, off with the setting |
 | TV game mode | The driver reads `all.cfg`'s `tv_game=` | Yes | Not yet: the same pull request | No |
 | Processor clock | The GL driver reads `all.cfg`'s `cpu_mhz=` | Yes | The start script has to set it | The start script sets it (`crazytaxi/run.sh`) |
-| GPU clock | Which GL core file the shortcut loads | Yes | No: one clock | No: the core's own clock, in its OSD |
+| GPU clock | Which GL core file the shortcut loads | Yes | No: one clock | No. The core has a clock of its own: GPU clock (SPEC VR2) |
 
 Seen on a MiSTer: every row on the GL core. On the SPEC VR2 core the daemon's words taken by the core,
 Quit and the width. On the ES2 profile's core Quit. The other cells are from the code.
@@ -127,6 +127,14 @@ picture width on a CRT is the first.
 
 Another core's own setting goes the same way: a key in `all.cfg`, the daemon's write for that core's
 tag, a program in the core's folder with its `cores.txt` line, and the row.
+
+A setting that needs no look at the picture is a plain list in Settings. The SPEC VR2 core's clock is
+one: **GPU clock (SPEC VR2)**, `vr2_mhz=` in `all.cfg`, 133, 120, 109 or 100 MHz. The core takes its
+clock from its option word, bits 67:66, which MiSTer's main program keeps in the title's settings file
+(`config/NAME.CFG`) and gives the core at its load. Pinedra Collection writes the choice into those
+files of the core's titles with the Display page's bits (`osd_files`), so no word of the daemon's and
+nothing in the core is needed. The core's OSD has the same line. What is chosen there holds for that
+run, and Pinedra Collection's value is back at its next start.
 
 ## Adding a title on another core
 

@@ -19,8 +19,12 @@ tag and a new pin here.
 The folder is shared by the core's titles (`ports/launcher/shared.txt`): the core reaches a player with the first
 of them and not before. A title names it in `ports/launcher/cores.txt`'s fourth field and in Pinedra Collection's
 `CORE_FILES`. The daemon asks the core for its interface level as it asks every core (the core says 20), writes the
-picture's position and the held OSD lines into it and arms Quit to Pinedra Collection. It runs no GPU clock trial:
-the core's own clock is an option in its OSD, 133 MHz without a saved choice.
+picture's position and the held OSD lines into it and arms Quit to Pinedra Collection. It runs no GPU clock trial.
+
+The core's own clock is an option in its OSD, 133 MHz without a saved choice, then 120, 109 and 100 MHz. For
+Pinedra Collection's titles it is set in Settings, General, as GPU clock (SPEC VR2): Pinedra Collection writes the
+choice into the titles' settings files (`config/NAME.CFG`, the option word's bits 67:66), which MiSTer's main
+program gives the core at its load.
 
 ## The picture's width on a CRT
 

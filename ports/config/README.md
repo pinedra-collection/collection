@@ -66,7 +66,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 - **Settings** in categories. General: Size warning, Menu folder, Processor clock (tested before it is
   kept), GPU clock (the games' shortcuts load `config/cores/Pinedra Collection 125 MHz.rbf` or, at 100 MHz,
   `config/Pinedra Collection.rbf`, which Collection itself always loads: `all.cfg`'s `gpu_mhz=`; the daemon's
-  trial of the first game at 125 MHz, `settings/gpu125.trial`, `.ok`, `.froze`, and the notices about it), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
+  trial of the first game at 125 MHz, `settings/gpu125.trial`, `.ok`, `.froze`, and the notices about it), with the Pinedra SPEC VR2 core on the card that core's own clock (GPU clock (SPEC VR2), `all.cfg`'s `vr2_mhz=`, written into its titles' settings files `config/NAME.CFG` as the option word's bits 67:66), Performance overlay, Start animation, Check for updates (gibletto's releases on GitHub). Display: Collection's own screen, the analog video
   settings (Analog video, 15 kHz lines, 15 kHz refresh, VSync follows), Full screen, TV game mode (the
   TV's low-latency mode asked for over HDMI, `all.cfg`'s `tv_game=`, which the driver reads for every
   program), the CRT's visible area, picture position and flicker filter, and with the Pinedra SPEC VR2 core on the card that core's picture width on a CRT (`all.cfg`'s `vr2_width=`): a setting of a core's own, which is not chosen from a list but made on that core, so A ends Collection and has the daemon load the core with its adjust program (`cores.txt`'s line `vr2core adjust`), which ends back in Collection. Storage: Default games folder. Music Player.

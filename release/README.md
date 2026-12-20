@@ -307,6 +307,12 @@ Collection by itself, and if your MiSTer froze completely, switching it off
 and on again does the same. The start animation shows the clock of the core
 that runs, in its corner under the core's version.
 
+The games of the Pinedra SPEC VR2 core, such as Crazy Taxi, have a clock of
+their own, once such a game is installed: Settings, General, GPU clock (SPEC
+VR2). 133 MHz is the clock that core is made to run at. Choose 120, 109 or
+100 MHz if a game freezes or shows wrong pixels. It takes effect from the
+next start of a game. No test runs for this clock.
+
 Settings, General, Performance overlay shows the frame rate and where each
 frame's time goes (processor, driver, GPU) in the top right corner of every
 game: Compact, or Detailed with each processor core's load, the clock, the

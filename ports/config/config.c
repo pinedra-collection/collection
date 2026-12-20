@@ -266,6 +266,7 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
  * games of those machines whose own program runs on the ARM. It lies in a folder its games share
  * (ports/launcher/shared.txt), so it comes with the first of them and not before */
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
+#define VR2_ADJUST_NAME "p_SPEC VR2 picture"    /* the name its adjust program is loaded under (cores.txt) */
 static const struct { const char *id, *core; } CORE_FILES[] = {
     { "crazytaxi", VR2_CORE },
 #ifdef PND_OVERLAY
@@ -2858,6 +2859,17 @@ static setting ASETTINGS[] = {
       "them. A narrower picture brings its left and right edges into view. The height stays as it is. Press A to "
       "set it: the SPEC VR2 core loads with a test picture, where left and right change the width, A keeps it and "
       "B leaves it as it was. HDMI isn't affected.", 21, 20, { 0 }, { 0 } },
+    /* the Pinedra SPEC VR2 core's own clock (0.46.0), a second setting of that core's own. Its OSD has it as the
+     * option word's bits 67:66 (133, 120, 109 and 100 MHz, 133 without a saved choice), which the framework sets the
+     * core's clock from. MiSTer's main program keeps the option word in the title's settings file and gives it to
+     * the core at its load: all.cfg's vr2_mhz= is written into the settings files of the core's titles with the
+     * Display page's bits (osd_files), so the clock is Collection's from a title's next start. A list here, as the
+     * GL core's clock has: nothing on the picture to judge it by. The row is there once the core is on the card
+     * (vr2_core_on) */
+    { "GPU clock (SPEC VR2)", "vr2_mhz", "The clock of the Pinedra SPEC VR2 core in its games, such as Crazy Taxi. "
+      "133 MHz is the clock the core is made to run at. Choose a lower one if a game freezes or shows wrong pixels. "
+      "Takes effect from the next start of a game.", 4, 0,
+      { "133 MHz", "120 MHz", "109 MHz", "100 MHz" }, { "133", "120", "109", "100" } },
 };
 #define NASET ((int)(sizeof ASETTINGS / sizeof ASETTINGS[0]))
 static int asetv[NASET];
@@ -2870,10 +2882,11 @@ static int asetv[NASET];
 #define ASET_HOLD 14                    /* the daemons held during games, BG_NKNOWN from here (0.33.0) */
 #define ASET_IDLE (ASET_HOLD + BG_NKNOWN)       /* Other programs' (0.33.0) */
 #define ASET_VR2W (ASET_IDLE + 1)       /* the SPEC VR2 core's picture width (0.45.0) */
-_Static_assert(ASET_VR2W == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
+#define ASET_VR2CLK (ASET_VR2W + 1)     /* ... its clock (0.46.0) */
+_Static_assert(ASET_VR2CLK == NASET - 1 && ASET_TVGAME == ASET_HOLD - 1 && ASET_SPLASH == ASET_TVGAME - 1 &&
                ASET_OVERLAY == ASET_SPLASH - 1 && ASET_GPU == ASET_OVERLAY - 1 && ASET_CPU == ASET_GPU - 1,
-               "The SPEC VR2 core's picture width is ASETTINGS' last row, Other programs before it, the held "
-               "daemons the ones before, then TV game mode and Start animation");
+               "The SPEC VR2 core's clock is ASETTINGS' last row, its picture width before it, then Other programs, "
+               "the held daemons the ones before, then TV game mode and Start animation");
 static int cpu_chosen;                  /* all.cfg has the player's clock (the question was answered) */
 #define NSROW (NCSET + NASET + NPSET)
 #define AREA_ROW NCSET                  /* the visible area's row on the settings page */
@@ -2889,6 +2902,7 @@ static int cpu_chosen;                  /* all.cfg has the player's clock (the q
 #define HOLD_ROW(k) (NCSET + ASET_HOLD + (k))
 #define IDLE_ROW (NCSET + ASET_IDLE)
 #define VR2W_ROW (NCSET + ASET_VR2W)    /* the SPEC VR2 core's picture width */
+#define VR2CLK_ROW (NCSET + ASET_VR2CLK)        /* ... its clock */
 #define ASET_OSD 4                      /* the analog video settings' places, four from here (0.14.0) */
 #define OSD_ROW(i) (NCSET + ASET_OSD + (i))
 #define OSD_KEYS (0xFu << ASET_OSD)     /* their bits in load_file's answer */
@@ -2959,11 +2973,12 @@ static const setting *srow(int r, int **v)
 #define GAMES_ROW (NCSET + NASET + PSET_GAMES)
 static const struct { const char *name; int n; int rows[16]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
-    { "General", 7, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
+    /* (the SPEC VR2 core's clock under the GL core's: only with that core on the card, row_shown) */
+    { "General", 8, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, VR2CLK_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
-    /* (its last row, the SPEC VR2 core's picture width: only with that core on the card, scat_n) */
+    /* (its last row, the SPEC VR2 core's picture width: only with that core and its program on the card) */
     { "Display", 12, { 0, OSD_ROW(0), OSD_ROW(1), OSD_ROW(2), OSD_ROW(3), FILL_ROW, TVGAME_ROW,
                        AREA_ROW, HPOS_ROW, VPOS_ROW, MIX_ROW, VR2W_ROW } },
     { "Storage", 1, { GAMES_ROW } },
@@ -2997,13 +3012,41 @@ static int vr2_adjust_there(void)
     snprintf(p, sizeof p, "%s/vr2core/adjust.sh", root);
     return access(p, F_OK) == 0;
 }
-/* a category's rows: its list's, less the row of a core that is not on the card */
+/* ... and the core alone, for a setting of its own that is chosen from a list here (its clock) */
+static int vr2_core_on(void)
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/%s.rbf", root, VR2_CORE);
+    return access(p, F_OK) == 0;
+}
+/* a row that is shown: every row but those of a core that is not on the card. Looked at once a second (the
+ * pages ask for every row at every frame) */
+static int row_shown(int r)
+{
+    static float t_seen = -10;
+    static int adj, core;
+    if (r != VR2W_ROW && r != VR2CLK_ROW)
+        return 1;
+    if (now - t_seen > 1 || now < t_seen) {
+        adj = vr2_adjust_there(), core = vr2_core_on();
+        t_seen = now;
+    }
+    return r == VR2W_ROW ? adj : core;
+}
+/* a category's rows as they are shown: their number, and the i-th of them */
 static int scat_n(int c)
 {
-    int n = SCATS[c].n;
-    if (c == SCAT_DISPLAY && SCATS[c].rows[n - 1] == VR2W_ROW && !vr2_adjust_there())
-        n--;
+    int n = 0;
+    for (int k = 0; k < SCATS[c].n; k++)
+        n += row_shown(SCATS[c].rows[k]);
     return n;
+}
+static int scat_row(int c, int i)
+{
+    for (int k = 0; k < SCATS[c].n; k++)
+        if (row_shown(SCATS[c].rows[k]) && i-- == 0)
+            return SCATS[c].rows[k];
+    return SCATS[c].rows[0];
 }
 static int s_top;                       /* the category's first row in view, where its rows scroll */
 static float sm_stop;
@@ -3239,11 +3282,15 @@ static void osd_apply(void)
  * Video page of core 1.5.0, whose lines Pinedra's games do not show: for Collection's titles they are set
  * in Collection's settings alone), so that a game starts with them before the daemon's words reach the
  * core. Files there are set, new ones made only where the values are not the defaults, for Config and the
- * games ready to play. all: kept for the callers (every call sets every file) */
+ * games ready to play. all: kept for the callers (every call sets every file).
+ * A game on the SPEC VR2 core gets that core's clock with them (0.46.0): the option word's bits 67:66, the
+ * file's ninth byte's bits 3:2, in the order of the core's OSD line (133, 120, 109, 100 MHz), which is the
+ * row's order. Main gives the word to the core at its load, and the framework sets the clock from it */
 static void osd_files(int all)
 {
     (void)all;
     unsigned b = osd_bits();
+    unsigned char vclk = (unsigned char)((asetv[ASET_VR2CLK] & 3) << 2);
     char dir[1100];
     snprintf(dir, sizeof dir, "%s/config", fat_base());
     for (int g = -1; g < NGAMES; g++) {
@@ -3256,6 +3303,7 @@ static void osd_files(int all)
             continue;
         snprintf(p, sizeof p, "%s/%s.CFG", dir, g < 0 ? CONFIG_CORE : core_of(g));
         unsigned char w[16] = { 0 };
+        int vr2 = g >= 0 && vr2_game(g);        /* (its clock too) */
         FILE *f = fopen(p, "rb");
         int had = f != NULL;
         if (f) {
@@ -3263,14 +3311,16 @@ static void osd_files(int all)
                 w[0] = 0;
             fclose(f);
             unsigned cur = (unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24;
-            if ((cur & OSD_MASK) == b)
+            if ((cur & OSD_MASK) == b && (!vr2 || (w[8] & 0x0C) == vclk))
                 continue;
-        } else if (!b || (g >= 0 && !ready(g)))
+        } else if ((!b && !(vr2 && vclk)) || (g >= 0 && !ready(g)))
             continue;
         unsigned nw = ((unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24) & ~OSD_MASK;
         nw |= b;
         for (int i = 0; i < 4; i++)
             w[i] = (unsigned char)(nw >> (8 * i));
+        if (vr2)
+            w[8] = (unsigned char)((w[8] & ~0x0C) | vclk);
         mkdir(dir, 0755);
         snprintf(tmp, sizeof tmp, "%s.new", p);
         f = fopen(tmp, "wb");
@@ -3282,6 +3332,34 @@ static void osd_files(int all)
             printf("Display settings %s: %s\n", had ? "set in" : "written to", p);
         else
             unlink(tmp);
+    }
+    /* the SPEC VR2 core's adjust program, which is loaded under a name of its own and is no game (cores.txt): the
+     * same clock, so that its test picture is drawn at the clock the games are drawn at. A player lowers the clock
+     * where the board draws wrong at the higher one. A file there is set, a new one made only for another clock
+     * than the core's own */
+    if (vr2_core_on()) {
+        char p[1200], tmp[1300];
+        unsigned char w[16] = { 0 };
+        snprintf(p, sizeof p, "%s/" VR2_ADJUST_NAME ".CFG", dir);
+        FILE *f = fopen(p, "rb");
+        int had = f != NULL;
+        if (f) {
+            if (fread(w, 1, sizeof w, f) == 0)
+                w[0] = 0;
+            fclose(f);
+        }
+        if ((w[8] & 0x0C) != vclk) {
+            w[8] = (unsigned char)((w[8] & ~0x0C) | vclk);
+            mkdir(dir, 0755);
+            snprintf(tmp, sizeof tmp, "%s.new", p);
+            f = fopen(tmp, "wb");
+            int ok = f && fwrite(w, 1, sizeof w, f) == sizeof w;
+            ok = f && fclose(f) == 0 && ok;
+            if (ok && rename(tmp, p) == 0)
+                printf("The SPEC VR2 core's clock %s: %s\n", had ? "set in" : "written to", p);
+            else
+                unlink(tmp);
+        }
     }
 }
 
@@ -5804,7 +5882,7 @@ static void set_page(int p)
     }
     g_from = g_to = 0;
     sfocus = 0, s_top = 0, sm_stop = 0; /* the settings: their categories first, the last one chosen */
-    crow = SCATS[scat].rows[0];
+    crow = scat_row(scat, 0);
 }
 
 static void bytes_text(char *out, size_t n, long long b)
@@ -6236,6 +6314,9 @@ static void srow_set(int r, int nv)
         osd_apply();
         osd_files(1);
     }
+    /* the SPEC VR2 core's clock into its titles' settings files: theirs from their next start */
+    if (r == VR2CLK_ROW && ok)
+        osd_files(1);
     if (r >= OSD_ROW(0) && r <= OSD_ROW(3) && ok) {
         osd_apply();
         osd_files(1);
@@ -7183,7 +7264,7 @@ static void action(int a)
             sm_row = (float)(sidx = csetv[CSET_THEME] < themes_shown() ? csetv[CSET_THEME] : 0);
         if (sfocus && scat == SCAT_MUSIC)
             mu_level = 0, sm_mu = (float)mu_gi, t_mu = now, mu_btn = 0;
-        crow = SCATS[scat].rows[sfocus ? sidx : 0];
+        crow = scat_row(scat, sfocus ? sidx : 0);
         return;
     }
     if (page == PG_SETTINGS) {
@@ -7200,7 +7281,7 @@ static void action(int a)
             pk_open_set(crow);
         else if (a == A_LEFT)
             sfocus = 0;                 /* back to the categories, on the left */
-        crow = SCATS[scat].rows[sfocus ? (sidx < n ? sidx : n - 1) : 0];
+        crow = scat_row(scat, sfocus ? (sidx < n ? sidx : n - 1) : 0);
         return;
     }
     if (page == PG_SYSTEM && a == A_OK)
@@ -9690,7 +9771,7 @@ static void settings_page(float dt)
      * rows, the chosen one with a row beyond it in view (as the value menu does) */
     float foot = 0;
     for (int i = 0; i < n; i++)
-        foot = fmaxf(foot, srow_foot_h(SCATS[scat].rows[i], iw));
+        foot = fmaxf(foot, srow_foot_h(scat_row(scat, i), iw));
     if (scat == SCAT_BG)
         foot = fmaxf(foot, ui_text_wrap_height(F_SMALL, PROC_HELP, iw - 14) + 10);
     int vis = (int)((BOTTOM - 10 - foot - y) / rh2);
@@ -9720,7 +9801,7 @@ static void settings_page(float dt)
         float ry = y + (i - sm_stop) * rh2;
         if (ry < y - rh2 || ry > y + view)
             continue;
-        int r = SCATS[scat].rows[i], foc = sfocus && sidx == i;
+        int r = scat_row(scat, i), foc = sfocus && sidx == i;
         const setting *st = srow(r, &v);
         float pop = foc ? 1 + 0.12f * expf(-(now - t_value) * 10) : 1;
         row_leaves = r == VR2W_ROW;
