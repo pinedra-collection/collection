@@ -229,7 +229,7 @@ static const game GAMES[] = {
      * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
      * (source.txt, a line a package: "URL SHA256 SIZE unpack FOLDER"), pinedra_engine.py fetches the programs from the
      * ports' repositories with the game's engine and unpacks them beside (pin_ok), the player's own files go into the
-     * data folder as they are (install.c) and a program's first start makes what it reads from them. No setup of a
+     * data folder as they are (install.c) and the folder's prepare.sh makes what a program reads from them. No setup of a
      * port's, no main of its own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a
      * folder of its own in the data folder, arcade/ and dc/, and a Version row on its page (VR2_VERS) */
     { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
@@ -294,7 +294,7 @@ static int vr2_game(int g)
  * folder, and on its page the Version row of gibletto's ports (SET_VER_MVC2: Arcade, Dreamcast), which lists the
  * versions whose files are there. A row: the game, and for each of the row's values in its order up to two files of
  * the data folder that say the version is there. Crazy Taxi: the arcade game's ROM set in arcade/; the Dreamcast
- * disc's image in dc/disc, its files in dc/ after the first start */
+ * disc's image in dc/disc, its files in dc/ once they are made (prepare.sh) */
 static const struct { const char *id; const char *file[2][2]; } VR2_VERS[] = {
     { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } } },
 };
@@ -7597,7 +7597,7 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
                    "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue "
                    "with its track files. With both installed, Version on this page chooses which one Launch "
-                   "starts. The first start of each prepares its files, in up to a minute. Steer with the stick "
+                   "starts. The install prepares each version's files, in up to a minute. Steer with the stick "
                    "or the D-pad. The right trigger is the accelerator and the left trigger the brake. A is the "
                    "drive gear and B the reverse gear. In the arcade game X puts in a coin, then press Start. "
                    "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "

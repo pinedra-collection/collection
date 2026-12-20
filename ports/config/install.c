@@ -247,7 +247,7 @@ static const rule IKARUGA[] = {
  * version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken
  * only with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's
  * image, named "Crazy Taxi" as the dumps are, a .gdi or a .cue with its track files, into dc/disc as Marvel vs.
- * Capcom 2's goes into disc/. A program's first start makes what it reads from them (the ports' prepare.py) */
+ * Capcom 2's goes into disc/. What a program reads is made from them after the install (the ports' prepare.py) */
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
