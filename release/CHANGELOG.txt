@@ -3,6 +3,15 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-21
+Crazy Taxi: when it doesn't start or install
+
+- If Crazy Taxi can't start, Pinedra Collection now tells you why. Until now the game dropped back to Pinedra Collection without a message. That happened when the game's files could not be prepared, for example on a full SD card or with files of another revision.
+- Launch now prepares the game's files first when that is still to do, with its progress on the screen. If that fails, you see the reason there.
+- Installing Crazy Taxi failed with "the kept package has no files of crazytaxi" on some cards that were set up with the offline installer and are updated by update_all. Pinedra Collection now finds Pinedra's database wherever update_all reads it, for example in downloader.ini. On such cards, update_all now also keeps the programs of your installed games up to date.
+- A bug report now says where your card gets its updates from.
+- Thanks to Dazzer69, Steven C and fabrisco for the reports.
+
 2026-12-20
 Crazy Taxi
 
