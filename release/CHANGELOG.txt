@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-21
+MDK's memory, and Crazy Taxi from a .chd
+
+- MDK no longer runs out of memory. Until now every reload of a level kept the old one in memory, so after a few quick loads, or when mission 2 loaded, the game closed. Andrea also made the sound mixing and the sniper scope lighter on the processor. If you already have MDK, update_all brings the new version. Thanks to Andrea for the fix.
+- Crazy Taxi: the Dreamcast version now takes its disc image as a .chd too: one file with Crazy Taxi in its name in the install folder. Preparing the game from a .chd takes about a minute and a half. A few kinds of .chd can't be read, and Pinedra Collection then says how to convert yours.
+- Crazy Taxi: if the SPEC VR2 core stops answering in the middle of a game, the game now ends and says so, with the hint to try a lower GPU clock (SPEC VR2) in Settings, General. Until now the picture just froze.
+- Crazy Taxi's programs are new. If you already have the game, Pinedra Collection downloads them by itself the next time you start it, with the MiSTer online. It takes about half a minute.
+
+2026-12-21
 Crazy Taxi: a disc image's tracks come along
 
 - If you put a Dreamcast disc image's files straight into the install folder, Pinedra Collection took the .gdi but left its track files behind when they are named track01.bin, track02.raw and track03.bin, as most images have them. Crazy Taxi then dropped back to Pinedra Collection, or said that track03.bin is not there. Now the tracks come along, whatever they are called.
