@@ -25,10 +25,10 @@ default, only once the game's demo data is installed or downloaded, or its full 
                                      and before a Launch of a version whose files are not made yet, which
                                      it names (WHAT is prepare.sh's own argument)
     pinedra_engine.py pinned DIR     the programs of DIR's pins alone (source.txt's "unpack" lines), where
-                                     the ones unpacked are of another pin: the daemon runs it in the
-                                     background after an update of Pinedra's brought a new pin for a game
-                                     that is installed (pinedrad.sh, pins_go). Nothing where the pins'
-                                     programs are there already
+                                     the ones unpacked are of another pin: Pinedra Collection runs it at
+                                     its start, in sight, after an update of Pinedra's brought a new pin for
+                                     a game that is installed. Nothing where the pins' programs are there
+                                     already
     pinedra_engine.py instruments    the MIDI instruments (EAWPats, below) when a game with MIDI music
                                      is installed (the package's pinedra/timidity is there) and they
                                      are not: Pinedra Collection runs it, in sight, the first time a
@@ -378,10 +378,9 @@ def pinned(d):
     gave. With a pinned.txt that names these packages and its files there nothing is done; the files of a package
     before that the new ones lack are removed. An unpacking that was cut short left no list, or the list before:
     the next run writes every file again.
-    One at a time for a folder (/tmp/pinedra_pinned.DIR.lock, held to the end): the daemon's fetch in the
-    background and an install in Pinedra Collection's window can meet, and the second then finds the programs
-    there. The daemon waits on the same lock before it starts the folder's game, so that no game starts on
-    programs half unpacked."""
+    One at a time for a folder (/tmp/pinedra_pinned.DIR.lock, held to the end). The daemon waits on the same
+    lock before it starts the folder's game, so that no game starts on programs half unpacked: this program goes
+    on when Pinedra Collection, which started it, has its core taken away."""
     base = os.path.join(PND, d)
     try:
         lines = open(os.path.join(base, "source.txt"), encoding="utf-8", errors="replace").read().splitlines()

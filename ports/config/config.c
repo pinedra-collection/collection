@@ -361,12 +361,13 @@ static int exists(const char *dir, const char *rel)
  * 0.44.1 a line a package and a fifth word, the folder of DIR it is unpacked into): pinedra_engine.py install
  * downloads the packages, unpacks them into DIR and writes DIR/pinned.txt last, the packages' SHA-256 (with a '+'
  * between them) and then each file they gave. pin_sha: what source.txt names, in that form, 0 for a folder without
- * such a pin. pin_ok: no pin, or programs of a pin are unpacked, the pin named or one before it. An update of
- * Pinedra's brings a new source.txt alone, and fetching its programs is the daemon's, by itself and in the
- * background (pinedrad.sh, pins_go): the game stays installed and starts with the programs it has until then.
- * Nothing of that is asked of the player here. An update inside Pinedra Collection is for the ports that their
- * own setup installs (main_older). Until 0.46.3 a pin other than the one unpacked made the game "not installed":
- * the first release with a new pin would have taken a game a player had installed out of MiSTer's menu */
+ * such a pin. pin_state: 1 no pin, or the programs unpacked are the ones named. 0 none unpacked yet. -1 those of
+ * another pin: an update of Pinedra's brought a new source.txt alone. pin_ok: not 0. A game with the programs of
+ * the pin before is installed and starts with them, from MiSTer's menu too. The new ones are fetched when Pinedra
+ * Collection starts, by itself and in sight (pin_update_next): the player is not asked and nothing is offered,
+ * no UPDATE and no button. Those are for the ports that their own setup installs (main_older). Until 0.46.3 a
+ * pin other than the one unpacked made the game "not installed": the first release with a new pin would have
+ * taken a game a player had installed out of MiSTer's menu */
 static int pin_sha(const char *dir, char *sha, size_t n)
 {
     char p[1024], line[1400], a[4][600];
@@ -386,7 +387,7 @@ static int pin_sha(const char *dir, char *sha, size_t n)
     fclose(f);
     return found;
 }
-static int pin_ok(const char *dir)
+static int pin_state(const char *dir)
 {
     char p[1024], want[600], have[600] = "";
     if (!pin_sha(dir, want, sizeof want))
@@ -398,8 +399,9 @@ static int pin_ok(const char *dir)
             have[0] = 0;
         fclose(f);
     }
-    return have[0] != 0;
+    return !have[0] ? 0 : !strcasecmp(have, want) ? 1 : -1;
 }
+static int pin_ok(const char *dir) { return pin_state(dir) != 0; }
 
 /* each game's data folder (0.9.0): its own files and all it writes, apart from the
  * package's in root/DIR (the engine, its libraries, the scripts); settings/paths.cfg's data.DIR=,
@@ -5223,6 +5225,8 @@ static char eng_err[200];
  * eng_arg is this run's, taken from eng_arg_next at its start: empty for an install and for the step after one */
 static char eng_arg[16], eng_arg_next[16];
 static int eng_prep;                    /* this run makes a game's files alone: nothing is installed (eng_start) */
+static int eng_auto;                    /* this run fetches a new pin's programs at the start (pin_update_next) */
+static float pin_part, t_pin_done;      /* its window's ring (pin_dialog) */
 static float t_eng;
 
 /* gibletto's ports: what the engine step is at (engine_dialog): 0 the Pinedra package's files, 1 his release
@@ -5723,8 +5727,8 @@ static void *eng_thread(void *arg)
     }
     /* (a game on the SPEC VR2 core whose program is there: its files made alone, after an install of more of them) */
     snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s'%s%s 2>&1", fat_base(), root,
-             eng_prep ? "prepare" : "install", GAMES[eng_g].dir, eng_prep && eng_arg[0] ? " " : "",
-             eng_prep ? eng_arg : "");
+             eng_prep ? "prepare" : eng_auto ? "pinned" : "install", GAMES[eng_g].dir,
+             eng_prep && eng_arg[0] ? " " : "", eng_prep ? eng_arg : "");
     FILE *f = popen(cmd, "r");
     char line[400];
     int ok = 0;
@@ -5772,6 +5776,7 @@ static void eng_start(int g, int next)
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
     eng_prep = vr2_game(g) && gs[g].installed;
+    eng_auto = 0;
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
     atomic_store(&eng_state, 1);
@@ -5781,6 +5786,38 @@ static void eng_start(int g, int next)
     else {
         snprintf(eng_err, sizeof eng_err, "could not start the installer");
         atomic_store(&eng_state, 3);
+    }
+}
+
+/* A game whose programs are of another pin than the one its folder names now (pin_state: an update of Pinedra's
+ * brought a new source.txt alone). Fetched when Pinedra Collection starts, by itself and in sight: the window an
+ * install has, "Updating NAME", over whatever else opens at the start, one game after the other. Not when a
+ * game is started from MiSTer's menu without Pinedra Collection, which starts with the programs it has. A fetch
+ * that fails says why and is not tried again in this run: the game stays as it is, and the next start tries */
+static int pin_tried[NGAMES];
+static void pin_update_next(void)
+{
+    if (eng_g >= 0 || atomic_load(&eng_state) == 1)
+        return;
+    for (int g = 0; g < NGAMES; g++) {
+        if (pin_tried[g] || gs[g].data < 0 || !exists(GAMES[g].dir, GAMES[g].engine) ||
+            pin_state(GAMES[g].dir) >= 0)
+            continue;
+        pin_tried[g] = 1;
+        eng_g = g, eng_next = ENG_NONE, t_eng = now;
+        eng_arg[0] = 0, eng_prep = 0, eng_auto = 1;
+        pin_part = 0, t_pin_done = -1;
+        atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
+        atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
+        atomic_store(&eng_state, 1);
+        pthread_t th;
+        if (pthread_create(&th, NULL, eng_thread, NULL) == 0)
+            pthread_detach(th);
+        else {
+            snprintf(eng_err, sizeof eng_err, "could not start the installer");
+            atomic_store(&eng_state, 3);
+        }
+        return;
     }
 }
 
@@ -7060,6 +7097,15 @@ static void action(int a)
             t_exit = now, quit_code = 0;
         else if (a == A_OK)
             report_start();
+        return;
+    }
+    if (eng_g >= 0 && eng_auto) {
+        /* a program updated at the start, over What's new and the rest: it ends by itself, and after a failure
+         * A (or B) closes it and the next game's follows */
+        if (atomic_load(&eng_state) == 3 && (a == A_OK || a == A_BACK || a == A_PLAY)) {
+            eng_g = -1, atomic_store(&eng_state, 0);
+            pin_update_next();
+        }
         return;
     }
     if (ins_mode) {
@@ -8819,6 +8865,77 @@ static void button(float x, float y, float w, float h, const char *label, float 
     button_f(x, y, w, h, label, a, focused, F_ROW);
 }
 
+/* The install window's ring, and the window's of a program updated at the start (pin_dialog). While it runs
+ * (st 1): the part done, lit, a shimmer running along it, in it the percent (or TOP) and SUB below. With
+ * ACTIVITY, where no part can be told, a piece that turns. At the end (st 2) a burst and a check drawn, FIN
+ * seconds ago. After a failure (st 3) the ring empty, "!" in it. PART: the part shown, which follows TARGET, the
+ * caller's to keep */
+static void ring_gauge(float gx, float gy, float R, float th, int st, float target, int activity, const char *top,
+                       const char *sub, float *part, float fin, float dt, float a)
+{
+    char t[16];
+    *part = sm(*part, target, dt, 5);
+    vb_texture(0);
+    blend_alpha();
+    arc(gx, gy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.12f * a), C(P_TEXT, 0.12f * a), 1);
+    if (activity) {
+        float start = fmodf(now * 3.5f, 6.2832f);
+        arc(gx, gy, R - th, R, start, start + 1.4f, C(P_ACCENT, 0.25f * a), C(P_ACCENT, a), 1);
+    } else if (st != 3) {
+        float end = 6.2832f * *part;
+        arc(gx, gy, R - th, R, 0, end, C(P_ACCENT, 0.55f * a), C(P_ACCENT, a), 1);
+        blend_add();
+        /* light around the filled part, brighter when done */
+        float lit = st == 2 ? 0.3f + 0.25f * expf(-fin * 2) + 0.08f * sinf(now * 4) : 0.18f;
+        arc(gx, gy, R, R + 16, 0, end, C(P_ACCENT, 0.5f * lit * a), C(P_ACCENT, lit * a), 0);
+        arc(gx, gy, R - th - 12, R - th, 0, end, C(P_ACCENT, 0), C(P_ACCENT, 0), 0);
+        if (st == 1) {
+            /* a shimmer running along the filled part (the glow at its head and the four sparks
+             * circling the ring were taken out) */
+            float sp = fmodf(now * 0.8f, 1.0f) * end;
+            /* its tail no further back than the ring's start, 12 o'clock, its fade as it would be there
+             * (0.24.2: it reached back past 12 o'clock) */
+            float s0 = fmaxf(0, sp - 0.35f);
+            if (sp > s0)
+                arc(gx, gy, R - th, R, s0, sp, C(P_TEXT, 0.45f * a * (s0 - (sp - 0.35f)) / 0.35f),
+                    C(P_TEXT, 0.45f * a), 1);
+        }
+        if (st == 2) {
+            /* a burst, and the check drawn */
+            float k2 = fminf(1, fin / 1.1f);
+            for (int i = 0; i < 28; i++) {
+                float ang = i * 6.2832f / 28 + 0.2f, d = R + 8 + 110 * (1 - (1 - k2) * (1 - k2));
+                glow_dot(gx + d * sinf(ang), gy - d * cosf(ang), 7 * (1 - k2) + 1, C(i % 2 ? P_ACCENT : P_TEXT, (1 - k2) * a));
+            }
+            blend_alpha();
+            /* the check: a short stroke down to the bottom point, a long one up, drawn in turn */
+            float k = fminf(1, fin / 0.45f), w2 = th * 0.85f;
+            float x0 = gx - R * 0.36f, y0 = gy + R * 0.02f, x1 = gx - R * 0.10f, y1 = gy + R * 0.28f,
+                  x2 = gx + R * 0.38f, y2 = gy - R * 0.26f;
+            float k1 = fminf(1, k / 0.35f), kk = fmaxf(0, (k - 0.35f) / 0.65f);
+            col cm = C(P_ACCENT, a);
+            stroke(x0, y0, x0 + (x1 - x0) * k1, y0 + (y1 - y0) * k1, w2, cm);
+            ui_disc(x0, y0, w2 / 2, cm);
+            if (kk > 0) {
+                ui_disc(x1, y1, w2 / 2, cm);
+                float fx = x1 + (x2 - x1) * kk, fy = y1 + (y2 - y1) * kk;
+                stroke(x1, y1, fx, fy, w2, cm);
+                ui_disc(fx, fy, w2 / 2, cm);
+            }
+        }
+        blend_alpha();
+    }
+    if (st == 1) {
+        snprintf(t, sizeof t, "%d%%", (int)(*part * 100 + 0.5f));
+        int pf = compact ? F_HEAD : F_TITLE;
+        ui_text(pf, gx, gy - ui_line_height(pf) * 0.62f, top ? top : t, C(P_TEXT, a), 1);
+        ui_text(F_SMALL, gx, gy + ui_line_height(pf) * 0.42f, sub, C(P_TEXT, 0.62f * a), 1);
+    } else if (st == 3) {
+        ui_text(compact ? F_HEAD : F_TITLE, gx, gy - ui_line_height(compact ? F_HEAD : F_TITLE) * 0.62f, "!",
+                C(P_TEXT, a), 1);
+    }
+}
+
 /* a bug report's state, one line; NULL while there is none */
 static const char *report_text(char *buf, size_t n)
 {
@@ -9163,68 +9280,10 @@ static void install_dialog(float dt)
     long long remaining = total - done;
     int activity = st == 1 && (ps1_staging || remaining == 0);
     float target = st == 2 ? 1 : total > 0 ? (float)done / (float)total : 0;
-    gauge = sm(gauge, target, dt, 5);
-    float fin = t_done >= 0 ? now - t_done : 0;
-    vb_texture(0);
-    blend_alpha();
-    arc(gx, gy, R - th, R, 0, 6.2832f, C(P_TEXT, 0.12f * a), C(P_TEXT, 0.12f * a), 1);
-    if (activity) {
-        float start = fmodf(now * 3.5f, 6.2832f);
-        arc(gx, gy, R - th, R, start, start + 1.4f, C(P_ACCENT, 0.25f * a), C(P_ACCENT, a), 1);
-    } else if (st != 3) {
-        float end = 6.2832f * gauge;
-        arc(gx, gy, R - th, R, 0, end, C(P_ACCENT, 0.55f * a), C(P_ACCENT, a), 1);
-        blend_add();
-        /* light around the filled part, brighter when done */
-        float lit = st == 2 ? 0.3f + 0.25f * expf(-fin * 2) + 0.08f * sinf(now * 4) : 0.18f;
-        arc(gx, gy, R, R + 16, 0, end, C(P_ACCENT, 0.5f * lit * a), C(P_ACCENT, lit * a), 0);
-        arc(gx, gy, R - th - 12, R - th, 0, end, C(P_ACCENT, 0), C(P_ACCENT, 0), 0);
-        if (st == 1) {
-            /* a shimmer running along the filled part (the glow at its head and the four sparks
-             * circling the ring were taken out) */
-            float sp = fmodf(now * 0.8f, 1.0f) * end;
-            /* its tail no further back than the ring's start, 12 o'clock, its fade as it would be there
-             * (0.24.2: it reached back past 12 o'clock) */
-            float s0 = fmaxf(0, sp - 0.35f);
-            if (sp > s0)
-                arc(gx, gy, R - th, R, s0, sp, C(P_TEXT, 0.45f * a * (s0 - (sp - 0.35f)) / 0.35f),
-                    C(P_TEXT, 0.45f * a), 1);
-        }
-        if (st == 2) {
-            /* a burst, and the check drawn */
-            float k2 = fminf(1, fin / 1.1f);
-            for (int i = 0; i < 28; i++) {
-                float ang = i * 6.2832f / 28 + 0.2f, d = R + 8 + 110 * (1 - (1 - k2) * (1 - k2));
-                glow_dot(gx + d * sinf(ang), gy - d * cosf(ang), 7 * (1 - k2) + 1, C(i % 2 ? P_ACCENT : P_TEXT, (1 - k2) * a));
-            }
-            blend_alpha();
-            /* the check: a short stroke down to the bottom point, a long one up, drawn in turn */
-            float k = fminf(1, fin / 0.45f), w2 = th * 0.85f;
-            float x0 = gx - R * 0.36f, y0 = gy + R * 0.02f, x1 = gx - R * 0.10f, y1 = gy + R * 0.28f,
-                  x2 = gx + R * 0.38f, y2 = gy - R * 0.26f;
-            float k1 = fminf(1, k / 0.35f), kk = fmaxf(0, (k - 0.35f) / 0.65f);
-            col cm = C(P_ACCENT, a);
-            stroke(x0, y0, x0 + (x1 - x0) * k1, y0 + (y1 - y0) * k1, w2, cm);
-            ui_disc(x0, y0, w2 / 2, cm);
-            if (kk > 0) {
-                ui_disc(x1, y1, w2 / 2, cm);
-                float fx = x1 + (x2 - x1) * kk, fy = y1 + (y2 - y1) * kk;
-                stroke(x1, y1, fx, fy, w2, cm);
-                ui_disc(fx, fy, w2 / 2, cm);
-            }
-        }
-        blend_alpha();
-    }
-    if (st == 1) {
-        snprintf(t, sizeof t, "%d%%", (int)(gauge * 100 + 0.5f));
-        int pf = compact ? F_HEAD : F_TITLE;
-        ui_text(pf, gx, gy - ui_line_height(pf) * 0.62f, ps1_staging ? "PS1" : activity ? "..." : t, C(P_TEXT, a), 1);
-        ui_text(F_SMALL, gx, gy + ui_line_height(pf) * 0.42f, ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music" : ph == 2 ? "downloading" : ph ? "installing" : "unpacking",
-                C(P_TEXT, 0.62f * a), 1);
-    } else if (st == 3) {
-        ui_text(compact ? F_HEAD : F_TITLE, gx, gy - ui_line_height(compact ? F_HEAD : F_TITLE) * 0.62f, "!",
-                C(P_TEXT, a), 1);
-    }
+    ring_gauge(gx, gy, R, th, st, target, activity, ps1_staging ? "PS1" : activity ? "..." : NULL,
+               ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music"
+               : ph == 2 ? "downloading" : ph ? "installing" : "unpacking",
+               &gauge, t_done >= 0 ? now - t_done : 0, dt, a);
 
     /* the information beside it */
     float ix = gx + R + (compact ? 26 : 44), iw2 = x + w - ix - (compact ? 20 : 32), yy = gy - R + 6;
@@ -10629,7 +10688,7 @@ static void engine_dialog(void)
         snprintf(msg, sizeof msg, "Downloading the port from its author's GitHub, %s.", eng_from);
     else if (ph == 2)
         snprintf(msg, sizeof msg, "Its own setup installs it. Please wait.");
-    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_ok) */
+    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_state) */
         snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
     else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
         snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes a minute or two.");
@@ -10711,6 +10770,60 @@ static void ins_dialog(void)
     bytes_text(d2, sizeof d2, tot);
     snprintf(t, sizeof t, "%s of %s", d1, d2);
     ui_text(F_BODY, x + pad, yy, t, C(P_TEXT, 0.9f * a), 0);
+}
+
+/* A game's program updated at the start (pin_update_next): the install window's ring in a window of its own,
+ * with what is fetched beside it. It ends by itself: the ring's burst and check for a moment, then the window
+ * goes. After a failure the reason, and A closes it */
+#define PIN_DONE_SECS 1.4f
+static void pin_dialog(float dt)
+{
+    float a = fminf(1, (now - t_eng) / 0.2f);
+    int g = eng_g, st = atomic_load(&eng_state), tf = compact ? F_HEAD : F_TITLE;
+    if (st == 2 && t_pin_done >= 0)
+        a *= fminf(1, fmaxf(0, (PIN_DONE_SECS - (now - t_pin_done)) / 0.25f));     /* going */
+    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
+    float w = fminf(ui_w - 2 * M, compact ? 660 : 780), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
+    float R = compact ? 56 : 84, th = compact ? 11 : 15, lh = ui_line_height(F_BODY);
+    float gx = x + pad + R + 16, ix = gx + R + (compact ? 24 : 40), iw = x + w - ix - pad;
+    char t[400], d1[32], d2[32];
+    /* after a failure the window is as tall as its text, the ring in the middle of that height */
+    float need = 0;
+    if (st == 3) {
+        snprintf(t, sizeof t, "Couldn't update the game's program: %s. The game starts with the program it has, and "
+                 "Pinedra Collection tries again the next time it starts.", eng_err[0] ? eng_err : "it failed");
+        need = ui_text_wrap_height(F_BODY, t, iw);
+    }
+    float body = fmaxf(2 * R + 20, need + 12);
+    float h = 2 * pad + ui_line_height(tf) + 16 + body;
+    float y = (ui_h - h) / 2, yy = y + pad;
+    panel(x, y, w, h, a);
+    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
+    if (st == 3)
+        ui_text_wrap(F_BODY, ix, yy + ui_line_height(tf) + 16 + (body - need) / 2 - 4, t, C(P_ACCENT, a), iw);
+    snprintf(t, sizeof t, "Updating %s", GAMES[g].name);
+    ui_text(tf, x + pad, yy, fit(tf, t, w - 2 * pad), C(P_TEXT, a), 0);
+    yy += ui_line_height(tf) + 16;
+    float gy = yy + body / 2;
+    long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
+    /* (before the download has said its size: the piece that turns) */
+    ring_gauge(gx, gy, R, th, st, st == 2 ? 1 : tot > 0 ? (float)((double)dn / (double)tot) : 0, st == 1 && tot <= 0,
+               st == 1 && tot <= 0 ? "..." : NULL, "downloading", &pin_part, t_pin_done >= 0 ? now - t_pin_done : 0,
+               dt, a);
+    if (st == 3)
+        return;
+    yy = gy - lh * 1.6f;
+    ui_text(F_ROW, ix, yy, fit(F_ROW, st == 2 ? "The game's program is up to date" : "Downloading the game's new program", iw),
+            C(P_TEXT, a), 0);
+    yy += lh * 1.25f;
+    ui_text(F_BODY, ix, yy, fit(F_BODY, "from its own repository", iw), C(P_TEXT, 0.62f * a), 0);
+    if (tot > 0) {
+        yy += lh * 1.3f;
+        bytes_text(d1, sizeof d1, st == 2 ? tot : dn);
+        bytes_text(d2, sizeof d2, tot);
+        snprintf(t, sizeof t, "%s of %s", d1, d2);
+        ui_text(F_BODY, ix, yy, t, C(P_TEXT, a), 0);
+    }
 }
 
 /* Move game files: the drives with their room, the chosen one's place, the move's progress */
@@ -11408,6 +11521,13 @@ static void footer(void)
         hint(&x, y, "B", "Back to the menu");
         return;
     }
+    if (eng_g >= 0 && eng_auto) {
+        if (atomic_load(&eng_state) == 3)
+            hint(&x, y, "A", "Close");
+        else
+            hint(&x, y, "...", "Updating: keep Pinedra Collection open until it's done");
+        return;
+    }
     if (news_open) {
         hint(&x, y, "Up Down", "Scroll");
         hint(&x, y, "A", "Close");
@@ -11824,11 +11944,14 @@ static void draw(float t, float dt)
         move_dialog();
     if (del_g >= 0)
         delete_dialog();
-    if (eng_g >= 0)
+    if (eng_g >= 0 && !eng_auto)
         engine_dialog();
-    if (eng_g >= 0 && atomic_load(&eng_state) == 2) {
+    /* (a program updated at the start: its ring's end shown for a moment before the window goes) */
+    if (eng_g >= 0 && eng_auto && atomic_load(&eng_state) == 2 && t_pin_done < 0)
+        t_pin_done = now;
+    if (eng_g >= 0 && atomic_load(&eng_state) == 2 && !(eng_auto && now - t_pin_done < PIN_DONE_SECS)) {
         /* the engine is there: the games again, the menu, update_all's filter, then what was asked */
-        int g = eng_g, next = eng_next;
+        int g = eng_g, next = eng_next, was_auto = eng_auto;
         char m[128];
         games_scan();
         install_state();
@@ -11839,7 +11962,9 @@ static void draw(float t, float dt)
                 art_redo(h);
         eng_g = -1;
         atomic_store(&eng_state, 0);
-        if (!gs[g].installed)
+        if (was_auto)
+            pin_update_next();          /* (the ring's check said it: no line. Then the next game's, if any) */
+        else if (!gs[g].installed)
             say("The engine data is incomplete: try again");
         else if (next == ENG_PLAY) {
             eng_played = g;
@@ -11894,6 +12019,8 @@ static void draw(float t, float dt)
         news_dialog(dt);
     if (proc_open)
         proc_dialog();
+    if (eng_g >= 0 && eng_auto)
+        pin_dialog(dt);                 /* over What's new: it began with the start and ends by itself */
     clk_frame();
     ins_frame();
     footer();
@@ -12175,6 +12302,9 @@ int main(int argc, char **argv)
      * keys are written for the pages) */
     if (news_due && !err_mode && !demo)
         news_show(1);
+    /* a game's programs of the pin before: the new ones fetched now, in sight (over What's new) */
+    if (!err_mode)
+        pin_update_next();
     /* then the processor clock's question (a first start with it), or what a test that did not end
      * left (clk_frame shows it once What's new is closed) */
     if (!err_mode && !demo) {
