@@ -561,6 +561,7 @@ run_game() {
         rm -f "$note"
         # (not for a game on a core of its own: the shared core's clock, and its frame count, are not that core's)
         [ "$dir" != config ] && [ -z "$(own_core "$core")" ] && gpu_trial_due && gpu_trial "$core" &
+        pins_wait "$dir"
         log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
@@ -960,6 +961,89 @@ fi
 # The loaded core's program starts first (handle, below). The shortcuts follow in the background while
 # no program is on the core: at once, or at the first core load that leaves the core without one
 # (Pinedra Collection brings them up to date itself at its start). A core load waits for them to end
+# A game whose program is its own repository's release (its folder's source.txt, a line a package: "URL SHA256
+# SIZE unpack", and pinned.txt for what was unpacked: pinedra_engine.py, pinned). An update of Pinedra's brings a
+# new pin as a new source.txt alone. Its programs are fetched here, by the daemon and in the background: the
+# player is asked nothing and Pinedra Collection shows nothing, as with every title that update_all keeps up to
+# date. (Pinedra Collection's own update, in its window, is for the ports that their own setup installs.)
+#   - Only a folder where programs were unpacked once, of another pin than the one named now (pins_due): a game
+#     that is not installed gets nothing, a first install is Pinedra Collection's.
+#   - At the daemon's start and at every core load, while MiSTer's menu or Pinedra Collection is the core
+#     loaded: not under a game, which has the card and the processor, and not under another system's core.
+#     One fetch at a time, at the lowest priority.
+#   - Without a network it is tried three times, 20 s apart (a MiSTer just switched on may not be online yet),
+#     then again at the next occasion. The game starts with the programs it has meanwhile: a title's start
+#     script has to work with the programs of the pin before.
+#   - No game on programs half unpacked: a start of that folder's game waits for the fetch (pins_wait). Two
+#     locks, because the engine takes its own only once it is up, a second or two after the fetch began (seen
+#     on a MiSTer: a game started in that gap ran while its programs were replaced). /tmp/pinedra_pins.DIR.lock
+#     is the daemon's, held from before the engine starts to its end. /tmp/pinedra_pinned.DIR.lock is the
+#     engine's, held while it downloads and unpacks, whoever runs it (Pinedra Collection's install too).
+pins_due() {
+    local f d want have
+    for f in "$PND"/*/pinned.txt; do
+        [ -f "$f" ] && d=${f%/pinned.txt} && [ -f "$d/source.txt" ] || continue
+        want=$(awk '(NF == 4 || NF == 5) && $4 == "unpack" { printf "%s%s", n++ ? "+" : "", tolower($2) }' "$d/source.txt" 2> /dev/null)
+        have=
+        IFS= read -r have < "$f"
+        have=${have%$'\r'}
+        [ -n "$want" ] && [ -n "$have" ] && [ "${have,,}" != "$want" ] && echo "${d##*/}"
+    done
+    return 0
+}
+pins_here() {                   # the core loaded is MiSTer's menu or Pinedra Collection
+    local name line
+    name=$(corename)
+    [ "$name" = MENU ] && return 0
+    line=$(lookup "$name") && [[ $line == *"|config|"* ]]
+}
+pins_lock() {                   # pins_lock FILE COMMAND ...: the command with FILE locked, where flock is there
+    local l=$1
+    shift
+    if command -v flock > /dev/null 2>&1; then flock "$l" "$@"; else "$@"; fi
+}
+pins_fetch() {
+    local d try out
+    for d in "$@"; do
+        for try in 1 2 3; do
+            pins_here || { log "$d: the programs of its new pin wait (a game or another core is loaded)"; return 0; }
+            out=$(pins_lock "/tmp/pinedra_pins.$d.lock" nice -n 19 python3 "$PND/pinedra_engine.py" pinned "$d" 2>&1 < /dev/null | tail -n 1)
+            case "$out" in
+            ok) log "$d: the programs of its new pin are in place"; break ;;
+            *"could not be downloaded"*)
+                log "$d: the programs of its new pin could not be fetched (try $try of 3): ${out#error }"
+                [ "$try" = 3 ] || sleep 20 ;;
+            *) log "$d: the programs of its new pin were not put in place: ${out#error }"; break ;;
+            esac
+        done
+    done
+}
+pins_pid=
+pins_go() {
+    local due
+    [ -n "$pins_pid" ] && [ -d "/proc/$pins_pid" ] && return 0
+    pins_pid=
+    [ -f "$PND/pinedra_engine.py" ] && command -v python3 > /dev/null 2>&1 || return 0
+    pins_here || return 0
+    due=$(pins_due)
+    [ -n "$due" ] || return 0
+    log "a new pin for $(echo $due): its programs are fetched in the background"
+    ( pins_fetch $due ) 9>&- 3<&- 4<&- &
+    pins_pid=$!
+}
+pins_wait() {                   # pins_wait DIR, before DIR's game starts
+    local l said=
+    command -v flock > /dev/null 2>&1 || return 0
+    for l in "/tmp/pinedra_pins.$1.lock" "/tmp/pinedra_pinned.$1.lock"; do
+        [ -e "$l" ] || continue
+        flock -n "$l" true 2> /dev/null && continue
+        [ -n "$said" ] || log "$1: its programs are being fetched, the start waits"
+        said=1
+        flock -w 180 "$l" true 2> /dev/null || log "$1: still being fetched after 180 s, started with what is there"
+    done
+    return 0
+}
+
 menu_sync() {
     local t
     t=$(up)
@@ -1045,6 +1129,7 @@ exec 3< <(exec inotifywait -m -q -e close_write -e moved_to --format '%f' /tmp 2
 watch_pid=$!
 trap 'background_go wait; kill $watch_pid $shot_pid 2> /dev/null; exit 0' TERM INT
 sync_go
+pins_go
 # a second without an event: the OSD's Quit to Pinedra Collection looked at (quit_check); the end of
 # inotifywait's output ends the loop, as before
 while :; do
@@ -1065,6 +1150,7 @@ while :; do
     fi
     handle
     sync_go
+    pins_go
 done
 # (the daemons held for a game go on, the other programs back to their priority: nothing here would
 # do it later)

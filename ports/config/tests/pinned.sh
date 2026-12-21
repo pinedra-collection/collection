@@ -90,3 +90,32 @@ grep -q "^error " "$T/out"
 # a folder without such a pin is left alone
 echo "https://example.invalid/x.tar.gz 00 1" > "$G/source.txt"
 [ -z "$(run)" ]
+# the command the daemon runs for a new pin on a card that has the game: the programs alone, "ok" at its end, and
+# nothing but "ok" where they are there already. One at a time for a folder: a second run waits for the lock
+G=$T/pinedra/game
+rm -rf "$G"
+mkdir -p "$G"
+echo "Pinedra's" > "$G/run.sh"
+cmd() { PND_FAT=$T PYTHONDONTWRITEBYTECODE=1 python3 pinedra_engine.py pinned "$@"; }
+pin "$T/one.tar.gz"
+cmd game > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = one ]
+pin "$T/two.tar.gz"
+cmd game > "$T/out"
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = two ] && [ ! -e "$G/extra.bin" ]
+[ "$(cmd game)" = ok ]
+[ -e /tmp/pinedra_pinned.game.lock ]
+if cmd ../game > "$T/out"; then exit 1; fi
+grep -q "^error " "$T/out"
+if cmd > /dev/null 2>&1; then exit 1; fi
+pin "$T/one.tar.gz"
+( flock 8; sleep 1.5 ) 8> /tmp/pinedra_pinned.game.lock &
+sleep 0.3
+t0=$(date +%s%N)
+cmd game > "$T/out"
+t1=$(date +%s%N)
+wait
+[ "$(tail -n 1 "$T/out")" = ok ] && [ "$(cat "$G/program")" = one ]
+[ $(( (t1 - t0) / 1000000 )) -ge 900 ]          # it waited for the lock's holder
+rm -f /tmp/pinedra_pinned.game.lock
+echo "pinned: ok"
