@@ -648,6 +648,34 @@ run_game() {
     disown "$game_pid"          # stopped at a later load (drop_caretakers): no job notice in the log
 }
 
+# The tag of the core before, taken off when MiSTer's menu comes (the control block's 0x10 set to 0). The memory
+# keeps what a core wrote: a core that does not come up at its load leaves the tag of the load before to read,
+# and a program takes it for the core's answer (a player's SPEC VR2 load that did not start, after one that
+# did and a visit to the menu: the game ended with "the core did not take epoch", not with "no core"). The
+# menu's core has nothing there, and none of Pinedra's cores runs while it is loaded.
+# Only within TAG_FRESH ms of Main's write of the name. Main writes "MENU" before it can take the next load,
+# and that load's core has its own tag there a second after the write at the earliest (measured: Main takes
+# the next command 0.35 s after the write, a load puts the tag there 0.6 to 0.8 s after its command, 0.07 to
+# 0.11 s before Main writes the new name). A daemon that comes to the event later than that, busy with the
+# load before, leaves the word alone: a tag left to read is what it was before, a tag taken off a core that
+# has just come is a start that fails.
+TAG_FRESH=300
+tag_off() {
+    local at now age
+    [ "$(corename)" = MENU ] || return 0
+    [ $(( $(devmem 0x31000010 32 2> /dev/null || echo 0) )) != 0 ] || return 0
+    at=$(stat -c %.3Y /tmp/CORENAME 2> /dev/null) || return 0
+    now=$EPOCHREALTIME
+    at=${at/[.,]/} now=${now/[.,]/}
+    [[ $at =~ ^[0-9]+$ ]] && [[ $now =~ ^[0-9]+$ ]] || return 0
+    age=$(( now / 1000 - at ))
+    if [ "$age" -lt 0 ] || [ "$age" -ge "$TAG_FRESH" ]; then
+        log "the menu: its name was written $age ms ago, the tag of the core before stays"
+        return 0
+    fi
+    devmem 0x31000010 32 0 2> /dev/null && log "the menu: the tag of the core before taken off"
+}
+
 # Hello to the core (its control block, 0x30 [63:33]): a new value at every load of one of Pinedra's
 # cores, the driver's bit 32 kept. A core that hears none within 5 s of its start asks main for its
 # info box, which since core 0.7.2 has no text. Only for Pinedra's cores:
@@ -1008,6 +1036,7 @@ fi
 log "pinedrad $$ watching /tmp/CORENAME (cores in $PND/DIR, shortcuts in $(cores_dir))${shot_pid:+ and $SHOTS}, $(up) s after the boot, $(since "$t_start") s after its own start"
 # the core loaded when the daemon starts (Main started it with Pinedra Collection, say)
 mode=start
+tag_off
 handle
 mode=load
 # the events through a descriptor of this shell (not a pipeline's subshell: game_pid stays the
@@ -1027,6 +1056,7 @@ while :; do
     fi
     [ $r -eq 0 ] || break
     [ "$f" = CORENAME ] || continue
+    tag_off                     # (before the wait for the shortcuts: it counts the milliseconds since the write)
     sync_wait
     if newer; then
         log "pinedrad.sh was updated: the new one takes over"

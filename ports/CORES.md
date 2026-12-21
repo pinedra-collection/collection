@@ -73,6 +73,12 @@ loads nothing. The device layer that the GL driver and the ES2 profile's driver 
 program that draws through either of them. A program without a driver has to notice it itself, as
 Crazy Taxi's does.
 
+When MiSTer's menu is loaded, the daemon sets the tag at 0x10 to 0. The memory keeps what a core wrote,
+so without this a core that does not come up at its load leaves the tag of an earlier load to read. A
+program should still not take the tag alone for a core that runs: a load straight from one of Pinedra's
+cores to another does not pass the menu, and the daemon leaves the word alone when it sees the menu's
+name later than 0.3 s after it was written.
+
 ## Which settings reach which core
 
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
