@@ -302,8 +302,8 @@ static const struct { const char *id; const char *file[2][2]; const char *name[2
     { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
       { "arcade", "Dreamcast" },
       { "crzytaxi.zip and naomi.zip, as MAME names them, both",
-        "the image of your own European disc, as a .gdi with its tracks or a .cue with its .bins, with Crazy Taxi "
-        "in its name" } },
+        "the image of your own European disc, as a .chd, a .gdi with its tracks or a .cue with its .bins, with "
+        "Crazy Taxi in its name" } },
 };
 static int vr2_two(int g)
 {
@@ -7855,11 +7855,12 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
                    "draws for them as the machines' graphics chip did. The Dreamcast game's C is the "
                    "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
-                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue "
-                   "with its track files. With both installed, Version on this page chooses which one Launch "
-                   "starts. The install prepares each version's files, in up to a minute. Steer with the stick "
-                   "or the D-pad. The right trigger is the accelerator and the left trigger the brake. A is the "
-                   "drive gear and B the reverse gear. In the arcade game X puts in a coin, then press Start. "
+                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .chd, or as a "
+                   ".gdi or a .cue with its track files. With both installed, Version on this page chooses which "
+                   "one Launch starts. The install prepares each version's files, in a minute or two. Steer with "
+                   "the stick or the D-pad. The right trigger is the accelerator and the left trigger the brake. "
+                   "A is the drive gear and B the reverse gear. In the arcade game X puts in a coin, then press "
+                   "Start. "
                    "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "
                    "open the OSD and choose Quit to Pinedra Collection. The ports: "
                    "https://gitlab.com/catallo/crazy-taxi-naomi-port and "
@@ -10627,7 +10628,7 @@ static void engine_dialog(void)
     else if (ph == 3)                   /* a game whose program is its own repository's release (pin_ok) */
         snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
     else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
-        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes up to a minute.");
+        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes a minute or two.");
 
     else
         snprintf(msg, sizeof msg, "Getting the engine data from the Pinedra release.");

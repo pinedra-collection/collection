@@ -74,3 +74,18 @@ touch "$T/install/disc (Track 1).bin" "$T/install/data3.bin" "$T/other.bin"
 plan install
 test -f "$T/crazytaxi/dc/disc/Crazy Taxi.cue" && test -f "$T/crazytaxi/dc/disc/disc (Track 1).bin" && test -f "$T/crazytaxi/dc/disc/data3.bin"
 test -f "$T/other.bin"
+# the disc as a .chd, one file: taken by its name, at the install folder's top or in a folder of it. Another game's
+# .chd beside it stays
+rm -rf "$T/crazytaxi/dc" "$T/install"
+mkdir -p "$T/install/discs"
+touch "$T/install/Crazy Taxi (Europe).chd" "$T/install/discs/Sonic Adventure (Europe).chd"
+plan
+grep -q "plan: 1 files" "$T/plan"
+plan install
+test -f "$T/crazytaxi/dc/disc/Crazy Taxi (Europe).chd"
+test -f "$T/install/discs/Sonic Adventure (Europe).chd"
+rm -rf "$T/crazytaxi/dc"
+touch "$T/install/discs/crazy taxi.CHD"
+plan install
+test -f "$T/crazytaxi/dc/disc/crazy taxi.CHD"
+test -f "$T/install/discs/Sonic Adventure (Europe).chd"

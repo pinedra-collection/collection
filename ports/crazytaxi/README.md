@@ -40,8 +40,8 @@ outside that folder: Pinedra's release carries the three small files alone.
 
 - **Install game files** takes what it finds in the install folder into the game's data folder,
   `games/pinedra/crazytaxi`: `crzytaxi.zip` and `naomi.zip`, both, into `arcade/`; the Dreamcast disc's image, a
-  `.gdi` or a `.cue` with its track files with Crazy Taxi in its name, or a folder of that name that holds them,
-  into `dc/disc`. Either version is enough. The other can be installed later (the page's install row offers it).
+  `.chd`, or a `.gdi` or a `.cue` with its track files, with Crazy Taxi in its name, or a folder of that name that
+  holds a `.gdi` or `.cue`, into `dc/disc`. Either version is enough. The other can be installed later (the page's install row offers it).
 - **The programs** come with the game's engine step (`pinedra_engine.py install crazytaxi`): after the folder's own
   files it downloads the packages `source.txt` names, checks their SHA-256 and unpacks them into
   `pinedra/crazytaxi/arcade` and `pinedra/crazytaxi/dc`, plain files alone. `pinned.txt` lists what the packages
@@ -85,5 +85,8 @@ The player's own.
   (`eeprom.bin`, `sram.bin`).
 - The Dreamcast game: the European release's disc, "Crazy Taxi (Europe) (En,Ja)". The program is built from that
   release's code, and `prepare.py` knows the disc by its program file. Another release's image is told and not
-  unpacked. A `.chd` is not read: `chdman extractcd` turns it into a `.cue` with its tracks. Saves go to `dc/vmu`,
+  unpacked. A `.chd` is read too, one file alone (about a minute and a half on the MiSTer against less than half a
+  minute from a `.gdi`). In `dc/disc` a `.gdi` wins over a `.cue`, a `.cue` over a `.chd`. Not read, each told with
+  `chdman extractcd` as the way out: a `.chd` packed with Zstandard, one that needs a parent, one from before
+  version 5. Saves go to `dc/vmu`,
   the game's memory card.
