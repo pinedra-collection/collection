@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-21
+Crazy Taxi: a disc image's tracks come along
+
+- If you put a Dreamcast disc image's files straight into the install folder, Pinedra Collection took the .gdi but left its track files behind when they are named track01.bin, track02.raw and track03.bin, as most images have them. Crazy Taxi then dropped back to Pinedra Collection, or said that track03.bin is not there. Now the tracks come along, whatever they are called.
+- If this happened to you, leave the track files in the install folder, or put them back there. Crazy Taxi's Settings then show Game files with Install now, and Launch offers them too when the Dreamcast version is the one chosen.
+- The same fix holds for Marvel vs. Capcom 2 and Capcom vs. SNK 2 from a disc image.
+- Thanks to Random Hajile, fabrisco and Steven C for the reports.
+
+2026-12-21
 Crazy Taxi: when it doesn't start or install
 
 - If Crazy Taxi can't start, Pinedra Collection now tells you why. Until now the game dropped back to Pinedra Collection without a message. That happened when the game's files could not be prepared, for example on a full SD card or with files of another revision.
