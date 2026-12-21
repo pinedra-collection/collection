@@ -1,7 +1,8 @@
 #!/bin/bash
 # Crazy Taxi's install rules, on made-up files: one entry for the arcade game and the Dreamcast game. The arcade
 # game's two zip files are taken only together, into arcade/ as they are; a Dreamcast disc image's folder (a .gdi
-# with its tracks) or a sheet with its tracks goes into dc/disc; either version is enough.
+# with its tracks) or a sheet with its tracks goes into dc/disc; either version is enough. A sheet at the install
+# folder's top brings the files it names, and one taken without them before gets them.
 set -eu
 cd "$(dirname "$0")/.."
 T=$(mktemp -d "${TMPDIR:-/tmp}/ctinst.XXXXXX")
@@ -34,3 +35,42 @@ touch "$T/install/$C.cue" "$T/install/$C (Track 1).bin" "$T/install/$C (Track 3)
 plan install
 test -f "$T/crazytaxi/dc/disc/$C.cue"
 test -f "$T/crazytaxi/dc/disc/$C (Track 3).bin"
+# the image's files put straight into the install folder, its tracks named as most dumps name them: the sheet
+# brings the files it names. A file of the kind that it does not name stays
+rm -rf "$T/crazytaxi/dc" "$T/install"
+mkdir -p "$T/install"
+G="Crazy Taxi v1.000 (2000)(Sega)(PAL)[!].gdi"
+printf '3\r\n1 0 4 2352 track01.bin 0\r\n2 756 0 2352 track02.raw 0\r\n3 45000 4 2352 track03.bin 0\r\n' > "$T/install/$G"
+touch "$T/install/track01.bin" "$T/install/track02.raw" "$T/install/track03.bin" "$T/install/track04.bin"
+plan
+grep -q "plan: 4 files" "$T/plan"
+plan install
+test -f "$T/crazytaxi/dc/disc/$G"
+test -f "$T/crazytaxi/dc/disc/track01.bin" && test -f "$T/crazytaxi/dc/disc/track02.raw" && test -f "$T/crazytaxi/dc/disc/track03.bin"
+test -f "$T/install/track04.bin" && test ! -e "$T/crazytaxi/dc/disc/track04.bin"
+# a sheet that was taken without its tracks, which lie in the install folder still: they follow it
+rm -f "$T/crazytaxi/dc/disc"/track0* "$T/install"/*
+touch "$T/install/TRACK01.BIN" "$T/install/track02.raw" "$T/install/track03.bin"
+plan
+grep -q "plan: 3 files" "$T/plan"
+plan install
+test -f "$T/crazytaxi/dc/disc/TRACK01.BIN" && test -f "$T/crazytaxi/dc/disc/track03.bin"
+plan
+grep -q "plan: 0 files" "$T/plan"              # whole now: nothing more to take
+# ... from a folder below it too when the name is there once, not when it is there twice
+rm -f "$T/crazytaxi/dc/disc"/track0* "$T/crazytaxi/dc/disc"/TRACK0*
+mkdir -p "$T/install/a" "$T/install/b"
+touch "$T/install/a/track01.bin" "$T/install/a/track03.bin" "$T/install/b/track03.bin"
+plan
+grep -q "plan: 1 files" "$T/plan" && grep -q "a/track01.bin" "$T/plan"
+touch "$T/install/track03.bin"                 # the install folder's own comes first
+plan
+grep -q "plan: 2 files" "$T/plan" && grep -q " /install/track03.bin" "$T/plan"
+# a .cue with names that do not say the game, one of them in quotes with spaces; a path is not followed
+rm -rf "$T/crazytaxi/dc" "$T/install"
+mkdir -p "$T/install"
+printf 'FILE "disc (Track 1).bin" BINARY\n  TRACK 01 MODE1/2352\n    INDEX 01 00:00:00\nFILE data3.bin BINARY\n  TRACK 03 MODE1/2352\n    INDEX 01 00:00:00\nFILE "../other.bin" BINARY\n' > "$T/install/Crazy Taxi.cue"
+touch "$T/install/disc (Track 1).bin" "$T/install/data3.bin" "$T/other.bin"
+plan install
+test -f "$T/crazytaxi/dc/disc/Crazy Taxi.cue" && test -f "$T/crazytaxi/dc/disc/disc (Track 1).bin" && test -f "$T/crazytaxi/dc/disc/data3.bin"
+test -f "$T/other.bin"

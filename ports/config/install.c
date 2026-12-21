@@ -247,7 +247,9 @@ static const rule IKARUGA[] = {
  * version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken
  * only with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's
  * image, named "Crazy Taxi" as the dumps are, a .gdi or a .cue with its track files, into dc/disc as Marvel vs.
- * Capcom 2's goes into disc/. What a program reads is made from them after the install (the ports' prepare.py) */
+ * Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
+ * and so on, which no rule could know as this game's). What a program reads is made from them after the install
+ * (the ports' prepare.py) */
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
@@ -866,6 +868,61 @@ static int in_rerelease(const char *path)
     return strcasestr(path, "/rerelease/") != NULL;
 }
 
+/* The files a disc image's sheet names: a .gdi's tracks (a line "N LBA TYPE SECTORSIZE NAME OFFSET", the name
+ * in quotes where it has spaces) and a .cue's (FILE "NAME" BINARY). Up to MAX names into NAMES; 0 for a file
+ * that is neither, or that cannot be read */
+#define SHEET_MAX 100
+static int sheet_names(const char *path, char names[][256], int max)
+{
+    const char *dot = strrchr(path, '.');
+    int gdi = dot && !strcasecmp(dot, ".gdi"), cue = dot && !strcasecmp(dot, ".cue"), n = 0;
+    FILE *f = gdi || cue ? fopen(path, "r") : NULL;
+    if (!f)
+        return 0;
+    char line[1024];
+    while (n < max && fgets(line, sizeof line, f)) {
+        char *q = line + strspn(line, " \t\xef\xbb\xbf");     /* (a sheet saved with a byte order mark) */
+        if (cue) {
+            if (strncasecmp(q, "FILE", 4) || !strchr(" \t", q[4]))
+                continue;
+            q += 4;
+        } else {
+            int skipped = 0;                /* four numbers, then the name; the first line has one alone */
+            for (; skipped < 4; skipped++) {
+                q += strspn(q, " \t");
+                size_t d = strspn(q, "0123456789");
+                if (!d)
+                    break;
+                q += d;
+            }
+            if (skipped < 4)
+                continue;
+        }
+        q += strspn(q, " \t");
+        size_t len;
+        if (*q == '"') {
+            q++;
+            len = strcspn(q, "\"\r\n");
+        } else
+            len = strcspn(q, " \t\r\n");
+        /* a name alone: a sheet that names a path is not followed out of its folder */
+        if (!len || len >= sizeof names[0] || memchr(q, '/', len) || memchr(q, '\\', len))
+            continue;
+        snprintf(names[n], sizeof names[0], "%.*s", (int)len, q);
+        int seen = 0;
+        for (int i = 0; i < n; i++)
+            seen |= !strcasecmp(names[i], names[n]);
+        n += !seen;
+    }
+    fclose(f);
+    return n;
+}
+static int is_sheet(const char *name)
+{
+    const char *dot = name ? strrchr(name, '.') : NULL;
+    return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue"));
+}
+
 static void add(inst_plan *p, const found *f, const char *dst)
 {
     const char *src = f->inst >= 0 ? f->inner : f->path;
@@ -903,6 +960,61 @@ static void game_path(char *out, size_t n, const char *root, const char *dir)
         snprintf(out, n, "%s", dest_fn(dir));
     else
         snprintf(out, n, "%s/%s", root, dir);
+}
+
+/* a file of exactly that name (any case) in a directory on the card: a name is no pattern here (a dump's name
+ * may hold "[!]") */
+static int dir_has_ci(const char *dir, const char *name)
+{
+    DIR *d = opendir(dir);
+    if (!d)
+        return 0;
+    struct dirent *e;
+    int r = 0;
+    while (!r && (e = readdir(d)))
+        r = !strcasecmp(name, e->d_name);
+    closedir(d);
+    return r;
+}
+
+/* A disc image's sheet brings the files it names (0.46.3). A rule takes a file by its name, and a sheet's
+ * tracks are often named track01.bin, track02.raw, track03.bin: with the image's files put straight into the
+ * install folder, the .gdi was taken by its name and its tracks were left behind, and the game then missed
+ * track03.bin (a player's Crazy Taxi). A folder of the image's own was taken whole all along.
+ * sheet: the sheet's file; from: the directory its tracks are looked for in, NULL for anywhere in the install
+ * folder (a sheet that is in place already without them: the top of the install folder first, else a file that
+ * is the only one of its name); ddir: where they go. Loose files alone. */
+static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, const char *inst, const char *ddir)
+{
+    static char names[SHEET_MAX][256];
+    int n = sheet_names(sheet, names, SHEET_MAX);
+    for (int t = 0; t < n; t++) {
+        if (dir_has_ci(ddir, names[t]))
+            continue;
+        int take = -1, count = 0;
+        for (int i = 0; i < nfl; i++) {
+            const char *slash = strrchr(fl[i].path, '/');
+            if (fl[i].inst >= 0 || !slash || strcasecmp(slash + 1, names[t]))
+                continue;
+            size_t dl = (size_t)(slash - fl[i].path);
+            if (from) {
+                if (strlen(from) == dl && !strncasecmp(fl[i].path, from, dl))
+                    take = i, count = 1;
+            } else if (strlen(inst) == dl && !strncasecmp(fl[i].path, inst, dl)) {
+                take = i, count = 1;
+                break;
+            } else {
+                if (!count)
+                    take = i;
+                count++;
+            }
+        }
+        if (take < 0 || count != 1)
+            continue;
+        char dst[2300];
+        snprintf(dst, sizeof dst, "%s/%s", ddir, strrchr(fl[take].path, '/') + 1);
+        add(p, &fl[take], dst);
+    }
 }
 
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
@@ -983,12 +1095,28 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 snprintf(dst, sizeof dst, "%s/%s%s", ddir, r->prefix ? r->prefix : "", nm);
             }
             satisfied[k] = 1;
+            if (!r->sub && fl[i].inst < 0 && is_sheet(name))
+                sheet_tracks(p, fl[i].path, parent, inst, ddir);    /* the files it names, from beside it */
             if (access(dst, F_OK) == 0)
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
             if (pass && p->nfiles > had)
                 p->rerelease = 1;
+        }
+        /* a sheet of the rule's that is in place already, without files it names (taken before 0.46.3, which
+         * left them in the install folder): those files from there */
+        if (!r->sub && !only && is_sheet(r->pattern)) {
+            DIR *d = opendir(ddir);
+            struct dirent *e;
+            while (d && (e = readdir(d)))
+                if (!fnmatch(r->pattern, e->d_name, FNM_CASEFOLD)) {
+                    char sheet[PATHLEN + 300];
+                    snprintf(sheet, sizeof sheet, "%s/%s", ddir, e->d_name);
+                    sheet_tracks(p, sheet, NULL, inst, ddir);
+                }
+            if (d)
+                closedir(d);
         }
         for (int j = 0; j < nb; j++)
             free(bases[j]);

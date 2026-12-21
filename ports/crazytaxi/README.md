@@ -52,6 +52,10 @@ outside that folder: Pinedra's release carries the three small files alone.
   image. A ROM set of another revision, or one that lacks a file, is told there. The SPEC VR2 core shows nothing
   before a program's first frame, so this is not left to the game's first start, which would be a black screen for
   that time. `run.sh` still does it for a data folder that was filled by hand.
+- **A disc image put straight into the install folder** comes with its tracks: the install reads the `.gdi` or
+  `.cue` and takes the files it names from beside it, whatever they are called (`track01.bin`, `track02.raw`,
+  `track03.bin` in most dumps). A sheet that an older Pinedra Collection took without them gets them at the next
+  install or Launch, from the install folder.
 - **A version whose files could not be made** (a full card, a set of another revision, a disc of another region)
   has no `prepared` file in its folder. Launch then makes them first, in Pinedra Collection's window
   (`pinedra_engine.py prepare crazytaxi VERSION`), and shows the reason where that fails again. A start that fails

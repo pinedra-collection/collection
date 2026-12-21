@@ -4851,6 +4851,7 @@ static void art_frame(void)
 static int can_inst[NGAMES];        /* rules, the engine there, the full game not (nothing or a demo), or
                                      * the full game without its music, or without its add-ons (0.19.0) */
 static int found_inst[NGAMES];      /* the install folder holds the game's files */
+static int vr2_stray[NGAMES];       /* ... of a game whose versions are all there (install_state) */
 static int addon_inst[NGAMES];      /* the full game there, and add-ons for it in the install folder that
                                      * are not in its addons/ yet (Doom's, Doom II's: install_addons) */
 static int dlg_addons;              /* the dialog installs such add-ons */
@@ -5063,6 +5064,17 @@ static void install_state(void)
                 n += strstr(p.files[i].dst, "/addons/") != NULL;
             addon_inst[g] = p.complete && n > 0 && n == p.nfiles;
             can_inst[g] = found_inst[g] = addon_inst[g];
+            install_free(&p);
+        }
+        /* A game on the SPEC VR2 core with every version there, and files of it in the install folder still
+         * (0.46.3): a disc image's tracks that an install before left behind, with the sheet taken alone.
+         * The install row offers them, and Launch takes them first (play_now) */
+        vr2_stray[g] = 0;
+        if (!can_inst[g] && vr2_two(g) >= 0 && gs[g].data >= 0 && engine_ok(g) && install_known(GAMES[g].id)) {
+            inst_plan p;
+            install_scan(root, GAMES[g].id, GAMES[g].dir, &p);
+            vr2_stray[g] = p.nfiles > 0;
+            can_inst[g] = found_inst[g] = vr2_stray[g];
             install_free(&p);
         }
     }
@@ -6148,6 +6160,10 @@ static void play_now(int g)
      * saw only that. Once a Launch (eng_played): a folder with nothing to make starts as it is */
     const char *ver;
     if (vr2_game(g) && eng_played != g && !vr2_prepared(g, &ver)) {
+        if (found_inst[g]) {
+            dlg_open(g);                /* files of it wait in the install folder (a disc's tracks): those first */
+            return;
+        }
         snprintf(eng_arg_next, sizeof eng_arg_next, "%s", ver);
         eng_start(g, ENG_PLAY);
         eng_arg_next[0] = 0;
@@ -8450,7 +8466,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         float bh = rh3 < 30 ? rh3 - 2 : 28, by = ry + (rh3 - bh) / 2;   /* as setting_row's boxes */
         ui_text(F_ROW, x + 14, ry + (rh3 - ui_line_height(F_ROW)) / 2 - 1,
                 music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons"
-                : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
+                : vr2_stray[g] ? "Game files" : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
                 C(P_TEXT, a), 0);
         if (found_inst[g]) {
             ui_rect(x + iw - 34 - cw, by, cw, bh, C(P_ACCENT, a));
