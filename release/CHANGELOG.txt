@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-21
+Crazy Taxi: a core that didn't start, and a steady picture on a CRT
+
+- On some MiSTers the SPEC VR2 core did not start, and Crazy Taxi dropped back to Pinedra Collection or said that the core was not there. The new core, 0.2.2, starts on those boards too. Thanks to Davide Lorigliola for the report and for testing.
+- On a CRT with no HDMI screen connected, the arcade version's picture jumped and flashed, and the game could stop. That is fixed. If you set "15 kHz lines" to Interlaced because of it, you can go back to Auto. Thanks to Emashzed for the video and the bug report.
+- If the core does not start, the game now ends and says so.
+- If you already have Crazy Taxi, Pinedra Collection downloads the new programs by itself the next time you start it. The new core comes with update_all.
+
+2026-12-21
 MDK's memory, and Crazy Taxi from a .chd
 
 - MDK no longer runs out of memory. Until now every reload of a level kept the old one in memory, so after a few quick loads, or when mission 2 loaded, the game closed. Andrea also made the sound mixing and the sniper scope lighter on the processor. If you already have MDK, update_all brings the new version. Thanks to Andrea for the fix.
