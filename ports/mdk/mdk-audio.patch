@@ -1,5 +1,5 @@
 diff --git a/src/engine/audio/AudioDevice.cpp b/src/engine/audio/AudioDevice.cpp
-index de871b91528a7f3a1d166de513cb19226b34dd14..ac4d5b0918bd52ac27f131d52bf94a8e8fc4c224 100644
+index de871b91528a7f3a1d166de513cb19226b34dd14..8af530276dcfbb9656bac9b0df6c0a61ea2d39f2 100644
 --- a/src/engine/audio/AudioDevice.cpp
 +++ b/src/engine/audio/AudioDevice.cpp
 @@ -2,7 +2,11 @@
@@ -84,15 +84,14 @@ index de871b91528a7f3a1d166de513cb19226b34dd14..ac4d5b0918bd52ac27f131d52bf94a8e
      }
  
      // The music bus, filtered (one-pole low-pass), into the mix; then the volumes.
-@@ -269,24 +296,37 @@ namespace Mdk::Engine::Audio
+@@ -269,24 +296,76 @@ namespace Mdk::Engine::Audio
      {
          auto& sound = *voice.Sound;
          auto step = voice.Pitch * static_cast<float>(sound.SampleRate()) / OutputRate;
 +        const int length = sound.Frames();
 +        if (length <= 0) return false;
 +#ifdef MDK_PINEDRA
-+        // The game's distant loops can occupy all 64 voices. Advance inaudible
-+        // sounds below one 16-bit sample, preserving pitch and loop position.
++        // Advance inaudible sounds below one 16-bit sample, preserving pitch and loop position.
 +        if (std::abs(voice.Gain) < 1.f / 32768.f) {
 +            voice.Position += double(step) * frames;
 +            if (voice.Position < length) return true;
@@ -104,6 +103,46 @@ index de871b91528a7f3a1d166de513cb19226b34dd14..ac4d5b0918bd52ac27f131d52bf94a8e
          auto far = MathF::Pow(10.f, -PanRangeDb * Math::Abs(voice.Pan) / 20.f);
          auto left = voice.Gain * (voice.Pan > 0.f ? far : 1.f);
          auto right = voice.Gain * (voice.Pan < 0.f ? far : 1.f);
++#ifdef MDK_PINEDRA
++        // Interpolate mono PCM once, then pan. A float step of at least 2^-9
++        // fits exactly in 32 fractional bits. Keep the sum below 2^21 so the
++        // original double cursor also represents every step exactly.
++        constexpr double scale = 0x1p32;
++        if (sound.Channels() == 1 && step >= 0x1p-9f && step <= length &&
++            length + double(step) < 0x1p21 && voice.Position >= 0. && voice.Position < 2. * length &&
++            std::trunc(voice.Position * scale) == voice.Position * scale)
++        {
++            const auto delta = static_cast<std::uint64_t>(step * scale);
++            auto pos = static_cast<std::uint64_t>(voice.Position * scale);
++            const auto end = static_cast<std::uint64_t>(length) << 32;
++            const float* samples = sound.Samples().data();
++            const bool loop = sound.Looping() == Looping::Forever;
++            for (int f = 0; f < frames; ++f)
++            {
++                if (pos >= end)
++                {
++                    if (!loop)
++                    {
++                        voice.Position = pos / scale;
++                        return false;
++                    }
++
++                    pos -= end;
++                }
++
++                const auto i = static_cast<unsigned>(pos >> 32);
++                const float t = static_cast<std::uint32_t>(pos) * 0x1p-32f;
++                const auto next = i + 1 < static_cast<unsigned>(length) ? i + 1 : (loop ? 0u : i);
++                const float value = samples[i] + (samples[next] - samples[i]) * t;
++                mix[2 * f] += value * left;
++                mix[2 * f + 1] += value * right;
++                pos += delta;
++            }
++
++            voice.Position = pos / scale;
++            return true;
++        }
++#endif
          for (int f = 0; f < frames; f++)
          {
 -            if (voice.Position >= sound.Frames())
@@ -125,7 +164,7 @@ index de871b91528a7f3a1d166de513cb19226b34dd14..ac4d5b0918bd52ac27f131d52bf94a8e
              auto [l, r] = Sample(sound, i);
              auto [nl, nr] = Sample(sound, next);
              mix[f * 2] += (l + (nl - l) * t) * left;
-@@ -345,9 +385,13 @@ namespace Mdk::Engine::Audio
+@@ -345,9 +424,13 @@ namespace Mdk::Engine::Audio
      AudioDevice::~AudioDevice()
      {
          EndRecording();

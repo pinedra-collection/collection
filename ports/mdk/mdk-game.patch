@@ -69,7 +69,7 @@ index eff07dfbb3bca06dc29d82581e2b77c354ca71d4..7452fc1cf9a6c3b6eb538152c3338da8
      if (auto exportTo = get("export-assets"))
      {
 diff --git a/src/game/Viewer.cpp b/src/game/Viewer.cpp
-index 64e0bff3e003746c5f46f470f584bd10a698f63b..dd36ac7a285ba033f0d48631c3d8171b8a5b5140 100644
+index 64e0bff3e003746c5f46f470f584bd10a698f63b..1baebe954d2c28b54c5d933861355c606fb15f80 100644
 --- a/src/game/Viewer.cpp
 +++ b/src/game/Viewer.cpp
 @@ -81,7 +81,6 @@ namespace Mdk::Game
@@ -80,7 +80,22 @@ index 64e0bff3e003746c5f46f470f584bd10a698f63b..dd36ac7a285ba033f0d48631c3d8171b
      using Engine::Render::Renderer;
      using Engine::Render::View;
      using Flow::Event;
-@@ -450,7 +449,7 @@ namespace Mdk::Game
+@@ -221,11 +220,10 @@ namespace Mdk::Game
+         _scripts->Option = ui.Settings().Gore ? 1 : 0;
+         _scripts->AirStrike->UsedUp = state.StrikeUsed;
+         _follow = std::make_shared<FollowCamera>(_space.get());
+-        auto scripts = _scripts;
+-        _follow->ClipView = [scripts](Vector3 from, Vector3 to) { return scripts->ClipView(from, to); };
++        // The viewer owns both. Capturing each other keeps the entire level alive after a reload.
++        _follow->ClipView = [this](Vector3 from, Vector3 to) { return _scripts->ClipView(from, to); };
+         _follow->SetLook(options.Look);
+-        auto follow = _follow;
+-        _scripts->ShakeRaised = [follow](float amount) { follow->RaiseShake(amount); };
++        _scripts->ShakeRaised = [this](float amount) { _follow->RaiseShake(amount); };
+         _kurt->Died = [this] { OnDied(); };
+         _scripts->LevelEnded = [this](ScriptRuntime::GameOver over)
+         {
+@@ -450,7 +448,7 @@ namespace Mdk::Game
              return paused == Event::None ? _next : paused;
          }
  
@@ -89,7 +104,7 @@ index 64e0bff3e003746c5f46f470f584bd10a698f63b..dd36ac7a285ba033f0d48631c3d8171b
          {
              _pause->Show();
              _ui.Window().CaptureMouse(Capture::Off);
-@@ -797,7 +796,21 @@ namespace Mdk::Game
+@@ -797,7 +795,21 @@ namespace Mdk::Game
          auto render = _ui.Dev->Profiler.Measure(Section::Scene);
          // The camera's arena covers the other drawn one (ArenaBand); Kurt and his board are in front.
          auto cameraArena = _scripts->CameraArena(camera.Position);
@@ -129,7 +144,7 @@ index c43e1316fbf43767887b9918da8a626df14e84a5..cdf5fb8e317edc416e58dea9ee1fad94
  
      std::string TechInfo::Display(const ScreenInfo& screen)
 diff --git a/src/game/flow/Game.cpp b/src/game/flow/Game.cpp
-index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..41828ca943779c37893ff017841bd225b40f0f5f 100644
+index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..074a96d2eb1ed7bb4f409ae80055172470d29416 100644
 --- a/src/game/flow/Game.cpp
 +++ b/src/game/flow/Game.cpp
 @@ -15,7 +15,9 @@
@@ -223,7 +238,46 @@ index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..41828ca943779c37893ff017841bd225
                  Show([this]() { return std::make_shared<Menu::StatsScreen>(*_ui, *_state, *_saves, Menu::StatsPages::Briefing, std::nullopt); });
                  break;
              case Event::Statistics:
-@@ -588,6 +614,7 @@ namespace Mdk::Game::Flow
+@@ -502,13 +528,12 @@ namespace Mdk::Game::Flow
+         auto loading = Clock::now();
+         test.Level = _state->Level;
+         LoadProgress progress([&screen](float done) { screen.Show(done); });
+-        _viewer = std::make_shared<Viewer>(*_ui, test, *_state, progress);
++        _screen = std::make_shared<Viewer>(*_ui, test, *_state, progress);
+         if (_perf != nullptr)
+         {
+             _perf->Loaded(Since(loading));
+         }
+ 
+-        _screen = _viewer;
+         if (_firstLevel && _options.Save.has_value() && _saves->Write(*_options.Save, _state->Save(SaveKind::LevelStart)))
+         {
+             Console::WriteLine(std::format("Saved game {}: level {}", *_options.Save, _state->Level));
+@@ -517,9 +542,12 @@ namespace Mdk::Game::Flow
+ 
+     void Game::AfterLevel(Scripts::ScriptRuntime::GameOver over)
+     {
+-        if (_viewer != nullptr)
++        // Keep only the results when Show releases the outgoing level.
++        auto health = SaveGame::FullHealth;
++        if (auto viewer = dynamic_cast<Viewer*>(_screen.get()))
+         {
+-            _state->Stats = _viewer->Stats();
++            _state->Stats = viewer->Stats();
++            health = viewer->Health();
+         }
+ 
+         if (LevelFlow::AfterLevel(_state->Level, over) == LevelFlow::After::Menu)
+@@ -528,7 +556,7 @@ namespace Mdk::Game::Flow
+             return;
+         }
+ 
+-        ShowStream(_viewer != nullptr ? _viewer->Health() : SaveGame::FullHealth);
++        ShowStream(health);
+     }
+ 
+     void Game::ShowStream(int health)
+@@ -588,6 +616,7 @@ namespace Mdk::Game::Flow
          return 0;
      }
  
@@ -231,7 +285,7 @@ index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..41828ca943779c37893ff017841bd225
      int Game::DownloadTest(const std::string& url)
      {
          auto path = TempFileName();
-@@ -658,6 +685,7 @@ namespace Mdk::Game::Flow
+@@ -658,6 +687,7 @@ namespace Mdk::Game::Flow
          Console::WriteLine(std::format("HD textures: {}", result));
          return 0;
      }
@@ -239,8 +293,16 @@ index 8140d5626e21a8fbdeab80acb42915b0bfa4b3df..41828ca943779c37893ff017841bd225
  
      void Game::UseOnly(const std::vector<std::string>& mods)
      {
+@@ -796,7 +826,6 @@ namespace Mdk::Game::Flow
+         // GPU resources or the Ui goes before them.
+         _renderer->Overlay = nullptr;
+         _screen.reset();
+-        _viewer.reset();
+         _devView.reset();
+         _dev.reset();
+         _commands.reset();
 diff --git a/src/game/flow/Game.h b/src/game/flow/Game.h
-index 007401600c4e9ec59654483ff684eff1e26ad322..c189b81c64a76be83fd9b855a76a925b62e1d555 100644
+index 007401600c4e9ec59654483ff684eff1e26ad322..1110d5b40522eb31b292f6d227b94e720ee10418 100644
 --- a/src/game/flow/Game.h
 +++ b/src/game/flow/Game.h
 @@ -144,6 +144,7 @@ namespace Mdk::Game::Flow
@@ -270,6 +332,15 @@ index 007401600c4e9ec59654483ff684eff1e26ad322..c189b81c64a76be83fd9b855a76a925b
  
          enum class TestRun { No, Yes };
  
+@@ -198,8 +202,6 @@ namespace Mdk::Game::Flow
+         bool _firstLevel = true;
+         // The level shown takes its own screenshot (the first, with --level).
+         bool _levelShot = false;
+-        // The level that ended, for its counts.
+-        std::shared_ptr<Viewer> _viewer;
+         std::shared_ptr<DevTools::PerfLog> _perf;
+         std::shared_ptr<DevTools::DevUiView> _devView;
+         // The display as last logged: a change is logged again.
 diff --git a/src/game/flow/Settings.cpp b/src/game/flow/Settings.cpp
 index f460f7724033b83c4f5cc4aebe265ebdc56bdfb9..6c346a297b46c82b1770f0493799072ce5206be3 100644
 --- a/src/game/flow/Settings.cpp

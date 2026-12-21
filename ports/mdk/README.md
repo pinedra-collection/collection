@@ -59,10 +59,11 @@ shows **MSAA: Off (driver)**, check for `msaa=0` in Collection's
 
 From the Collection root, with Docker, Git and curl,
 run `PND_NO_COLLECTION=1 ./build.sh work mdk`. The output is `work/mdk-mister/`.
-The recipe clones MDK SDL from its upstream, exports it at
-`367cc6fcddf34de3195a0ece71a010deb06820fd` and applies the patches here.
-It uses Zig 0.16.0
-inside pinedra-arm for C++20 and links
+The recipe clones the clean `main` branch of
+[asturur/mdk-sdl](https://github.com/asturur/mdk-sdl) and exports commit
+`367cc6fcddf34de3195a0ece71a010deb06820fd` to a temporary directory.
+It applies the eight MiSTer patches in `ports/mdk/` to that export.
+The build uses Zig 0.16.0 inside pinedra-arm for C++20 and links
 against the SDL2 and GL interfaces pinned by Collection's runtime.lock.
 
 The platform and audio patches adapt SDL3 calls to SDL2. The render patch adds

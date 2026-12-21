@@ -320,7 +320,7 @@ index 578cbcd3e2bf0bbcdd1c976a9af2a52fd3f5b125..66fb0c9e25495e095c3b22707e6d6b6b
      private:
          // The queue has 4 entries (0x57ecf0).
 diff --git a/src/game/hud/SniperOverlay.cpp b/src/game/hud/SniperOverlay.cpp
-index fe577908efac68cd7a34535f3507e9562e0b613c..7074e33c77938ec05ba3eca6a6814f1b6ecc6317 100644
+index fe577908efac68cd7a34535f3507e9562e0b613c..8e674f5a8bbaf5efa35d13e136a3740cff4de332 100644
 --- a/src/game/hud/SniperOverlay.cpp
 +++ b/src/game/hud/SniperOverlay.cpp
 @@ -1,4 +1,5 @@
@@ -329,7 +329,45 @@ index fe577908efac68cd7a34535f3507e9562e0b613c..7074e33c77938ec05ba3eca6a6814f1b
  
  #include <algorithm>
  #include <format>
-@@ -323,11 +324,28 @@ namespace Mdk::Game::Hud
+@@ -27,6 +28,26 @@ namespace Mdk::Game::Hud
+         auto mask = Formats::SniperScreen::Mask(sprites);
+         _frame = Load(FrameImage, *CutView(*Formats::SniperScreen::Frame(sprites), *mask), Vector2::Zero());
+         _mask = Load(MaskImage, *mask, Vector2::Zero());
++#ifdef MDK_PINEDRA
++        // Index zero exposes the world. The three round views supply their
++        // own inset or solid backing, so exclude their holes from this bound.
++        int left = mask->Width, top = mask->Height, right = 0, bottom = 0;
++        for (int y = 0; y < mask->Height; ++y)
++        {
++            for (int x = 0; x < mask->Width; ++x)
++            {
++                if (mask->Indices[y * mask->Width + x] != 0 ||
++                    std::any_of(RoundViews.begin(), RoundViews.end(), [=](RectangleF r) { return r.Contains(x, y); }))
++                    continue;
++                left = std::min(left, x);
++                top = std::min(top, y);
++                right = std::max(right, x + 1);
++                bottom = std::max(bottom, y + 1);
++            }
++        }
++        _opening = RectangleF::FromLTRB(left, top, right, bottom);
++        _opening.Offset(View.X, View.Y);
++#endif
+         auto cross = sprites.GetAnimation(Cross)->GetFrame(0);
+         _cross = Load(Mods::CanvasImages::FrameName(Cross, 0), *cross.Image,
+             Vector2(static_cast<float>(cross.HotspotX), static_cast<float>(cross.HotspotY)));
+@@ -175,6 +196,10 @@ namespace Mdk::Game::Hud
+ 
+         const auto& hud = *_shown;
+         auto [scale, left] = Placement(canvasWidth);
++#ifdef MDK_PINEDRA
++        if (!_opening.IsEmpty())
++            _renderer.ClipScene({left + _opening.X * scale, _opening.Y * scale, _opening.Width * scale, _opening.Height * scale});
++#endif
+         if (left > 0.f)
+         {
+             _renderer.FillRect(RectangleF(0.f, 0.f, MathF::Ceiling(left), Renderer::CanvasHeight), Black);
+@@ -323,11 +348,28 @@ namespace Mdk::Game::Hud
      void SniperOverlay::DrawNumber(const Screen& screen, int value, Vector2 at)
      {
          auto text = std::to_string(Math::Clamp(value, 0, MaxNumber));
@@ -359,3 +397,17 @@ index fe577908efac68cd7a34535f3507e9562e0b613c..7074e33c77938ec05ba3eca6a6814f1b
              x += DigitWidth;
          }
      }
+diff --git a/src/game/hud/SniperOverlay.h b/src/game/hud/SniperOverlay.h
+index 8914e25c71d36ea6dd1841c1a6a53f744abb8665..e2f75a6b42bd3ace22446424e93b06ed2ca7e968 100644
+--- a/src/game/hud/SniperOverlay.h
++++ b/src/game/hud/SniperOverlay.h
+@@ -173,6 +173,9 @@ namespace Mdk::Game::Hud
+         std::shared_ptr<Mods::ModImages> _mods;
+         Image _frame;
+         Image _mask;
++#ifdef MDK_PINEDRA
++        RectangleF _opening;
++#endif
+         Image _cross;
+         Image _gauge;
+         Image _weapon;

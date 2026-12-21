@@ -28,7 +28,8 @@ if [ ! -f "$W/$wheel" ]; then
 fi
 echo "$sha  $W/$wheel" | sha256sum -c --quiet
 
-[ -d "$W/mdk-sdl/.git" ] || git clone -q --no-checkout https://github.com/nautilusbits/mdk-sdl.git "$W/mdk-sdl"
+[ -d "$W/mdk-sdl/.git" ] ||
+    git clone -q --branch main --single-branch --no-checkout https://github.com/asturur/mdk-sdl.git "$W/mdk-sdl"
 # Apply patches to an export. Never clean a developer's checkout.
 D=$(mktemp -d "$W/mdk-build.XXXXXX")
 trap 'rm -rf "$D"' EXIT
