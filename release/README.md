@@ -451,6 +451,16 @@ warns at launch when a game's resolution would go out that way: Back, or
 Proceed to start anyway. "Don't show this again" turns the warning off, and
 Settings, General, "Size warning" turns it back on.
 
+Is your screen turned on its side, as in an arcade cabinet for vertical
+games? Pinedra Collection draws itself upright on it: Settings, Display,
+"Screen orientation". CW is for a screen turned clockwise, CCW for one
+turned counter-clockwise. Auto, which is the default, follows `osd_rotate`
+in `MiSTer.ini`, the setting that turns MiSTer's own menu: 1 is CW and 2 is
+CCW. The resolutions stay the same, 640 × 480 on a 15 kHz CRT included, and
+the CRT picture's position on the same page then moves the picture the way
+you see it. Games are not turned, so this is for a cabinet with games made
+for such a screen. The OSD in Pinedra's games is not turned either.
+
 ## When something goes wrong
 
 - A Pinedra core stays black: Pinedra's daemon probably isn't running. Run

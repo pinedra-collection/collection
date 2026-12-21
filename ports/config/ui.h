@@ -48,6 +48,16 @@ col mixcol(col a, col b, float t);
 extern float ui_w, ui_h;        /* the virtual space: ui_h = 720 */
 extern float ui_px;             /* pixels per unit */
 extern int ui_W, ui_H;          /* the framebuffer */
+/* A screen that stands on its side (an arcade cabinet's, for vertical games): the space is drawn turned a quarter
+ * in the framebuffer, which the signal leaves as it is. UI_CW: the screen is turned clockwise, as its viewer
+ * sees it, so the drawing is turned the other way. Then the space is 600 units wide along the framebuffer's
+ * height, whatever its size, and as tall as the framebuffer's width makes it (800 units on a 4:3 screen, 1067
+ * on a 16:9 one). Set before ui_begin */
+#include "turn.h"                       /* UI_UPRIGHT, UI_CW, UI_CCW */
+extern int ui_turn;
+void ui_turn_matrix(void);      /* the quarter turn onto the current matrix: before a projection of one's own */
+/* glScissor for a rectangle of the space (y down), wherever the space lies in the framebuffer */
+void ui_scissor(float x, float y, float w, float h);
 
 /* the batch: shapes and text in the current projection */
 void vb_put(float x, float y, float z, float u, float v, col c);
@@ -65,7 +75,7 @@ void blend_alpha(void);
 void blend_add(void);
 
 /* the 2D layer: y down, units; 720 units high, 600 below 600 pixels (a CRT's 480 lines: larger
- * text) */
+ * text). On a screen on its side (ui_turn): 600 units wide */
 void ui_begin(int width, int height);
 float snap(float v);            /* to the pixel grid */
 void ui_rect(float x, float y, float w, float h, col c);

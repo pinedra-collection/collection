@@ -17,6 +17,7 @@
 
 float ui_w, ui_h, ui_px;
 int ui_W, ui_H;
+int ui_turn;
 
 /* the themes: Pinedra's own first, the palette as it is */
 const ui_theme UI_THEMES[] = {
@@ -160,11 +161,16 @@ void ui_begin(int width, int height)
 {
     vb_flush();
     ui_W = width, ui_H = height;
-    ui_h = height >= 600 ? 720 : 600;
-    ui_w = ui_h * width / height;
-    ui_px = height / ui_h;
+    if (ui_turn) {
+        turn_space(width, height, &ui_w, &ui_h, &ui_px);
+    } else {
+        ui_h = height >= 600 ? 720 : 600;
+        ui_w = ui_h * width / height;
+        ui_px = height / ui_h;
+    }
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
+    ui_turn_matrix();
     glOrtho(0, ui_w, ui_h, 0, -1, 1);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -172,6 +178,21 @@ void ui_begin(int width, int height)
     glDisable(GL_CULL_FACE);
     vb_texture(0);
     blend_alpha();
+}
+
+void ui_turn_matrix(void)
+{
+    if (ui_turn == UI_CW)
+        glRotatef(90, 0, 0, 1);
+    else if (ui_turn == UI_CCW)
+        glRotatef(-90, 0, 0, 1);
+}
+
+void ui_scissor(float x, float y, float w, float h)
+{
+    int b[4];
+    turn_scissor(ui_turn, ui_w, ui_h, ui_px, x, y, w, h, b);
+    glScissor(b[0], b[1], b[2], b[3]);
 }
 
 float snap(float v) { return floorf(v * ui_px + 0.5f) / ui_px; }

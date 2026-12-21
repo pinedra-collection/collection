@@ -1,7 +1,7 @@
 #!/bin/bash
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
 # the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the background
-# check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), the add-on lists (addons_test), the install rules for GOG's
+# check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), a screen on its side (turntest), the add-on lists (addons_test), the install rules for GOG's
 # Heretic + Hexen (hh_install), Tomb Raider's (openlara_install) and Homeworld's (homeworld_install) and Crazy Taxi's two (crazytaxi_install), a game's program from its own repository's release (pinned), a game's start that waits for the engine at work on it (pins) and the game's files made after the install (prepare), the daemon's error screen for a game on a core of its own (start_failed), the ini file that names Pinedra's database (engine_db), the language asked of innoextract (gog_language), the daemon's reading of a core's interface level (core_interface), the tag it takes off the control block when MiSTer's menu comes (tag_off), its trial of the 125 MHz core (gpu_trial), its analog word with the SPEC VR2 core's picture width (position), the picture formats and their scaling (artfmt, scaletest, which need stb: STB=DIR with
 # stb_image.h and stb_image_write.h, else a checkout at build.sh's pin, which needs git). Status 0 when
 # every test passes.
@@ -29,6 +29,7 @@ run ghreltest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/ghreltest' tests/ghrelt
 run bgtest sh -c "$CC -std=gnu11 -Wall -Wextra -pthread -o '$T/bgtest' tests/bgtest.c && '$T/bgtest'"
 run fadetest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/fadetest' tests/fadetest.c fade.c -lm && '$T/fadetest'"
 run seasontest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/seasontest' tests/seasontest.c season.c && '$T/seasontest'"
+run turntest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/turntest' tests/turntest.c -lm && '$T/turntest'"
 run addons_test bash tests/addons_test.sh
 run hh_install bash tests/hh_install.sh
 run openlara_install bash tests/openlara_install.sh

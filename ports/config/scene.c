@@ -242,6 +242,12 @@ void scene_init(void)
 
 static void put3(v3 p, col c) { vb_put(p.x, p.y, p.z, 0, 0, c); }
 
+/* A screen on its side is narrow. What a scene spreads over a wide screen's width (the polyhedra's drift, the
+ * dust, the snow, the candles' row, the rockets) is drawn that much closer to the middle there, so that as much
+ * of it is in sight as on a 4:3 screen that stands as usual: all four candles, as many flakes. 1 on a screen
+ * that stands as usual, whatever its shape */
+static float narrow(void) { return ui_turn ? (ui_w / ui_h) / (4.0f / 3) : 1; }
+
 /* No line thinner on the screen than MIN_PX (the floor's lines coming from the horizon toward the
  * viewer flickered like noise in the middle of the screen). The core takes two samples a pixel: a
  * line thinner than their spacing lies between them or on them depending on where it is, and as it
@@ -445,7 +451,7 @@ static void flakes(float t, float pulse, int front)
         if (flake[i].front != front)
             continue;
         float gone = fmodf(flake[i].p.y + t * flake[i].fall, flake[i].way), y = flake[i].top - gone;
-        v3 c = V(flake[i].p.x + flake[i].sway * sinf(t * 0.5f + flake[i].phase), y, flake[i].p.z);
+        v3 c = V(flake[i].p.x * narrow() + flake[i].sway * sinf(t * 0.5f + flake[i].phase), y, flake[i].p.z);
         m3 r = rot(flake[i].axis, t * flake[i].spin + flake[i].phase);
         /* (in front, a near one at a little over half its size: it would cover a title's picture) */
         float size = flake[i].size * (front && dist < 9 ? 0.55f : 1);
@@ -479,13 +485,13 @@ static void christmas(float t, float pulse)
     float cz = -16, H = CAM_Y * (1 - 22.0f / 96) - 0.2f, W = 1.15f;
     int lit = candles_lit();
     for (int i = 0; i < 4; i++)
-        candle(cx[i] * (CAM.z - cz) / 22, cz, H * ch[i], W, i < lit, t, i, pulse);
+        candle(cx[i] * narrow() * (CAM.z - cz) / 22, cz, H * ch[i], W, i < lit, t, i, pulse);
     flakes(t, pulse, 0);
     /* snow, falling */
     for (int i = 0; i < NDUST; i++) {
         v3 p = dust[i].p;
         p.y = 12 - fmodf(p.y + t * (0.5f + 2.2f * dust[i].sp), 12);
-        p.x += 0.6f * sinf(t * 0.4f + i);
+        p.x = p.x * narrow() + 0.6f * sinf(t * 0.4f + i);
         float k = 1, s = widen(p, V(1, 0, 0), 2.4f * dust[i].s, &k) / 2;
         col dc = C(P_WHITE, dust[i].a * 0.9f * k * k);
         put3(V(p.x - s, p.y - s, p.z), dc); put3(V(p.x + s, p.y - s, p.z), dc); put3(V(p.x, p.y + s, p.z), dc);
@@ -517,7 +523,7 @@ static void fireworks(float t, int front)
         float u = tt / period - round;
         unsigned h = mix32((unsigned)r * 7919u + (unsigned)round * 104729u + 17u);
         float d = 14 + 24 * hrnd(&h);                   /* its distance; the picture there: 0.2 d up, 0.9 d down */
-        float x = (hrnd(&h) * 2 - 1) * d * 0.78f, y = CAM_Y + 0.14f * d - hrnd(&h) * 0.70f * d;
+        float x = (hrnd(&h) * 2 - 1) * d * 0.78f * narrow(), y = CAM_Y + 0.14f * d - hrnd(&h) * 0.70f * d;
         v3 c = V(x, y, CAM.z - d);
         unsigned c1 = COLS[(int)(hrnd(&h) * 7) % 7], c2 = COLS[(int)(hrnd(&h) * 7) % 7];
         float size = (0.12f + 0.11f * hrnd(&h)) * d, al = front ? 0.5f : 1, rise = 0.26f;
@@ -591,6 +597,7 @@ static void camera(float horizon)
     vb_flush();
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
+    ui_turn_matrix();                   /* (a screen on its side: the scene stands as the pages do) */
     float n = 0.1f, f = 200, th = n * tanf(26 * PI / 180), s = 0;
     if (horizon > 0) {
         /* the horizon's line straight ahead: where the camera puts it (NDC), moved to where it is
@@ -600,7 +607,11 @@ static void camera(float horizon)
         float y = e.y * cp - e.z * sp, z = e.y * sp + e.z * cp;
         s = (1 - 2 * horizon) - y / -z / tanf(26 * PI / 180);
     }
-    glFrustum(-th * ui_W / ui_H, th * ui_W / ui_H, -th - s * th, th - s * th, n, f);
+    /* (the picture's sides by its pixels: on a screen on its side the framebuffer's height is the width seen) */
+    if (ui_turn)
+        glFrustum(-th * ui_H / ui_W, th * ui_H / ui_W, -th - s * th, th - s * th, n, f);
+    else
+        glFrustum(-th * ui_W / ui_H, th * ui_W / ui_H, -th - s * th, th - s * th, n, f);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     glRotatef(PITCH, 1, 0, 0);
@@ -670,6 +681,7 @@ void scene_draw(float t, float pulse, float horizon)
         /* the night's stars, still: the dust's first sixty */
         for (int i = 0; i < 60; i++) {
             v3 p = dust[i].p;
+            p.x *= narrow();
             float k = 1, sz = widen(p, V(1, 0, 0), 2 * dust[i].s, &k) / 2;
             col dc = C(P_WHITE, dust[i].a * (0.55f + 0.25f * sinf(t * (0.6f + dust[i].sp) + i)) * k * k);
             put3(V(p.x - sz, p.y - sz, p.z), dc); put3(V(p.x + sz, p.y - sz, p.z), dc); put3(V(p.x, p.y + sz, p.z), dc);
@@ -683,7 +695,7 @@ void scene_draw(float t, float pulse, float horizon)
         const solid *s = &solids[obj[i].solid];
         m3 r = rot(obj[i].axis, t * obj[i].spin + obj[i].phase);
         float r2 = 2 * obj[i].range, x = fmodf(obj[i].pos.x + obj[i].vx * t + obj[i].range, r2);
-        x = (x < 0 ? x + r2 : x) - obj[i].range;
+        x = ((x < 0 ? x + r2 : x) - obj[i].range) * narrow();
         v3 c = V(x, obj[i].pos.y + sinf(t * obj[i].bob + obj[i].phase) * 0.35f
                     + sinf(t * obj[i].wave + obj[i].phase * 1.7f) * 0.6f, obj[i].pos.z);
         for (int k = 0; k < s->nv; k++)
@@ -711,6 +723,7 @@ void scene_draw(float t, float pulse, float horizon)
     blend_add();
     for (int i = 0; i < 60; i++) {
         v3 p = dust[i].p;
+        p.x *= narrow();
         p.y = fmodf(p.y + t * dust[i].sp, 12);
         float k = 1, s = widen(p, V(1, 0, 0), 2 * dust[i].s, &k) / 2;
         col dc = C(i % 3 ? P_WHITE : P_ACCENT, dust[i].a * 0.7f * k * k);     /* (a speck: k both ways) */
