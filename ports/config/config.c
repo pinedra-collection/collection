@@ -228,7 +228,7 @@ static const game GAMES[] = {
      * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
      * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
      * (source.txt, a line a package: "URL SHA256 SIZE unpack FOLDER"), pinedra_engine.py fetches the programs from the
-     * ports' repositories with the game's engine and unpacks them beside (pin_ok), the player's own files go into the
+     * ports' repositories with the game's engine and unpacks them beside (pin_state), the player's own files go to the
      * data folder as they are (install.c) and the folder's prepare.sh makes what a program reads from them. No setup of a
      * port's, no main of its own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a
      * folder of its own in the data folder, arcade/ and dc/, and a Version row on its page (VR2_VERS) */
@@ -302,8 +302,8 @@ static const struct { const char *id; const char *file[2][2]; const char *name[2
     { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
       { "arcade", "Dreamcast" },
       { "crzytaxi.zip and naomi.zip, as MAME names them, both",
-        "the image of your own European disc, as a .gdi with its tracks or a .cue with its .bins, with Crazy Taxi "
-        "in its name" } },
+        "the image of your own European disc, as a .chd, a .gdi with its tracks or a .cue with its .bins, with "
+        "Crazy Taxi in its name" } },
 };
 static int vr2_two(int g)
 {
@@ -338,6 +338,8 @@ typedef struct {
     char hver[16];              /* gibletto's ports: the version his setup put in games/DIR, "" none (an
                                    older one than pver: Install and launch updates it, 0.26.0) */
     int installed;              /* the engine is there */
+    int stale;                  /* its program is there, another one than the release pins (pin_state): UPDATE,
+                                   and its Launch fetches the pinned one first */
     int avail;                  /* in the release's list (pinedra/cores.txt): its engine comes with its game */
     int data;                   /* the first data alternative found, -1 none */
     int music;                  /* an .ogg in one of its music folders */
@@ -361,8 +363,9 @@ static int exists(const char *dir, const char *rel)
  * 0.44.1 a line a package and a fifth word, the folder of DIR it is unpacked into): pinedra_engine.py install
  * downloads the packages, unpacks them into DIR and writes DIR/pinned.txt last, the packages' SHA-256 (with a '+'
  * between them) and then each file they gave. pin_sha: what source.txt names, in that form, 0 for a folder without
- * such a pin. pin_ok: no pin, or the programs unpacked are the ones named (an update of Pinedra's brings a new
- * source.txt alone: the game then counts as not installed, and its Launch fetches the new program first) */
+ * such a pin. pin_state: whether the programs unpacked are the ones named (an update of Pinedra's brings a new
+ * source.txt alone: the game then counts as not installed, and its Launch fetches the new program first. The
+ * page says so as an update, gstate's stale: the player installed this game, and "Install" read as if not) */
 static int pin_sha(const char *dir, char *sha, size_t n)
 {
     char p[1024], line[1400], a[4][600];
@@ -382,7 +385,8 @@ static int pin_sha(const char *dir, char *sha, size_t n)
     fclose(f);
     return found;
 }
-static int pin_ok(const char *dir)
+/* 1: no pin, or the programs unpacked are the ones named. 0: none unpacked yet. -1: others than the ones named */
+static int pin_state(const char *dir)
 {
     char p[1024], want[600], have[600] = "";
     if (!pin_sha(dir, want, sizeof want))
@@ -394,7 +398,7 @@ static int pin_ok(const char *dir)
             have[0] = 0;
         fclose(f);
     }
-    return !strcasecmp(have, want);
+    return !have[0] ? 0 : !strcasecmp(have, want) ? 1 : -1;
 }
 
 /* each game's data folder (0.9.0): its own files and all it writes, apart from the
@@ -547,7 +551,9 @@ static void games_scan(void)
         char p[1024];
         snprintf(p, sizeof p, "%s/%s/VERSION", root, GAMES[i].dir);
         first_line(p, gs[i].pver, sizeof gs[i].pver);
-        gs[i].installed = exists(GAMES[i].dir, GAMES[i].engine) && pin_ok(GAMES[i].dir);
+        int eng = exists(GAMES[i].dir, GAMES[i].engine), pin = pin_state(GAMES[i].dir);
+        gs[i].installed = eng && pin == 1;
+        gs[i].stale = eng && pin < 0;
         gs[i].avail = in_release(i);
         snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
         ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
@@ -624,6 +630,12 @@ static int base_ok(int i)
 }
 
 static int ready(int i) { return gs[i].installed && gs[i].data >= 0 && base_ok(i); }   /* (a data-free title: games_scan) */
+
+/* ... or it is but for its program, which is another one than the release pins (gstate's stale). It starts as it
+ * is from MiSTer's menu, and its Launch here fetches the pinned program first. So it keeps its shortcut, its place
+ * among the installed games and its picture's colours: the first release with a new pin would have taken a game
+ * that a player had installed and played out of MiSTer's menu, with "no data" as the reason */
+static int playable(int i) { return ready(i) || (gs[i].stale && gs[i].data >= 0 && base_ok(i)); }
 
 /* a game and its mission packs: the game's index */
 static int family(int i)
@@ -1153,7 +1165,7 @@ static int pkg_load(void)
         pkg_files[npkg++] = strdup(r);
     }
     fclose(f);
-    /* and what a game's pinned program gave its folder (pin_ok; DIR/pinned.txt, from its second line on), with
+    /* and what a game's pinned program gave its folder (pin_state; DIR/pinned.txt, from its second line on), with
      * that list itself: they are the package's as the engine's files are, though no release lists them */
     for (int g = 0; g < NGAMES; g++) {
         int dup = 0;
@@ -1929,7 +1941,7 @@ static int del_rm(const char *p, const struct stat *st, int flag, struct FTW *f)
     return 0;
 }
 
-/* A game's pinned program (pin_ok) goes with its files: no release lists what its package gave the package's
+/* A game's pinned program (pin_state) goes with its files: no release lists what its package gave the package's
  * folder, so update_all would leave it there for good. What pinned.txt names, and the list itself; the folder's
  * own files (the start script, the pin) are the release's and stay until update_all takes them */
 static void pin_remove(const char *dir)
@@ -2417,7 +2429,7 @@ static int cores_sync(char *msg, size_t n)
     for (int g = 0; g < NGAMES; g++) {
         char mgl[1100];
         snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
-        int have = access(mgl, F_OK) == 0, want = ready(g) && (core_file_of(g) ? core_there(g) : shared);
+        int have = access(mgl, F_OK) == 0, want = playable(g) && (core_file_of(g) ? core_there(g) : shared);
         const char *fp = main_path(g);
         if (want && have && !mgl_names_f(mgl, core_of(g), fp)) {
             /* a shortcut to a game's own core file (before 0.13.0): made anew, to the shared one;
@@ -3313,7 +3325,7 @@ static void osd_files(int all)
             unsigned cur = (unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24;
             if ((cur & OSD_MASK) == b && (!vr2 || (w[8] & 0x0C) == vclk))
                 continue;
-        } else if ((!b && !(vr2 && vclk)) || (g >= 0 && !ready(g)))
+        } else if ((!b && !(vr2 && vclk)) || (g >= 0 && !playable(g)))
             continue;
         unsigned nw = ((unsigned)w[0] | (unsigned)w[1] << 8 | (unsigned)w[2] << 16 | (unsigned)w[3] << 24) & ~OSD_MASK;
         nw |= b;
@@ -4383,7 +4395,7 @@ static void sys_scan(void)
     sys_add("Picture", "%d x %d", ui_W, ui_H);   /* its samples a pixel are the core's (2 since core 1.0.0) */
     int n = 0;
     for (int i = 0; i < NGAMES; i++)
-        n += ready(i);
+        n += playable(i);
     sys_add("Games ready", "%d of %d", n, nshown);
 }
 
@@ -4440,7 +4452,7 @@ static void shown_build(void)
     int cur = nshown > 0 && sel >= 0 && sel < nshown ? shown[sel] : -1, keep = gmode != 0 ? cur : -1;
     nshown = 0;
     for (int i = 0; i < NGAMES; i++)
-        if ((gs[i].installed || gs[i].avail) && (!view_v[0] || ready(i) || i == keep))
+        if ((gs[i].installed || gs[i].avail) && (!view_v[0] || playable(i) || i == keep))
             shown[nshown++] = i;
     int s = -1;
     for (int k = 0; k < nshown && s < 0; k++)
@@ -5219,6 +5231,7 @@ static char eng_err[200];
  * eng_arg is this run's, taken from eng_arg_next at its start: empty for an install and for the step after one */
 static char eng_arg[16], eng_arg_next[16];
 static int eng_prep;                    /* this run makes a game's files alone: nothing is installed (eng_start) */
+static int eng_upd;                     /* this run fetches a newer pinned program for a game that has one (stale) */
 static float t_eng;
 
 /* gibletto's ports: what the engine step is at (engine_dialog): 0 the Pinedra package's files, 1 his release
@@ -5768,6 +5781,7 @@ static void eng_start(int g, int next)
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
     eng_prep = vr2_game(g) && gs[g].installed;
+    eng_upd = gs[g].stale;
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
     atomic_store(&eng_state, 1);
@@ -7855,11 +7869,12 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
                    "draws for them as the machines' graphics chip did. The Dreamcast game's C is the "
                    "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
-                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .gdi or a .cue "
-                   "with its track files. With both installed, Version on this page chooses which one Launch "
-                   "starts. The install prepares each version's files, in up to a minute. Steer with the stick "
-                   "or the D-pad. The right trigger is the accelerator and the left trigger the brake. A is the "
-                   "drive gear and B the reverse gear. In the arcade game X puts in a coin, then press Start. "
+                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .chd, or as a "
+                   ".gdi or a .cue with its track files. With both installed, Version on this page chooses which "
+                   "one Launch starts. The install prepares each version's files, in a minute or two. Steer with "
+                   "the stick or the D-pad. The right trigger is the accelerator and the left trigger the brake. "
+                   "A is the drive gear and B the reverse gear. In the arcade game X puts in a coin, then press "
+                   "Start. "
                    "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "
                    "open the OSD and choose Quit to Pinedra Collection. The ports: "
                    "https://gitlab.com/catallo/crazy-taxi-naomi-port and "
@@ -8074,12 +8089,13 @@ static const char *game_state(int i, int *style)
 {
     /* a demo whose full game is in the install folder: INSTALL, as a game without data */
     const char *st = !engine_ok(i) ? "MISSING" : data_gone(i) ? "NOT CONNECTED"
-                     : !gs[i].installed && (gs[i].data >= 0 || data_free(i)) ? (main_older(i) ? "UPDATE" : "INSTALL")
+                     : !gs[i].installed && (gs[i].data >= 0 || data_free(i))
+                         ? (main_older(i) || gs[i].stale ? "UPDATE" : "INSTALL")
                      : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : "NO DATA")
                      : !base_ok(i) ? "NEEDS GAME"
                      : (GAMES[i].kind[gs[i].data] && !strcmp(GAMES[i].kind[gs[i].data], "Demo"))
                          ? (found_inst[i] ? "INSTALL" : "DEMO") : main_newer(i) ? "UPDATE" : "";
-    *style = ready(i) ? 1 : found_inst[i] ? 1 : 2;
+    *style = playable(i) ? 1 : found_inst[i] ? 1 : 2;
     return st;
 }
 
@@ -8149,7 +8165,7 @@ static void grid_draw(const grid_geo *G, float a, float e)
         float px = x + (G->tw - w) / 2, py = y + (G->th - h) / 2 - 3 * l;
         if (l < 1e-3f)
             px = snap(px), py = snap(py);
-        int r = ready(g), style;
+        int r = playable(g), style;
         const char *st = game_state(g, &style);
         if (n == sel) {
             blend_add();
@@ -8185,6 +8201,8 @@ static const char *primary_label(int g, int *active, int *kind)
             snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", main_target(g));
             return upd;
         }
+        if (gs[g].stale)                /* (640 x 480's button cuts the longer one) */
+            return compact ? "Update" : "Update and launch";
         return "Install and launch";
     }
     *active = r || inst;
@@ -8295,6 +8313,9 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it, then starts the game.",
                      GAMES[g].port, main_target(g));
+        else if (kind == 1 && gs[g].stale && gs[g].avail && gs[g].data >= 0)
+            snprintf(help, sizeof help, "Downloads the game's new program%s%s, then starts it. Your game files stay "
+                     "as they are.", gs[g].pver[0] ? " " : "", gs[g].pver);
         else if (kind == 1 && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
             snprintf(help, sizeof help, "Installs its program from the Pinedra release, then starts it.");
         else if (kind == 1 && demo_shipped(g) && !found_inst[g])
@@ -8370,7 +8391,9 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
             }
         kd = kinds;
     }
-    if (!gs[g].installed && gs[g].avail && gs[g].data >= 0)
+    if (gs[g].stale && gs[g].avail && gs[g].data >= 0)
+        snprintf(line, sizeof line, "Data: %s, its program gets updated at the next launch", kd);
+    else if (!gs[g].installed && gs[g].avail && gs[g].data >= 0)
         snprintf(line, sizeof line, "Data: %s, engine data gets installed on first launch", kd);
     else if (!gs[g].installed && !gs[g].avail)
         snprintf(line, sizeof line, "Engine data missing: %s/%s", GAMES[g].dir, GAMES[g].engine);
@@ -8693,7 +8716,7 @@ static void games_page(float dt)
     if (fb > 0.01f)
         ui_halo(x, y, w, h, 16, C(P_ACCENT, (0.16f + 0.10f * sinf(now * 3)) * fb));
     blend_alpha();
-    game_picture(g, x, y, w, h, a, ready(g) ? 0 : 1);
+    game_picture(g, x, y, w, h, a, playable(g) ? 0 : 1);
     if (fb > 0.01f) {
         int style;
         const char *st = game_state(g, &style);
@@ -10616,6 +10639,9 @@ static void engine_dialog(void)
         ph = 4;                         /* the files made alone: that step from the window's first frame */
     if (st == 3 && ph == 4)
         snprintf(msg, sizeof msg, "Couldn't prepare the game's files: %s", eng_err[0] ? eng_err : "it failed");
+    else if (st == 3 && eng_upd)        /* (the game stays in MiSTer's menu with the program it has: playable) */
+        snprintf(msg, sizeof msg, "Couldn't update the game's program: %s. Until then the game starts from MiSTer's "
+                 "menu as it is.", eng_err[0] ? eng_err : "it failed");
     else if (st == 3)
         snprintf(msg, sizeof msg, "Couldn't install the engine data: %s", eng_err[0] ? eng_err : "it failed");
     else if (ph == 1 && !strncmp(eng_from, "archive.org/", 12))         /* hust's ports */
@@ -10624,10 +10650,10 @@ static void engine_dialog(void)
         snprintf(msg, sizeof msg, "Downloading the port from its author's GitHub, %s.", eng_from);
     else if (ph == 2)
         snprintf(msg, sizeof msg, "Its own setup installs it. Please wait.");
-    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_ok) */
-        snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
+    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_state) */
+        snprintf(msg, sizeof msg, "Downloading the game's %sprogram from its own repository.", eng_upd ? "new " : "");
     else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
-        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes up to a minute.");
+        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes a minute or two.");
 
     else
         snprintf(msg, sizeof msg, "Getting the engine data from the Pinedra release.");
@@ -10638,7 +10664,8 @@ static void engine_dialog(void)
     float y = (ui_h - h) / 2, yy = y + pad;
     panel(x, y, w, h, a);
     ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    snprintf(t, sizeof t, eng_prep ? "Preparing %s" : eng_next == ENG_UPDATE || main_older(g) ? "Updating %s"
+    snprintf(t, sizeof t, eng_prep ? "Preparing %s"
+             : eng_next == ENG_UPDATE || main_older(g) || eng_upd ? "Updating %s"
              : "Installing %s", GAMES[g].name);
     ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
     yy += ui_line_height(tf) + 12;
@@ -11426,6 +11453,7 @@ static void footer(void)
             hint(&x, y, "A", "Close");
         else
             hint(&x, y, "...", eng_prep ? "Preparing: keep Pinedra Collection open until it's done"
+                               : eng_upd ? "Updating: keep Pinedra Collection open until it's done"
                                          : "Installing: keep Pinedra Collection open until it's done");
         return;
     }
@@ -12050,7 +12078,7 @@ int main(int argc, char **argv)
         filter_sync();                  /* update_all's filter: the games whose files are there */
         int n = 0;
         for (int g = 0; g < NGAMES; g++)
-            n += ready(g);
+            n += playable(g);
         printf("%d of %d games ready to play\n", n, nshown);
         return 0;
     }
@@ -12147,7 +12175,7 @@ int main(int argc, char **argv)
         sizes_start();          /* a few seconds over the card */
     tv_ask();                   /* what the TV on HDMI takes, for Frame rate */
     for (int n = 0; n < nshown; n++)
-        if (ready(shown[n])) {
+        if (playable(shown[n])) {
             sel = n;
             break;
         }
