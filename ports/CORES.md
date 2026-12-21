@@ -138,8 +138,9 @@ one: **GPU clock (SPEC VR2)**, `vr2_mhz=` in `all.cfg`, 133, 120, 109 or 100 MHz
 clock from its option word, bits 67:66, which MiSTer's main program keeps in the title's settings file
 (`config/NAME.CFG`) and gives the core at its load. Pinedra Collection writes the choice into those
 files of the core's titles with the Display page's bits (`osd_files`), so no word of the daemon's and
-nothing in the core is needed. The core's OSD has the same line. What is chosen there holds for that
-run, and Pinedra Collection's value is back at its next start.
+nothing in the core is needed. The core's OSD has the same line when the core is loaded by itself. Under
+Pinedra Collection's titles it is not shown (from core 0.2.2 on): the daemon's word that hides the analog
+video lines takes it out too.
 
 ## Adding a title on another core
 

@@ -24,7 +24,8 @@ picture's position and the held OSD lines into it and arms Quit to Pinedra Colle
 The core's own clock is an option in its OSD, 133 MHz without a saved choice, then 120, 109 and 100 MHz. For
 Pinedra Collection's titles it is set in Settings, General, as GPU clock (SPEC VR2): Pinedra Collection writes the
 choice into the titles' settings files (`config/NAME.CFG`, the option word's bits 67:66), which MiSTer's main
-program gives the core at its load.
+program gives the core at its load. Under those titles the OSD does not show the line (from core 0.2.2 on): the
+daemon's word that hides the analog video lines takes it out too, so that the clock has one place.
 
 ## The picture's width on a CRT
 

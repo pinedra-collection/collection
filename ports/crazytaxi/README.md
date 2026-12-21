@@ -59,7 +59,9 @@ outside that folder: Pinedra's release carries the three small files alone.
 - **A version whose files could not be made** (a full card, a set of another revision, a disc of another region)
   has no `prepared` file in its folder. Launch then makes them first, in Pinedra Collection's window
   (`pinedra_engine.py prepare crazytaxi VERSION`), and shows the reason where that fails again. A start that fails
-  for another reason brings Pinedra Collection's error screen with the log's last lines.
+  for another reason brings Pinedra Collection's error screen with the log's last lines. The programs end with a
+  status and a last line of their own for a core that stops answering (6) and for one that did not start at its
+  load (7).
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), a folder the SPEC VR2 titles share. It
   comes with the first of them.
 - **Its page** has Version, which lists the versions whose files are there, and Analog video. The picture is the
