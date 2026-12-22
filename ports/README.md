@@ -11,7 +11,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 
 | Title (Collection's id) | Folder | Engine, pinned | Game data |
 |---|---|---|---|
-| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop’s native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.0 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
+| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.0 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
 | Quake (`quake`) | `quake` | QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`) | your copy (GOG, Steam), or the shareware episode: Get the demo downloads it |
 | Quake Armagon (`armagon`) | `quake` | the same | your copy (comes with Quake on GOG and Steam) |
 | Quake Dissolution (`dissolution`) | `quake` | the same | your copy (comes with Quake) |

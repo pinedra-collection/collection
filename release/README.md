@@ -43,6 +43,8 @@ This release has:
   the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
+- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+  their GitHub)
 - Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Tyrian (OpenTyrian)
@@ -248,6 +250,13 @@ Add the `Movies` folder if you want the cutscenes.
 
 Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
 TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+
+Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
+unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
+`.n64`. The European and Japanese versions don't work. Its program is
+downloaded when you install the game, so the MiSTer has to be online then. The
+left stick steers, the right stick looks around. Turbochop's port:
+https://github.com/Turbochop/pilotwings64-pinedra
 
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
 from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
