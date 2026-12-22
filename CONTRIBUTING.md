@@ -72,6 +72,10 @@ settings by reading `/media/fat/pinedra/settings.sh` with the game's id, before 
   says so in its README.
 - **Every default works on a 15 kHz CRT.** The game starts at 640 x 480 or a smaller size. Higher sizes
   are for the player to pick.
+- **The game's settings are in Pinedra Collection where possible.** This is a wish and not a must: players
+  like to find a game's options on its page, next to Resolution and Vertical sync, and to change them with
+  the controller. A row is an entry in `config.c`, and the start script passes the choice on to the game.
+  Settings that only exist in the game's own menu are fine too. The description then says how to open it.
 - **A setting that does nothing is not shown.** If the game has one fixed size or no vertical sync to
   turn off, its page leaves that row out (`config.c`).
 - **Quit to Pinedra Collection works** from the OSD, at any moment, and the game's saves are written by
