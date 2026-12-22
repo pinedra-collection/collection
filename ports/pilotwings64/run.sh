@@ -13,5 +13,5 @@ if ! echo "eecbf9c00aba23d68eedb4a788eb588a18b8b16d9e8f8e684f64d29b302745b5  $D/
 fi
 cd "$D" || exit 1
 unset PND_240P
-export PND_VSYNC=1 PND_SPLASH=0
+export PND_VSYNC=1
 exec "$PKG/pilotwings64" pilotwings64.dat play
