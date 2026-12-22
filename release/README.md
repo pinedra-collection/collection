@@ -41,6 +41,8 @@ This release has:
   the Pinedra SPEC VR2 core)
 - Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
+- KOF Neowave, The King of Fighters Neowave (Tourniquet's port: the arcade
+  game's own program, drawn by the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
@@ -285,6 +287,14 @@ https://gitlab.com/DecompRecomp/gigawing2-recomp
 Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the same core.
 It needs MAME's `zerogu2.zip` and no BIOS set, and installs as Giga Wing 2
 does. Tourniquet's port: https://gitlab.com/DecompRecomp/zerogunner2-recomp
+
+KOF Neowave is Tourniquet's port of The King of Fighters Neowave, Sammy's and
+SNK Playmore's arcade game for the Atomiswave, on the same core. It needs
+MAME's `kofnw.zip` and no BIOS set, and installs as Giga Wing 2 does. The
+Japanese version's set alone (`kofnwj.zip`) does not work. A is the light kick,
+B the strong kick, X the light punch, Y the strong punch and R the fifth
+button; Select puts in a coin. Tourniquet's port:
+https://gitlab.com/DecompRecomp/kofnw-recomp
 
 Chaos Field is hust's port of MileStone's arcade game, on the same core. It
 needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and

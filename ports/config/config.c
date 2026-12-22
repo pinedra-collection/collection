@@ -255,6 +255,10 @@ static const game GAMES[] = {
     /* Psikyo's Zero Gunner 2 (NAOMI, 2001), Tourniquet's port too, laid out as Giga Wing 2 */
     { "zerogunner2", "Zero Gunner 2", "zerogunner2", "run", "port/zg2", "Tourniquet's port for the SPEC VR2 core",
       { "zerogu2.zip" }, { "Arcade (NAOMI)" }, "", "zerogu2.zip, as MAME names it", NULL, NULL },
+    /* Sammy's and SNK Playmore's The King of Fighters Neowave (Atomiswave, 2004), Tourniquet's port too, laid out as
+     * Giga Wing 2. Its package brings no libraries: it runs with Pinedra's */
+    { "kofneowave", "KOF Neowave", "kofneowave", "run", "port/kofnw", "Tourniquet's port for the SPEC VR2 core",
+      { "kofnw.zip" }, { "Arcade (Atomiswave)" }, "", "kofnw.zip, as MAME names it", NULL, NULL },
     /* MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the
      * package's folder holds the start script and the pin of the port's release on its archive.org item (source.txt,
      * "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's dump of
@@ -303,6 +307,7 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
     { "crazytaxi", VR2_CORE },
     { "gigawing2", VR2_CORE },
     { "zerogunner2", VR2_CORE },
+    { "kofneowave", VR2_CORE },
     { "chaosfield", VR2_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
@@ -8113,6 +8118,14 @@ static const struct { const char *id, *text; } DESCS[] = {
                      "the board's graphics chip did. It needs your own copy of MAME's zerogu2.zip, and no BIOS set. The "
                      "install checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to Pinedra "
                      "Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/zerogunner2-recomp" },
+    { "kofneowave", "The King of Fighters Neowave, Sammy's and SNK Playmore's fighting game of 2004 for the Atomiswave "
+                    "board: teams of three, and a choice of three fighting styles. This is the game itself. Its program "
+                    "was turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws "
+                    "for it as the board's graphics chip did. It needs your own copy of MAME's kofnw.zip, and no BIOS "
+                    "set. The install checks the ROM set. A is the light kick, B the strong kick, X the light punch, "
+                    "Y the strong punch and R the fifth button. Select puts in a coin, then press Start. To leave, open "
+                    "the OSD and choose Quit to Pinedra Collection, or hold Start and Select for two seconds. Port by "
+                    "Tourniquet: https://gitlab.com/DecompRecomp/kofnw-recomp" },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
@@ -9217,6 +9230,7 @@ static const char *prep_text(int g, int from)
     static const struct { const char *id, *what, *from; } T[] = {
         { "gigawing2", "Checking the game's ROMs", "Each ROM in gwing2.zip is read and compared" },
         { "zerogunner2", "Checking the game's ROMs", "Each ROM in zerogu2.zip is read and compared" },
+        { "kofneowave", "Checking the game's ROMs", "Each ROM in kofnw.zip is read and compared" },
         { "chaosfield", "Unpacking the game's disc", "The files come from the disc image gdl-0025.chd" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },

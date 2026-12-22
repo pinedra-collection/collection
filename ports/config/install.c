@@ -259,6 +259,10 @@ static const rule GIGAWING2[] = {
 static const rule ZEROGUNNER2[] = {
     R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
 };
+/* KOF Neowave (ports/kofneowave, Tourniquet's port too): as Giga Wing 2 */
+static const rule KOFNEOWAVE[] = {
+    R("", "kofnw.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
     R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
@@ -516,6 +520,8 @@ static const game_rules GAMES[] = {
       "set.", "gwing2.zip"),
     G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
       "BIOS set.", "zerogu2.zip"),
+    G("kofneowave", KOFNEOWAVE, -1, "KOF Neowave needs the arcade game's ROM set as MAME names it: kofnw.zip. No BIOS "
+      "set.", "kofnw.zip"),
     GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
       "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
     G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
@@ -1894,6 +1900,7 @@ int install_size_mb(const char *game_id)
         { "mdk", 155 },
         { "darkforces", 70 }, { "pilotwings64", 20 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 },
+        { "kofneowave", 230 },    /* a set with other file names is written out a second time */
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif
