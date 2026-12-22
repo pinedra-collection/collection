@@ -5291,6 +5291,7 @@ static float t_eng;
  * downloaded from his GitHub, 2 his setup */
 static _Atomic int eng_phase;
 static char eng_from[160];              /* where it downloads from, for the dialog */
+static _Atomic int eng_read;            /* the kept package read this far, in 1/1000 (the engine's "read" lines) */
 
 /* a child's run (argv), its output to OUT (NULL: none); while it runs, the size of the file WATCH into
  * eng_done; its exit status, -1 when it did not start */
@@ -5773,6 +5774,7 @@ static void *eng_thread(void *arg)
     char cmd[1400];
     eng_err[0] = 0;
     atomic_store(&eng_phase, 0);
+    atomic_store(&eng_read, 0);
     /* gibletto's ports whose folder is there already (the release's address of his): his release and setup */
     if (main_game(eng_g) && exists(GAMES[eng_g].dir, GAMES[eng_g].engine)) {
         atomic_store(&eng_state, main_setup(eng_g) ? 2 : 3);
@@ -5797,6 +5799,8 @@ static void *eng_thread(void *arg)
         if (sscanf(line, "files %d %d %lld %lld", &a, &b, &c, &d) == 4) {
             atomic_store(&eng_file, a), atomic_store(&eng_files, b);
             atomic_store(&eng_done, c), atomic_store(&eng_total, d);
+        } else if (sscanf(line, "read %lld %lld", &c, &d) == 2 && d > 0) {
+            atomic_store(&eng_read, (int)(c * 1000 / d));
         } else if (sscanf(line, "phase %d", &a) == 1 && (a == 3 || a == 4)) {
             atomic_store(&eng_phase, a);    /* 3: a pinned program from its repository; 4: the game's files made */
         } else if (!strcmp(line, "ok"))
@@ -7232,8 +7236,11 @@ static void action(int a)
         return;
     }
     if (eng_g >= 0) {
-        if (atomic_load(&eng_state) == 3 && (a == A_OK || a == A_BACK || a == A_PLAY))
+        if (atomic_load(&eng_state) == 3 && (a == A_OK || a == A_BACK || a == A_PLAY)) {
+            if (dlg == eng_g)
+                dlg_close();                /* the install window with it: Launch on the game's page tries again */
             eng_g = -1, atomic_store(&eng_state, 0);
+        }
         return;                             /* installing: it ends by itself */
     }
     if (mv_g >= 0) {
@@ -9124,6 +9131,38 @@ static void error_screen(void)
            err_btn == 1);
 }
 
+/* One install, one window (0.48.0): after the game's files come its program, and for some games the files its
+ * program reads (eng_start), in the same window with the same ring. Whether that follows the files of game G */
+static int eng_follows(int g)
+{
+    return !dlg_addons && gs[g].avail && (!gs[g].installed || vr2_game(g));
+}
+
+/* the ring's part for the whole install: the game's files up to W, then the engine's steps, each its share of the
+ * rest: the Pinedra release's files (phase 0), a download (1, 3), a setup or the game's files made (2, 4). It
+ * never goes back (a game with fewer steps than its kind has skips ahead) */
+static float eng_part(int g, float w)
+{
+    static float most;
+    static float of = -1;
+    if (of != t_eng)
+        of = t_eng, most = w;
+    int ph = atomic_load(&eng_phase), more = vr2_game(g) || main_game(g) || ext_game(g);
+    long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
+    float k = tot > 0 ? fminf(1, (float)((double)dn / (double)tot)) : 0, lo = 0, hi = 1;
+    if (eng_prep || ph == 2 || ph == 4)
+        lo = eng_prep ? 0 : 0.8f;
+    else if (ph)
+        lo = 0.45f, hi = 0.8f;
+    else {
+        /* the kept package is read through first, which takes most of this step's time */
+        k = fmaxf(k, 0.95f * atomic_load(&eng_read) / 1000.0f);
+        hi = more ? 0.45f : 1;
+    }
+    most = fmaxf(most, w + (1 - w) * (lo + (hi - lo) * k));
+    return most;
+}
+
 static void install_dialog(float dt)
 {
     if (dlg_rescan && !pk.open) {
@@ -9132,6 +9171,11 @@ static void install_dialog(float dt)
     }
     static const char ps1_option[] = "Optional: put a USA Tomb Raider PlayStation CHD or CUE/BIN beside the GOG setup in the install folder for its movies, music and loading screens.";
     int g = dlg, st = atomic_load(&iprog.state);
+    /* the game's files are there and its program is being installed, or asked about (ini_dialog), or it failed; the
+     * frame in which the files' install has just ended is part of it */
+    int eng = st == 2 && ((eng_g == g && !eng_auto) || ini_g == g || t_done < 0);
+    if (eng)
+        st = eng_g == g && atomic_load(&eng_state) == 3 ? 3 : 1;
     int openlara = !strcmp(GAMES[g].id, "openlara");
     const char *ps1_name = strrchr(plan.ps1_image, '/');
     ps1_name = ps1_name ? ps1_name + 1 : plan.ps1_image;
@@ -9143,6 +9187,8 @@ static void install_dialog(float dt)
     char t[INST_PATH + 256], s1[64], s2[64];
     if (dlg_ps1_launch && st == 0)
         snprintf(t, sizeof t, "Import PlayStation media?");
+    else if (eng || (st == 1 && eng_follows(g)))
+        snprintf(t, sizeof t, "Installing %s", GAMES[g].name);
     else if (st == 1)
         snprintf(t, sizeof t, dlg_demo ? dl_full(g) ? "Downloading the game" : "Downloading the demo"
                  : dlg_addons ? "Installing the add-ons" : "Installing game files");
@@ -9424,8 +9470,22 @@ static void install_dialog(float dt)
     long long remaining = total - done;
     int activity = st == 1 && (ps1_staging || remaining == 0);
     float target = st == 2 ? 1 : total > 0 ? (float)done / (float)total : 0;
+    /* the files' share of the whole ring: most of it where they are unpacked or downloaded, little where they are
+     * moved on the card */
+    float wf = plan.ninst || plan.ncd || dlg_demo ? 0.6f : 0.15f;
+    int eph = atomic_load(&eng_phase), efs = atomic_load(&eng_files);
+    long long edn = atomic_load(&eng_done), etot = atomic_load(&eng_total);
+    if (eng) {
+        if (eng_prep && !eph)
+            eph = 4;
+        ps1_staging = 0;
+        activity = 0;                   /* the part done so far stays in sight */
+        target = eng_g == g ? eng_part(g, wf) : wf;
+    } else if (st == 1 && !ps1_staging && eng_follows(g))
+        target *= wf, activity = 0;
     ring_gauge(gx, gy, R, th, st, target, activity, ps1_staging ? "PS1" : activity ? "..." : NULL,
-               ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music"
+               eng ? eph == 1 || eph == 3 ? "downloading" : eph == 4 ? "preparing" : "installing"
+               : ps1_staging ? "preparing" : activity ? "finishing" : ph == 4 ? "CD image" : ph == 3 ? "music"
                : ph == 2 ? "downloading" : ph ? "installing" : "unpacking",
                &gauge, t_done >= 0 ? now - t_done : 0, dt, a);
 
@@ -9433,7 +9493,31 @@ static void install_dialog(float dt)
     float ix = gx + R + (compact ? 26 : 44), iw2 = x + w - ix - (compact ? 20 : 32), yy = gy - R + 6;
     if (tate)
         ix = px, iw2 = x + w - px - 20, yy = gy + R + 24;
-    if (st == 1) {
+    if (eng && st == 1) {
+        const char *l1 = eph == 1 ? "Downloading the port" : eph == 2 ? "Running the port's own setup"
+                         : eph == 3 ? "Downloading the game's program" : eph == 4 ? "Preparing the game's files"
+                         : "Installing the engine data";
+        const char *l2 = eph == 1 ? eng_from : eph == 2 ? "Please wait" : eph == 3 ? "from its own repository"
+                         : eph == 4 ? "This happens once" : "from the Pinedra release";
+        yy += ui_text_wrap(F_ROW, ix, yy, l1, C(P_TEXT, a), iw2) + lh * 0.2f;
+        yy += ui_text_wrap(F_BODY, ix, yy, l2, C(P_TEXT, 0.62f * a), iw2) + lh * 0.3f;
+        if (eph == 4 && efs > 0)
+            snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), efs);
+        else if (eph != 4 && eph != 2 && etot > 0) {
+            bytes_text(s1, sizeof s1, edn);
+            bytes_text(s2, sizeof s2, etot);
+            snprintf(t, sizeof t, "%s of %s", s1, s2);
+        } else
+            t[0] = 0;
+        ui_text(F_BODY, ix, yy, t, C(P_TEXT, a), 0);
+    } else if (eng) {                   /* its program could not be installed: the game's files stay */
+        yy += ui_text_wrap(F_ROW, ix, yy, eph == 4 ? "Couldn't prepare the game's files" : "Couldn't install the engine data",
+                           C(P_TEXT, a), iw2) + lh * 0.2f;
+        yy += ui_text_wrap(F_BODY, ix, yy, eng_err[0] ? eng_err : "It failed", C(P_ACCENT, a), iw2) + 8;
+        ui_text_wrap(F_SMALL, ix, yy, "The game's files are in place. Launch on the game's page tries this step again.",
+                     C(P_TEXT, 0.62f * a), iw2);
+        button(px, by, ui_text_width(F_ROW, "Close") + 80, bh, "Close", a, 1);
+    } else if (st == 1) {
         ui_text(F_ROW, ix, yy, ps1_staging ? "Preparing PlayStation media"
                                 : ph == 4 ? "Extracting the files from the CD image"
                                 : ph == 3 ? "Ripping the CD's music" : ph == 2 ? dl_full(g) ? "Downloading the game" : "Downloading the demo"
@@ -12143,7 +12227,7 @@ static void draw(float t, float dt)
         move_dialog();
     if (del_g >= 0)
         delete_dialog();
-    if (eng_g >= 0 && !eng_auto)
+    if (eng_g >= 0 && !eng_auto && eng_g != dlg)    /* (after an install: in the install window itself) */
         engine_dialog();
     /* (a program updated at the start: its ring's end shown for a moment before the window goes) */
     if (eng_g >= 0 && eng_auto && atomic_load(&eng_state) == 2 && t_pin_done < 0)
@@ -12161,6 +12245,11 @@ static void draw(float t, float dt)
                 art_redo(h);
         eng_g = -1;
         atomic_store(&eng_state, 0);
+        int in_dlg = dlg == g && !was_auto;
+        if (in_dlg && gs[g].installed)
+            t_done = t;                 /* the install window's ring: its burst and check now */
+        else if (in_dlg)
+            dlg_close();
         if (was_auto)
             pin_update_next();          /* (the ring's check said it: no line. Then the next game's, if any) */
         else if (!gs[g].installed)
@@ -12171,7 +12260,7 @@ static void draw(float t, float dt)
             eng_played = -1;
         } else if (next == ENG_UPDATE)
             upd_g = g, upd_btn = 0, t_upd = now;
-        else
+        else if (!in_dlg)               /* (the install window says it itself) */
             say("Installed");
     }
     {
