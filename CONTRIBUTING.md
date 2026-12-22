@@ -88,6 +88,32 @@ settings by reading `/media/fat/pinedra/settings.sh` with the game's id, before 
 - **The description** on the game's page says what the game is, who ported it, the controls a player has
   to know and the port's address.
 
+### Where a game's files go
+
+Everything stays in Pinedra's own folders. A game writes nothing anywhere else on the card.
+
+| Folder on the MiSTer | What belongs there |
+|---|---|
+| `/media/fat/pinedra/<id>/` | The program, its scripts and what comes with it |
+| `/media/fat/games/pinedra/<id>/` | The player's game files, what is made from them, the saves and the game's own settings file. The player can move this folder to a USB drive or the network: `settings.sh` gives its place as `pnd_data` |
+
+- No files in the card's top folder, in `Scripts`, in MiSTer's own folders or in another core's folder.
+  Short-lived files can go to `/tmp`, which is the MiSTer's memory and small.
+- The core, the driver and the libraries are the ones Pinedra Collection installs. A game brings no copy
+  of its own. If it needs something newer, say so in the pull request.
+- Pinedra Collection makes the game's entry in the MiSTer menu, from its line in `cores.txt`.
+
+### A standalone version
+
+You are free to release your game on its own as well, for players without Pinedra Collection. Make that a
+separate version with a package of its own:
+
+- It ships with everything it needs: the core, and the driver or runtime.
+- It has its own folder and doesn't read, change or replace anything in Pinedra's folders. A player can
+  have both versions on one card.
+- The version for Pinedra Collection has neither the core nor the driver in it and follows the rules
+  above.
+
 ### What to write in the pull request
 
 - What you tried on a MiSTer, on which release of Pinedra GPU, and what you could not try.
