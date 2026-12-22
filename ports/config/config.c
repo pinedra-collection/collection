@@ -9513,8 +9513,10 @@ static void install_dialog(float dt)
     } else if (eng) {                   /* its program could not be installed: the game's files stay */
         yy += ui_text_wrap(F_ROW, ix, yy, eph == 4 ? "Couldn't prepare the game's files" : "Couldn't install the engine data",
                            C(P_TEXT, a), iw2) + lh * 0.2f;
-        yy += ui_text_wrap(F_BODY, ix, yy, eng_err[0] ? eng_err : "It failed", C(P_ACCENT, a), iw2) + 8;
-        ui_text_wrap(F_SMALL, ix, yy, "The game's files are in place. Launch on the game's page tries this step again.",
+        snprintf(t, sizeof t, "%s", eng_err[0] ? eng_err : "It failed");
+        t[0] = (char)toupper((unsigned char)t[0]);
+        yy += ui_text_wrap(F_BODY, ix, yy, t, C(P_ACCENT, a), iw2) + 8;
+        ui_text_wrap(F_SMALL, ix, yy, "The game's files are in place. Try the rest again from the game's page.",
                      C(P_TEXT, 0.62f * a), iw2);
         button(px, by, ui_text_width(F_ROW, "Close") + 80, bh, "Close", a, 1);
     } else if (st == 1) {
@@ -12247,7 +12249,7 @@ static void draw(float t, float dt)
         atomic_store(&eng_state, 0);
         int in_dlg = dlg == g && !was_auto;
         if (in_dlg && gs[g].installed)
-            t_done = t;                 /* the install window's ring: its burst and check now */
+            t_done = t, iprog.t1 = t;   /* the install window's ring: its burst and check now, the whole time */
         else if (in_dlg)
             dlg_close();
         if (was_auto)
