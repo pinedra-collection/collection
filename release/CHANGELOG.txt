@@ -3,6 +3,14 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-22
+Crazy Taxi: the Dreamcast version's engine sounds, and screens on their side
+
+- The Dreamcast version of Crazy Taxi has its engine sounds back, and the echo on voices and crashes. Thanks to Steven Cain for the report.
+- It also has fewer sound dropouts in busy scenes, and it now shows the performance overlay (ALT+PRINT).
+- If you already have Crazy Taxi, Pinedra Collection downloads the new program by itself the next time you start it.
+- Pinedra Collection can now be used on a screen turned on its side, as in an arcade cabinet. Choose the direction in Settings, Display, Screen orientation. Auto follows osd_rotate in MiSTer.ini. The games themselves are not turned. Thanks to Tourniquet for the idea.
+
 2026-12-21
 Crazy Taxi: a core that didn't start, and a steady picture on a CRT
 
