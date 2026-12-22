@@ -36,7 +36,7 @@ another SHA-256 than the pinned one, the build stops. Out: `WORKDIR/mvc2-mister/
   `/media/fat/games/mvc2`, his menu entries under `_Other`, and the section `[MVC2 Pinedra]` with
   `main=MiSTer_MVC2` in `MiSTer.ini`, of which it keeps a dated copy. It writes only the files its
   package lists and never touches the game data, `env.txt` or the saves.
-- **Updates.** A newer pin here makes the game count as not set up: Install and launch runs his setup
+- **Updates.** A newer pin here makes the game count as not set up: Update on its page runs his setup
   again with the new release.
 - **Launch.** Pinedra Collection hands the daemon the game's shortcut, which loads Pinedra's core as
   "MVC2 Pinedra" (his shortcuts' setname); his main program starts the game. `cores.txt` names it with

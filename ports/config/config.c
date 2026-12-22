@@ -345,7 +345,7 @@ static const char *core_old(int g)
 typedef struct {
     char pver[16];              /* the port's Pinedra version (DIR/VERSION, SemVer), "" none */
     char hver[16];              /* gibletto's ports: the version his setup put in games/DIR, "" none (an
-                                   older one than pver: Install and launch updates it, 0.26.0) */
+                                   older one than pver: its page offers the update, 0.26.0) */
     int installed;              /* the engine is there */
     int avail;                  /* in the release's list (pinedra/cores.txt): its engine comes with its game */
     int data;                   /* the first data alternative found, -1 none */
@@ -611,7 +611,7 @@ static void games_scan(void)
 static int engine_ok(int g) { return gs[g].installed || gs[g].avail; }
 
 /* a title that needs no data to start (its data folder holds only what it makes itself): installed, its
- * data counts as there; in the release, Install and launch installs it (update_all's filter names it
+ * data counts as there; in the release, Install on its page installs it (update_all's filter names it
  * only then). Like any other title, its data lives in a folder in games/pinedra, movable and deletable */
 static int data_free(int g)
 {
@@ -4930,6 +4930,7 @@ static int dlg_wait;                /* frames before the scan: the dialog says i
                                      * setup file is innoextract's to read, and the scan blocks) */
 static inst_plan plan;
 static float t_dlg, t_done = -1, gauge;
+static int dlg_eng;                     /* the install window opened for a game's program alone (eng_start) */
 
 /* --error NAME STATUS LOG: the daemon's screen after a game ended on its own core with a status
  * other than 0 (a crash, or a start that failed): which game, how it ended, the log's last lines,
@@ -5205,7 +5206,7 @@ static void dlg_look(void)
 static void dlg_open(int g)
 {
     dlg = g;
-    dlg_demo = 0;
+    dlg_demo = dlg_eng = 0;
     install_language(NULL);             /* English, until the window's Language row chooses another */
     dlg_row = 1, dlg_rescan = 0;        /* where there is a Language row, it has the focus first */
     dlg_ps1_launch = 0;
@@ -5226,7 +5227,7 @@ static void dlg_open_demo(int g)
     }
     dlg = g;
     dlg_demo = 1;
-    dlg_addons = 0;
+    dlg_addons = dlg_eng = 0;
     t_dlg = now, t_done = -1, gauge = 0;
     atomic_store(&iprog.state, 0);
     install_free(&plan);
@@ -5240,6 +5241,7 @@ static void dlg_close(void)
     dlg_demo = 0;
     dlg_ps1_launch = 0;
     dlg_addons = 0;
+    dlg_eng = 0;
     dlg_wait = 0;
     install_free(&plan);
 }
@@ -5287,7 +5289,7 @@ static int eng_auto;                    /* this run fetches a new pin's programs
 static float pin_part, t_pin_done;      /* its window's ring (pin_dialog) */
 static float t_eng;
 
-/* gibletto's ports: what the engine step is at (engine_dialog): 0 the Pinedra package's files, 1 his release
+/* gibletto's ports: what the engine step is at (install_dialog): 0 the Pinedra package's files, 1 his release
  * downloaded from his GitHub, 2 his setup */
 static _Atomic int eng_phase;
 static char eng_from[160];              /* where it downloads from, for the dialog */
@@ -5834,6 +5836,15 @@ static void eng_start(int g, int next)
     if (main_game(g) && !ini_has_section(core_of(g)) && !ini_yes[g]) {
         ini_g = g, ini_next = next, ini_btn = 1, t_ini = now;   /* asked first; Back is the focus */
         return;
+    }
+    if (dlg != g) {
+        /* no install of the game's files before it: the install window for the program alone */
+        dlg_close();
+        dlg = g, dlg_eng = 1;
+        t_dlg = t_done = now, gauge = 0;
+        iprog.t0 = iprog.t1 = now;
+        iprog.installed_files = -1;
+        atomic_store(&iprog.state, 2);
     }
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
@@ -7292,7 +7303,7 @@ static void action(int a)
         if (a == A_LEFT || a == A_RIGHT)
             ini_btn = a == A_LEFT ? 1 : 2;
         else if (a == A_BACK || (ok && ini_btn == 1))
-            ini_g = -1;
+            dlg_close(), ini_g = -1;    /* (the install window behind it too: the port is not installed) */
         else if (ok) {
             int g = ini_g;
             ini_yes[g] = 1, ini_g = -1;
@@ -8227,7 +8238,7 @@ static void meta_tiles(const char *cache)
 }
 
 /* gibletto's port set up by his setup in a version older than the one Pinedra names (update_all brings
- * the newer number, pinedra/DIR/VERSION; Install and launch downloads that version from his GitHub
+ * the newer number, pinedra/DIR/VERSION; the update on its page downloads that version from his GitHub
  * and runs his setup, which keeps the saves and settings). A player asked why update_all had not
  * updated them: the page says "Update" now, with both numbers from those files */
 static int main_older(int g)
@@ -8370,7 +8381,7 @@ static const char *primary_label(int g, int *active, int *kind)
             snprintf(upd, sizeof upd, compact ? "Update" : "Update to %s", main_target(g));
             return upd;
         }
-        return "Install and launch";
+        return "Install";
     }
     *active = r || inst;
     *kind = r ? 0 : inst ? 1 : 2;
@@ -8467,7 +8478,7 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
                                                          "here and in the grid)." : "Launches the game (P on the keyboard does "
                                                          "it too, here and in the grid).");
         else if (kind == 1 && data_free(g) && gs[g].data < 0)
-            snprintf(help, sizeof help, "Installs it from the Pinedra release, then starts it.");
+            snprintf(help, sizeof help, "Installs it from the Pinedra release.");
         else if (kind == 1 && main_older(g) && ia_dir(GAMES[g].dir))
             snprintf(help, sizeof help, "Downloads %s %s from archive.org and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, main_target(g), gs[g].hver);
@@ -8475,13 +8486,13 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Downloads %s %s from GitHub and updates %s with it (saves and settings "
                      "stay).", GAMES[g].port, main_target(g), gs[g].hver);
         else if (kind == 1 && main_game(g) && ia_dir(GAMES[g].dir) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Downloads %s %s from archive.org and installs it, then starts the game.",
+            snprintf(help, sizeof help, "Downloads %s %s from archive.org and installs it.",
                      GAMES[g].port, main_target(g));
         else if (kind == 1 && main_game(g) && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it, then starts the game.",
+            snprintf(help, sizeof help, "Downloads %s %s from GitHub and installs it.",
                      GAMES[g].port, main_target(g));
         else if (kind == 1 && !gs[g].installed && gs[g].avail && gs[g].data >= 0)
-            snprintf(help, sizeof help, "Installs its program from the Pinedra release, then starts it.");
+            snprintf(help, sizeof help, "Installs its program from the Pinedra release.");
         else if (kind == 1 && demo_shipped(g) && !found_inst[g])
             snprintf(help, sizeof help, "Installs the game with its demo from the Pinedra release.");
         else if (kind == 1 && ext_game(g) && gs[g].data < 0)
@@ -8556,7 +8567,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
         kd = kinds;
     }
     if (!gs[g].installed && gs[g].avail && gs[g].data >= 0)
-        snprintf(line, sizeof line, "Data: %s, engine data gets installed on first launch", kd);
+        snprintf(line, sizeof line, "Data: %s, engine data not installed yet", kd);
     else if (!gs[g].installed && !gs[g].avail)
         snprintf(line, sizeof line, "Engine data missing: %s/%s", GAMES[g].dir, GAMES[g].engine);
     else if (gs[g].data < 0 && can_inst[g])
@@ -9188,7 +9199,8 @@ static void install_dialog(float dt)
     if (dlg_ps1_launch && st == 0)
         snprintf(t, sizeof t, "Import PlayStation media?");
     else if (eng || (st == 1 && eng_follows(g)))
-        snprintf(t, sizeof t, "Installing %s", GAMES[g].name);
+        snprintf(t, sizeof t, eng && dlg_eng && eng_prep ? "Preparing %s" : eng && dlg_eng && (eng_next == ENG_UPDATE || main_older(g))
+                 ? "Updating %s" : "Installing %s", GAMES[g].name);
     else if (st == 1)
         snprintf(t, sizeof t, dlg_demo ? dl_full(g) ? "Downloading the game" : "Downloading the demo"
                  : dlg_addons ? "Installing the add-ons" : "Installing game files");
@@ -9472,7 +9484,7 @@ static void install_dialog(float dt)
     float target = st == 2 ? 1 : total > 0 ? (float)done / (float)total : 0;
     /* the files' share of the whole ring: most of it where they are unpacked or downloaded, little where they are
      * moved on the card */
-    float wf = plan.ninst || plan.ncd || dlg_demo ? 0.6f : 0.15f;
+    float wf = dlg_eng ? 0 : plan.ninst || plan.ncd || dlg_demo ? 0.6f : 0.15f;
     int eph = atomic_load(&eng_phase), efs = atomic_load(&eng_files);
     long long edn = atomic_load(&eng_done), etot = atomic_load(&eng_total);
     if (eng) {
@@ -9516,7 +9528,8 @@ static void install_dialog(float dt)
         snprintf(t, sizeof t, "%s", eng_err[0] ? eng_err : "It failed");
         t[0] = (char)toupper((unsigned char)t[0]);
         yy += ui_text_wrap(F_BODY, ix, yy, t, C(P_ACCENT, a), iw2) + 8;
-        ui_text_wrap(F_SMALL, ix, yy, "The game's files are in place. Try the rest again from the game's page.",
+        ui_text_wrap(F_SMALL, ix, yy, dlg_eng ? "Try it again from the game's page."
+                     : "The game's files are in place. Try the rest again from the game's page.",
                      C(P_TEXT, 0.62f * a), iw2);
         button(px, by, ui_text_width(F_ROW, "Close") + 80, bh, "Close", a, 1);
     } else if (st == 1) {
@@ -9559,7 +9572,9 @@ static void install_dialog(float dt)
         long long arch = 0;
         if (dlg_demo)
             install_demo(GAMES[g].id, &arch);   /* the files alone, not the download before them */
-        if (iprog.installed_files >= 0) {
+        if (dlg_eng)
+            snprintf(t, sizeof t, "Installed in %.1f s", iprog.t1 - iprog.t0);
+        else if (iprog.installed_files >= 0) {
             bytes_text(s1, sizeof s1, iprog.installed_bytes);
             snprintf(t, sizeof t, "On disk: %s, %d file%s", s1, iprog.installed_files, iprog.installed_files == 1 ? "" : "s");
         } else if (*plan.openlara_dest)
@@ -10946,70 +10961,6 @@ static void hint(float *x, float y, const char *key, const char *what)
 }
 
 
-/* a game's engine being installed: its progress, or why it failed */
-static void engine_dialog(void)
-{
-    float a = fminf(1, (now - t_eng) / 0.2f);
-    int g = eng_g, st = atomic_load(&eng_state), tf = compact ? F_HEAD : F_TITLE;
-    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
-    float w = fminf(ui_w - 2 * M, compact ? 660 : 780), x = (ui_w - w) / 2, pad = compact ? 20 : 32;
-    float iw = w - 2 * pad, bh2 = compact ? 18 : 22;
-    char t[400], msg[400], d1[32], d2[32];
-    int ph = atomic_load(&eng_phase);
-    if (eng_prep && !ph)
-        ph = 4;                         /* the files made alone: that step from the window's first frame */
-    if (st == 3 && ph == 4)
-        snprintf(msg, sizeof msg, "Couldn't prepare the game's files: %s", eng_err[0] ? eng_err : "it failed");
-    else if (st == 3)
-        snprintf(msg, sizeof msg, "Couldn't install the engine data: %s", eng_err[0] ? eng_err : "it failed");
-    else if (ph == 1 && !strncmp(eng_from, "archive.org/", 12))         /* hust's ports */
-        snprintf(msg, sizeof msg, "Downloading the port from %s.", eng_from);
-    else if (ph == 1)                   /* gibletto's ports: from his GitHub, then his setup */
-        snprintf(msg, sizeof msg, "Downloading the port from its author's GitHub, %s.", eng_from);
-    else if (ph == 2)
-        snprintf(msg, sizeof msg, "Its own setup installs it. Please wait.");
-    else if (ph == 3)                   /* a game whose program is its own repository's release (pin_state) */
-        snprintf(msg, sizeof msg, "Downloading the game's program from its own repository.");
-    else if (ph == 4)                   /* ... and its files made from the player's (its prepare.sh) */
-        snprintf(msg, sizeof msg, "Preparing the game's files. This happens once and takes a minute or two.");
-
-    else
-        snprintf(msg, sizeof msg, "Getting the engine data from the Pinedra release.");
-    /* as tall as its text is (a long one takes two lines: the bar below them, not on them) */
-    float th = ui_text_wrap_height(F_BODY, msg, iw);
-    float h = 2 * pad + ui_line_height(tf) + 12 + th + (st == 3 ? 0 : ui_line_height(F_BODY) * 0.6f + bh2 + 12 +
-                                                        ui_line_height(F_BODY));
-    float y = (ui_h - h) / 2, yy = y + pad;
-    panel(x, y, w, h, a);
-    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
-    snprintf(t, sizeof t, eng_prep ? "Preparing %s" : eng_next == ENG_UPDATE || main_older(g) ? "Updating %s"
-             : "Installing %s", GAMES[g].name);
-    ui_text(tf, x + pad, yy, fit(tf, t, iw), C(P_TEXT, a), 0);
-    yy += ui_line_height(tf) + 12;
-    if (st == 3) {
-        ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_ACCENT, a), iw);
-        return;
-    }
-    long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
-    float k = tot > 0 ? (float)((double)dn / (double)tot) : 0;
-    ui_text_wrap(F_BODY, x + pad, yy, msg, C(P_TEXT, 0.85f * a), iw);
-    yy += th + ui_line_height(F_BODY) * 0.6f;
-    ui_rect_outline(x + pad, yy, iw, bh2, 2, C(P_TEXT, 0.5f * a));
-    ui_rect(x + pad + 4, yy + 4, (iw - 8) * fminf(1, k), bh2 - 8, C(P_ACCENT, a));
-    yy += bh2 + 12;
-    bytes_text(d1, sizeof d1, dn);
-    bytes_text(d2, sizeof d2, tot);
-    if (ph == 4 && !atomic_load(&eng_files))
-        t[0] = 0;                       /* (before the step has said how many lines it will take) */
-    else if (ph == 4)
-        snprintf(t, sizeof t, "%d of %d", atomic_load(&eng_file), atomic_load(&eng_files));
-    else if (ph)
-        snprintf(t, sizeof t, "%s of %s", d1, d2);
-    else
-        snprintf(t, sizeof t, "%d of %d files, %s of %s", atomic_load(&eng_file), atomic_load(&eng_files), d1, d2);
-    ui_text(F_BODY, x + pad, yy, t, C(P_TEXT, 0.9f * a), 0);
-}
-
 /* the instruments' download: its progress, or why it failed */
 static void ins_dialog(void)
 {
@@ -12229,8 +12180,6 @@ static void draw(float t, float dt)
         move_dialog();
     if (del_g >= 0)
         delete_dialog();
-    if (eng_g >= 0 && !eng_auto && eng_g != dlg)    /* (after an install: in the install window itself) */
-        engine_dialog();
     /* (a program updated at the start: its ring's end shown for a moment before the window goes) */
     if (eng_g >= 0 && eng_auto && atomic_load(&eng_state) == 2 && t_pin_done < 0)
         t_pin_done = now;
@@ -12247,16 +12196,18 @@ static void draw(float t, float dt)
                 art_redo(h);
         eng_g = -1;
         atomic_store(&eng_state, 0);
-        int in_dlg = dlg == g && !was_auto;
-        if (in_dlg && gs[g].installed)
-            t_done = t, iprog.t1 = t;   /* the install window's ring: its burst and check now, the whole time */
+        /* the install window: "is ready" with Play, but where a Launch only had the game's files made (it goes on by
+         * itself) and after an update (its own popup) */
+        int in_dlg = dlg == g && !was_auto, stays = gs[g].installed && next != ENG_UPDATE && !(next == ENG_PLAY && eng_prep);
+        if (in_dlg && stays)
+            t_done = t, iprog.t1 = t;   /* its ring: the burst and the check now, the whole time */
         else if (in_dlg)
             dlg_close();
         if (was_auto)
             pin_update_next();          /* (the ring's check said it: no line. Then the next game's, if any) */
         else if (!gs[g].installed)
             say("The engine data is incomplete: try again");
-        else if (next == ENG_PLAY) {
+        else if (next == ENG_PLAY && eng_prep) {
             eng_played = g;
             play(g);
             eng_played = -1;

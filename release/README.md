@@ -131,7 +131,7 @@ A game's engine data comes onto the card with the game: when you install its
 files or its demo, Pinedra Collection installs the engine data too (a dialog
 shows the progress), and from then on update_all keeps it up to date. Remove
 a game's files and the next update_all removes its engine data. Copy the
-files back by hand and Launch reads "Install and launch". So the card only
+files back by hand and Launch reads "Install". So the card only
 holds and updates the games you actually have.
 
 The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page

@@ -33,7 +33,7 @@ downloaded at build time, and the build stops when GitHub names another SHA-256.
   `/tmp`, checks its SHA-256 and runs his setup inside it (`Scripts/cvs2_setup.sh`), after asking the
   player whether it may add its section to `MiSTer.ini`. His setup installs his MiSTer main program
   (`/media/fat/MiSTer_CVS2`), the game in `/media/fat/games/cvs2`, his menu entries under `_Other` and
-  the section `[CVS2 Pinedra]`. A newer pin here makes Install and launch run his setup again.
+  the section `[CVS2 Pinedra]`. A newer pin here has Update on its page run his setup again.
 - **Launch.** The game's shortcut loads Pinedra's core as "CVS2 Pinedra"; his main program starts the
   game (`cores.txt`'s script `main`: the daemon starts nothing itself).
 - **Settings.** The Version row chooses Arcade, Arcade USA or Dreamcast, among those whose files are
