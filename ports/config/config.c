@@ -2854,7 +2854,7 @@ static setting ASETTINGS[] = {
       { "0", "1" } },
     /* other projects' daemons that keep working on a timer while a core not their own runs (0.33.0): held
      * while one of Pinedra's games runs, or not. All.cfg's hold_hybrid=, pause_zaparoo=, hold_misterzine=,
-     * hold_frontier= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
+     * hold_frontier=, hold_remote= (0 keeps it running), which pinedrad.sh reads at each game's start; in the order of bgcheck.c's
      * BG_KNOWN. The category CPU Activity, with the background check's list under its button Processes. Zaparoo
      * keeps running by default, so that its cards switch games: during a game its threads are at the lowest
      * priority with the other programs' (pinedra_idle.py, thread by thread). Its key before, hold_zaparoo=,
@@ -2875,6 +2875,10 @@ static setting ASETTINGS[] = {
     { "MiSTer Frontier", "hold_frontier", "MiSTer Frontier's daemon checks once a second which core is loaded and "
       "starts several small programs each time, which can make games stutter. Paused, it waits while one of "
       "Pinedra's games runs and carries on when you leave the game, so Frontier's cores start as before.", 2, 0,
+      { "Paused during games", "Keeps running" }, { "1", "0" } },
+    { "Remote (mrext)", "hold_remote", "Remote, which controls the MiSTer from a phone or a browser, at times reads through all "
+      "the arcade games on the SD card. That can take minutes and make a game stutter. Paused, it waits "
+      "while one of Pinedra's games runs, and your phone can't control the MiSTer until you leave the game.", 2, 0,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
     /* every other program at the lowest priority while one of Pinedra's games runs (0.33.0: pinedrad.sh,
      * pinedra_idle.py, Linux's SCHED_IDLE), all.cfg's bg_idle= (0 leaves them as they are) */
@@ -3054,7 +3058,7 @@ static const struct { const char *name; int n; int rows[16]; } SCATS[] = {
     { "Music Player", 0, { 0 } },
     /* every other program's priority in games and the other projects' daemons held during games, and under
      * them the button Processes (0.33.0: proc_dialog, what they take) */
-    { "CPU Activity", 5, { IDLE_ROW, HOLD_ROW(0), HOLD_ROW(1), HOLD_ROW(2), HOLD_ROW(3) } },
+    { "CPU Activity", 6, { IDLE_ROW, HOLD_ROW(0), HOLD_ROW(1), HOLD_ROW(2), HOLD_ROW(3), HOLD_ROW(4) } },
     /* the themes: a category of their own, after the others (their places stay as they were). No rows of
      * settings: a list of the themes, each with a few words, chosen by going up and down it (themes_panel) */
     { "Themes", 0, { CSET_THEME } },

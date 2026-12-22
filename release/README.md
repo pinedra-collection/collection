@@ -341,14 +341,15 @@ While one of Pinedra's games runs, the other programs in the background get the
 processor only when the game doesn't need it, so they can't make it stutter.
 They keep working, just more slowly (Settings, CPU Activity, Other programs).
 
-Four programs of other projects keep working on a timer during games and can
-make them stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo and
-MisterZine. Each one has a switch in Settings, CPU Activity. Paused, it waits
+Five programs of other projects keep working during games and can make them
+stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo, MisterZine and
+Remote (mrext). Each one has a switch in Settings, CPU Activity. Paused, it waits
 while one of Pinedra's games runs and carries on when you leave the game. All
 but Zaparoo are paused during games by default. Zaparoo keeps running so that
 you can switch games with a card, at the lowest priority like the other
 programs. Set it to Paused during games if you don't need that. Its cards then
-do nothing in Pinedra's games.
+do nothing in Pinedra's games. While Remote is paused, your phone can't control
+the MiSTer until you leave the game.
 
 The Processes button there shows the other programs that used the processor in
 the last 30 seconds, like top does: how much of a processor core each one took, how

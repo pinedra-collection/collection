@@ -73,8 +73,8 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   program), the CRT's visible area, picture position and flicker filter, and with the Pinedra SPEC VR2 core on the card that core's picture width on a CRT (`all.cfg`'s `vr2_width=`): a setting of a core's own, which is not chosen from a list but made on that core, so A ends Collection and has the daemon load the core with its adjust program (`cores.txt`'s line `vr2core adjust`), which ends back in Collection. Storage: Default games folder. Music Player.
   CPU Activity: Other programs (every other program at the lowest priority while one of Pinedra's games
   runs, `pinedra_idle.py`, `all.cfg`'s `bg_idle=`), and a switch for each of the other projects' daemons
-  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier: `all.cfg`'s
-  `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, 0 keeps it running, Zaparoo's
+  that `pinedrad.sh` holds while one of Pinedra's games runs (the hybrid ports' launcher, Zaparoo, MisterZine, MiSTer Frontier, Remote: `all.cfg`'s
+  `hold_hybrid=`, `pause_zaparoo=`, `hold_misterzine=`, `hold_frontier=`, `hold_remote=`, 0 keeps it running, Zaparoo's
   default. `hold_zaparoo=`, its key while the switch did nothing, is dropped).
 - **A screen on its side** (0.47.0). Settings, Display, Screen orientation: Auto, Normal, CW, CCW (`all.cfg`'s
   `turn=`: `auto`, `0`, `cw`, `ccw`). CW and CCW say how the screen is turned as its viewer sees it, the words

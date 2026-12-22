@@ -20,6 +20,7 @@ const bg_daemon BG_KNOWN[BG_NKNOWN] = {
     { "Zaparoo", "/tmp/zaparoo/core.pid", "zaparoo" },
     { "MisterZine", "/media/fat/misterzine/watch.pid", "misterzine" },
     { "MiSTer Frontier", NULL, "Master_Daemon.sh" },
+    { "Remote (mrext)", "/tmp/remote.pid", "remote.sh" },
 };
 
 #define BG_STEP 2                               /* seconds between samples */

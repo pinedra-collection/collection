@@ -170,20 +170,23 @@ corename() { cat /tmp/CORENAME 2>/dev/null; }
 #   - MisterZine's launcher watcher looks at two files every 100 ms
 #   - MiSTer Frontier's Master_Daemon.sh starts about six small programs a second (cat, pidof, tr, sed,
 #     sleep)
+#   - Remote (mrext's remote.sh) at times reads every arcade file on the card, for minutes. The lowest
+#     priority does not help there: the reading is the kernel's work
 # Each one is held (SIGSTOP) while one of Pinedra's games runs, and goes on (SIGCONT) at the next load
 # of Pinedra Collection or of another core, and at this daemon's end. (Zaparoo's cards and
-# MisterZine's exit chord do nothing until then: the OSD leaves the game. Frontier's cores start as
+# MisterZine's exit chord do nothing until then, and Remote's page does not answer: the OSD leaves the game. Frontier's cores start as
 # before: it is let go at the core's load, before it looks.) Pinedra Collection's
 # Settings, CPU Activity, has a switch for each (all.cfg's KEY=0: it keeps running; Zaparoo keeps running
 # without a line, so that its cards switch games, pause_zaparoo=1 pauses it). A daemon that
 # leads its own process group (setsid) is held together with the programs it is running at that
 # moment. Lines "PIDFILE|NAME|KEY": the process the file names, if its command line has NAME in it; PIDFILE
 # "-" for a daemon that keeps none: the script NAME that bash or sh runs (script_pid) (Pinedra
-# Collection's bgcheck.c names the same four)
+# Collection's bgcheck.c names the same five)
 HOLD_DAEMONS='/tmp/danik_hybrid_ports.pid|danik_hybrid_ports.sh|hold_hybrid
 /tmp/zaparoo/core.pid|zaparoo|pause_zaparoo
 /media/fat/misterzine/watch.pid|misterzine|hold_misterzine
--|Master_Daemon.sh|hold_frontier'
+-|Master_Daemon.sh|hold_frontier
+/tmp/remote.pid|remote.sh|hold_remote'
 # the process of bash or sh that runs the script NAME (an argument that is NAME, or ends in /NAME): its
 # number. Read with bash alone (comm first, the command line of the shells only): no program started
 script_pid() {
