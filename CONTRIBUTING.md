@@ -32,7 +32,69 @@ Thank you for helping. Bug reports, fixes, new titles and better patches are all
 2. Its entries in Pinedra Collection's per-title tables (`ports/config/`): the game itself (`config.c`
    GAMES), its install rules (`install.c`), its picture (`art.c`), its configuration file (`gamecfg.c`),
    its music (`music.c`), and a line in `ports/launcher/cores.txt`.
+   The install rules get a test of their own, `ports/config/tests/<id>_install.sh`, with a line in
+   `tests/run.sh`.
 3. A line in the catalogue, `ports/README.md`.
+4. The game in the player's guide, `release/README.md`: a line in the list of games, and a paragraph
+   that names the exact files a player needs, the versions that work and the ones that don't.
+5. A line in `NOTICE.md`: the engine or the port, where it comes from and its licence.
+6. The program's file name in two lists, `_pnd_x` in `ports/launcher/pinedrad.sh` and `GAMES` in
+   `release/install.sh`. They make the program executable on cards whose file system keeps that bit.
+
+If you can't do one of these, say so in the pull request and we add it.
+
+### A port with a repository of its own
+
+A program that can't be built here, for example because the build needs the player's own game files, is
+released in its author's repository. The folder here then holds only the pin:
+
+- `build.sh` downloads the release, checks its SHA-256 and writes `source.txt`, one line a package:
+  `URL SHA256 SIZE unpack`. Nothing of the program goes into Pinedra Collection's package.
+- Pinedra Collection downloads the program when a player installs the game, so the guide says that the
+  MiSTer has to be online for it.
+- `prepare.sh`, if there is one, turns the player's files into what the program reads. Its first line of
+  output is `expect N`, the number of lines to come, and each line after that moves the progress ring.
+- The release holds no game data. A published release stays as it is: a fix is a new version with a new
+  pin.
+
+`ports/pilotwings64/` is a short example, `ports/crazytaxi/README.md` describes the pattern in full.
+
+### How a game behaves
+
+A player sets things once in Pinedra Collection, and every game follows. The start script gets these
+settings by reading `/media/fat/pinedra/settings.sh` with the game's id, before it starts the program.
+
+- **The start animation is the player's choice.** They switch it on or off in Pinedra Collection
+  (Settings, General), and the game follows it. The start script never sets `PND_SPLASH` itself. The
+  Pinedra driver plays the animation. A game on the SPEC VR2 core plays it itself, or its start script
+  runs `vr2core/splash` before the program (`ports/CORES.md`).
+- **Vertical sync is on by default**, and the player can turn it off. A game that can't run without it
+  says so in its README.
+- **Every default works on a 15 kHz CRT.** The game starts at 640 x 480 or a smaller size. Higher sizes
+  are for the player to pick.
+- **A setting that does nothing is not shown.** If the game has one fixed size or no vertical sync to
+  turn off, its page leaves that row out (`config.c`).
+- **Quit to Pinedra Collection works** from the OSD, at any moment, and the game's saves are written by
+  then. A program without the Pinedra driver ends with status 75 when its core was taken away.
+- **The last line before an error says why.** When a start fails, Pinedra Collection shows the log's last
+  lines to the player.
+- **The wrong file is refused before it is moved.** Check a player's file by its size or checksum where
+  only one version works, leave it in the install folder if it is the wrong one, and say which version
+  is needed.
+- **The description** on the game's page says what the game is, who ported it, the controls a player has
+  to know and the port's address.
+
+### What to write in the pull request
+
+- What you tried on a MiSTer, on which release of Pinedra GPU, and what you could not try.
+- At least: an install from the player's files through Pinedra Collection, a start with the start
+  animation on and one with it off, sound, the controller, and Quit to Pinedra Collection.
+- Which file a tester needs, with its exact name, version and checksum.
+
+We try every new title on a MiSTer before it is merged. The "Folders" check stays red until then: it
+waits for a maintainer's approval and is nothing you have to fix.
+
+### The tables
 
 The per-title tables end with `#ifdef PND_OVERLAY` hooks: a downstream build can add titles there
 from files of its own without changing the public ones. A public build never defines `PND_OVERLAY`.
