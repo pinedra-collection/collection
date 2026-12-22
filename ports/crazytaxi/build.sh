@@ -29,8 +29,8 @@ pin() {
 }
 pin arcade crazy-taxi-naomi-port 0.1.2 crazytaxi-mister-0.1.2.tar.gz \
     35ea6f40456b49de17822d4a00c1280f6fa17ca36543b8054992ff9ac5926447
-pin dc crazy-taxi-dreamcast-port 0.1.2 crazytaxi-dc-mister-0.1.2.tar.gz \
-    e02437a3fda063f5a0249666c47000bead38e394fe93141d7c645472d78422f1
+pin dc crazy-taxi-dreamcast-port 0.1.3 crazytaxi-dc-mister-0.1.3.tar.gz \
+    e796d62227234e7b231f26a56b6bcad0bee53e9338e93d464aa39b98b8e11432
 cp "$HERE/VERSION" "$O/VERSION"
 install -m 755 "$HERE/run.sh" "$O/run.sh"
 install -m 755 "$HERE/prepare.sh" "$O/prepare.sh"
