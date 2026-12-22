@@ -245,13 +245,13 @@ static const game GAMES[] = {
       { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade (NAOMI)", "Dreamcast", "Dreamcast" }, "",
       "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
     /* Takumi's Giga Wing 2 (Capcom, NAOMI, 2000), the arcade game's own program turned back into C and built to run on
-     * the ARM, drawn by the Pinedra SPEC VR2 core (CORE_FILES). DecompRecomp's port, laid out as Crazy Taxi's arcade
+     * the ARM, drawn by the Pinedra SPEC VR2 core (CORE_FILES). Tourniquet's port, laid out as Crazy Taxi's arcade
      * game: the pin of the port's release in source.txt, unpacked into port/ (pin_ok), the player's gwing2.zip in the
      * data folder as it is (install.c) and the folder's prepare.sh checks it. One version: no Version row */
-    { "gigawing2", "Giga Wing 2", "gigawing2", "run", "port/gw2", "Giga Wing 2 for the SPEC VR2 core",
+    { "gigawing2", "Giga Wing 2", "gigawing2", "run", "port/gw2", "Tourniquet's port for the SPEC VR2 core",
       { "gwing2.zip" }, { "Arcade (NAOMI)" }, "", "gwing2.zip, as MAME names it", NULL, NULL },
-    /* Psikyo's Zero Gunner 2 (NAOMI, 2001), DecompRecomp's port too, laid out as Giga Wing 2 */
-    { "zerogunner2", "Zero Gunner 2", "zerogunner2", "run", "port/zg2", "Zero Gunner 2 for the SPEC VR2 core",
+    /* Psikyo's Zero Gunner 2 (NAOMI, 2001), Tourniquet's port too, laid out as Giga Wing 2 */
+    { "zerogunner2", "Zero Gunner 2", "zerogunner2", "run", "port/zg2", "Tourniquet's port for the SPEC VR2 core",
       { "zerogu2.zip" }, { "Arcade (NAOMI)" }, "", "zerogu2.zip, as MAME names it", NULL, NULL },
     /* MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the
      * package's folder holds the start script and the pin of the port's release on its archive.org item (source.txt,
@@ -8100,15 +8100,15 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "gigawing2", "Takumi's vertical shooter of 2000 for Sega's NAOMI board, published by Capcom. This is the game "
                    "itself. Its program was turned back into C and built to run natively on the MiSTer, and the "
                    "Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs your own copy of "
-                   "MAME's gwing2.zip; no BIOS set. The install checks the ROM set in a few seconds. To leave, open "
-                   "the OSD and choose Quit to Pinedra Collection. The port: "
+                   "MAME's gwing2.zip, and no BIOS set. The install checks the ROM set in a few seconds. To leave, open "
+                   "the OSD and choose Quit to Pinedra Collection. Port by Tourniquet: "
                    "https://gitlab.com/DecompRecomp/gigawing2-recomp" },
     { "zerogunner2", "Psikyo's helicopter shooter of 2001 for Sega's NAOMI board. The Turn Marker lets the helicopter "
                      "swing round and shoot in any direction. This is the game itself. Its program was turned back "
                      "into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as "
-                     "the board's graphics chip did. It needs your own copy of MAME's zerogu2.zip; no BIOS set. The "
+                     "the board's graphics chip did. It needs your own copy of MAME's zerogu2.zip, and no BIOS set. The "
                      "install checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to Pinedra "
-                     "Collection. The port: https://gitlab.com/DecompRecomp/zerogunner2-recomp" },
+                     "Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/zerogunner2-recomp" },
     { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
              "with a ribbon parachute and a helmet-mounted sniper rifle. "
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "

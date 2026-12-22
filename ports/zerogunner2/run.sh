@@ -41,6 +41,12 @@ trap 'back; exit 143' TERM HUP INT
 # The program has a clock of its own (zg2.ini's cpu_mhz, 1000 where nothing is said), for a start without Pinedra
 # Collection. PND_CPU_MHZ goes before it, and 0 leaves the clock as it was set above: the player's tested choice
 export PND_CPU_MHZ=0
+# The core's start animation, which this program has none of: once after the core was loaded, not with Start animation
+# off in Pinedra Collection (ports/vr2core/splash.c). 3 and 75: another core was loaded meanwhile
+if [ -x "$PKG/../vr2core/splash" ]; then
+    "$PKG/../vr2core/splash"
+    case $? in 3 | 75) back; exit 75 ;; esac
+fi
 # the port's own libraries (Pinedra's SDL with its drivers), as its PORT.txt starts it; --data first: everything it
 # writes goes there, and it looks for the ROMs there too (roms/zerogu2/ when prepare.py wrote them out)
 LD_LIBRARY_PATH="$PKG/port/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$PKG/port/zg2" --data "$D" "$D/zerogu2.zip"

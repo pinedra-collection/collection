@@ -37,6 +37,10 @@ This release has:
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
   games' own programs, drawn by the Pinedra SPEC VR2 core)
+- Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
+- Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
 - Abuse (Abuse 1.0.9, ported by Turbochop)
@@ -49,7 +53,7 @@ This release has:
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
 - Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
-  Pinedra Collection installs from his GitHub)
+  Pinedra Collection installs from their GitHub)
 - GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
   3dfx's Voodoo from 1997
 
@@ -177,7 +181,7 @@ Its options are in its OSD. hust's port:
 https://archive.org/details/underdefeat-mister
 
 Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which
-Pinedra Collection installs the same way, from his GitHub, and starts through
+Pinedra Collection installs the same way, from their GitHub, and starts through
 their own MiSTer main programs. Touhou 6 needs the files of your own copy of
 the game at version 1.02h: its six .DAT files and its bgm folder (the Steam
 edition's files do not work). Touhou 7 needs version 1.00b's th07.dat and
@@ -261,6 +265,17 @@ then. Right after that the install prepares the game's files, which takes a
 minute or two. They run at full speed with the Processor clock at 1000 MHz
 (Settings, General). To leave, open the OSD and choose Quit to Pinedra
 Collection.
+
+Giga Wing 2 is Tourniquet's port of Takumi's arcade game, on the same core.
+It needs MAME's `gwing2.zip` and no BIOS set. Its program is downloaded when
+you install the game, so the MiSTer has to be online then, and the install
+checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to
+Pinedra Collection. Tourniquet's port:
+https://gitlab.com/DecompRecomp/gigawing2-recomp
+
+Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the same core.
+It needs MAME's `zerogu2.zip` and no BIOS set, and installs as Giga Wing 2
+does. Tourniquet's port: https://gitlab.com/DecompRecomp/zerogunner2-recomp
 
 Chaos Field is hust's port of MileStone's arcade game, on the same core. It
 needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and

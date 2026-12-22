@@ -1,4 +1,4 @@
-# Giga Wing 2 (DecompRecomp's port)
+# Giga Wing 2 (Tourniquet's port)
 
 Takumi's vertical shooter of 2000 for Sega's NAOMI board, published by Capcom, as a program of its own on the MiSTer's
 ARM: the game's program turned back into C, proven to behave as the original, and built to run natively, without

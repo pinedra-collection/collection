@@ -10,11 +10,18 @@ Such a game needs this core and no driver. In MiSTer's menu and OSD it is "Pined
   which its OSD shows.
 
 `build.sh WORKDIR` downloads that zip, checks it and takes the core file out as `WORKDIR/vr2core-mister/Pinedra SPEC
-VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. Nothing is compiled here.
+VR2.rbf`, for `/media/fat/pinedra/vr2core/` on the MiSTer. The core is not compiled here.
 
 Beside the core it lays the core's adjust program, `adjust.sh` and `adjust.py`: two files of the same repository
 (`tools/vr2/`) at a tag of their own, each pinned by its SHA-256 in `build.sh`. A change to the program is a new
 tag and a new pin here.
+
+`splash` is the core's start animation for a title whose program has none: the same one Crazy Taxi's ports play. A
+title's `run.sh` runs it right before the program, after its own checks, as `ports/gigawing2/run.sh` does. It plays
+once after the core was loaded, not with Start animation off in Pinedra Collection, and a button ends it. The game
+loads after it, so the start takes about four seconds longer. `splash.c` here is its main program. The animation and
+the access to the core are files of [Pinedra's port of the arcade's Crazy Taxi](https://gitlab.com/catallo/crazy-taxi-naomi-port),
+pinned in `build.sh` by commit and SHA-256. A port that plays the animation itself needs no line in its `run.sh`.
 
 The folder is shared by the core's titles (`ports/launcher/shared.txt`): the core reaches a player with the first
 of them and not before. A title names it in `ports/launcher/cores.txt`'s fourth field and in Pinedra Collection's

@@ -78,7 +78,7 @@ board's PIC, `317-5102-com.pic`). The game keeps its scores and settings in `sav
 ## Not there yet
 
 The arcade's GAME TEST MENU and the boot through the NAOMI's BIOS are not built for this core: the game runs with
-the arcade's default settings. No performance overlay and no start animation.
+the arcade's default settings. No performance overlay. The start animation is the core's, which `run.sh` plays before the program.
 
 ## Credits
 

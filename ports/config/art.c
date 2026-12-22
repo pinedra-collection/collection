@@ -1091,10 +1091,10 @@ static const recipe RECIPES[] = {
     /* Touhou 6 and 7 (kimchiman52's ports): title.jpg, which the port's package installs beside the game */
     { "th06", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "th07", SP_NONE, { { "", "title.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Giga Wing 2 (DecompRecomp's port for the SPEC VR2 core): its title screen, whole. The ROM set gives none that is
+    /* Giga Wing 2 (Tourniquet's port for the SPEC VR2 core): its title screen, whole. The ROM set gives none that is
      * read here */
     { "gigawing2@thumb", SP_NONE, { { "", "gigawing2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
-    /* Zero Gunner 2 (DecompRecomp's port for the SPEC VR2 core): as Giga Wing 2 */
+    /* Zero Gunner 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2 */
     { "zerogunner2@thumb", SP_NONE, { { "", "zerogunner2.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Chaos Field (hust's port for the SPEC VR2 core): its title screen, whole, as Crazy Taxi's */
     { "chaosfield@thumb", SP_NONE, { { "", "chaosfield.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },

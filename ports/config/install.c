@@ -250,12 +250,12 @@ static const rule IKARUGA[] = {
  * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
  * and so on, which no rule could know as this game's). What a program reads is made from them after the install
  * (the ports' prepare.py) */
-/* Giga Wing 2 (ports/gigawing2, DecompRecomp's port of the arcade game): its ROM set as MAME names it, into the
+/* Giga Wing 2 (ports/gigawing2, Tourniquet's port of the arcade game): its ROM set as MAME names it, into the
  * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
 static const rule GIGAWING2[] = {
     R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
 };
-/* Zero Gunner 2 (ports/zerogunner2, DecompRecomp's port too): as Giga Wing 2 */
+/* Zero Gunner 2 (ports/zerogunner2, Tourniquet's port too): as Giga Wing 2 */
 static const rule ZEROGUNNER2[] = {
     R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
 };

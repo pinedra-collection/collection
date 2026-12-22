@@ -1,10 +1,10 @@
-# Zero Gunner 2 (DecompRecomp's port)
+# Zero Gunner 2 (Tourniquet's port)
 
 Psikyo's helicopter shooter of 2001 for Sega's NAOMI board, as a program of its own on the MiSTer's ARM: the game's
 program turned back into C and built to run natively, without emulating the machine. The [Pinedra SPEC VR2 core](https://github.com/pinedra-collection/pinedra-gpu-spec-vr2)
 draws for it as the board's graphics chip did. The port has a repository of its own, and Pinedra Collection offers
 its MiSTer package as released there. Nothing of it is built or carried here. It is laid out as
-[Giga Wing 2](../gigawing2/), DecompRecomp's other port, is.
+[Giga Wing 2](../gigawing2/), Tourniquet's other port, is.
 
 ## Upstream
 

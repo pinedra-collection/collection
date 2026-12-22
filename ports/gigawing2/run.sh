@@ -38,6 +38,12 @@ want=${PND_CPU_FORCE-$(sed -n 's/^cpu_mhz=\([0-9]*\).*/\1/p' /media/fat/pinedra/
 was=$(pnd_clock "$want")
 back() { [ -z "$was" ] || pnd_clock "$was" > /dev/null; was=; }
 trap 'back; exit 143' TERM HUP INT
+# The core's start animation, which this program has none of: once after the core was loaded, not with Start animation
+# off in Pinedra Collection (ports/vr2core/splash.c). 3 and 75: another core was loaded meanwhile
+if [ -x "$PKG/../vr2core/splash" ]; then
+    "$PKG/../vr2core/splash"
+    case $? in 3 | 75) back; exit 75 ;; esac
+fi
 # the port's own libraries (Pinedra's SDL with its drivers), as its PORT.txt starts it; --data first: everything it
 # writes goes there, and it looks for the ROMs there too (roms/gwing2/ when prepare.py wrote them out)
 LD_LIBRARY_PATH="$PKG/port/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$PKG/port/gw2" --data "$D" "$D/gwing2.zip"
