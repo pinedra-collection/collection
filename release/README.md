@@ -343,7 +343,7 @@ They keep working, just more slowly (Settings, CPU Activity, Other programs).
 
 Five programs of other projects keep working during games and can make them
 stutter: the hybrid ports' launcher, MiSTer Frontier, Zaparoo, MisterZine and
-Remote. Each one has a switch in Settings, CPU Activity. Paused, it waits
+Remote (mrext). Each one has a switch in Settings, CPU Activity. Paused, it waits
 while one of Pinedra's games runs and carries on when you leave the game. All
 but Zaparoo are paused during games by default. Zaparoo keeps running so that
 you can switch games with a card, at the lowest priority like the other

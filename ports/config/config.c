@@ -2876,7 +2876,7 @@ static setting ASETTINGS[] = {
       "starts several small programs each time, which can make games stutter. Paused, it waits while one of "
       "Pinedra's games runs and carries on when you leave the game, so Frontier's cores start as before.", 2, 0,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
-    { "Remote", "hold_remote", "Remote, which controls the MiSTer from a phone or a browser, at times reads through all "
+    { "Remote (mrext)", "hold_remote", "Remote, which controls the MiSTer from a phone or a browser, at times reads through all "
       "the arcade games on the SD card. That can take minutes and make a game stutter. Paused, it waits "
       "while one of Pinedra's games runs, and your phone can't control the MiSTer until you leave the game.", 2, 0,
       { "Paused during games", "Keeps running" }, { "1", "0" } },
