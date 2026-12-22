@@ -4,13 +4,13 @@
  * counted: Pinedra Collection itself and the programs it starts, MiSTer's main program (on the other
  * core, part of every core) and the kernel's own threads. A script started as "bash FILE" is named by
  * its FILE, and the other projects' daemons that pinedrad.sh can hold during a game (HOLD_DAEMONS
- * there, BG_KNOWN here: the same four) by their project's name. The time of the short programs a
+ * there, BG_KNOWN here: the same five) by their project's name. The time of the short programs a
  * daemon starts is counted as its own once it has waited for them (the kernel's cutime and cstime). */
 #ifndef PND_BGCHECK_H
 #define PND_BGCHECK_H
 
 #define BG_WINDOW 30                    /* seconds measured */
-#define BG_NKNOWN 4
+#define BG_NKNOWN 5
 
 typedef struct {
     const char *name;                   /* as Pinedra Collection shows it */
