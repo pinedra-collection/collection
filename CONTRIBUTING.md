@@ -76,6 +76,11 @@ settings by reading `/media/fat/pinedra/settings.sh` with the game's id, before 
   like to find a game's options on its page, next to Resolution and Vertical sync, and to change them with
   the controller. A row is an entry in `config.c`, and the start script passes the choice on to the game.
   Settings that only exist in the game's own menu are fine too. The description then says how to open it.
+- **The game's music plays in the Music Player where possible.** Also a wish and not a must. Pinedra
+  Collection's Music Player plays the music of the installed games from the player's own files. If the
+  music lies there as Ogg Vorbis, MP3 or WAV files, one line in `music.c` (`SRC`) with the folder is
+  enough. MIDI and the formats of several games work too, the table lists them. For a format of the
+  game's own, say in the pull request where the music is and how it is stored.
 - **A setting that does nothing is not shown.** If the game has one fixed size or no vertical sync to
   turn off, its page leaves that row out (`config.c`).
 - **Quit to Pinedra Collection works** from the OSD, at any moment, and the game's saves are written by
