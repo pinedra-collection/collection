@@ -9210,6 +9210,23 @@ static int eng_follows(int g)
     return !dlg_addons && gs[g].avail && (!gs[g].installed || vr2_game(g));
 }
 
+/* what a game's prepare.sh does with the player's files, for the install window: a heading, and under it from
+ * what. A game without a line here gets the general one */
+static const char *prep_text(int g, int from)
+{
+    static const struct { const char *id, *what, *from; } T[] = {
+        { "gigawing2", "Checking the game's ROMs", "Each ROM in gwing2.zip is read and compared" },
+        { "zerogunner2", "Checking the game's ROMs", "Each ROM in zerogu2.zip is read and compared" },
+        { "chaosfield", "Unpacking the game's disc", "The files come from the disc image gdl-0025.chd" },
+        { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
+        { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
+    };
+    for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
+        if (!strcmp(GAMES[g].id, T[i].id))
+            return from ? T[i].from : T[i].what;
+    return from ? "They are made from your own files" : "Preparing the game's files";
+}
+
 /* the ring's part for the whole install: the game's files up to W, then the engine's steps, each its share of the
  * rest: the Pinedra release's files (phase 0), a download (1, 3), a setup or the game's files made (2, 4). It
  * never goes back (a game with fewer steps than its kind has skips ahead) */
@@ -9568,10 +9585,10 @@ static void install_dialog(float dt)
         ix = px, iw2 = x + w - px - 20, yy = gy + R + 24;
     if (eng && st == 1) {
         const char *l1 = eph == 1 ? "Downloading the port" : eph == 2 ? "Running the port's own setup"
-                         : eph == 3 ? "Downloading the game's program" : eph == 4 ? "Preparing the game's files"
+                         : eph == 3 ? "Downloading the game's program" : eph == 4 ? prep_text(g, 0)
                          : "Installing the engine data";
         const char *l2 = eph == 1 ? eng_from : eph == 2 ? "Please wait" : eph == 3 ? "from its own repository"
-                         : eph == 4 ? "This happens once" : "from the Pinedra release";
+                         : eph == 4 ? prep_text(g, 1) : "from the Pinedra release";
         yy += ui_text_wrap(F_ROW, ix, yy, l1, C(P_TEXT, a), iw2) + lh * 0.2f;
         yy += ui_text_wrap(F_BODY, ix, yy, l2, C(P_TEXT, 0.62f * a), iw2) + lh * 0.3f;
         if (eph == 4 && efs > 0)
