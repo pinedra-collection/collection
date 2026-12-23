@@ -353,10 +353,16 @@ from their own files, as the games play it: pick a game, then a track, and the
 game's next tracks follow. It keeps playing while you browse Pinedra Collection
 and stops when a game starts. Start stops it. Right from a game's tracks goes to
 the Visualizer button: the music's pictures, full screen (left and right change
-them, B goes back). Each game and track shows its music's format: OGG, MP3, WAV,
-MIDI, ADX, OPL (the FM synthesizer Heretic, Hexen and Tyrian play their music on) or AICA
-(the arcade's sound chip, for Ikaruga's music: it needs Ikaruga 0.2.2 or later,
-and the game started once, which unpacks the disc).
+them, B goes back). The tracks go by their titles on the game's soundtrack where
+they have one, and by where they play in the game where they have none. Each game
+and track shows its music's format: OGG, MP3, WAV, MIDI, ADX, OPL (the FM
+synthesizer Heretic, Hexen and Tyrian play their music on), ORG (Cave Story's own
+songs, played with the game's instruments) or AICA (the arcade's sound chip, for
+Ikaruga's music: it needs Ikaruga 0.2.2 or later). Ikaruga, Under Defeat and Cave
+Story unpack their files at the game's first start, so start the game once to
+see its music here. Crazy Taxi's music is the Dreamcast version's. Some games
+keep their music in a form the Music Player cannot read: Homeworld, Pilotwings 64,
+Animal Crossing, Giga Wing 2, Zero Gunner 2 and the arcade version of Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000

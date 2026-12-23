@@ -118,7 +118,16 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
-  `/media/fat/pinedra/timidity/`. The Visualizer button opens projectM (`ports/projectm`).
+  `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
+  a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the Ogg Vorbis songs inside
+  GameMaker's `game.droid` (Maldita Castilla), Touhou 7's `thbgm.dat` with its loop points from
+  `th07.dat`, and Cave Story's Organya songs, which `organya.h` plays with the game's wave table and
+  drums as its engine does. Ikaruga's, Under Defeat's and Tyrian's pieces are played by a program of
+  their ports. The Visualizer button opens projectM (`ports/projectm`).
+- **The tracks' titles** (0.50.0). Where a game's files say only a number, a map or a short file name, the list
+  shows the title the piece has on the game's soundtrack or in its composer's own list: `music.c`'s
+  titles' tables, one a game, by the track's own name (a file's, a WAD's lump, an archive's entry). A
+  piece without a title keeps what its file says. Each table's comment says where its titles come from.
 - **Data folders.** Each game's own files and everything it writes (configuration, saves, screenshots)
   live in `games/pinedra/<dir>/` on the SD card, a USB drive or the network share (`/media/fat/cifs`);
   the package's files (engine, scripts) stay in `/media/fat/pinedra/<dir>/`. Default games folder says
