@@ -966,7 +966,7 @@ fi
 # (Pinedra Collection brings them up to date itself at its start). A core load waits for them to end
 # A game whose program is its own repository's release (its folder's source.txt, a line a package: "URL SHA256
 # SIZE unpack"): pinedra_engine.py downloads and unpacks the packages into the game's folder, at the install and,
-# for a new pin that an update of Pinedra's brought, when Pinedra Collection starts (its window, "Updating").
+# for a new pin that an update of Pinedra's brought, while Pinedra Collection runs (in the background).
 # The engine holds /tmp/pinedra_pinned.DIR.lock while it does. A start of that folder's game waits for it: a
 # player who loads the game's core while the engine is still at work would start it on programs half unpacked
 # (the engine goes on when Pinedra Collection's core is taken away). Up to 180 s, then it starts with what is there.

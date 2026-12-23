@@ -55,6 +55,17 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the same popup, not with the game started.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
+- **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
+  release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
+  by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right
+  end says which game and how far. The pages work as ever and every other game starts. The game itself waits:
+  its picture says UPDATING and its button does nothing until its programs are there. Leaving Pinedra Collection
+  (a game's start, a setting's own core, Quit) ends the fetch first, so nothing is downloaded or written to the
+  card under a game: the engine gets SIGTERM, drops a download, finishes a package it is unpacking, and the rest
+  comes at the next start. Check for updates Off fetches nothing: the games start with the programs they have,
+  and such a game's page says that a newer version waits. A fetch that fails says so in the line and on the
+  game's page, and its reason goes to the log (`update of DIR: ...`). Until 0.49.0 this was a window over
+  everything, once for each game.
 - **Per-game settings**, saved at once into `settings/GAME.cfg`: Resolution (480 x 360 to 1920 x 1080,
   and 640 x 240 for a 15 kHz CRT), Vertical sync, Show FPS, Frame rate (fixed HDMI rates from 25 to
   100), Textures (32 bit, Smart 16 bit, 16 bit), Mipmaps, Analog video, and where a game has them Auto

@@ -555,6 +555,14 @@ package: install the new package the same way. Settings, saves and game
 files stay. Files from the previous version that the new one no longer has
 get removed.
 
+Some games get their program from their own project (Crazy Taxi and Giga
+Wing 2, for example). After an update, Pinedra Collection downloads their
+new programs in the background while it runs. A line at the bottom shows the
+progress, and you can keep using everything else. A game that is being
+updated says UPDATING and starts as soon as its program is there. With
+Settings, General, Check for updates off, nothing is downloaded and these
+games start with the programs they have.
+
 ## Removing
 
 Installed with update_all: over SSH, run `/media/fat/Scripts/pinedra_setup.sh
