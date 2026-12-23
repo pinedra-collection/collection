@@ -41,6 +41,8 @@ This release has:
   the Pinedra SPEC VR2 core)
 - Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
+- Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
+  by the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
@@ -285,6 +287,15 @@ https://gitlab.com/DecompRecomp/gigawing2-recomp
 Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the same core.
 It needs MAME's `zerogu2.zip` and no BIOS set, and installs as Giga Wing 2
 does. Tourniquet's port: https://gitlab.com/DecompRecomp/zerogunner2-recomp
+
+Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the same core.
+It needs the arcade's GD-ROM as MAME's vtennis2 set has it: `gds-0015a.chd`
+and `vtennis2.zip`, both, and no BIOS set. Its program is downloaded when you
+install the game, so the MiSTer has to be online then. Right after that the
+install makes the game's file from the disc image. A match needs the
+Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To
+leave, open the OSD and choose Quit to Pinedra Collection. Tourniquet's port:
+https://gitlab.com/DecompRecomp/vtennis2-recomp
 
 Chaos Field is hust's port of MileStone's arcade game, on the same core. It
 needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and
