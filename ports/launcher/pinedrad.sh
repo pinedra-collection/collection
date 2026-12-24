@@ -92,7 +92,14 @@ LOCK=/tmp/pinedrad.lock
 # (with "plain" when it took CRs or a BOM out), or nothing when the file was right.
 STARTUP=${PND_STARTUP:-/media/fat/linux/user-startup.sh}
 STARTUP_CMT='# Pinedra GPU: starts Pinedra Collection and its games when their core loads (one instance)'
-STARTUP_LINE='[ -e /media/fat/pinedra/pinedrad.sh ] && /media/fat/pinedra/pinedrad.sh # Pinedra GPU'
+# The line waits for the daemon's file, in the background: with Pinedra's folder on a network drive (a share or a
+# drive mounted over /media/fat/pinedra by a later line of the same file, once the network is up) the file is not
+# there yet when the boot comes by, the old line ("[ -e FILE ] && FILE") then started nothing, and a Pinedra core
+# loaded from the menu stayed black until the daemon was started by hand. It looks once a second, for ten minutes
+# at most; with the file there it starts the daemon at once, as before. The boot is not held up either way, and
+# the waiting shell keeps none of the boot's output open (a reader of it would wait as long). The daemon started
+# late finds the core that is loaded by then (mode=start below), so a black Pinedra Collection comes up by itself.
+STARTUP_LINE='( n=0; until [ -e /media/fat/pinedra/pinedrad.sh ]; do [ $n -lt 600 ] || exit 0; n=$((n + 1)); sleep 1; done; /media/fat/pinedra/pinedrad.sh ) > /dev/null 2>&1 & # Pinedra GPU'
 startup_fix() {
     local mode=$1 f=$STARTUP plain= bom
     bom=$(printf '\357\273\277')

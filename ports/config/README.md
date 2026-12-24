@@ -117,11 +117,19 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
   `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
-  a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the Ogg Vorbis songs inside
+  a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the ADX files among a disc's unpacked files
+  (0.52.0: Border Down's `data/romfs`, an arcade disc's, which `gd_files` opens as `gd_open` opens a Dreamcast
+  disc's by its `1ST_READ.BIN`; Power Stone 2's `data`, where the titles' table leaves the voices and sounds out),
+  the Ogg Vorbis songs inside
   GameMaker's `game.droid` (Maldita Castilla), Touhou 7's `thbgm.dat` with its loop points from
   `th07.dat`, and Cave Story's Organya songs, which `organya.h` plays with the game's wave table and
   drums as its engine does. Ikaruga's, Under Defeat's, Tyrian's and Homeworld's pieces are played by a
   program of their ports. The Visualizer button opens projectM (`ports/projectm`).
+- **One `naomi.zip` for every game that takes it** (0.52.0). The install moved the NAOMI's BIOS set into the first
+  game installed with it, and the next one found none: Chaos Field or Border Down first, and Crazy Taxi's arcade
+  version had nothing to install. A rule can now say that its file is shared (`RC` in `install.c`, `inst_file`'s
+  `keep`): the file is copied and the install folder's stays. Crazy Taxi's, Chaos Field's and Border Down's
+  `naomi.zip` rules say so (`tests/crazytaxi_install.sh`).
 - **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
   its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
   engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as

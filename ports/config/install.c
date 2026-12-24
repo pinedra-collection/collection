@@ -97,6 +97,8 @@ typedef struct {
     const char *as;         /* the name it is installed under (RA); NULL: its own, by `lower`. For a file
                              * its engine opens by one spelling alone, which a drive that tells the cases
                              * apart needs */
+    int shared;             /* a file more than one game takes (RC): copied, so that the install folder's
+                             * stays for the next of them */
 } rule;
 
 typedef struct {
@@ -115,6 +117,7 @@ typedef struct {
 #define RP(...) { __VA_ARGS__, NULL, NULL, NULL }  /* with a prefix */
 #define RS(sizes, ...) { __VA_ARGS__, NULL, NULL, sizes, NULL }   /* of these sizes only */
 #define RA(as, ...) { __VA_ARGS__, NULL, NULL, NULL, as }   /* installed under this name */
+#define RC(...) { __VA_ARGS__, NULL, NULL, NULL, NULL, 1 } /* shared with other games: copied */
 /* Quake's paks are known by a map each holds as well (a player's lay in the install folder
  * without their folder id1, and nothing was found): the first episode's first map in
  * pak0.pak, the second's in pak1.pak (the registered game's), the packs' first maps in theirs */
@@ -265,7 +268,7 @@ static const rule KOFNEOWAVE[] = {
 };
 static const rule CRAZYTAXI[] = {
     R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
-    R("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
+    RC("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
     R("", "*crazy*taxi*.chd", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.gdi", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*crazy*taxi*.cue", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
@@ -281,7 +284,7 @@ static const rule CRAZYTAXI[] = {
 static const rule CHAOSFIELD[] = {
     R("", "gdl-0025.chd", "", 1, 1, PAK_ANY, NULL, NULL),
     R("", "cfield.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),   /* the BIOS for NAOMI BIOS On, where cfield.zip has none */
+    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where cfield.zip has none */
 };
 /* Virtua Tennis 2 (ports/virtuatennis2, Tourniquet's port for the SPEC VR2 core): MAME's vtennis2 set, gds-0015a.chd
  * with vtennis2.zip (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are.
@@ -295,7 +298,7 @@ static const rule VIRTUATENNIS2[] = {
 static const rule BORDERDOWN[] = {
     R("", "gdl-0023a.chd", "", 1, 1, PAK_ANY, NULL, NULL),
     R("", "bdrdown.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),   /* the BIOS for NAOMI BIOS On, where bdrdown.zip has none */
+    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where bdrdown.zip has none */
 };
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
@@ -1173,6 +1176,7 @@ static void add(inst_plan *p, const found *f, const char *dst)
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = f->size;
     o->inst = ii;
+    o->keep = 0;
     p->total += f->size;
 }
 
@@ -1332,6 +1336,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
+            if (r->shared && p->nfiles > had && fl[i].inst < 0)
+                p->files[had].keep = 1;
             if (pass && p->nfiles > had)
                 p->rerelease = 1;
         }
@@ -2763,6 +2769,7 @@ static int tree_file(const char *path, const struct stat *sb, int type, struct F
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = sb->st_size;
     o->inst = tree_source;
+    o->keep = 0;
     return 0;
 }
 
@@ -2900,7 +2907,13 @@ static void *worker(void *arg)
             snprintf(src, sizeof src, "%s", f->src);
         }
         mkdirs(f->dst);
-        if (rename(src, f->dst) == 0) {
+        if (f->keep && f->inst == -1) {
+            /* a file other games take too (the NAOMI's BIOS set): copied, the install folder's stays */
+            if (!copy(src, f->dst, 1)) {
+                fail("Couldn't copy %s: %s", iprog.current);
+                goto out;
+            }
+        } else if (rename(src, f->dst) == 0) {
             if (f->inst == -1)
                 atomic_fetch_add(&iprog.done, f->size);
         } else if (errno == EXDEV) {
@@ -3030,6 +3043,7 @@ void install_demo_start(inst_plan *p, const char *root, const char *game_id, con
             snprintf(o->dst, sizeof o->dst, "%s", dst);
             o->size = d->files[i].size;
             o->inst = -1;
+            o->keep = 0;
             p->total += o->size;
         }
     p->complete = 1;

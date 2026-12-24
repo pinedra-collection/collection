@@ -293,7 +293,9 @@ several languages: the install window has a Language row for them, set to
 English.
 
 Crazy Taxi is the arcade game and the Dreamcast game in one entry. The arcade
-game needs MAME's `crzytaxi.zip` and `naomi.zip`, both. The Dreamcast game
+game needs MAME's `crzytaxi.zip` and `naomi.zip`, both. `naomi.zip` is copied and
+stays in the install folder, so one file serves Chaos Field and Border Down too,
+whichever you install first. The Dreamcast game
 needs the image of your own European disc, as a `.chd`, or as a `.gdi` or a
 `.cue` with its track files, with Crazy Taxi in its name. Either one is enough. With both
 installed, Version on the game's page chooses which one starts. The programs
@@ -410,7 +412,8 @@ music: it needs Ikaruga 0.2.2 or later). Ikaruga, Under Defeat and Cave Story
 unpack their files at the game's first start, so start the game once to see its
 music here. Crazy Taxi's music is the Dreamcast version's. Some games keep their
 music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
-Giga Wing 2, Zero Gunner 2 and the arcade version of Crazy Taxi.
+Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2 and the arcade version
+of Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000
@@ -431,7 +434,8 @@ within reach. The first game on 125 MHz is a test: if its picture stops in
 the first half minute, Pinedra sets 100 MHz and goes back to Pinedra
 Collection by itself, and if your MiSTer froze completely, switching it off
 and on again does the same. The start animation shows the clock of the core
-that runs, in its corner under the core's version.
+that runs, in its corner under the core's name and version: ogl is Pinedra
+GPU's first core and es2 is Pinedra ES2.
 
 The games of the Pinedra SPEC VR2 core, such as Crazy Taxi, have a clock of
 their own, once such a game is installed: Settings, General, GPU clock (SPEC
@@ -595,6 +599,11 @@ for such a screen. The OSD in Pinedra's games is not turned either.
   starts with the MiSTer. It also repairs `linux/user-startup.sh` when the
   daemon couldn't start from it, for example after the file was saved on
   Windows.
+- Pinedra's folder is on a network drive (a NAS): the drive is mounted some
+  time after the MiSTer starts, so the daemon waits for it, up to ten minutes.
+  A Pinedra core you load before the drive is there stays black until it is,
+  then it starts by itself. If the cores are still black after a restart, run
+  `pinedra_setup` once.
 - A Pinedra core still stays black, even after loading it again: power the
   MiSTer off and on once. A restart while a game was rendering can leave the
   FPGA's memory connection in a state only a power cycle clears (the reset

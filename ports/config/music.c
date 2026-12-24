@@ -736,6 +736,8 @@ static void scan_adx(const char *disc, const char *id, ilist *L)
 {
     gd *g = gd_open(disc);
     if (!g)
+        g = gd_files(disc);             /* a folder of an arcade disc's files (Border Down's romfs) */
+    if (!g)
         return;
     int first = L->n;
     adxscan s = { g, disc, L, !strcmp(id, "cvs2") ? ADX_CVS2 : ADX_MVC2 };
@@ -1199,10 +1201,14 @@ static const struct { const char *id, *src; } SRC[] = {
     /* Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive */
     { "crazytaxi", "afs dc/SONG01.AFS" },
     { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },
+    /* Border Down (hust's port): the arcade disc's ADX files, among the files its prepare.sh takes out of it. The
+     * three short ones are sounds, which the titles' table leaves out (MN_ONLY) */
+    { "borderdown", "a data/romfs" },
     { "maldita", "gm game.droid" },
     /* Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music */
     { "homeworld", "hw HW_Music.wxd" },
-    /* Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it */
+    /* Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it.
+     * Most are voices and sounds, which the titles' table leaves out (MN_ONLY) */
     { "powerstone2", "a data" },
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
@@ -1496,6 +1502,47 @@ static const mname N_CRAZYTAXI[] = {
     { "5", "Bad Religion: Them and Us" }, { "6", "The Offspring: Way Down the Line" },
     { "7", "The Offspring: All I Want" }, { "8", "Bad Religion: Hear It (driver select, again)" },
     { NULL, NULL } };
+/* Border Down: the disc's ADX files by their names, which say where each plays, with the titles of the soundtrack
+ * album (SRIN-1009), whose notes name the same places ("stage3G", "boss C1", "ending B"), in the game's order. The
+ * album has the red and the yellow stage 3 as one piece and the two parts of the stage 6 boss as one; its second
+ * stage 3 boss piece ("boss C2") is the file BOSS_C. No title is known for STAGE4V2 and BOSS_E2. Left out: TAKEOFF,
+ * DASH1 and DASH2, sounds of a few seconds */
+static const mname N_BORDERDOWN[] = {
+    { "ATRACT", "Attract: Last News" }, { "SELECT", "Select: S.D.F." },
+    { "STAGE1", "Stage 1: Upon the new raid" }, { "BOSS_A", "Stage 1 boss: Prot #1 'Eyes'" },
+    { "STAGE2", "Stage 2: Girl of Power" }, { "BOSS_B", "Stage 2 boss: Prot #5 'Blade Action'" },
+    { "STAGE3G", "Stage 3 (green): Bye-bye Mars -take.II-" }, { "STAGE3Y", "Stage 3 (yellow): Fleet Game" },
+    { "STAGE3R", "Stage 3 (red): Fleet Game" }, { "BOSS_C1", "Stage 3 boss: Prot #7 'Illusion'" },
+    { "BOSS_C", "Stage 3 boss: Prot #2 'Defensive Style'" }, { "STAGE4A", "Stage 4A: Lost Temple" },
+    { "STAGE4B", "Stage 4B: Border Line" }, { "STAGE4V2", "Stage 4 (second version)" },
+    { "BOSS_D", "Stage 4 boss: Prot #11 'Cage'" }, { "STAGE5", "Stage 5: Snow Fox" },
+    { "BOSS_E", "Stage 5 boss: Prot #9 'Dragons Lair'" }, { "BOSS_E2", "Stage 5 boss (short piece)" },
+    { "STAGE6AB", "Stage 6A and 6B: Crushing Blow" }, { "BOSS_F1", "Stage 6 boss: Last Prot 'Bloom' (part 1)" },
+    { "BOSS_F2", "Stage 6 boss: Last Prot 'Bloom' (part 2)" }, { "STAGE6CD", "Stage 6C and 6D: Rain" },
+    { "LASTBOSS", "Last boss: Morning Kisses" }, { "ENDING", "Ending A: Why do you come back?" },
+    { "END_B", "Ending B: Shower the Dreams" }, { "STAFF", "Staff roll: Upon the new raid -reprise-" },
+    { "NAME", "Name entry: Walk in the park" },
+    { NULL, NULL } };
+/* Power Stone 2: the disc keeps its music twice, as the files the game plays (ST_00_0, P_SELE, STAFF: with loops)
+ * and as BGM_00 to BGM_26, the same pieces played out, in the order of the game's own list. Those are listed here,
+ * with the titles of Capcom's album of the game's music (CPDA-10189), in the album's order: the two lists pair off
+ * one to one (the three parts of the first stage, the three endings, the pieces around a lost round). Extra Stage
+ * 1 to 3 are the pieces of the stage files ST_07 to ST_09. Not on the album: the Adventure mode's piece, the item
+ * shop's and the network mode's (NET, which has no BGM file). Left out: the voices and sounds, the jingles of a
+ * few seconds and BGM_26, which is BGM_24 again */
+static const mname N_POWERSTONE2[] = {
+    { "BGM_00", "Opening~Title" }, { "BGM_15", "Ranking Display" }, { "BGM_22", "Released Items Display" },
+    { "BGM_0F", "Player Select" }, { "BGM_10", "Stage Select" }, { "BGM_01", "Blue sky area 1" },
+    { "BGM_02", "Blue sky area 2" }, { "BGM_03", "Blue sky area 3" }, { "BGM_04", "Dark castle area 1" },
+    { "BGM_05", "Dark castle area 2" }, { "BGM_06", "Tomb area" }, { "BGM_07", "Iceberg area 1" },
+    { "BGM_08", "Iceberg area 2" }, { "BGM_09", "Space station area 1" }, { "BGM_0A", "Space station area 2" },
+    { "BGM_11", "Here Comes A New Challenger" }, { "BGM_0B", "Desert area" }, { "BGM_0C", "Chaos area 1" },
+    { "BGM_0D", "Boss Demo" }, { "BGM_0E", "Chaos area 2" }, { "BGM_16", "Winning" }, { "BGM_19", "Ending 1" },
+    { "BGM_1A", "Ending 2" }, { "BGM_1B", "Ending 3" }, { "BGM_1C", "Staff Roll" }, { "BGM_12", "Suddendeath" },
+    { "BGM_17", "Lose 1" }, { "BGM_18", "Lose 2" }, { "BGM_13", "Continue" }, { "BGM_14", "Game Over" },
+    { "BGM_24", "Extra Stage 1" }, { "BGM_25", "Extra Stage 2" }, { "BGM_1E", "Extra Stage 3" },
+    { "BGM_23", "Adventure" }, { "BGM_1D", "Item Shop" }, { "NET", "Network" },
+    { NULL, NULL } };
 /* Homeworld: its port's music program lists the streams of HW_Music.wxd by their place. The titles of Paul
  * Ruskay's soundtrack CD (1999), which names a mission's music by the mission and a place, for the streams
  * the engine plays in those missions (SoundMusic.h); mission 3's is Barber's Adagio for Strings in its choral
@@ -1547,6 +1594,8 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "ikaruga", N_IKARUGA, 0 },
     { "underdefeat", N_UNDERDEFEAT, 0 },
     { "chaosfield", N_CHAOSFIELD, MN_ORDER },
+    { "borderdown", N_BORDERDOWN, MN_ORDER | MN_ONLY },
+    { "powerstone2", N_POWERSTONE2, MN_ORDER | MN_ONLY },
     { "crazytaxi", N_CRAZYTAXI, 0 },
     { "homeworld", N_HOMEWORLD, MN_ORDER },
 #ifdef PND_OVERLAY

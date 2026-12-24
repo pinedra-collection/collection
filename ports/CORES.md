@@ -51,7 +51,7 @@ titles. `ports/vr2core` is the one to copy.
   `WORKDIR/FOLDER-mister/`. Nothing is compiled here. `VERSION` is the core's own version.
 - **It may hold what the core brings for itself.** The SPEC VR2 core's folder also holds its adjust
   program (below, "A setting that is a core's own"), pinned in the same recipe. The ES2 profile's folder also holds
-  its driver, Mesa's libraries, which every title on that core draws through.
+  its driver, Mesa's libraries, which every title on that core draws through, and its start animation's program.
 
 ## What the daemon does at a core load
 
@@ -99,7 +99,7 @@ works only for a program that draws through that driver.
 | Vertical sync, Frame rate | `PND_VSYNC`, `PND_HZ` | Yes | Yes | No |
 | Textures, Mipmaps | `PND_TEX16`, `PND_MIPMAPS` | Yes | No | No |
 | Performance overlay | The driver reads `all.cfg`'s `overlay=` | Yes | Yes | A port's own, where it has one: both versions of Crazy Taxi, Giga Wing 2, Zero Gunner 2, KOF Neowave and Virtua Tennis 2 read the setting themselves. Chaos Field and Border Down show none |
-| Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | No animation | The core's, off with the setting: Crazy Taxi's ports play it themselves, for a port without it the start script runs `vr2core/splash` before the program |
+| Start animation | The driver plays it. `PND_SPLASH=0` turns it off | Yes | The core's program, `es2core/splash`, which the start script runs before the title's own. Off with the setting | The core's, off with the setting: Crazy Taxi's ports play it themselves, for a port without it the start script runs `vr2core/splash` before the program |
 | TV game mode | The driver reads `all.cfg`'s `tv_game=` | Yes | Yes | No |
 | Processor clock | The GL driver reads `all.cfg`'s `cpu_mhz=` | Yes | Yes: its driver reads it too | The start script sets it (`crazytaxi/run.sh`) |
 | GPU clock | Which core file the shortcut loads | Yes | Yes, without the trial | No. The core has a clock of its own: GPU clock (SPEC VR2) |
@@ -173,6 +173,7 @@ Its first title is Maldita Castilla (`ports/maldita`). The core and its driver a
 - A title on it gets the shared core's common rows (Resolution, Analog video, Vertical sync, Show FPS, Frame rate),
   which its driver honours, but no Textures row (`config.c`, `set_own`). Maldita Castilla has no Vertical sync and
   Frame rate rows either (`paced_game`): its logic takes one step a picture, so both would change its speed.
-- The driver has no start animation.
+- The driver has no start animation. The core's folder has it as a program, `splash`, which a title's start script
+  runs before its own (`ports/maldita/run.sh`).
 - The runtime's SDL2 makes a program's context through EGL when this core is loaded. Maldita Castilla makes its own
   and takes only the gamepad and the sound from SDL.
