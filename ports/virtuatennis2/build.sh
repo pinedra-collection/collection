@@ -14,7 +14,7 @@ O=$W/virtuatennis2-mister
 V=$(cat "$HERE/VERSION")
 PKG=virtuatennis2-collection-$V.tar.gz
 URL=https://gitlab.com/DecompRecomp/vtennis2-recomp/-/releases/$V/downloads/$PKG
-SHA=77e15151077cc1988d2e652f25d94bb7351670744cd537f3b624794f753a7ddd
+SHA=b42714279ee71f54f6663eeb389380a6134b847f11e5e7ca4d715cb09b0040a0
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet
