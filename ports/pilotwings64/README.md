@@ -41,3 +41,14 @@ Normal preserves the Enhanced choices. **Restore defaults** resets only the Adva
 Use Collection's standard shortcut to follow its analogue sync preference and CRT geometry.
 The renderer shares one view on both outputs. The selected internal resolution leaves
 the user's 15 kHz scan mode alone.
+
+## Texture filtering
+
+Bilinear is the default. With the GPU clock at 125 MHz and the separate
+[three-point core](../threepoint/README.md) installed, choose **Texture filter**
+in the game's settings. Collection updates the normal Pilotwings 64 shortcut.
+Both choices use the same game, controller setup and save. Selecting 100 MHz
+uses the standard GPU and preserves the filter preference for later.
+
+Three-point is experimental. The image passed Pinedra's release constraints
+but missed setup at its actual 125 MHz clock. Return to Bilinear if unstable.

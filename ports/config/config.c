@@ -300,6 +300,7 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
  * fourth field naming the core). One clock, 100 MHz; a game whose core is missing is not in MiSTer's
  * menu */
 #define ES2_CORE "es2core/Pinedra ES2"  /* below root, without .rbf */
+#define THREE_CORE "threepoint/Pinedra Three Point"
 /* The Pinedra SPEC VR2 core (0.44.0) takes the command words of the Dreamcast's and NAOMI's graphics chip, for
  * games of those machines whose own program runs on the ARM. It lies in a folder its games share
  * (ports/launcher/shared.txt), so it comes with the first of them and not before */
@@ -313,6 +314,7 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
     { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
     { "underdefeat", VR2_CORE },
     { "maldita", ES2_CORE },
+    { "pilotwings64", THREE_CORE },
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -320,12 +322,15 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
 };
 
 #define CORE_PREFIX "p_"
+static int pw_three_point(int g);
 /* a game's own core file (below root, without .rbf), NULL: the shared one */
 static const char *core_file_of(int g)
 {
     for (size_t i = 0; CORE_FILES[i].id; i++)
-        if (!strcmp(GAMES[g].id, CORE_FILES[i].id))
-            return CORE_FILES[i].core;
+        if (!strcmp(GAMES[g].id, CORE_FILES[i].id)) {
+            const char *c = CORE_FILES[i].core;
+            return !strcmp(c, THREE_CORE) && !pw_three_point(g) ? NULL : c;
+        }
     return NULL;
 }
 static int main_game(int g);
@@ -597,9 +602,11 @@ static const gl_rel *gl_of(int g) { return atomic_load(&gl_off) ? NULL : atomic_
 static int data_free(int g);
 static void shown_build(void);
 static int games_gen;                   /* games_scan's count: the music player looks again after one */
+static int pw_filter_installed;
 static void games_scan(void)
 {
     games_gen++;
+    pw_filter_installed = exists("threepoint", "Pinedra Three Point.rbf");
     /* (nshown as it is: shown_build reads the selection's game from the list before it builds it
      * anew; set to 0 here, every scan, an install's too, took the selection to the first game,
      * Quake, whose details showed for a moment as the game just installed launched) */
@@ -2742,6 +2749,9 @@ static const setting SETTINGS[] = {
       2, 0, { "60 fps", "30 fps" }, { "60", "30" } },
     { "Aspect ratio", "pw_aspect", "4:3 suits a CRT. 16:9 shows more to either side on HDMI. Both outputs share this view.",
       2, 0, { "4:3", "16:9" }, { "4:3", "16:9" } },
+    { "Texture filter", "pw_filter", "Three-point uses a separate experimental 125 MHz core. If unstable, "
+      "return to Bilinear. The 100 MHz setting always uses the standard GPU.",
+      2, 0, { "Bilinear", "Three-point" }, { "bilinear", "three" } },
     { "Advanced", "pw_panel", "Open the Enhanced settings. Back closes this tab and keeps your choices.",
       1, 0, { "" }, { "" } },
     { "Resolution", "pw_size", "Choose the internal picture size. At 16:9, 640 x 480 is anamorphic for a wide HDMI display.",
@@ -2789,7 +2799,7 @@ static const setting SETTINGS[] = {
 #define SET_IKA_SCALE 26                /* ... HDMI integer scale */
 #define SET_INERTIA 27                  /* Tyrian's Ship inertia */
 #define SET_BIOS 28                     /* hust's NAOMI ports' NAOMI BIOS */
-enum { SET_PW_PRESET = SET_BIOS + 1, SET_PW_RATE, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
+enum { SET_PW_PRESET = SET_BIOS + 1, SET_PW_RATE, SET_PW_ASPECT, SET_PW_FILTER, SET_PW_PANEL, SET_PW_SIZE,
        SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET };
 #define SET_LAST SET_PW_RESET            /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
@@ -2804,6 +2814,11 @@ _Static_assert(NSET <= 64, "load_file presence mask");
 static int setv[NGAMES][NSET];
 static int pw_available, pw_tab;
 static int pw_game(int g) { return pw_available && !strcmp(GAMES[g].id, "pilotwings64"); }
+/* Mirror the daemon's own_core. A 100 MHz choice also overrides a saved filter. */
+static int pw_three_point(int g)
+{
+    return pw_game(g) && gpu_mhz_now == 125 && pw_filter_installed && setv[g][SET_PW_FILTER] == 1;
+}
 static int pw_rows(int g, int *rows)
 {
     int n = 0;
@@ -2813,6 +2828,8 @@ static int pw_rows(int g, int *rows)
     } else {
         rows[n++] = SET_PW_PRESET;
         rows[n++] = SET_PW_RATE;
+        if (gpu_mhz_now == 125 && pw_filter_installed)
+            rows[n++] = SET_PW_FILTER;
         if (setv[g][SET_PW_PRESET]) {
             rows[n++] = SET_PW_ASPECT;
             rows[n++] = SET_PW_PANEL;
@@ -7181,7 +7198,7 @@ static void pk_take(void)
     } else {
         setv[g][set_at(g, pk.row)] = v;
         ok = save_game(g);
-        if (main_game(g)) {             /* gibletto's ports: MiSTer's menu entry starts the version chosen */
+        if (main_game(g) || (ok && set_at(g, pk.row) == SET_PW_FILTER)) {  /* update the shortcut's core */
             char m[128];
             cores_sync(m, sizeof m);
         }

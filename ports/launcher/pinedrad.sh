@@ -323,9 +323,19 @@ lookup() {
 # a game's own core file (cores.txt's fourth field, below /media/fat without .rbf: a game on Pinedra GPU's core
 # with the OpenGL ES 2 profile, pinedra/es2core/Pinedra ES2), empty for the shared one
 own_core() {
-    local n d s c
+    local n d s c mhz
     while IFS='|' read -r n d s c; do
-        [ "$n" = "$1" ] && { echo "${c%$'\r'}"; return 0; }
+        [ "$n" = "$1" ] || continue
+        c=${c%$'\r'}
+        # Match config.c's pw_three_point for Launch, a missing shortcut and GPU trials.
+        if [ "$c" = "pinedra/threepoint/Pinedra Three Point" ]; then
+            [ -f "$FAT/$c.rbf" ] && [ -f "$PND/$d/display.sh" ] || return 0
+            mhz=$(sed -n 's/^gpu_mhz=\([0-9]*\).*/\1/p' "$PND/settings/all.cfg" 2>/dev/null | tail -n 1)
+            [ "${mhz:-125}" = 125 ] || return 0
+            [ "$(sed -n 's/^pw_filter=//p' "$PND/settings/$d.cfg" 2>/dev/null | tr -d '\r' | tail -n 1)" = three ] || return 0
+        fi
+        echo "$c"
+        return 0
     done < "$TABLE"
 }
 # such a core's file as GPU clock says: "NAME 100 MHz" beside it where 100 MHz is chosen and the core has one (the
