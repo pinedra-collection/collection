@@ -122,8 +122,12 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the Ogg Vorbis songs inside
   GameMaker's `game.droid` (Maldita Castilla), Touhou 7's `thbgm.dat` with its loop points from
   `th07.dat`, and Cave Story's Organya songs, which `organya.h` plays with the game's wave table and
-  drums as its engine does. Ikaruga's, Under Defeat's and Tyrian's pieces are played by a program of
-  their ports. The Visualizer button opens projectM (`ports/projectm`).
+  drums as its engine does. Ikaruga's, Under Defeat's, Tyrian's and Homeworld's pieces are played by a
+  program of their ports. The Visualizer button opens projectM (`ports/projectm`).
+- **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
+  its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
+  engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as
+  16-bit stereo on its output. The pieces' tag is WXD.
 - **The tracks' titles** (0.50.0). Where a game's files say only a number, a map or a short file name, the list
   shows the title the piece has on the game's soundtrack or in its composer's own list: `music.c`'s
   titles' tables, one a game, by the track's own name (a file's, a WAD's lump, an archive's entry). A

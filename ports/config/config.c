@@ -7292,6 +7292,9 @@ static void mu_look(void)
         /* Tyrian's music through its port's tyrian-music (OpenTyrian's player), which comes with it */
         snprintf(opl, sizeof opl, "%s/tyrian/tyrian-music", root);
         music_set_tyrian(access(opl, X_OK) == 0 ? opl : NULL);
+        /* Homeworld's through its port's homeworld-music (the engine's decoder), which comes with it */
+        snprintf(opl, sizeof opl, "%s/homeworld/homeworld-music", root);
+        music_set_homeworld(access(opl, X_OK) == 0 ? opl : NULL);
     }
     for (int g = 0; g < NGAMES; g++)
         snprintf(mu_dirs[g], sizeof mu_dirs[g], "%s",

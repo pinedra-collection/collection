@@ -33,7 +33,9 @@ typedef struct {
                                          * way from the disc's ADX files */
     unsigned char tyr;                  /* Tyrian's music, played by its port's tyrian-music (OpenTyrian's player on
                                          * its OPL emulator): path the game's music.mus, off the song's number,
-                                         * len its length, ulen its fade (ms) */
+                                         * len its length, ulen its fade (ms). 2: Homeworld's, which its port's
+                                         * homeworld-music plays the same way from the game's HW_Music.wxd (the
+                                         * engine's own decoder) */
     unsigned char pcm;                  /* sound without a header, 16-bit stereo at 44100 Hz (Touhou 7's
                                          * thbgm.dat): off and len its bytes in the file, ulen those before its
                                          * loop */
@@ -44,10 +46,10 @@ typedef struct {
  * which plays as MIDI), CRI ADX, OPL for Heretic's and Hexen's MUS through their engine's player and
  * Tyrian's songs through OpenTyrian's, AICA for Ikaruga's sequences on the arcade's sound chip, and ORG for
  * Cave Story's Organya songs */
-enum { MF_NONE, MF_OGG, MF_MP3, MF_WAV, MF_MIDI, MF_ADX, MF_OPL, MF_AICA, MF_ORG, MF_N };
+enum { MF_NONE, MF_OGG, MF_MP3, MF_WAV, MF_MIDI, MF_ADX, MF_OPL, MF_AICA, MF_ORG, MF_WXD, MF_N };
 /* the track's MF_* */
 int music_format(const mtrack *t);
-/* an MF_*'s tag: "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA", "ORG", "" for MF_NONE */
+/* an MF_*'s tag: "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA", "ORG", "WXD", "" for MF_NONE */
 const char *music_format_name(int f);
 
 /* the tracks of the game ID whose files lie in DIR (its data folder), in the game's order; MIDI ones
@@ -61,6 +63,9 @@ void music_set_opl(const char *exe);
 /* the program Tyrian's songs play through (ports/tyrian/tyrian-music.c, beside the engine), "" or NULL none
  * (no Tyrian music then). Set before music_tracks */
 void music_set_tyrian(const char *exe);
+/* the program Homeworld's music plays through (ports/homeworld/homeworld-music.c, beside the engine), "" or
+ * NULL none (no Homeworld music then). Set before music_tracks */
+void music_set_homeworld(const char *exe);
 
 /* the player: one track at a time, read and opened in a thread, then played once */
 enum { MS_IDLE, MS_LOADING, MS_PLAYING, MS_PAUSED, MS_FAILED };

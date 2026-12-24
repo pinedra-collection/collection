@@ -37,6 +37,9 @@ void music_set_opl(const char *exe) { snprintf(opl_exe, sizeof opl_exe, "%s", ex
 static char tyr_exe[600];
 
 void music_set_tyrian(const char *exe) { snprintf(tyr_exe, sizeof tyr_exe, "%s", exe ? exe : ""); }
+/* Homeworld's (ports/homeworld/homeworld-music.c), "" none: music_set_homeworld */
+static char hw_exe[600];
+void music_set_homeworld(const char *exe) { snprintf(hw_exe, sizeof hw_exe, "%s", exe ? exe : ""); }
 
 /* stb_image's inflate (art.c holds stb_image), for a zip's deflated entries */
 extern int stbi_zlib_decode_noheader_buffer(char *obuffer, int olen, const char *ibuffer, int ilen);
@@ -192,13 +195,13 @@ static unsigned char file_format(const char *name)
 
 int music_format(const mtrack *t)
 {
-    return t->aica == 2 ? MF_ADX : t->aica ? MF_AICA : t->org ? MF_ORG : t->opl || t->tyr ? MF_OPL : t->adx ? MF_ADX
-         : t->midi ? MF_MIDI : t->fmt;
+    return t->aica == 2 ? MF_ADX : t->aica ? MF_AICA : t->org ? MF_ORG : t->tyr == 2 ? MF_WXD
+         : t->opl || t->tyr ? MF_OPL : t->adx ? MF_ADX : t->midi ? MF_MIDI : t->fmt;
 }
 
 const char *music_format_name(int f)
 {
-    static const char *const N[MF_N] = { "", "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA", "ORG" };
+    static const char *const N[MF_N] = { "", "OGG", "MP3", "WAV", "MIDI", "ADX", "OPL", "AICA", "ORG", "WXD" };
     return f > 0 && f < MF_N ? N[f] : "";
 }
 
@@ -848,7 +851,8 @@ static int ika_exe(const char *disc, char *out, size_t n)
 }
 
 /* a port's music program's list ("-l": a line a piece, its number, length and fade in ms, its name) for the
- * file or folder at path: Ikaruga's ikaruga-music (aica) or Tyrian's tyrian-music (tyr) */
+ * file or folder at path: Ikaruga's ikaruga-music (aica), Tyrian's tyrian-music (tyr 1) or Homeworld's
+ * homeworld-music (tyr 2) */
 static void scan_prog(const char *exe, const char *path, int tyr, ilist *L)
 {
     if (access(exe, X_OK) != 0)
@@ -1143,13 +1147,14 @@ static void scan_org(const char *path, ilist *L)
  *   g  Duke Nukem 3D's GRP
  *   i  Ikaruga's or Under Defeat's disc folder, played by the port's own music program (scan_ika)
  *   t  Tyrian's music.mus, played by its port's tyrian-music (music_set_tyrian)
+ *   hw Homeworld's HW_Music.wxd, played by its port's homeworld-music (music_set_homeworld)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
  *   org Cave Story's folder of Organya songs
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
  * player of their own (Pilotwings 64, Animal Crossing, Giga Wing 2, Zero Gunner 2, Crazy Taxi's arcade
- * version), and Homeworld, whose music is packed in a format of its own */
+ * version) */
 static const struct { const char *id, *src; } SRC[] = {
     { "quake", "d id1/music" },
     { "armagon", "d hipnotic/music" },
@@ -1195,6 +1200,8 @@ static const struct { const char *id, *src; } SRC[] = {
     { "crazytaxi", "afs dc/SONG01.AFS" },
     { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },
     { "maldita", "gm game.droid" },
+    /* Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music */
+    { "homeworld", "hw HW_Music.wxd" },
 #ifdef PND_OVERLAY
 #include "overlay/music_src.inc"
 #endif
@@ -1487,6 +1494,30 @@ static const mname N_CRAZYTAXI[] = {
     { "5", "Bad Religion: Them and Us" }, { "6", "The Offspring: Way Down the Line" },
     { "7", "The Offspring: All I Want" }, { "8", "Bad Religion: Hear It (driver select, again)" },
     { NULL, NULL } };
+/* Homeworld: its port's music program lists the streams of HW_Music.wxd by their place. The titles of Paul
+ * Ruskay's soundtrack CD (1999), which names a mission's music by the mission and a place, for the streams
+ * the engine plays in those missions (SoundMusic.h); mission 3's is Barber's Adagio for Strings in its choral
+ * setting. The others by where they play: the cutscenes in the missions, the drawn scenes between them */
+static const mname N_HOMEWORLD[] = {
+    { "Track 30", "Opening" }, { "Track 11", "Mission 1: Kharak System" }, { "Track 01", "Mission 2: Great Wastelands" },
+    { "Track 12", "Mission 3: Adagio for Strings" }, { "Track 02", "Mission 5: Garden View" },
+    { "Track 03", "Mission 6: Diamond Shoals" }, { "Track 04", "Mission 7: Garden of Kadesh" },
+    { "Track 05", "Mission 9: Whispering Ocean" }, { "Track 06", "Mission 10: Super Nova Station" },
+    { "Track 07", "Missions 11 and 15" }, { "Track 08", "Mission 13: Ship Graveyard" },
+    { "Track 09", "Mission 14: Bridge of Sighs" }, { "Track 10", "Tutorial" },
+    { "Track 13", "Turanic Raiders Battle Music" }, { "Track 14", "Turanic Raiders Battle Music (short)" },
+    { "Track 15", "Swarmer Battle Music" }, { "Track 16", "Imperial Battle Music" },
+    { "Track 18", "Cutscene 1 (Kushan)" }, { "Track 19", "Cutscene 1 (Taiidan)" }, { "Track 20", "Cutscene 2" },
+    { "Track 21", "Cutscene 3" }, { "Track 22", "Cutscene 4" }, { "Track 23", "Cutscene 5" },
+    { "Track 24", "Cutscene 6" }, { "Track 25", "Cutscene 7" }, { "Track 26", "Cutscene 8" },
+    { "Track 27", "Cutscene 9" }, { "Track 28", "Cutscene 10" }, { "Track 17", "Cutscene (short)" },
+    { "Track 33", "Before mission 2" }, { "Track 34", "Before mission 3" }, { "Track 35", "Before mission 4" },
+    { "Track 36", "Before mission 5" }, { "Track 37", "Before mission 6" }, { "Track 38", "Before mission 7" },
+    { "Track 39", "Before mission 8" }, { "Track 40", "Before mission 9" }, { "Track 41", "Before mission 10" },
+    { "Track 42", "Before mission 11" }, { "Track 43", "Before mission 12" }, { "Track 44", "Before mission 13" },
+    { "Track 45", "Before mission 14" }, { "Track 46", "Before mission 15" }, { "Track 47", "Before mission 16" },
+    { "Track 48", "Ending" }, { "Track 29", "Credits" },
+    { NULL, NULL } };
 #ifdef PND_OVERLAY
 #include "overlay/music_names_defs.inc"
 #endif
@@ -1515,6 +1546,7 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "underdefeat", N_UNDERDEFEAT, 0 },
     { "chaosfield", N_CHAOSFIELD, MN_ORDER },
     { "crazytaxi", N_CRAZYTAXI, 0 },
+    { "homeworld", N_HOMEWORLD, MN_ORDER },
 #ifdef PND_OVERLAY
 #include "overlay/music_names_rows.inc"
 #endif
@@ -1580,6 +1612,8 @@ static void scan_source(const char *kind, const char *p, const char *base, const
         scan_ika(p, L);
     else if (!strcmp(kind, "t") && tyr_exe[0])
         scan_prog(tyr_exe, p, 1, L);
+    else if (!strcmp(kind, "hw") && hw_exe[0])
+        scan_prog(hw_exe, p, 2, L);
     else if (!strcmp(kind, "afs"))
         scan_afs(p, L);
     else if (!strcmp(kind, "gm"))
@@ -2080,15 +2114,18 @@ static SDL_RWops *aica_rw(const mtrack *t)
     return spawn_rw(argv, 44100, (unsigned)((unsigned long long)t->len * 44100 / 1000 * 4));
 }
 
-/* Tyrian's song through its port's tyrian-music at 48000 Hz (music_set_tyrian): as long as its list says */
+/* Tyrian's song through its port's tyrian-music at 48000 Hz (music_set_tyrian), Homeworld's piece through
+ * its port's homeworld-music at 22050 Hz (music_set_homeworld): as long as its list says */
 static SDL_RWops *tyr_rw(const mtrack *t)
 {
+    char *exe = t->tyr == 2 ? hw_exe : tyr_exe;
+    unsigned rate = t->tyr == 2 ? 22050 : 48000;
     char num[24], ms[24], fade[24];
     snprintf(num, sizeof num, "%lu", t->off);
     snprintf(ms, sizeof ms, "%u", t->len);
     snprintf(fade, sizeof fade, "%u", t->ulen);
-    char *argv[] = { tyr_exe, (char *)t->path, num, ms, fade, NULL };
-    return tyr_exe[0] ? spawn_rw(argv, 48000, (unsigned)((unsigned long long)t->len * 48 * 4)) : NULL;
+    char *argv[] = { exe, (char *)t->path, num, ms, fade, NULL };
+    return exe[0] ? spawn_rw(argv, rate, (unsigned)((unsigned long long)t->len * rate / 1000 * 4)) : NULL;
 }
 
 /* an ADX track (gibletto's ports, 0.21.0) as a WAV of 16-bit stereo at its rate, decoded as the
@@ -2487,7 +2524,8 @@ static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
         SDL_RWops *rw = tyr_rw(t);
         Mix_Music *m = rw ? xLoadMUS_RW(rw, 1) : NULL;
         if (!m)
-            snprintf(err, en, "%s", rw ? SDL_GetError() : "Couldn't start Tyrian's music player");
+            snprintf(err, en, "%s", rw ? SDL_GetError() : t->tyr == 2 ? "Couldn't start Homeworld's music player"
+                                                                         : "Couldn't start Tyrian's music player");
         return m;
     }
     if (t->adx) {
