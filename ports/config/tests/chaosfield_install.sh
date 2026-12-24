@@ -16,6 +16,13 @@ plan chaosfield install
 grep -q "complete 1, missing ''" "$T/plan"
 test -f "$T/chaosfield/gdl-0025.chd"
 test -f "$T/chaosfield/cfield.zip"
+test ! -e "$T/chaosfield/naomi.zip"
+# the BIOS set comes along when it is there
+rm -rf "$T/chaosfield"
+touch "$T/install/gdl-0025.chd" "$T/install/cfield.zip" "$T/install/naomi.zip"
+plan chaosfield install
+grep -q "complete 1, missing ''" "$T/plan"
+test -f "$T/chaosfield/naomi.zip"
 # another game's GD-ROM is not taken for it
 rm -rf "$T/chaosfield" "$T/install"/*
 touch "$T/install/gdl-0035.chd" "$T/install/cfield.zip"

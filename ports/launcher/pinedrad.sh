@@ -25,7 +25,7 @@
 # shared core is loaded under NAME (a shortcut with <setname>NAME</setname>), as a game of
 # Pinedra's: the same hello and position, the error screen when it fails, the menu when it ends with
 # 0. Pinedra's own table comes first: a name there is Pinedra's. Only on Pinedra's core (/tmp/RBFNAME
-# Pinedra Collection or Pinedra): the daemon writes into the core's control block.
+# Pinedra Collection, Pinedra or Pinedra ES2): the daemon writes into the core's control block.
 # At its start it marks Pinedra's programs executable (files from update_all can come without the bit,
 # where the card's file system keeps it), starts the program of the core that is loaded already, and
 # then brings the menu's shortcuts up to date (Pinedra Collection's --sync-menu, which makes
@@ -321,12 +321,23 @@ lookup() {
     return 1
 }
 # a game's own core file (cores.txt's fourth field, below /media/fat without .rbf: a game on Pinedra GPU's core
-# with the OpenGL ES 2 profile, pinedra/config/Pinedra ES2), empty for the shared one
+# with the OpenGL ES 2 profile, pinedra/es2core/Pinedra ES2), empty for the shared one
 own_core() {
     local n d s c
     while IFS='|' read -r n d s c; do
         [ "$n" = "$1" ] && { echo "${c%$'\r'}"; return 0; }
     done < "$TABLE"
+}
+# such a core's file as GPU clock says: "NAME 100 MHz" beside it where 100 MHz is chosen and the core has one (the
+# ES2 profile's), else the file itself; as Collection's shortcuts name it (config.c, own_core_now)
+own_core_now() {
+    local c
+    c=$(own_core "$1")
+    if [ -n "$c" ] && [ -f "$FAT/$c 100 MHz.rbf" ] &&
+        [ "$(sed -n 's/^gpu_mhz=\([0-9]*\).*/\1/p' "$PND/settings/all.cfg" 2> /dev/null | tail -n 1)" = 100 ]; then
+        c="$c 100 MHz"
+    fi
+    echo "$c"
 }
 # a program of others: its path ("/media/fat/..." or below /media/fat)
 user_prog() { case "$1" in /*) echo "$1" ;; *) echo "$FAT/$1" ;; esac; }
@@ -605,7 +616,7 @@ run_game() {
             name=${line%%|*}
             CORES=$(cores_dir)
             rbf=$CORES/${name#p_}.mgl           # (a game's core p_NAME, its shortcut NAME.mgl)
-            own=$(own_core "$name")
+            own=$(own_core_now "$name")
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/${own:-$SHARED}.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)
                 printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>%s</setname>\n</mistergamedescription>\n' \
@@ -794,7 +805,7 @@ game_scan() {
 
 # A core's interface level (Pinedra GPU's doc/CORE.md, section 6, "Levels"). A core of Pinedra's says two
 # things about itself at 0x10: its tag (the variant: "PNDR" the GL core, "PES2" the OpenGL ES 2
-# profile's, pinedra/config/Pinedra ES2) and its level, which each variant counts from 1 and which is its
+# profile's, pinedra/es2core/Pinedra ES2) and its level, which each variant counts from 1 and which is its
 # driver's alone. What the daemon uses is shared by every variant: the control block's words, the OSD's
 # lines, the framework. How far those go is the interface level, counted as the GL core counts its
 # levels, and it is the only number the daemon asks a core for: never the word at 0x14 by itself.
@@ -855,7 +866,7 @@ handle() {
     if [[ $line == *"|-|"* ]]; then
         # a program of others: on Pinedra's core only, which this daemon writes to
         case "$(cat /tmp/RBFNAME 2> /dev/null)" in
-        "Pinedra Collection" | "Pinedra Config" | Pinedra) ;;
+        "Pinedra Collection" | "Pinedra Config" | Pinedra | "Pinedra ES2") ;;
         *) log "$name: in cores.d, but the core loaded is $(cat /tmp/RBFNAME 2> /dev/null), not Pinedra's"; background_go; return 0 ;;
         esac
     fi
@@ -946,7 +957,7 @@ up() { local u; read -r u _ < /proc/uptime; echo "$u"; }
 since() { awk -v a="$1" -v b="$(up)" 'BEGIN { printf "%.1f", b - a }'; }
 keeps_bit() { case "$(stat -f -c %t "$PND" 2> /dev/null)" in 2011bab0 | 4d44) return 1 ;; esac; return 0; }
 if keeps_bit; then
-    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 vt2 chaosfield-vr2"
+    _pnd_x="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus pinedra-config innoextract lha 7zr cdrip mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 chaosfield-vr2 chaosfield-naomi-vr2 chaosfield-test-vr2 gmloader"
     [ -f "$PND/overlay/executables" ] && _pnd_x="$_pnd_x $(cat "$PND/overlay/executables")"
     _pnd_f=
     for _pnd_n in $_pnd_x; do _pnd_f="$_pnd_f -o -name $_pnd_n"; done
@@ -966,7 +977,7 @@ fi
 # (Pinedra Collection brings them up to date itself at its start). A core load waits for them to end
 # A game whose program is its own repository's release (its folder's source.txt, a line a package: "URL SHA256
 # SIZE unpack"): pinedra_engine.py downloads and unpacks the packages into the game's folder, at the install and,
-# for a new pin that an update of Pinedra's brought, when Pinedra Collection starts (its window, "Updating").
+# for a new pin that an update of Pinedra's brought, while Pinedra Collection runs (in the background).
 # The engine holds /tmp/pinedra_pinned.DIR.lock while it does. A start of that folder's game waits for it: a
 # player who loads the game's core while the engine is still at work would start it on programs half unpacked
 # (the engine goes on when Pinedra Collection's core is taken away). Up to 180 s, then it starts with what is there.
@@ -1012,7 +1023,10 @@ sync_wait() {
 # file appears, put in its place once main has written it). Main's shortcut and folder stay as
 # they are; no core changes. Without python3 or the script nothing is watched.
 SHOTS=/media/fat/screenshots
-ours() { [ "$1" = Pinedra ] || [ "$1" = "Pinedra Collection" ] || [ "$1" = "Pinedra Config" ] || lookup "$1" > /dev/null; }
+ours() {
+    case "$1" in Pinedra | "Pinedra ES2" | "Pinedra Collection" | "Pinedra Config") return 0 ;; esac
+    lookup "$1" > /dev/null
+}
 # Main saves into the folder of the core file it loaded (/tmp/RBFNAME), not of the name a shortcut
 # gives it: since the games share Pinedra Collection's core (each shortcut naming it p_Quake,
 # p_Doom II, ...), every game's screenshot went to "Pinedra Collection", where the folder test

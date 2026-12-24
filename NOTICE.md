@@ -20,6 +20,7 @@ folder. The patches are changes to those projects and are under the same licence
 | Duke Nukem 3D | EDuke32 | voidpoint.io/terminx/eduke32 | GPL 2, and the Build engine's licence (BUILDLIC.TXT, Ken Silverman: free copies only) |
 | Tomb Raider | OpenLara | github.com/XProger/OpenLara | BSD 2-Clause |
 | Abuse | Abuse 1.0.9 | github.com/metinc/abuse | Mixed per upstream COPYING, including GPL 2 or later, WTFPL and public domain code. toml11 under MIT. |
+| Maldita Castilla | gmloader-next | github.com/gmcnaught/gmloader-next | GPL 2 |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
 | Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
@@ -43,6 +44,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Crazy Taxi, the arcade game | Pinedra's port for the SPEC VR2 core | gitlab.com/catallo/crazy-taxi-naomi-port | as stated there |
 | Giga Wing 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/gigawing2-recomp | as stated there |
 | Zero Gunner 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/zerogunner2-recomp | as stated there |
+| KOF Neowave | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/kofnw-recomp | as stated there |
 | Virtua Tennis 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vtennis2-recomp | as stated there |
 | Chaos Field | hust's port for the SPEC VR2 core | archive.org/details/chaosfield-mister | AGPL 3 |
 | Crazy Taxi, the Dreamcast game | Pinedra's port for the SPEC VR2 core, on the crazy-taxi-decomp project's decompilation | gitlab.com/catallo/crazy-taxi-dreamcast-port | as stated there |
@@ -50,9 +52,13 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 The catalogue pins each tested release by its SHA-256. Pinedra Collection downloads it from its author's
 repository when a player installs the game.
 
-The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, Virtua Tennis 2 and Chaos Field run on, comes with Pinedra Collection's release as its own
+The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Chaos Field, Ikaruga and Under Defeat run on, comes with Pinedra Collection's release as its own
 repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256 in
 `ports/vr2core`), under that repository's terms.
+
+Pinedra GPU's core with the OpenGL ES 2 profile, which Maldita Castilla runs on, comes with its driver as a release
+of its own (pinned by SHA-256 in `ports/es2core`): the core under GPL 3, the driver under LGPL 3, Mesa 21.3.9 around it
+mostly under MIT. Source: github.com/catallo/pinedra-gpu.
 
 ## Pinedra Collection's own components
 
@@ -78,7 +84,8 @@ texts are in the bundle's `licenses/`. The bundle's libGL.so.1 is a link stub of
 - **Shareware and freeware game data**, from the hosts the catalogue names (id Software's archives on
   a mirror, the Internet Archive, the games' own sites), each checked by SHA-256 and kept with its own
   licence file: the shareware episodes of Quake, Doom, Heretic and Duke Nukem 3D, the Quake III Arena
-  demo, Cave Story (freeware), GLExcess's textures and soundtrack.
+  demo, Cave Story (freeware), Maldita Castilla (freeware, Locomalito's, CC BY-NC-ND 4.0), GLExcess's textures and
+  soundtrack.
 - **The EAWPats instrument set** for MIDI music (Doom's games, Duke Nukem 3D), from Gentoo's mirrors, the
   first time a MIDI game or tune plays. EAWPats is free to use and pass on but not to sell; some of its
   instruments are derived from Gravis patches, whose own terms are unclear. Pinedra does not host it.

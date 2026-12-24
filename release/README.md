@@ -41,6 +41,8 @@ This release has:
   the Pinedra SPEC VR2 core)
 - Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
+- KOF Neowave, The King of Fighters Neowave (Tourniquet's port: the arcade
+  game's own program, drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
@@ -49,11 +51,12 @@ This release has:
   their GitHub)
 - Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
+- Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
-- Ikaruga and Under Defeat (hust's ports, which Pinedra Collection installs
-  from archive.org)
+- Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
+  which Pinedra Collection installs from archive.org)
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
 - Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
@@ -63,8 +66,9 @@ This release has:
 
 Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
-Cave Story and Tyrian, which are freeware, whole ("Get the game"). "Get the
-game" also downloads Abuse, GLExcess, Voodoo Lights and Super Geometry Dust.
+Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
+game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights and Super
+Geometry Dust.
 More games are coming in later releases.
 
 This is a beta: please report anything that breaks (see "When something goes
@@ -171,17 +175,21 @@ hust's archive.org item, and starts through its own MiSTer main program. It need
 arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
 Its first start unpacks the GD-ROM, which takes under a minute. Until then its
 picture in Pinedra Collection is the title screen from libretro-thumbnails,
-after that one made from the game's own files. Its options (resolution, 3D
-textures, chain box, mipmaps, Rotate and Flip for a screen that lies flat or a
-monitor on its side, HDMI integer scale) are on its Settings in Pinedra
+after that one made from the game's own files. The Pinedra SPEC VR2 core draws
+for it. Its options (Rotate and Flip for a screen that lies flat or a monitor
+on its side, HDMI integer scale, NAOMI BIOS) are on its Settings in Pinedra
 Collection, where a change counts from the next launch, and in its OSD, where
-a change takes effect after Reset game. hust's port:
+a change takes effect after Reset game. NAOMI BIOS starts the game as the
+arcade board does, through the board's own start screens and with its system
+menu; the BIOS is in MAME's ikaruga.zip or naomi.zip. If you installed Ikaruga
+before it ran on this core, Pinedra Collection offers the update. hust's port:
 https://archive.org/details/ikaruga-mister
 
 Under Defeat is hust's port too, installed and started the same way. It needs
 the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and
 undefeat.zip. Its first start unpacks the GD-ROM, which takes a minute or two.
-Its options are in its OSD. hust's port:
+The Pinedra SPEC VR2 core draws for it too, and it has the NAOMI BIOS option as
+Ikaruga has. Its other options are in its OSD. hust's port:
 https://archive.org/details/underdefeat-mister
 
 Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which
@@ -257,7 +265,10 @@ Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
 unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
 `.n64`. The European and Japanese versions don't work. Its program is
 downloaded when you install the game, so the MiSTer has to be online then. The
-left stick steers, the right stick looks around. Turbochop's port:
+left stick steers, the right stick looks around. Normal uses 640 x 480 with
+MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
+30 or 60 fps. In Enhanced, select Show advanced to change the resolution,
+detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
 https://github.com/Turbochop/pilotwings64-pinedra
 
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
@@ -288,6 +299,14 @@ Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the same core.
 It needs MAME's `zerogu2.zip` and no BIOS set, and installs as Giga Wing 2
 does. Tourniquet's port: https://gitlab.com/DecompRecomp/zerogunner2-recomp
 
+KOF Neowave is Tourniquet's port of The King of Fighters Neowave, Sammy's and
+SNK Playmore's arcade game for the Atomiswave, on the same core. It needs
+MAME's `kofnw.zip` and no BIOS set, and installs as Giga Wing 2 does. The
+Japanese version's set alone (`kofnwj.zip`) does not work. A is the light kick,
+B the strong kick, X the light punch, Y the strong punch and R the fifth
+button; Select puts in a coin. Tourniquet's port:
+https://gitlab.com/DecompRecomp/kofnw-recomp
+
 Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the same core.
 It needs the arcade's GD-ROM as MAME's vtennis2 set has it: `gds-0015a.chd`
 and `vtennis2.zip`, both, and no BIOS set. Its program is downloaded when you
@@ -302,9 +321,18 @@ needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and
 `cfield.zip`, both. Its program is downloaded when you install the game, so
 the MiSTer has to be online then. Right after that the install prepares the
 game's files, which takes about two minutes. A is the shot, B the sword and X
-the field change; Select puts in a coin. To leave, open the OSD and choose
+the field change; Select puts in a coin. F2 on a keyboard opens the arcade's
+test menu. NAOMI BIOS on the game's Settings starts it through the arcade
+board's own start screens; it needs the BIOS, which is in MAME's cfield.zip or
+in naomi.zip. To leave, open the OSD and choose
 Quit to Pinedra Collection. hust's port:
 https://archive.org/details/chaosfield-mister
+
+Maldita Castilla is Locomalito's freeware game of 2012, with music by
+Gryzor87: "Get the game" downloads it (64 MB). The left stick or the D-pad
+moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
+OSD and choose Quit to Pinedra Collection. The game's site:
+https://www.locomalito.com
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
@@ -346,10 +374,17 @@ from their own files, as the games play it: pick a game, then a track, and the
 game's next tracks follow. It keeps playing while you browse Pinedra Collection
 and stops when a game starts. Start stops it. Right from a game's tracks goes to
 the Visualizer button: the music's pictures, full screen (left and right change
-them, B goes back). Each game and track shows its music's format: OGG, MP3, WAV,
-MIDI, ADX, OPL (the FM synthesizer Heretic, Hexen and Tyrian play their music on) or AICA
-(the arcade's sound chip, for Ikaruga's music: it needs Ikaruga 0.2.2 or later,
-and the game started once, which unpacks the disc).
+them, B goes back). The tracks go by their titles on the game's soundtrack where
+they have one, and by where they play in the game where they have none. Each game
+and track shows its music's format: OGG, MP3, WAV, MIDI, ADX, OPL (the FM
+synthesizer Heretic, Hexen and Tyrian play their music on), ORG (Cave Story's own
+songs, played with the game's instruments), WXD (Homeworld's own music file: it
+needs Homeworld 0.1.2 or later) or AICA (the arcade's sound chip, for Ikaruga's
+music: it needs Ikaruga 0.2.2 or later). Ikaruga, Under Defeat and Cave Story
+unpack their files at the game's first start, so start the game once to see its
+music here. Crazy Taxi's music is the Dreamcast version's. Some games keep their
+music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
+Giga Wing 2, Zero Gunner 2 and the arcade version of Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000
@@ -555,6 +590,14 @@ update_all fetches every new version, nothing else to do. With the offline
 package: install the new package the same way. Settings, saves and game
 files stay. Files from the previous version that the new one no longer has
 get removed.
+
+Some games get their program from their own project (Crazy Taxi and Giga
+Wing 2, for example). After an update, Pinedra Collection downloads their
+new programs in the background while it runs. A line at the bottom shows the
+progress, and you can keep using everything else. A game that is being
+updated says UPDATING and starts as soon as its program is there. With
+Settings, General, Check for updates off, nothing is downloaded and these
+games start with the programs they have.
 
 ## Removing
 

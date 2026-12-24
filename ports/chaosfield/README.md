@@ -38,19 +38,26 @@ outside that folder: Pinedra's release carries the four small files alone.
 ## How Pinedra Collection installs and starts it
 
 - **Install game files** takes `gdl-0025.chd` and `cfield.zip`, both, from the install folder into the game's data
-  folder, `games/pinedra/chaosfield`, as they are.
+  folder, `games/pinedra/chaosfield`, as they are, and `naomi.zip` with them if it is there (the NAOMI's BIOS, for a
+  `cfield.zip` that does not hold it).
 - **The program** comes with the game's engine step (`pinedra_engine.py install chaosfield`): after the folder's
   own files it downloads the package `source.txt` names, checks its SHA-256 and unpacks it into
   `pinedra/chaosfield`, plain files alone. `pinned.txt` lists what the package gave. No script of the package runs.
   The MiSTer has to be online for this step.
 - **The game's files are made** right after that, in the same window: `prepare.sh` runs the program's own
   `--unpack`, which finds the game's image on the GD-ROM's dump, decrypts it with the key of the PIC in
-  `cfield.zip` and writes the game's program image and the disc's files into `data/` of the data folder, about
+  `cfield.zip` and writes the game's program image and the disc's files into `data/` of the data folder, with the test program and, if there is one, the BIOS, about
   380 MB, in two minutes. The program says a line at each twentieth, which is the window's progress. A dump that is
   not this disc's, or a zip without the PIC, is told there. `run.sh` still does it for a data folder that was
   filled by hand. Once `data/main.bin` is there the GD-ROM's two files are no longer read.
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), the folder the SPEC VR2 titles share.
-- **Its page** has Analog video alone. The picture is the game's 640 x 480.
+- **Its page** has Analog video and NAOMI BIOS. The picture is the game's 640 x 480.
+- **NAOMI BIOS** (`naomi_bios=1` in `settings/chaosfield.cfg`, off by default): `run.sh` starts
+  `chaosfield-naomi-vr2` in place of `chaosfield-vr2`: the board's BIOS, run natively, with its start screens and its
+  system menu, then the game in the same program. Without the BIOS's files `run.sh` says so in the log and starts
+  the game directly.
+- **The test menu.** The Test switch (F2 on a keyboard) ends the game with 20; `run.sh` then runs
+  `chaosfield-test-vr2`, the disc's own GAME TEST MENU, and the game again after it.
 - **Launch.** The shortcut loads the core as "p_Chaos Field" (`cores.txt`'s fourth field), and the daemon starts
   `run.sh`. The game starts with the processor at the clock chosen in Settings.
 - **The controls** are the pads and keys MiSTer's main program gives the core, read from the core's input ring as
@@ -60,7 +67,7 @@ outside that folder: Pinedra's release carries the four small files alone.
 - **The picture.** The program draws a field a frame while the analog output is interlaced and whole frames
   otherwise. It cuts the triangles that reach past the screen at the screen's edge before it hands them to the
   core: the staff roll's froze the core's first betas when they came whole.
-- **Leaving.** The OSD's Quit to Pinedra Collection: the program ends with 75 when its core is taken away. Start
+- **Leaving.** The OSD's Quit to Pinedra Collection: each of the three programs ends with 75 when its core is taken away. Start
   and Select held for two seconds end it too.
 - **Update.** A new pin here reaches a player with Pinedra's update, and Pinedra Collection fetches its package
   when it starts, as Crazy Taxi's.
@@ -72,13 +79,13 @@ There is no setup script of the port's, no main program of its own, no section i
 ## The game data
 
 The player's own: the arcade game's GD-ROM as MAME's `cfield` set has it, `gdl-0025.chd` and `cfield.zip` (the DIMM
-board's PIC, `317-5102-com.pic`). The game keeps its scores and settings in `saves/` of the data folder
+board's PIC, `317-5102-com.pic`, and in MAME's merged and non-merged sets the NAOMI's BIOS; `naomi.zip` has it
+otherwise). The game keeps its scores and settings in `saves/` of the data folder
 (`backup.bin`).
 
 ## Not there yet
 
-The arcade's GAME TEST MENU and the boot through the NAOMI's BIOS are not built for this core: the game runs with
-the arcade's default settings. No performance overlay. The start animation is the core's, which `run.sh` plays before the program.
+No performance overlay. The start animation is the core's, which `run.sh` plays before the program.
 
 ## Credits
 
