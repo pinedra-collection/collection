@@ -1,15 +1,15 @@
 # Under Defeat (hust's port)
 
 hust's port of G.Rev's 2005 NAOMI shooter: the arcade version's program turned back from its machine code into C
-and built to run natively, without emulating the arcade board. On the MiSTer it runs on the ARM and draws through
-the Pinedra driver. hust maintains it and releases it on archive.org, and Pinedra Collection offers its MiSTer
+and built to run natively, without emulating the arcade board. On the MiSTer it runs on the ARM, and the
+[Pinedra SPEC VR2 core](https://github.com/pinedra-collection/pinedra-gpu-spec-vr2) draws for it. hust maintains it and releases it on archive.org, and Pinedra Collection offers its MiSTer
 package as released, the same way as hust's Ikaruga (`ports/ikaruga/README.md`). Nothing of it is built, changed or
 carried here.
 
 ## Upstream
 
 - <https://archive.org/details/underdefeat-mister>, by hust. Licence: AGPL 3.
-- The release Pinedra Collection installs: `VERSION` here (0.2.2), its MiSTer package
+- The release Pinedra Collection installs: `VERSION` here (0.4), its MiSTer package
   `underdefeat-mister-VERSION.tar.gz` from that item, pinned by its SHA-256 in `build.sh`.
 
 ## Building
@@ -22,9 +22,11 @@ from the archive.org item and checks it against the pinned SHA-256. Out: `WORKDI
 
 As Ikaruga: Pinedra Collection downloads the package `source.txt` names and runs the setup inside it
 (`Scripts/underdefeat_setup.sh`, `UNDERDEFEAT_FAT` for test trees), which installs `/media/fat/MiSTer_UNDERDEFEAT`,
-the game in `/media/fat/games/underdefeat`, a menu entry under `_Other` and the section `[Under Defeat Pinedra]` in
-`MiSTer.ini`. The shortcut loads Pinedra's core as "Under Defeat Pinedra"; the port's main program starts the game.
-Its page has Analog video; the game's own options are in the core's OSD. A newer release, named by the item's
+the game in `/media/fat/games/underdefeat`, a menu entry under `_Other` and the sections `[Under Defeat VR2]` and
+`[Under Defeat Pinedra]` in `MiSTer.ini`. The shortcut loads the SPEC VR2 core that Pinedra Collection installs as
+"Under Defeat VR2"; the port's main program starts the game. A set-up release from before the port ran on this core
+counts as not set up, as Ikaruga's. Its page has Analog video and NAOMI BIOS (`games/underdefeat/naomi.on`); the
+game's other options are in the core's OSD. A newer release, named by the item's
 `latest.txt` as Ikaruga's is, shows Update on its page.
 
 ## The game data

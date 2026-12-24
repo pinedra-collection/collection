@@ -1086,6 +1086,8 @@ static const recipe RECIPES[] = {
     /* Crazy Taxi (Pinedra's ports for the SPEC VR2 core): the arcade game's title screen, whole. The arcade's ROM
      * set gives none that is read here, and the Dreamcast's files are there only after the first start */
     { "crazytaxi@thumb", SP_NONE, { { "", "crazytaxi.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* Maldita Castilla: the title in the game's Android build, the 4:3 part around it */
+    { "maldita", SP_NONE, { { "mygame.apk", "assets/splash.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "pilotwings64@thumb", SP_NONE, { { "", "pilotwings64.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails */
     { "animalcrossing@thumb", SP_NONE, { { "", "animalcrossing.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
@@ -1115,6 +1117,11 @@ static const recipe RECIPES[] = {
     { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
                                  WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* MDK's and Dark Forces' title screens from libretro-thumbnails, which go before the pictures above
+     * (art_thumb_first: those are a credits screen and the "loading mission" screen). MDK's is 320 x 240, whole;
+     * Dark Forces' 320 x 200, a 4:3 screen's as its own picture: stretched */
+    { "mdk@thumb", SP_NONE, { { "", "mdk.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "darkforces@thumb", SP_NONE, { { "", "darkforces.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_STRETCH } } },
 #ifdef PND_OVERLAY
 #include "overlay/art_recipes.inc"
 #endif
@@ -1133,8 +1140,9 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
 
 /* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
- * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing). Voodoo Lights': this repository's
- * ports/voodoo-lights/title.png, as no file of the game gives one */
+ * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing), and MDK and Dark Forces
+ * (art_thumb_first). Voodoo Lights': this repository's ports/voodoo-lights/title.png, as no file of the game
+ * gives one */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
@@ -1162,11 +1170,22 @@ const char *art_thumb(const char *id)
                         "The%20King%20of%20Fighters%20Neowave.png" },
         { "chaosfield", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                         "Chaos%20Field%20%28Japan%29%20%28GDL-0025%29.png" },
+        { "mdk", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/MDK.png" },
+        { "darkforces", "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/"
+                        "Star%20Wars_%20Dark%20Forces.png" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(T[i].id, id))
             return T[i].url;
     return NULL;
+}
+
+/* a game whose title screen (art_thumb) goes before the picture from its own files: MDK and Dark Forces, whose
+ * own files give a credits screen and the "loading mission" screen and no title screen that is read here. Their
+ * own picture stays for a MiSTer that cannot download the title screen */
+int art_thumb_first(const char *id)
+{
+    return !strcmp(id, "mdk") || !strcmp(id, "darkforces");
 }
 
 static int layer_draw(const char *dir, const layer *l, uint8_t *rgba)

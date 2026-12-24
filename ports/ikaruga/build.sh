@@ -14,7 +14,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 V=$(cat "$HERE/VERSION")
-SHA=4a0c3e56096057b24b741d55262cb5031893151690d34b0acc429199b16f506f      # ikaruga-mister-0.3.tar.gz
+SHA=0bbd5ea4c7f56b76fee7021d590fd26f83db778bcc5d6480f9d22917f20d813c      # ikaruga-mister-0.5.tar.gz
 PKG=ikaruga-mister-$V.tar.gz
 URL=https://archive.org/download/ikaruga-mister/$PKG
 [ -f "$W/$PKG" ] || curl -fsSL -m 300 -o "$W/$PKG" "$URL"

@@ -14,7 +14,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 V=$(cat "$HERE/VERSION")
-SHA=4ddcb23581d4c40cd1af34a48f82f34751f4c06009b164e7e7f7fa10558932cc      # underdefeat-mister-0.2.2.tar.gz
+SHA=49c87eff1f14b667be1a71fa63240b7119b5f76f8ff0579b409dfbf688ee83a6      # underdefeat-mister-0.4.tar.gz
 PKG=underdefeat-mister-$V.tar.gz
 URL=https://archive.org/download/underdefeat-mister/$PKG
 [ -f "$W/$PKG" ] || curl -fsSL -m 300 -o "$W/$PKG" "$URL"

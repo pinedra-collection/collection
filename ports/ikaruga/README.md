@@ -1,14 +1,14 @@
 # Ikaruga (hust's port)
 
 hust's port of Treasure's 2001 NAOMI shooter: the arcade version's program turned back from its machine code
-into C and built to run natively, without emulating the arcade board. On the MiSTer it runs on the ARM and
-draws through the Pinedra driver. hust maintains it and releases it on archive.org, and Pinedra Collection
+into C and built to run natively, without emulating the arcade board. On the MiSTer it runs on the ARM, and
+the [Pinedra SPEC VR2 core](https://github.com/pinedra-collection/pinedra-gpu-spec-vr2) draws for it. hust maintains it and releases it on archive.org, and Pinedra Collection
 offers its MiSTer package as released. Nothing of it is built, changed or carried here.
 
 ## Upstream
 
 - <https://archive.org/details/ikaruga-mister>, by hust. Licence: AGPL 3.
-- The release Pinedra Collection installs: `VERSION` here (0.3), its MiSTer package
+- The release Pinedra Collection installs: `VERSION` here (0.5), its MiSTer package
   `ikaruga-mister-VERSION.tar.gz` from that item, pinned by its SHA-256 in `build.sh`.
 - From 0.2.2 the package also installs `games/ikaruga/bin/ikaruga-music`, which plays the game's music without
   the game: the Music Player runs it for Ikaruga's pieces (`ports/config/music.c`, `scan_ika`).
@@ -35,17 +35,23 @@ As gibletto's ports (`ports/mvc2/README.md`):
   and runs the setup inside it (`Scripts/ikaruga_setup.sh`, `IKARUGA_FAT` for test trees). Before the
   first run it asks the player whether the setup may add its section to `MiSTer.ini`.
 - **The setup** installs the port's MiSTer main program (`/media/fat/MiSTer_IKARUGA`), the game in
-  `/media/fat/games/ikaruga`, a menu entry under `_Other`, and the section `[Ikaruga Pinedra]` with
-  `main=MiSTer_IKARUGA` in `MiSTer.ini`, of which it keeps a dated copy. It writes only the files its
+  `/media/fat/games/ikaruga`, a menu entry under `_Other`, and the sections `[Ikaruga VR2]` and
+  `[Ikaruga Pinedra]` with `main=MiSTer_IKARUGA` in `MiSTer.ini`, of which it keeps a dated copy. It writes only the files its
   package lists (`games/ikaruga/MANIFEST`) and never touches the game data, `env.txt` or the saves.
 - **Updates.** While Pinedra Collection runs, it reads the item's `latest.txt`, a line as `source.txt`'s
   (`URL SHA256 SIZE`) that hust replaces with each release (`config.c`, `ia_latest`). A newer release than the one
   set up puts UPDATE on the game's picture and an Update button on its page, which downloads it from the item,
   checks its SHA-256 and runs its setup. Settings, General, Check for updates Off asks nothing.
-- **Launch.** Pinedra Collection hands the daemon the game's shortcut, which loads Pinedra's core as
-  "Ikaruga Pinedra"; the port's main program starts the game. `cores.txt` names it with the script `main`.
-- **Settings.** One version (the arcade game), so no Version row: the page has Analog video. The game's own
-  options (Resolution, Mipmaps, 3D textures, the buttons) are in the core's OSD. Its folder has no Move or
+- **Launch.** Pinedra Collection hands the daemon the game's shortcut, which loads the SPEC VR2 core
+  that Pinedra Collection installs (`pinedra/vr2core/Pinedra SPEC VR2.rbf`) as "Ikaruga VR2"; the port's main program
+  starts the game, after the core's start animation if the player has it on. `cores.txt` names it with the script
+  `main`. A set-up release from before the port ran on this core has no `[Ikaruga VR2]` section: Pinedra Collection
+  shows it as not set up, and runs the pinned release's setup.
+- **The other core.** The package also holds the port's program for the GL core, under `_Other` as "Ikaruga
+  (Pinedra)". Pinedra Collection does not start it.
+- **Settings.** One version (the arcade game), so no Version row: the page has Analog video, Rotate, Flip, HDMI integer scale
+  and NAOMI BIOS (the file `games/ikaruga/naomi.on`, which the OSD's NAOMI BIOS writes too): the start through the
+  board's BIOS, with its system menu. The buttons are in the core's OSD, and so is the disc's test menu. Its folder has no Move or
   Delete: the program and the saves stay in `games/ikaruga` on the SD card.
 
 ## The game data

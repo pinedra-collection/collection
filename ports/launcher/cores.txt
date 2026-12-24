@@ -6,7 +6,7 @@
 # Script "main": the game's own MiSTer main starts it (gibletto's ports: his setup's MiSTer.ini section
 # names it), the daemon starts nothing; their core names are his shortcuts' setnames.
 # A fourth field: the game's own core file, below /media/fat without .rbf (a game on Pinedra GPU's core with the
-# OpenGL ES 2 profile, pinedra/config/Pinedra ES2): its shortcuts load that core, and no GPU clock trial runs on it.
+# OpenGL ES 2 profile, pinedra/es2core/Pinedra ES2): its shortcuts load that core, and no GPU clock trial runs on it.
 # The Pinedra SPEC VR2 core is such a core too, shared by its games in a folder of its own (pinedra/vr2core,
 # shared.txt).
 Pinedra Collection|config|run
@@ -30,6 +30,10 @@ p_Tomb Raider|openlara|run
 p_Cave Story|cavestory|run
 MVC2 Pinedra|mvc2|main
 CVS2 Pinedra|cvs2|main
+# (hust's two: the first line of each is the one Pinedra Collection starts, on the SPEC VR2 core; the second his
+# entry under _Other on Pinedra GPU)
+Ikaruga VR2|ikaruga|main|pinedra/vr2core/Pinedra SPEC VR2
+Under Defeat VR2|underdefeat|main|pinedra/vr2core/Pinedra SPEC VR2
 Ikaruga Pinedra|ikaruga|main
 Under Defeat Pinedra|underdefeat|main
 TH06|th06|main
@@ -44,6 +48,7 @@ p_Homeworld|homeworld|run
 p_MDK|mdk|run
 p_Dark Forces|darkforces|run
 p_Pilotwings 64|pilotwings64|run
+p_Maldita Castilla|maldita|run|pinedra/es2core/Pinedra ES2
 p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
 p_Giga Wing 2|gigawing2|run|pinedra/vr2core/Pinedra SPEC VR2
 p_Zero Gunner 2|zerogunner2|run|pinedra/vr2core/Pinedra SPEC VR2

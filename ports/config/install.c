@@ -281,6 +281,7 @@ static const rule CRAZYTAXI[] = {
 static const rule CHAOSFIELD[] = {
     R("", "gdl-0025.chd", "", 1, 1, PAK_ANY, NULL, NULL),
     R("", "cfield.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+    R("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),   /* the BIOS for NAOMI BIOS On, where cfield.zip has none */
 };
 /* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
  * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
@@ -402,6 +403,14 @@ static const rule TY[] = {
     R(NULL, NULL, "", 0, 0, PAK_ANY, "tyrian1.lvl", ""),
 };
 
+/* Maldita Castilla: the game's Android build and its data, of the release Get the game takes them from (their sizes:
+ * another version's are not taken) */
+static const long long MALDITA_APK[] = { 2219310, 0 }, MALDITA_DROID[] = { 49439338, 0 };
+static const rule MALDITA[] = {
+    RS(MALDITA_APK, "", "mygame.apk", "", 1, 1, PAK_ANY, NULL, NULL),
+    RS(MALDITA_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
+};
+
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
 #define GS(id, rules, setup, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, 1, setup }
 /* GOG's setup files as they were installed here (a newer version's number differs): Quake II: Quad
@@ -511,7 +520,8 @@ static const game_rules GAMES[] = {
       "revision 0) as a plain .iso or .gcm. Other formats (RVZ, CISO, NKit) are converted to ISO in Dolphin first.",
       "the disc's whole image (.iso or .gcm) with Animal Crossing or GAFE01 in its name"),
     G("chaosfield", CHAOSFIELD, -1, "Chaos Field needs the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd "
-      "and cfield.zip, both.", "gdl-0025.chd and cfield.zip"),
+      "and cfield.zip, both. naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your "
+      "cfield.zip doesn't have the BIOS.", "gdl-0025.chd and cfield.zip"),
     G("crazytaxi", CRAZYTAXI, -1, "Crazy Taxi needs the arcade game's ROM set with the NAOMI BIOS set as MAME names "
       "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
       "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
@@ -531,6 +541,8 @@ static const game_rules GAMES[] = {
       "game's folder Homeworld1Classic/Data"),
     G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
       "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
+    G("maldita", MALDITA, -1, "Maldita Castilla is freeware: Get the game downloads it.",
+      "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
@@ -1787,6 +1799,15 @@ static const demo_src DEMOS[] = {
       "aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f", "CaveStory", 1136575,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4517009, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Locomalito's Maldita Castilla (2012), freeware under CC BY-NC-ND 4.0, from its MiSTer release on GitHub
+     * (maldita.castilla-mister v0.4.2): of the release's zip only the game's own files, as they are, and the
+     * licence and the author's readme, which go along. The runner reads game.droid from its save folder, the
+     * data folder (ports/maldita/run.sh) */
+    { "maldita", "https://github.com/gmcnaught/maldita.castilla-mister/releases/download/v0.4.2/MalditaCastilla-MiSTer-v0.4.2.zip",
+      "github.com", "a1f4eb5c9d7700af964bc0f2fc711707224b2eaf2280321f0a1e6b63ef4a40a0", "games/gmloader", 64445081,
+      { { "mygame.apk", NULL, 2219310 }, { "saves/game.droid", "game.droid", 49439338 },
+        { "LICENSE.malditacastilla.txt", NULL, 19126 }, { "maldita-castilla-readme.txt", NULL, 743 }, { NULL, NULL, 0 } },
+      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
     /* GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own
      * site (GPL 2: the folder data/ of glexcess.tar.gz, the build's same file), and its original
      * soundtrack, the seven full tracks of the site's music page (his own music, which no package
@@ -1899,7 +1920,7 @@ int install_size_mb(const char *game_id)
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
         { "darkforces", 70 }, { "pilotwings64", 20 },
-        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 },
+        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
@@ -2334,6 +2355,26 @@ static int fetch(const char *stage)
         if (!run(un, NULL, 0))
             return fail("Couldn't unpack the demo from %s: %s", d->host);
         unlink(inner);
+        return 1;
+    }
+    size_t zl = strlen(d->url);
+    if (zl > 4 && !strcmp(d->url + zl - 4, ".zip")) {
+        /* a zip whose files are listed (a release of a game's port: its game files out of it, at their paths
+         * below `dir`) */
+        un[a++] = "unzip";
+        un[a++] = "-o";
+        un[a++] = "-q";
+        un[a++] = arch;
+        for (int i = 0; d->files[i].name; i++) {
+            snprintf(names[i], sizeof names[i], "%s%s%s", d->dir, d->dir[0] ? "/" : "", d->files[i].name);
+            un[a++] = names[i];
+        }
+        un[a++] = "-d";
+        un[a++] = dir;
+        un[a] = NULL;
+        if (!run(un, NULL, 0))
+            return fail("Couldn't unpack the game from %s: %s", d->host);
+        unlink(arch);
         return 1;
     }
     un[a++] = "tar";

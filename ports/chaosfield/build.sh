@@ -17,7 +17,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 V=$(cat "$HERE/VERSION")
-SHA=83d4b2014b032bc247fb39366be425058c2ec22cdaf23486d92b36c99deff5d7      # chaosfield-collection-0.1.1.tar.gz
+SHA=4fd41937b54335c3d6df8ea2b23880f6bb6aba5e56696d3e9f99cd21d45b04b0      # chaosfield-collection-0.2.tar.gz
 PKG=chaosfield-collection-$V.tar.gz
 URL=https://archive.org/download/chaosfield-mister/$PKG
 [ -f "$W/$PKG" ] || curl -fsSL -m 300 -o "$W/$PKG" "$URL"

@@ -8,7 +8,11 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 ## What it does
 
 - **Games.** The games' pictures in a grid, each made from the game's own files on the card (a title
-  screen, a menu background, a logo); nothing of a game comes with Pinedra. A game that cannot start yet
+  screen, a menu background, a logo); nothing of a game comes with Pinedra. A game whose own files give
+  no picture shows its title screen from libretro-thumbnails, downloaded once while Check for updates is
+  On (`art_thumb`). For MDK and Dark Forces that title screen goes first (0.49.1, `art_thumb_first`):
+  their own files give a credits screen and a loading screen, which show until the title screen is
+  there, and on a MiSTer that cannot download it. A game that cannot start yet
   shows its state (NO DATA, DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
   game files, Get the demo, Get the game), its settings, a description, its data, size and drive.
 - **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` in any
@@ -55,6 +59,17 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the same popup, not with the game started.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
+- **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
+  release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
+  by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right
+  end says which game and how far. The pages work as ever and every other game starts. The game itself waits:
+  its picture says UPDATING and its button does nothing until its programs are there. Leaving Pinedra Collection
+  (a game's start, a setting's own core, Quit) ends the fetch first, so nothing is downloaded or written to the
+  card under a game: the engine gets SIGTERM, drops a download, finishes a package it is unpacking, and the rest
+  comes at the next start. Check for updates Off fetches nothing: the games start with the programs they have,
+  and such a game's page says that a newer version waits. A fetch that fails says so in the line and on the
+  game's page, and its reason goes to the log (`update of DIR: ...`). Until 0.49.0 this was a window over
+  everything, once for each game.
 - **Per-game settings**, saved at once into `settings/GAME.cfg`: Resolution (480 x 360 to 1920 x 1080,
   and 640 x 240 for a 15 kHz CRT), Vertical sync, Show FPS, Frame rate (fixed HDMI rates from 25 to
   100), Textures (32 bit, Smart 16 bit, 16 bit), Mipmaps, Analog video, and where a game has them Auto
@@ -103,7 +118,20 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
   Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
-  `/media/fat/pinedra/timidity/`. The Visualizer button opens projectM (`ports/projectm`).
+  `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
+  a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the Ogg Vorbis songs inside
+  GameMaker's `game.droid` (Maldita Castilla), Touhou 7's `thbgm.dat` with its loop points from
+  `th07.dat`, and Cave Story's Organya songs, which `organya.h` plays with the game's wave table and
+  drums as its engine does. Ikaruga's, Under Defeat's, Tyrian's and Homeworld's pieces are played by a
+  program of their ports. The Visualizer button opens projectM (`ports/projectm`).
+- **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
+  its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
+  engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as
+  16-bit stereo on its output. The pieces' tag is WXD.
+- **The tracks' titles** (0.50.0). Where a game's files say only a number, a map or a short file name, the list
+  shows the title the piece has on the game's soundtrack or in its composer's own list: `music.c`'s
+  titles' tables, one a game, by the track's own name (a file's, a WAD's lump, an archive's entry). A
+  piece without a title keeps what its file says. Each table's comment says where its titles come from.
 - **Data folders.** Each game's own files and everything it writes (configuration, saves, screenshots)
   live in `games/pinedra/<dir>/` on the SD card, a USB drive or the network share (`/media/fat/cifs`);
   the package's files (engine, scripts) stay in `/media/fat/pinedra/<dir>/`. Default games folder says
