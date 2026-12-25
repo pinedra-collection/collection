@@ -99,6 +99,7 @@
 #include "season.h"
 #include "ui.h"
 #include "clock.h"
+#include "padnames.h"
 
 static const char *root = "/media/fat/pinedra";
 
@@ -2469,6 +2470,152 @@ static void names_settle(void)
     }
 }
 
+/* ---- a title's own names for the pad's buttons (0.54.0: padnames.h) ----------------------------------
+ * A title with a file buttons.txt in its folder gets an entry of the arcade kind in the menu folder, NAME.mra, in
+ * place of the shortcut NAME.mgl: MiSTer's main program takes the names of its "Define buttons" dialog from such
+ * an entry, and it loads the entry's core from the folder "cores" in Pinedra's menu folder, where a copy of the
+ * core's file is kept for it (the menu does not list that folder: its name has no '_'). The entry starts the
+ * game as the shortcut does, by its <setname>. Not for a port with its own MiSTer main (its shortcut carries a
+ * file), and not while the menu folder is inside another of the menu's folders: main would then look for the
+ * core in that folder's "cores", which is not Pinedra's to write to. Such a title keeps its shortcut and the
+ * buttons' standard names */
+#define MRA_CORES "cores"
+/* (and MiSTer.ini, which such an entry makes main read another section of: arc_check, with the notices) */
+static int arc_lines;                   /* the settings lines MiSTer.ini wants and has not; 0: none */
+static int arc_due;                     /* the menu's entries changed: MiSTer.ini is looked at again */
+static void arc_open(void);
+
+/* the menu folder is where main looks for an entry's core from */
+static int mra_place(void)
+{
+    char e[1400], c[1400], w[1400];
+    snprintf(e, sizeof e, "%.1300s/x.mra", menu_dir());
+    pad_cores_dir(e, fat_base(), c, sizeof c);
+    snprintf(w, sizeof w, "%.1300s/" MRA_CORES, menu_dir());
+    return !strcmp(c, w);
+}
+
+/* game G's names from its buttons.txt: 1 with them in P. A file with a fault counts as none, said once */
+static int btn_names(int g, pad_names *p)
+{
+    static unsigned char said[512];
+    char f[1400], text[4096], err[160];
+    snprintf(f, sizeof f, "%.900s/%s/buttons.txt", root, GAMES[g].dir);
+    FILE *in = fopen(f, "r");
+    if (!in)
+        return 0;
+    size_t k = fread(text, 1, sizeof text - 1, in);
+    fclose(in);
+    text[k] = 0;
+    if (pad_parse(text, p, err, sizeof err) == 0)
+        return 1;
+    if (g < (int)sizeof said && !said[g]) {
+        said[g] = 1;
+        printf("%s: %s (the buttons keep their standard names)\n", f, err);
+    }
+    return 0;
+}
+
+/* game G gets an entry of the arcade kind: its names in P */
+static int mra_game(int g, pad_names *p) { return !main_game(g) && mra_place() && btn_names(g, p); }
+
+/* game G's entry in the menu folder as it is there, of either kind: its path in P, 0 without one */
+static int entry_there(int g, char *p, size_t n)
+{
+    snprintf(p, n, "%s/%s.mra", menu_dir(), GAMES[g].name);
+    if (access(p, F_OK) == 0)
+        return 1;
+    snprintf(p, n, "%s/%s.mgl", menu_dir(), GAMES[g].name);
+    return access(p, F_OK) == 0;
+}
+
+/* a core's file (below root, without .rbf: mgl_core) without its folder: the name main looks an entry's core up by */
+static const char *mra_rbf(const char *core)
+{
+    const char *s = strrchr(core, '/');
+    return s ? s + 1 : core;
+}
+
+/* 1 when the file P holds exactly TEXT */
+static int text_is(const char *p, const char *text)
+{
+    char buf[4096];
+    FILE *f = fopen(p, "r");
+    if (!f)
+        return 0;
+    size_t k = fread(buf, 1, sizeof buf - 1, f);
+    fclose(f);
+    buf[k] = 0;
+    return !strcmp(buf, text);
+}
+
+static int text_put(const char *p, const char *text)
+{
+    FILE *f = fopen(p, "w");
+    if (!f)
+        return -1;
+    int ok = fputs(text, f) >= 0;
+    if (fclose(f) != 0 || !ok) {
+        unlink(p);
+        return -1;
+    }
+    return 0;
+}
+
+/* the copy of the core CORE for the entries, cores/NAME.rbf in the menu folder: made when it is missing or is
+ * not the file of Pinedra's folder any more (another size or time: an update's new core). 0 when it is there */
+static int mra_core_copy(const char *core)
+{
+    char src[1400], dir[1400], to[1700], tmp[1700];
+    struct stat a, b;
+    snprintf(src, sizeof src, "%.1000s/%s.rbf", root, core);
+    snprintf(dir, sizeof dir, "%.1300s/" MRA_CORES, menu_dir());
+    snprintf(to, sizeof to, "%s/%s.rbf", dir, mra_rbf(core));
+    if (stat(src, &a) != 0)
+        return -1;
+    if (stat(to, &b) == 0 && a.st_size == b.st_size && llabs((long long)a.st_mtime - (long long)b.st_mtime) <= 2)
+        return 0;
+    mkdir(dir, 0755);
+    snprintf(tmp, sizeof tmp, "%s/%s.new", dir, mra_rbf(core));
+    if (!cfg_copy(src, tmp))
+        return -1;
+    struct timespec ts[2] = { a.st_atim, a.st_mtim };
+    utimensat(AT_FDCWD, tmp, ts, 0);
+    if (rename(tmp, to) != 0) {
+        unlink(tmp);
+        return -1;
+    }
+    printf("For the entries with their own button names: %s\n", to);
+    return 0;
+}
+
+/* the copies in the menu folder MENU that no entry needs (NEED: the NN core names that stay) go, and the folder
+ * with the last. Pinedra's cores alone, by their names */
+static void mra_cores_tidy(const char *menu, const char *need[], int nn)
+{
+    char dir[1400];
+    snprintf(dir, sizeof dir, "%.1300s/" MRA_CORES, menu);
+    DIR *d = opendir(dir);
+    struct dirent *e;
+    while (d && (e = readdir(d))) {
+        size_t l = strlen(e->d_name);
+        if (l < 5 || strncmp(e->d_name, "Pinedra ", 8))
+            continue;
+        const char *ext = e->d_name + l - 4;
+        int keep = 0;
+        for (int i = 0; i < nn && !strcmp(ext, ".rbf"); i++)
+            keep |= strlen(need[i]) == l - 4 && !strncmp(need[i], e->d_name, l - 4);
+        if (keep || (strcmp(ext, ".rbf") && strcmp(ext, ".new")))
+            continue;
+        char f[1700];
+        snprintf(f, sizeof f, "%s/%.255s", dir, e->d_name);
+        unlink(f);
+    }
+    if (d)
+        closedir(d);
+    rmdir(dir);                         /* (when nothing is left in it) */
+}
+
 /* the shortcuts written or removed; MSG: what changed last */
 /* Pinedra's shortcuts out of a menu folder FROM, which goes when nothing else is left in it */
 static void menu_clear(const char *from)
@@ -2481,7 +2628,10 @@ static void menu_clear(const char *from)
     for (int g = 0; g < NGAMES; g++) {
         snprintf(p, sizeof p, "%s/%s.mgl", from, GAMES[g].name);
         unlink(p);
+        snprintf(p, sizeof p, "%s/%s.mra", from, GAMES[g].name);
+        unlink(p);
     }
+    mra_cores_tidy(from, NULL, 0);
     rmdir(from);
 }
 
@@ -2537,12 +2687,54 @@ static int cores_sync(char *msg, size_t n)
         if (access(cmgl, F_OK) != 0 && mgl_write(cmgl, NULL) == 0)
             printf("In MiSTer's menu now: %s\n", CONFIG_CORE);
     }
-    int shared = shared_core();
+    int shared = shared_core(), nneed = 0;
+    const char *need[8];                /* the cores the entries of the arcade kind load: their copies stay */
     for (int g = 0; g < NGAMES; g++) {
-        char mgl[1100];
+        char mgl[1100], mra[1100], text[2048];
         snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
+        snprintf(mra, sizeof mra, "%s/%s.mra", menu_dir(), GAMES[g].name);
         int have = access(mgl, F_OK) == 0, want = ready(g) && (core_file_of(g) ? core_there(g) : shared);
+        int have_mra = access(mra, F_OK) == 0;
         const char *fp = main_path(g);
+        /* a title with its own button names: the entry of the arcade kind, the shortcut's place taken. Without
+         * the core's copy (no room on the card) or the entry, the shortcut as before */
+        pad_names pn;
+        const char *core = mgl_core(core_of(g));
+        if (want && mra_game(g, &pn) && pad_mra(text, sizeof text, mra_rbf(core), core_of(g), &pn) > 0 &&
+            mra_core_copy(core) == 0 && (text_is(mra, text) || text_put(mra, text) == 0)) {
+            int k = 0;
+            while (k < nneed && strcmp(need[k], mra_rbf(core)))
+                k++;
+            if (k == nneed && nneed < (int)(sizeof need / sizeof need[0]))
+                need[nneed++] = mra_rbf(core);
+            if (have)
+                unlink(mgl);
+            if (!have && !have_mra) {
+                snprintf(msg, n, "In MiSTer's menu now: %s", GAMES[g].name);
+                printf("%s\n", msg);
+                changed++;
+            } else if (!have_mra)
+                printf("With its own button names in MiSTer's menu now: %s\n", GAMES[g].name);
+            continue;
+        }
+        if (have_mra && want) {
+            /* no longer of that kind (its buttons.txt gone, the menu folder inside another now): the shortcut */
+            if (mgl_write_f(mgl, core_of(g), fp) == 0) {
+                unlink(mra);
+                printf("Shortcut made anew: %s\n", GAMES[g].name);
+            }
+            continue;
+        }
+        if (have_mra) {
+            if (!data_gone(g) && unlink(mra) == 0) {
+                snprintf(msg, n, "Out of MiSTer's menu (no data): %s", GAMES[g].name);
+                printf("%s\n", msg);
+                changed++;
+            }
+            if (have)
+                unlink(mgl);
+            continue;
+        }
         if (want && have && !mgl_names_f(mgl, core_of(g), fp)) {
             /* a shortcut to a game's own core file (before 0.13.0): made anew, to the shared one;
              * gibletto's ports': to the version the Version row chose; one with same_dir="1" (before
@@ -2565,6 +2757,8 @@ static int cores_sync(char *msg, size_t n)
     }
     if (changed > 1)
         snprintf(msg, n, "MiSTer's menu: %d games added or taken out", changed);
+    mra_cores_tidy(menu_dir(), need, nneed);
+    arc_due = 1;                        /* (MiSTer.ini by the entries there now: arc_check) */
     meta_write();                       /* pnd_titles.json: the games that have a shortcut now */
     return changed;
 }
@@ -2903,10 +3097,17 @@ static const setting CSETTINGS[] = {
     /* the theme: the accent's and the background's colours and what stands behind the pages (ui.c's
      * UI_THEMES, in its order: the values are its ids) */
     { "Theme", "theme", "", 3, 0, { "Pinedra", "Christmas", "New Year" }, { "pinedra", "christmas", "newyear" } },
+    /* the lines in MiSTer.ini that keep its section [arcade] from the titles with their own button names (0.54.0):
+     * nothing to choose, the row opens the question (arc_open) and is listed only while the lines are wanted and
+     * not there (row_shown) */
+    { "Arcade settings", "arcade_ini", "Your MiSTer.ini has a section for arcade cores, [arcade], and MiSTer also "
+      "applies it to the games that show their own button names. Pinedra Collection can add a few lines to "
+      "MiSTer.ini so these games keep the settings they have now.", 1, 0, { "Not added" }, { "0" } },
 };
 #define CSET_WARN 1                     /* Size warning's row in CSETTINGS */
 #define CSET_UPDCHK 2                   /* Check for updates' */
 #define CSET_THEME 3                    /* Theme's */
+#define CSET_ARCADE 4                   /* Arcade settings' */
 #define NCSET ((int)(sizeof CSETTINGS / sizeof CSETTINGS[0]))
 static int csetv[NCSET];
 
@@ -3185,7 +3386,9 @@ static const setting *srow(int r, int **v)
 static const struct { const char *name; int n; int rows[16]; } SCATS[] = {
     /* the menu folder in General since 0.11.6 */
     /* (the SPEC VR2 core's clock under the GL core's: only with that core on the card, row_shown) */
-    { "General", 8, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, VR2CLK_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK } },
+    /* (and Arcade settings last: only while MiSTer.ini wants its lines) */
+    { "General", 9, { CSET_WARN, MENU_ROW, CPU_ROW, GPU_ROW, VR2CLK_ROW, OVERLAY_ROW, SPLASH_ROW, CSET_UPDCHK,
+                      CSET_ARCADE } },
     /* Config's own screen, the analog video settings in the OSD's order, the CRT's picture: one
      * category (0.14.0), its rows scroll where they and the help
      * do not fit (640 x 480) */
@@ -3243,6 +3446,8 @@ static int row_shown(int r)
 {
     static float t_seen = -10;
     static int adj, core;
+    if (r == CSET_ARCADE)
+        return arc_lines > 0;
     if (r != VR2W_ROW && r != VR2CLK_ROW)
         return 1;
     if (now - t_seen > 1 || now < t_seen) {
@@ -8163,6 +8368,8 @@ static void action(int a)
             proc_show();
         else if (a == A_OK && crow == VR2W_ROW)
             tool_start("vr2core adjust");       /* set on its own core, not from a list here */
+        else if (a == A_OK && crow == CSET_ARCADE)
+            arc_open();                 /* the question, not a list */
         else if (a == A_OK)
             pk_open_set(crow);
         else if (a == A_LEFT && !tate)
@@ -8925,8 +9132,7 @@ static void meta_write(void)
     fputs(",\n  \"titles\": [", m);
     int n = 0;
     for (int g = 0; g < NGAMES; g++) {
-        snprintf(p, sizeof p, "%s/%s.mgl", menu_dir(), GAMES[g].name);
-        if (access(p, F_OK) != 0)
+        if (!entry_there(g, p, sizeof p))       /* (NAME.mgl, or NAME.mra with the title's own button names) */
             continue;
         const char *d = "";
         for (size_t i = 0; i < sizeof DESCS / sizeof DESCS[0]; i++)
@@ -8996,8 +9202,7 @@ static void meta_tiles(const char *cache)
     for (int g = 0; g < NGAMES; g++) {
         meta_tile_path(g, p, sizeof p, "png");
         meta_tile_path(g, s, sizeof s, "src");
-        snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
-        if (access(mgl, F_OK) != 0) {
+        if (!entry_there(g, mgl, sizeof mgl)) {
             unlink(p);
             unlink(s);
             continue;
@@ -12527,7 +12732,7 @@ static void picker(float dt)
  * clock, which Collection's games take from then on (the driver, 0.5.57/0.5.59). A test (clock.c) keeps the
  * highest clock passed; a test that did not end (a freeze) is found at the next start (clock_left) and
  * said. */
-enum { CLK_NONE, CLK_ASK, CLK_TEST, CLK_RESULT, CLK_FROZE, CLK_GPU_NOTE, CLK_GPU_BACK };
+enum { CLK_NONE, CLK_ASK, CLK_TEST, CLK_RESULT, CLK_FROZE, CLK_GPU_NOTE, CLK_GPU_BACK, CLK_ARC };
 static int clk_pending, clk_btn, clk_step, clk_good, clk_result;
 /* the GPU clock's notices (0.39.1), in the same dialog after the processor's: what 125 MHz means, once
  * after the update, and that the daemon set 100 MHz after a game stopped at 125 */
@@ -12588,6 +12793,181 @@ static void clk_start(int target)
     }
 }
 
+/* ---- MiSTer.ini's [arcade] and the titles with their own button names (0.54.0) ---------------------------
+ * An entry of the arcade kind makes main read MiSTer.ini's section [arcade] for the title too, which a player
+ * may have written for the arcade cores (another screen mode, a filter). padnames.c works out the lines that give
+ * the titles back what they have without that section (ini_block), and Collection asks once whether it may put
+ * them at the end of MiSTer.ini (CLK_ARC, in the notices' dialog). After a yes its block, between its two marks,
+ * is kept up to date without a word (another title with an entry, a changed [arcade]) and taken out when nothing
+ * wants it any more. After a "Not now" (settings/arcade_ini) the question stays away, and the row Arcade settings
+ * in Settings, General opens it. The file as it was before Collection's last change: settings/MiSTer.ini.before.
+ * PND_MISTER_INI names another file (the tests), and a test tree has its own beside its root: a test never
+ * writes to the card's */
+static char arc_block[6000], arc_games[300];
+static int arc_ngames, arc_pending, arc_on;
+
+static const char *arc_ini(void)
+{
+    static char p[1200];
+    const char *e = getenv("PND_MISTER_INI");
+    snprintf(p, sizeof p, "%s/MiSTer.ini", fat_base());
+    return e && *e ? e : p;
+}
+
+/* MiSTer.ini whole, from malloc. NULL without the file, and for one that is left alone: larger than 1 MB, or with
+ * a 0 byte in it */
+static char *arc_read(void)
+{
+    enum { MAX = 1 << 20 };
+    FILE *f = fopen(arc_ini(), "rb");
+    char *t = f ? malloc(MAX + 2) : NULL;
+    if (!t) {
+        if (f)
+            fclose(f);
+        return NULL;
+    }
+    size_t k = fread(t, 1, MAX + 1, f);
+    fclose(f);
+    if (k > MAX || memchr(t, 0, k)) {
+        free(t);
+        return NULL;
+    }
+    t[k] = 0;
+    return t;
+}
+
+/* the lines for the titles that have an entry of the arcade kind now: arc_block and the number of its settings
+ * lines, the titles' names for the question. -1 when it cannot be said (no file, more lines than arc_block
+ * holds). *TEXT: the file, from malloc */
+static int arc_work(char **text)
+{
+    static ini_title t[512];
+    int nt = 0, more = 0;
+    arc_block[0] = arc_games[0] = 0;
+    arc_ngames = 0;
+    *text = arc_read();
+    if (!*text)
+        return -1;
+    for (int g = 0; g < NGAMES && nt < 512; g++) {
+        char p[1100];
+        snprintf(p, sizeof p, "%s/%s.mra", menu_dir(), GAMES[g].name);
+        if (access(p, F_OK) != 0)
+            continue;
+        const char *c = core_file_of(g);
+        t[nt].set = core_of(g);
+        t[nt].own = c ? mra_rbf(c) : CONFIG_CORE;      /* (the core's own name is its file's) */
+        nt++;
+        size_t l = strlen(arc_games);
+        if (!more && l + strlen(GAMES[g].name) + 2 < sizeof arc_games - 24)
+            snprintf(arc_games + l, sizeof arc_games - l, "%s%s", l ? ", " : "", GAMES[g].name);
+        else
+            more++;
+    }
+    if (more)
+        snprintf(arc_games + strlen(arc_games), 24, " and %d more", more);
+    arc_ngames = nt;
+    int k = nt ? ini_block(*text, t, nt, arc_block, sizeof arc_block) : 0;
+    if (k < 0) {
+        arc_block[0] = 0;
+        free(*text);
+        *text = NULL;
+    }
+    return k;
+}
+
+/* MiSTer.ini with BLOCK in the place of Pinedra's ("": without one). The file as it is goes into settings/
+ * first, the new one is written beside it and renamed over it. 1 when done */
+static int arc_write(const char *text, const char *block)
+{
+    char bak[1200], tmp[1300];
+    char *nw = ini_block_put(text, block);
+    if (!nw)
+        return 0;
+    snprintf(bak, sizeof bak, "%s/settings", root);
+    mkdir(bak, 0755);
+    snprintf(bak, sizeof bak, "%s/settings/MiSTer.ini.before", root);
+    snprintf(tmp, sizeof tmp, "%s.pinedra", arc_ini());
+    int ok = text_put(bak, text) == 0;
+    FILE *f = ok ? fopen(tmp, "wb") : NULL;
+    if (f) {
+        ok = fputs(nw, f) >= 0 && fflush(f) == 0 && fsync(fileno(f)) == 0;
+        ok = fclose(f) == 0 && ok;
+        ok = ok && rename(tmp, arc_ini()) == 0;
+        if (!ok)
+            unlink(tmp);
+    } else
+        ok = 0;
+    free(nw);
+    return ok;
+}
+
+/* looked at after the menu's entries were brought up to date. Pinedra's block there: kept up to date or taken
+ * out, without a word. Not there and wanted: arc_lines, and with ASK the question, unless it was answered with
+ * "Not now" before */
+static void arc_check(int ask)
+{
+    char *s, p[1100];
+    int k = arc_work(&s);
+    arc_lines = 0;
+    if (k < 0)
+        return;
+    if (ini_block_there(s)) {
+        if (!ini_block_is(s, arc_block) && arc_write(s, arc_block))
+            printf("MiSTer.ini: Pinedra Collection's arcade lines %s\n", k ? "brought up to date" : "taken out");
+    } else if (k > 0) {
+        gpu_file(p, sizeof p, "arcade_ini");
+        arc_lines = k;
+        if (ask && access(p, F_OK) != 0)
+            arc_pending = 1;
+    }
+    free(s);
+}
+
+/* the row of Settings, General: the question again */
+static void arc_open(void)
+{
+    arc_check(0);
+    if (arc_lines > 0)
+        clk_mode = CLK_ARC, clk_btn = 0, t_clk = now;
+    else
+        say("MiSTer.ini needs no lines now");
+}
+
+/* the question answered: closed, and the Settings page's row, which may have gone, no longer under the focus */
+static void arc_close(void)
+{
+    clk_mode = CLK_NONE;
+    if (page == PG_SETTINGS) {
+        int n = scat_n(scat) + (scat == SCAT_BG);
+        if (sidx > n - 1)
+            sidx = n > 0 ? n - 1 : 0;
+        crow = scat_row(scat, sfocus ? (sidx < scat_n(scat) ? sidx : scat_n(scat) - 1) : 0);
+    }
+}
+
+static void arc_answer(int add)
+{
+    char *s = NULL, p[1100];
+    gpu_file(p, sizeof p, "arcade_ini");
+    if (!add) {
+        text_put(p, "no\n");
+        say("MiSTer.ini stays as it is");
+    } else {
+        int k = arc_work(&s);
+        if (k > 0 && arc_write(s, arc_block)) {
+            unlink(p);
+            arc_lines = 0;
+            say("Added to MiSTer.ini");
+        } else if (k == 0) {
+            arc_lines = 0;
+            say("MiSTer.ini needs no lines now");
+        } else
+            say("Couldn't write MiSTer.ini");
+        free(s);
+    }
+    arc_close();
+}
+
 /* each frame: the question when it is due and nothing else is open; a test's end; the dialog */
 static void clk_dialog(void);
 static void clk_frame(void)
@@ -12598,6 +12978,11 @@ static void clk_frame(void)
         clk_mode = clk_pending, clk_pending = 0, clk_btn = 0, t_clk = now;
     else if (gpu_pending && !clk_pending && quiet)
         clk_mode = gpu_pending, gpu_pending = 0, clk_btn = 0, t_clk = now;
+    else if (arc_due && arc_on && quiet) {
+        arc_due = 0;                    /* MiSTer.ini by the menu's entries: its question after the other notices */
+        arc_check(1);
+    } else if (arc_pending && quiet)
+        clk_mode = CLK_ARC, arc_pending = 0, clk_btn = 0, t_clk = now;
     if (clk_mode == CLK_TEST) {
         int step, good;
         float k;
@@ -12636,6 +13021,13 @@ static void clk_action(int a)
     } else if (clk_mode == CLK_TEST) {
         if (a == A_BACK)
             clock_test_stop();
+    } else if (clk_mode == CLK_ARC) {
+        if (a == A_LEFT && clk_btn > 0)
+            clk_btn--;
+        else if (a == A_RIGHT && clk_btn < 1)
+            clk_btn++;
+        else if (ok || a == A_BACK)
+            arc_answer(ok && clk_btn == 0);
     } else if (ok || a == A_BACK) {
         if (clk_mode == CLK_GPU_NOTE || clk_mode == CLK_GPU_BACK)
             gpu_note_done();
@@ -12651,7 +13043,11 @@ static void clk_hints(float *x, float y)
         hint(x, y, "B", "Stay at 800 MHz");
     } else if (clk_mode == CLK_TEST)
         hint(x, y, "B", "Stop the test");
-    else
+    else if (clk_mode == CLK_ARC) {
+        hint(x, y, "Left Right", "Choose");
+        hint(x, y, "A", "OK");
+        hint(x, y, "B", "Not now");
+    } else
         hint(x, y, "A", "OK");
 }
 
@@ -12709,6 +13105,14 @@ static void clk_dialog(void)
         snprintf(p[np++], 400, "You can try 125 MHz again in Settings, General, GPU clock. Please let us know on "
                  "Patreon or GitHub which MiSTer board you have, so that 125 MHz can work on more of them.");
         break;
+    case CLK_ARC:
+        snprintf(title, sizeof title, "Arcade settings in MiSTer.ini");
+        snprintf(p[np++], 400, "Your MiSTer.ini has a section for arcade cores, [arcade]. MiSTer also applies it "
+                 "to %s: %s.", arc_ngames == 1 ? "this game" : "these games", arc_games);
+        snprintf(p[np++], 400, "Pinedra Collection can add a few lines at the end of MiSTer.ini so %s now. You "
+                 "can also do this later in Settings, General.",
+                 arc_ngames == 1 ? "this game keeps the settings it has" : "these games keep the settings they have");
+        break;
     case CLK_FROZE:
         snprintf(title, sizeof title, "Back to %d MHz", good);
         snprintf(p[np++], 400, "The test of %d MHz didn't finish, so your MiSTer probably froze. Pinedra's games "
@@ -12737,12 +13141,27 @@ static void clk_dialog(void)
                      "Settings, General.", clk_set_mhz());
         }
     }
+    /* MiSTer.ini's question shows the lines it would add (without the marks): as many as fit */
+    char al[11][100];
+    int nal = 0, amore = 0;
+    for (const char *s = arc_block; clk_mode == CLK_ARC && *s;) {
+        size_t l = strcspn(s, "\r\n");
+        if (l && *s != ';' && nal < (compact ? 6 : 10))
+            snprintf(al[nal++], sizeof al[0], "%.*s", (int)l, s);
+        else if (l && *s != ';')
+            amore++;
+        s += l;
+        s += strspn(s, "\r\n");
+    }
+    if (amore)
+        snprintf(al[nal++], sizeof al[0], "and %d more line%s", amore, amore == 1 ? "" : "s");
     /* the body's font: the smaller one where the text would not fit the screen (the question at 640 x
      * 480: its layout is 800 x 600, and the text runs to about 600 rows in the body's font) */
     int bf = F_BODY;
     float h;
     for (;;) {
         h = 2 * pad + ui_line_height(tf) + 12 + 22 + (clk_mode == CLK_TEST ? bh2 : bh);
+        h += nal ? pg + nal * ui_line_height(F_SMALL) : 0;
         for (int i = 0; i < np; i++)
             h += ui_text_wrap_height(bf, p[i], iw) + (i ? pg : 0);
         if (h <= ui_h - 16 || bf == F_SMALL)
@@ -12756,6 +13175,10 @@ static void clk_dialog(void)
     yy += ui_line_height(tf) + 12;
     for (int i = 0; i < np; i++)
         yy += ui_text_wrap(bf, x + pad, yy, p[i], C(P_TEXT, 0.9f * a), iw) + (i < np - 1 ? pg : 0);
+    if (nal)
+        yy += pg;
+    for (int i = 0; i < nal; i++, yy += ui_line_height(F_SMALL))
+        ui_text(F_SMALL, x + pad + 24, yy, fit(F_SMALL, al[i], iw - 24), C(P_TEXT, 0.7f * a), 0);
     yy += 22;
     if (clk_mode == CLK_TEST) {
         ui_rect_outline(x + pad, yy, iw, bh2, 2, C(P_TEXT, 0.5f * a));
@@ -12764,6 +13187,11 @@ static void clk_dialog(void)
         static const char *lab[3] = { "Test 1000 MHz", "Test 1200 MHz", "Stay at 800 MHz" };
         float bw = (iw - 2 * gap) / 3;
         for (int i = 0; i < 3; i++)
+            button_f(x + pad + i * (bw + gap), yy, bw, bh, lab[i], a, clk_btn == i, compact ? F_SMALL : F_ROW);
+    } else if (clk_mode == CLK_ARC) {
+        static const char *lab[2] = { "Add", "Not now" };
+        float bw = fminf(compact ? 200 : 240, (iw - gap) / 2);
+        for (int i = 0; i < 2; i++)
             button_f(x + pad + i * (bw + gap), yy, bw, bh, lab[i], a, clk_btn == i, compact ? F_SMALL : F_ROW);
     } else {
         float bw = fminf(compact ? 200 : 240, iw);
@@ -13609,6 +14037,7 @@ int main(int argc, char **argv)
         gpu_mhz_now = atoi(ASETTINGS[ASET_GPU].val[asetv[ASET_GPU]]);  /* the games' shortcuts by it */
         char changed[128];
         cores_sync(changed, sizeof changed);
+        arc_check(0);                   /* (MiSTer.ini's lines of Pinedra's, where the player said yes before) */
         filter_sync();                  /* update_all's filter: the games whose files are there */
         int n = 0;
         for (int g = 0; g < NGAMES; g++)
@@ -13744,6 +14173,7 @@ int main(int argc, char **argv)
     /* then the processor clock's question (a first start with it), or what a test that did not end
      * left (clk_frame shows it once What's new is closed) */
     if (!err_mode && !demo) {
+        arc_on = 1;                     /* (then MiSTer.ini's question, where it has something to ask) */
         clk_pending = clk_froze ? CLK_FROZE : !cpu_chosen ? CLK_ASK : CLK_NONE;
         gpu_pending = gpu_note_due();   /* then the GPU clock's notice (0.39.1) */
     }
@@ -13766,6 +14196,11 @@ int main(int argc, char **argv)
             } else if (!strcmp(tok, "news")) {
                 now = t;
                 news_show(news_due);
+            } else if (!strcmp(tok, "arcade")) {
+                now = t;                /* MiSTer.ini's question (0.54.0), for pictures */
+                snprintf(arc_games, sizeof arc_games, "Cave Story");
+                snprintf(arc_block, sizeof arc_block, "[p_Cave Story]\nvideo_mode=6\nvscale_mode=0\n");
+                arc_ngames = 1, arc_lines = 2, clk_mode = CLK_ARC, clk_btn = 0, t_clk = now;
             } else if (!strcmp(tok, "clock")) {
                 now = t;                /* the processor clock's question (0.22.0), for pictures */
                 clk_mode = CLK_ASK, clk_btn = 0, t_clk = now;

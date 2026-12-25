@@ -485,6 +485,15 @@ itself after 12 seconds if you don't confirm. The OSD (F12 or the menu
 button) still has MiSTer's own settings for each game, such as the scaler
 and the volume.
 
+Some games name their buttons in MiSTer's button dialog (OSD, Define
+buttons): Cave Story asks for "Fire" and "Jump" in place of A and B. The
+buttons are where they were, and a controller you set up before works as
+before. MiSTer treats these games' menu entries like an arcade core's. If
+your MiSTer.ini has a section `[arcade]`, Pinedra Collection asks once
+whether it may add a few lines at the end of MiSTer.ini, so that these
+games keep the settings they have now. It shows the lines first. You can
+also do this later in Settings, General, Arcade settings.
+
 Quake II controls: WASD and mouse (space jumps, C crouches, the wheel
 switches weapons), or the arrows like the original. On a controller the left
 stick moves and the right stick looks, A jumps, B crouches, X and Y switch

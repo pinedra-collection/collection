@@ -92,6 +92,24 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   Host test:
   `tests/self_update.sh`. Pictures: the demo's tokens `update` (the notice, once the check has an answer) and
   `updating1`, `updating2`, `updating3`, `updatingf` (the window at a step, and after a failure).
+- **A title's own button names (0.54.0).** MiSTer's button dialog names the buttons after the core, A, B, X
+  and Y for every game. A title with a file `buttons.txt` in its folder (`ports/README.md`, "The buttons'
+  names") gets an entry of the arcade kind in the menu folder, `Name.mra` in place of `Name.mgl`: MiSTer's
+  main program takes the dialog's names from such an entry (`padnames.c`: `pad_parse`, `pad_mra`). The
+  entry starts the game as the shortcut does, by its set name, and Launch loads it too. Main looks for the
+  entry's core in a folder `cores` beside the entry, so `cores_sync` keeps a copy of the core file the
+  entry names there (the shared core, the 125 MHz one, a title's own core) and takes away the copies no
+  entry needs. A new core file is copied at Collection's next start or the MiSTer's. Not for a port with
+  its own MiSTer main, and not while the menu folder is inside another of the menu's folders, where main
+  would look for the core in that other folder. Such an entry also makes main read `MiSTer.ini`'s section
+  `[arcade]` for the title. For a player who has that section, Collection works out the lines that give
+  each title back the settings it has without it, as main reads the file (`ini_block`: sections by the
+  core's own name and the set name, `+` lines, the last value counts). It asks once whether it may add them
+  at the end of `MiSTer.ini`, between two comment lines that mark them as its own. After a yes it keeps its
+  lines up to date by itself and takes them out when no title needs them. After "Not now" it does not ask
+  again, and Settings, General has a row, Arcade settings, that opens the question. The file as it was
+  before Collection's last change is kept as `settings/MiSTer.ini.before`. Only `MiSTer.ini` is handled,
+  not the alternative ini files, and the few settings that are lists in main cannot be taken back.
 - **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
   release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
   by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right
@@ -214,6 +232,7 @@ all games and the installed ones.
 | `storage.c`, `storage.h` | The MiSTer's drives: the SD card, USB drives `/media/usb0` to `usb7`, the network share; names and free space |
 | `gdrom.c`, `gdrom.h` | A Dreamcast GD-ROM's files from a `.cue`, `.gdi` or `.iso` image or a copied disc, read-only (for gibletto's ports) |
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
+| `padnames.c`, `padnames.h` | A title's own button names: its `buttons.txt`, the menu entry made from it, and the lines for `MiSTer.ini` that keep its section `[arcade]` from such a title |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
 | `ghrel.h` | GitHub's answer for a latest release: its tag, its notes, and of one file the SHA-256, size and address |
@@ -277,7 +296,7 @@ every game ready to play:
 | `id` | Pinedra's own short name of the game. It stays the same from release to release |
 | `name` | The name as Pinedra Collection shows it |
 | `setname` | The core's name while the game runs, as `/tmp/CORENAME` has it |
-| `shortcut` | The MGL file that starts the game, in the menu folder the player chose |
+| `shortcut` | The file that starts the game, in the menu folder the player chose: `Name.mgl`, or `Name.mra` for a title with its own button names. MiSTer's `load_core` takes either |
 | `description` | The text of the game's page |
 | `tile` | The game's picture as the Games page shows it, a PNG of 512 x 384, or `null` while Pinedra Collection has not made it yet |
 
@@ -338,6 +357,8 @@ The host tests build with a plain C compiler and include the source they test:
 
 | Test | Checks |
 |---|---|
+| `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
+| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
 | `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
 | `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
 | `gog_language.sh` | The languages of a GOG setup file that holds a file once per language: both of innoextract's calls name the language, the plan lists the languages and takes English, the one asked for, or the first there is (a stand-in innoextract) |

@@ -28,6 +28,8 @@ run restest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/restest' tests/restest.c 
 run ghreltest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/ghreltest' tests/ghreltest.c && '$T/ghreltest'"
 run bgtest sh -c "$CC -std=gnu11 -Wall -Wextra -pthread -o '$T/bgtest' tests/bgtest.c && '$T/bgtest'"
 run fadetest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/fadetest' tests/fadetest.c fade.c -lm && '$T/fadetest'"
+run padtest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/padtest' tests/padtest.c padnames.c && '$T/padtest'"
+run entry_mra bash tests/entry_mra.sh
 run seasontest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/seasontest' tests/seasontest.c season.c && '$T/seasontest'"
 run turntest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/turntest' tests/turntest.c -lm && '$T/turntest'"
 run addons_test bash tests/addons_test.sh

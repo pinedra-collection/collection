@@ -73,5 +73,57 @@ this repository or in Pinedra GPU's package.
 | `build.sh WORKDIR` | The upstream at its pin, the patches, the build; out: `WORKDIR/<title>-mister/` |
 | `*.patch` | Our changes to the upstream, under the upstream's licence |
 | `run.sh` | The start script on the MiSTer (the data's folder, the settings, the pad's keys) |
+| `buttons.txt` | Optional: the game's own names for the pad's buttons in MiSTer's button dialog (below) |
 | `VERSION` | The port's own version, which Pinedra Collection shows and compares for its updates |
 | `README.md` | What the port changes and why |
+
+## The buttons' names
+
+A title may name the pad's buttons as the game uses them. MiSTer's button dialog (OSD, Define buttons) then
+asks for those names in place of A, B, X and Y. The file is `buttons.txt` in the title's folder, and
+`build.sh` puts it into the package beside `run.sh`. Cave Story's:
+
+```
+# Pinedra's button, then the game's name for it
+A       Fire
+B       Jump
+X       Map
+Y       Inventory
+L       Previous weapon
+R       Next weapon
+Select  Enter
+Start   Menu
+L2      -
+R2      -
+L3      -
+R3      -
+```
+
+- The buttons on the left are Pinedra's twelve: A, B, X, Y, L, R, Select, Start, L2, R2, L3 and R3. They are
+  the buttons a game gets from the driver's SDL or from the core's input ring, under the same names.
+- A name has up to 20 characters. Letters, digits, spaces and plain punctuation are fine. The characters
+  `, " < > & | ;` are not.
+- `-` is for a button the game doesn't use. The dialog skips it.
+- A button without a line keeps its standard name.
+- A line that starts with `#` is a comment.
+- A file with a mistake is left out as a whole, and the daemon's log says which line is wrong. The title
+  then has the standard names.
+
+The buttons keep their places. MiSTer maps each named button to the controller's button of its standard
+name, as it does without the file, and a controller map a player saved before stays valid.
+
+What Pinedra Collection does with the file: the title's entry in the MiSTer menu becomes an entry of the
+arcade kind, `Name.mra` in place of the shortcut `Name.mgl`, because that is the kind MiSTer takes button
+names from. It starts the game the same way. MiSTer looks for such an entry's core in a folder `cores`
+beside it, so Pinedra Collection keeps a copy of the core there. MiSTer also reads the section `[arcade]`
+of `MiSTer.ini` for such an entry. A player who has that section is asked once whether Pinedra Collection
+may add lines to `MiSTer.ini` that keep the title's settings as they are (`ports/config/README.md`).
+
+Where it does not apply:
+
+- A game that reads the controllers from Linux itself. The dialog's mapping does not reach such a game, so
+  its buttons must not be named there.
+- A port with its own MiSTer main program. Its shortcut stays as it is.
+- A menu folder that the player put inside another of the menu's folders (Settings, General, Menu folder).
+  MiSTer would look for the core in that other folder, so these titles keep their shortcuts and the
+  standard names there.

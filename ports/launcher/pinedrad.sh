@@ -71,6 +71,15 @@ menu_old() {
     rmdir "$old" 2> /dev/null || true
 }
 cores_dir() { if [ -n "${PND_CORES:-}" ]; then echo "$PND_CORES"; else menu_dir; fi; }
+# a title with its own button names (its folder's buttons.txt, Pinedra Collection 0.54.0) has an entry of the
+# arcade kind in the menu folder $1 in place of its shortcut: $2.mra, which names the buttons in main's dialog and
+# loads the core's copy in the folder cores beside it. Printed when the entry and that copy are there
+entry_mra() {
+    local m=$1/$2.mra r
+    [ -f "$m" ] || return 1
+    r=$(sed -n 's/.*<rbf>\(.*\)<\/rbf>.*/\1/p' "$m" | head -n 1)
+    [ -n "$r" ] && [ -f "$1/cores/$r.rbf" ] && echo "$m"
+}
 MENU=/media/fat/menu.rbf
 TABLE=$PND/cores.txt
 LOCK=/tmp/pinedrad.lock
@@ -623,7 +632,8 @@ run_game() {
             line=$(lookup "$d $s" game)
             name=${line%%|*}
             CORES=$(cores_dir)
-            rbf=$CORES/${name#p_}.mgl           # (a game's core p_NAME, its shortcut NAME.mgl)
+            # (a game's core p_NAME: its shortcut NAME.mgl, or its entry NAME.mra with the game's own button names)
+            rbf=$(entry_mra "$CORES" "${name#p_}") || rbf=$CORES/${name#p_}.mgl
             own=$(own_core_now "$name")
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/${own:-$SHARED}.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)
