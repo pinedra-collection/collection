@@ -51,7 +51,7 @@ This release has:
   Pinedra SPEC VR2 core)
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
   their GitHub)
-- Abuse (Abuse 1.0.9, ported by Turbochop)
+- Abuse and its alternate Abuse ES2 shortcut (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
@@ -74,6 +74,13 @@ Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
 game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights and Super
 Geometry Dust.
 More games are coming in later releases.
+
+**Abuse ES2** is a second shortcut in MiSTer's menu for the same game. Install
+Abuse once with Get the game, or put the contents of the 1.0.9 release's
+`share/abuse` directory in `games/pinedra/abuse` or its `data` subfolder.
+Collection's Launch still starts regular Abuse. The ES2 shortcut uses the
+programmable GPU and copies your saves and effects on first use. Each version
+then keeps its own progress. Back up both `abuse` and `abuse-es2`.
 
 This is a beta: please report anything that breaks (see "When something goes
 wrong"). News and new versions: https://www.patreon.com/pinedragpu

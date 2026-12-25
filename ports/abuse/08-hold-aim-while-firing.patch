@@ -1,0 +1,41 @@
+diff --git a/src/game.cpp b/src/game.cpp
+index f1d8795..f2eeb26 100644
+--- a/src/game.cpp
++++ b/src/game.cpp
+@@ -1337,7 +1337,8 @@ static void controller_aim(view *v)
+
+     const float stick_y = settings.ctr_aim_invert_y ? -settings.ctr_aim_y : settings.ctr_aim_y;
+     if (!aim.update(SDL_GetTicksNS(), settings.ctr_aim_x, stick_y, settings.ctr_rst_dz,
+-                    settings.ctr_rst_s, joy_travel_x(), settings.ctr_auto_face_delay_ms, mouse_active))
++                    settings.ctr_rst_s, joy_travel_x(), settings.ctr_auto_face_delay_ms, mouse_active,
++                    the_game->key_down(settings.b2)))
+         return;
+
+     // Keep the simulation pointer synchronized even if SDL skips a warp event.
+diff --git a/src/sdlport/controller_aim.h b/src/sdlport/controller_aim.h
+index 507150b..535482c 100644
+--- a/src/sdlport/controller_aim.h
++++ b/src/sdlport/controller_aim.h
+@@ -26,7 +26,7 @@ struct ControllerAim
+
+     // True when the pad should place the game cursor this frame.
+     bool update(uint64_t now, float stick_x, float stick_y, int dead_zone,
+-                int sensitivity, int travel, int delay_ms, bool mouse_active)
++                int sensitivity, int travel, int delay_ms, bool mouse_active, bool firing)
+     {
+         const uint64_t frame_ns = now - previous_ns;
+         const float elapsed = std::min(float(frame_ns) / 1e9f, 0.1f);
+@@ -66,6 +66,13 @@ struct ControllerAim
+             waiting_for_release = true;
+             return false;
+         }
++        if (firing)
++        {
++            // Hold the current direction through movement and weapon cooldowns.
++            // Resume the idle timer only after Fire is released.
++            waiting_for_release = true;
++            return x != 0 || y != 0;
++        }
+         if (waiting_for_release)
+         {
+             waiting_for_release = false;

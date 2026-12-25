@@ -8,6 +8,8 @@ import sys
 
 sdk = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2]).resolve()
+# Optional third argument is the library directory of the pinned ES2 core.
+es2 = Path(sys.argv[3]).resolve() if len(sys.argv) == 4 else None
 tool = os.getenv('CROSS_COMPILE', 'arm-linux-gnueabihf-')
 compiler = tool + 'g++'
 sources = set()
@@ -28,9 +30,16 @@ flags = [
 ]
 
 
+extra_link = []
+if es2:
+    flags += ['-Isrc/sdlport', '-Isrc/ui']
+    extra_link = ['-L' + str(es2), '-Wl,-rpath-link,' + str(es2), '-l:libGLESv2.so.2']
+
+
 def compile_one(path):
     obj = Path('obj') / (path.as_posix().replace('/', '_') + '.o')
-    subprocess.run([compiler, *flags, '-c', path, '-o', obj], check=True)
+    video = ['-O3', '-fno-math-errno'] if es2 and path.as_posix() == 'src/sdlport/video.cpp' else []
+    subprocess.run([compiler, *flags, *video, '-c', path, '-o', obj], check=True)
     return obj
 
 
@@ -38,11 +47,11 @@ Path('obj').mkdir(exist_ok=True)
 out.mkdir(parents=True, exist_ok=True)
 with ThreadPoolExecutor(max_workers=int(os.getenv('JOBS', '4'))) as workers:
     objects = list(workers.map(compile_one, sorted(sources)))
-exe = out / 'abuse-full'
+exe = out / ('abuse-es2' if es2 else 'abuse-full')
 subprocess.run([
     compiler, *objects, '-pie', '-Wl,--gc-sections', '-static-libstdc++', '-static-libgcc',
     '-L' + str(sdk / 'lib'), '-Wl,-rpath-link,' + str(sdk / 'lib'),
-    '-l:libSDL2_mixer-2.0.so.0', '-l:libSDL2-2.0.so.0', '-lm', '-lpthread', '-latomic',
+    *extra_link, '-l:libSDL2_mixer-2.0.so.0', '-l:libSDL2-2.0.so.0', '-lm', '-lpthread', '-latomic',
     '-o', exe
 ], check=True)
 subprocess.run([tool + 'strip', exe], check=True)

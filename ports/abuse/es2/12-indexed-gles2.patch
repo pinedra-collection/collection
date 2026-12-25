@@ -1,0 +1,1749 @@
+diff --git a/port/atmosphere_draw.h b/port/atmosphere_draw.h
+--- a/port/atmosphere_draw.h
++++ b/port/atmosphere_draw.h
+@@ -20,7 +20,7 @@
+ int burst_sparks=0,burst_wisps=0;
+ Quad marks[limit];
+ int column_marks=0;
+-SDL_Texture *sheet=nullptr;
++es2::Texture *sheet=nullptr;
+ bool unavailable=false,reported=false;
+ uint32_t mix(uint32_t v) {
+     v^=v>>16;v*=0x7feb352du;v^=v>>15;v*=0x846ca68bu;
+@@ -60,7 +60,7 @@
+ }
+ void close() {
+     beams::close();shower::clear();
+-    if(sheet)SDL_DestroyTexture(sheet);
++    if(sheet)es2::destroy(sheet);
+     sheet=nullptr;unavailable=reported=false;
+     clear();reset_tracks();
+ }
+@@ -95,9 +95,9 @@
+         unsigned n=unsigned(unit(f)*255+.5f);
+         pixels[((s/4)*64+j)*width+(s%4)*64+i]=s<=curtain?((n<<24)|0xffffffu):(0xff000000u|n*0x10101u);
+     }
+-    sheet=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STATIC,width,height);
+-    if(!sheet || SDL_UpdateTexture(sheet,nullptr,pixels.data(),width*4)<0 ||
+-        SDL_SetTextureScaleMode(sheet,SDL_ScaleModeLinear)<0)fail();
++    sheet=es2::create(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STATIC,width,height);
++    if(!sheet || es2::update(sheet,nullptr,pixels.data(),width*4)<0 ||
++        es2::filter(sheet,SDL_ScaleModeLinear)<0)fail();
+ }
+ void paint(float scaleX,float scaleY,bool background) {
+     if(!count || !sheet || unavailable)return;
+@@ -105,7 +105,7 @@
+     // Draw the alpha-blended shapes together, then the light-emitting shapes.
+     for(int pass=background?1:0;pass<2;pass++) {
+         if(pass && !background)beams::draw(scaleX,scaleY);
+-        if(SDL_SetTextureBlendMode(sheet,pass?gpu_light::screen_mode():SDL_BLENDMODE_BLEND)<0){fail();return;}
++        if(es2::blend(sheet,pass?gpu_light::screen_mode():SDL_BLENDMODE_BLEND)<0){fail();return;}
+         for(int i=0;i<count;++i) {
+             const Quad &q=marks[i];
+             if(!q.a || int(q.shape>curtain)!=pass)continue;
+@@ -126,9 +126,9 @@
+             if(q.shape==lip_left)src.w=5;
+             if(q.shape==lip_right){src.x+=55;src.w=5;}
+             SDL_FRect dst{q.x*scaleX,q.y*scaleY,q.w*scaleX,q.h*scaleY};
+-            if(SDL_SetTextureColorMod(sheet,q.r,q.g,q.b)<0 || SDL_SetTextureAlphaMod(sheet,q.a)<0 ||
++            if(es2::color(sheet,q.r,q.g,q.b)<0 || es2::alpha(sheet,q.a)<0 ||
+                (q.shape==pool_light ? scene_fx::copy(sheet,&src,dst,q.x+q.w*.5f,q.y+q.h*.5f,
+-                    scaleX,scaleY,q.r,q.g,q.b):SDL_RenderCopyF(renderer,sheet,&src,&dst))<0){fail();return;}
++                    scaleX,scaleY,q.r,q.g,q.b):es2::copyF(renderer,sheet,&src,&dst))<0){fail();return;}
+         }
+     }
+     if(!reported){puts("Pinedra atmosphere active");reported=true;}
+diff --git a/port/background_light.h b/port/background_light.h
+--- a/port/background_light.h
++++ b/port/background_light.h
+@@ -152,8 +152,6 @@
+     }
+     return visible;
+ }
+-// Only the Pinedra 384x240 path uses this cached working surface.
+-alignas(64) uint32_t frame[W*H];
+ void seal(image *screen) {
+     if(!nl || !count || !snapshot)return;
+     constexpr int gain[]={0,190,152,108,136,101};
+@@ -206,7 +204,7 @@
+     auto q=vcombine_u16(vshrn_n_u32(lo,16),vshrn_n_u32(hi,16));
+     return vadd_u8(v,vshrn_n_u16(q,4));
+ }
+-inline uint8x8x4_t shade8(int k,unsigned c,unsigned step) {
++inline uint8x8x4_t shade8(const uint32_t *frame,int k,unsigned c,unsigned step) {
+     static constexpr uint32_t offsets[]={0,1,2,3};
+     auto lo=vmlaq_n_u32(vdupq_n_u32(c),vld1q_u32(offsets),step);
+     auto hi=vaddq_u32(lo,vdupq_n_u32(4*step));
+@@ -222,11 +220,12 @@
+     return col;
+ }
+ #endif
+-void upload() {
++void upload(uint32_t *frame) {
+     for(int i=0;i<count;++i) {
+         const auto &p=panels[i];
+         if(p.finish==Matte)continue;
+         int l=std::max(p.l,gpu_light::x0),r=std::min(p.r,gpu_light::x1);
++        effects::area(l,std::max(p.t,gpu_light::y0),r,std::min(p.b,gpu_light::y1));
+         for(int y=std::max(p.t,gpu_light::y0);y<std::min(p.b,gpu_light::y1);++y) {
+             unsigned mask=p.lit[(y-p.y)/5];
+             if(!mask)continue;
+@@ -249,7 +248,7 @@
+                 // has the same value and is shaded only once.
+                 if(end-x==15) {
+                     int k=y*W+x;
+-                    auto a0=shade8(k,c,step),a1=shade8(k+7,c+7*step,step);
++                    auto a0=shade8(frame,k,c,step),a1=shade8(frame,k+7,c+7*step,step);
+                     vst4_u8(reinterpret_cast<uint8_t*>(frame+k),a0);
+                     vst4_u8(reinterpret_cast<uint8_t*>(frame+k+7),a1);
+                     continue;
+diff --git a/port/contact_draw.h b/port/contact_draw.h
+--- a/port/contact_draw.h
++++ b/port/contact_draw.h
+@@ -109,7 +109,8 @@
+         // Scale the original RGB in the existing write-only upload. Keep
+         // alpha clear for the subsequent GPU lighting and HUD restore passes.
+         auto row=reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(dst)+y*pitch);
+-        row[x]=darken(lut[index],opacity[k]);
++        effects::mark(y,x,x+1);
++        row[x]=indexed::s.active ? uint32_t(opacity[k])<<24 : darken(lut[index],opacity[k]);
+     }
+ }
+ }
+diff --git a/port/effect_spans.h b/port/effect_spans.h
+new file mode 100644
+--- /dev/null
++++ b/port/effect_spans.h
+@@ -0,0 +1,67 @@
++#pragma once
++// The texture has two CPU buffers. Each remembers the four-row bands it
++// dirtied on its last use. Resetting a band restores the unlit border too.
++namespace effects {
++constexpr int W=384,H=240,B=H/4;
++struct Span {
++    int l=W,r=0;
++    void include(int a,int b){l=std::min(l,a);r=std::max(r,b);}
++};
++struct Footprint {
++    Span rows[B];
++    bool valid=false;
++    SDL_Rect clip{};
++};
++static Footprint maps[2];
++static int writing=0;
++static bool live=false,compare=false;
++static bool overlay[H];
++static void mark(int y,int l,int r){
++    if(live)maps[writing].rows[y/4].include(l,r);
++}
++static void area(int x,int y,int right,int bottom){
++    if(!live || x>=right || y>=bottom)return;
++    for(int i=y/4;i<=(bottom-1)/4;++i)maps[writing].rows[i].include(x,right);
++}
++static Span touched(int i){
++    auto s=maps[0].rows[i];auto b=maps[1].rows[i];
++    s.include(b.l,b.r);
++    return s;
++}
++static void invalidate(){
++    maps[0].valid=maps[1].valid=live=compare=false;
++}
++static void prepare(uint32_t *out,int l,int t,int r,int b){
++    auto &m=maps[writing];
++    SDL_Rect clip{l,t,r-l,b-t};
++    auto &prev=maps[writing^1];
++    live=true;
++    memset(overlay,0,sizeof overlay);
++    compare=prev.valid && SDL_RectEquals(&prev.clip,&clip);
++    if(!m.valid || !SDL_RectEquals(&m.clip,&clip)){
++        std::fill_n(out,W*H,0xff000000u);
++        for(int i=0;i<B;++i)m.rows[i]=(i*4<b && i*4+4>t)?Span{l,r}:Span{};
++        m.valid=true;m.clip=clip;
++    }
++}
++static void finish(){if(live)writing^=1;live=compare=false;}
++// Compensate for the last partial chunk with a final overlapping load.
++static inline bool same(const uint8_t *a,const uint8_t *b,int n){
++    if(n<32)return memcmp(a,b,n)==0;
++    auto v0=vdupq_n_u8(0),v1=vdupq_n_u8(0);
++    int k=0;
++    for(;k+128<=n;k+=128){
++        for(int j=0;j<128;j+=32){
++            v0=vorrq_u8(v0,veorq_u8(vld1q_u8(a+k+j),vld1q_u8(b+k+j)));
++            v1=vorrq_u8(v1,veorq_u8(vld1q_u8(a+k+j+16),vld1q_u8(b+k+j+16)));
++        }
++    }
++    if(k<n)for(k=std::min(k,n-32);;k=std::min(k+32,n-32)){
++        v0=vorrq_u8(v0,veorq_u8(vld1q_u8(a+k),vld1q_u8(b+k)));
++        v1=vorrq_u8(v1,veorq_u8(vld1q_u8(a+k+16),vld1q_u8(b+k+16)));
++        if(k+32>=n)break;
++    }
++    auto diff=vorrq_u8(v0,v1);
++    return !vget_lane_u64(vreinterpret_u64_u8(vorr_u8(vget_low_u8(diff),vget_high_u8(diff))),0);
++}
++}
+diff --git a/port/es2_draw.h b/port/es2_draw.h
+new file mode 100644
+--- /dev/null
++++ b/port/es2_draw.h
+@@ -0,0 +1,237 @@
++#pragma once
++// SDL2 owns the window, controller, audio and EGL context. The Pinedra ES2
++// profile executes these GLSL ES programs. Batch adjacent sprites by texture.
++#define SDL_USE_BUILTIN_OPENGL_DEFINITIONS
++#include <SDL_opengles2.h>
++#include <vector>
++#include <cstddef>
++#include <arm_neon.h>
++#include "effect_spans.h"
++namespace es2 {
++struct Texture {
++    int w,h;
++    GLuint name=0;
++    SDL_BlendMode mode=SDL_BLENDMODE_NONE;
++    uint8_t color[4]={255,255,255,255};
++    GLint filter=GL_NEAREST;
++    std::vector<uint32_t> pixels,previous;
++};
++struct Renderer {
++    SDL_Window *win;
++    SDL_GLContext ctx;
++    int w,h;
++    GLuint sprite=0,heat=0,field=0;
++};
++struct Vertex {float x,y,u,v;uint8_t r,g,b,a;};
++static Renderer device{};
++static Texture *batch=nullptr;
++static Vertex vertices[6*1024];
++static unsigned used=0;
++static void check(const char *where){
++    GLenum e=glGetError();
++    if(e!=GL_NO_ERROR){fprintf(stderr,"Abuse ES2 %s GL error %x\n",where,e);exit(55);}
++}
++static GLuint shader(GLenum type,const char *src){
++    auto s=glCreateShader(type);glShaderSource(s,1,&src,nullptr);glCompileShader(s);
++    GLint ok=0;glGetShaderiv(s,GL_COMPILE_STATUS,&ok);
++    if(!ok){char msg[2048]={};glGetShaderInfoLog(s,sizeof msg,nullptr,msg);
++        fprintf(stderr,"ES2 shader: %s\n",msg);exit(56);}
++    return s;
++}
++static GLuint program(const char *frag){
++    auto vs=shader(GL_VERTEX_SHADER,R"(
++        attribute vec4 pos;
++        attribute vec4 color;
++        varying mediump vec2 uv;
++        varying lowp vec4 tint;
++        void main() {
++            gl_Position=vec4(pos.xy,0.0,1.0);
++            uv=pos.zw;
++            tint=color;
++        })");
++    auto fs=shader(GL_FRAGMENT_SHADER,frag);
++    auto p=glCreateProgram();glAttachShader(p,vs);glAttachShader(p,fs);
++    glBindAttribLocation(p,0,"pos");glBindAttribLocation(p,1,"color");glLinkProgram(p);
++    GLint ok=0;glGetProgramiv(p,GL_LINK_STATUS,&ok);
++    if(!ok){char msg[2048]={};glGetProgramInfoLog(p,sizeof msg,nullptr,msg);
++        fprintf(stderr,"ES2 link: %s\n",msg);exit(57);}
++    glDeleteShader(vs);glDeleteShader(fs);glUseProgram(p);
++    glUniform1i(glGetUniformLocation(p,"image"),0);
++    return p;
++}
++static void params(GLint filter){
++    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,filter);
++    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,filter);
++    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);
++    glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_CLAMP_TO_EDGE);
++}
++static void attributes(){
++    glEnableVertexAttribArray(0);glEnableVertexAttribArray(1);
++    glVertexAttribPointer(0,4,GL_FLOAT,GL_FALSE,sizeof(Vertex),vertices);
++    glVertexAttribPointer(1,4,GL_UNSIGNED_BYTE,GL_TRUE,sizeof(Vertex),&vertices[0].r);
++}
++static bool strided=false;
++static Renderer *start(SDL_Window *window){
++    auto &r=device;
++    r.win=window;r.ctx=SDL_GL_CreateContext(window);
++    if(!r.ctx)return nullptr;
++    const char *name=(const char*)glGetString(GL_RENDERER);
++    printf("Abuse ES2 renderer: %s, version %s\n",name?name:"none",glGetString(GL_VERSION));
++    if(!name || !strstr(name,"Pinedra GPU ES2")) {
++        SDL_SetError("Pinedra ES2 hardware is required");return nullptr;
++    }
++    if(SDL_GL_SetSwapInterval(1)<0)fprintf(stderr,"Swap interval: %s\n",SDL_GetError());
++    SDL_GetWindowSize(window,&r.w,&r.h);
++    glViewport(0,0,r.w,r.h);
++    glPixelStorei(GL_UNPACK_ALIGNMENT,1);
++    strided=SDL_GL_ExtensionSupported("GL_EXT_unpack_subimage")==SDL_TRUE;
++    printf("Abuse ES2 strided updates %d\n",int(strided));
++    glDisable(GL_DEPTH_TEST);glDisable(GL_DITHER);
++    glClearColor(0,0,0,1);
++    r.heat=program(R"(
++        precision mediump float;
++        uniform sampler2D image;
++        uniform sampler2D shifts;
++        uniform float strength;
++        varying mediump vec2 uv;
++        void main(){
++            vec2 stepUV=vec2(1.0/384.0,1.0/240.0);
++            vec4 packedD=texture2D(shifts,uv);
++            vec2 d=mix(packedD.rg,packedD.ba,step(0.5,fract(uv.x*192.0)))*255.0-128.0;
++            gl_FragColor=texture2D(image,uv+d*(strength*stepUV)).bgra;
++        })");
++    glUniform1i(glGetUniformLocation(r.heat,"shifts"),1);
++    glGenTextures(1,&r.field);glBindTexture(GL_TEXTURE_2D,r.field);params(GL_NEAREST);
++    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,192,240,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
++    r.sprite=program(R"(
++        precision mediump float;
++        uniform sampler2D image;
++        varying mediump vec2 uv;
++        varying lowp vec4 tint;
++        void main() { gl_FragColor=texture2D(image,uv).bgra*tint; })");
++    attributes();check("startup");
++    return &r;
++}
++static void flush(){
++    if(!used)return;
++    glBindTexture(GL_TEXTURE_2D,batch->name);
++    if(batch->mode==SDL_BLENDMODE_NONE)glDisable(GL_BLEND);
++    else {
++        glEnable(GL_BLEND);
++        if(batch->mode==SDL_BLENDMODE_BLEND)glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA);
++        else glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_COLOR);
++    }
++    glDrawArrays(GL_TRIANGLES,0,used);
++    used=0;batch=nullptr;
++}
++static Texture *create(Renderer *,Uint32,int,int w,int h) {
++    flush();
++    auto *t=new Texture{w,h};
++    glGenTextures(1,&t->name);glBindTexture(GL_TEXTURE_2D,t->name);
++    params(GL_NEAREST);
++    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
++    check("texture");return t;
++}
++static void destroy(Texture *t){
++    if(t){flush();glDeleteTextures(1,&t->name);delete t;}
++}
++static int filter(Texture *t,SDL_ScaleMode mode){
++    GLint value=mode==SDL_ScaleModeLinear?GL_LINEAR:GL_NEAREST;
++    if(t->filter!=value){
++        flush();glBindTexture(GL_TEXTURE_2D,t->name);params(value);t->filter=value;
++    }
++    return 0;
++}
++static int blend(Texture *t,SDL_BlendMode mode){
++    if(batch==t && t->mode!=mode)flush();
++    t->mode=mode;return 0;
++}
++static int color(Texture *t,Uint8 r,Uint8 g,Uint8 b){
++    t->color[0]=r;t->color[1]=g;t->color[2]=b;return 0;
++}
++static int alpha(Texture *t,Uint8 a){t->color[3]=a;return 0;}
++static int update(Texture *t,const SDL_Rect *src,const void *p,int pitch){
++    flush();
++    const SDL_Rect r=src?*src:SDL_Rect{0,0,t->w,t->h};
++    glBindTexture(GL_TEXTURE_2D,t->name);
++    if(pitch==r.w*4)glTexSubImage2D(GL_TEXTURE_2D,0,r.x,r.y,r.w,r.h,GL_RGBA,GL_UNSIGNED_BYTE,p);
++    else for(int i=0;i<r.h;i++)
++        glTexSubImage2D(GL_TEXTURE_2D,0,r.x,r.y+i,r.w,1,GL_RGBA,GL_UNSIGNED_BYTE,(const Uint8*)p+i*pitch);
++    return 0;
++}
++static int lock(Texture *t,const SDL_Rect*,void **dst,int *pitch){
++    t->pixels.resize(t->w*t->h);*pitch=t->w*4;*dst=t->pixels.data();return 0;
++}
++#include "rect_upload.h"
++// Only upload changed strips. Four rows match the GPU texture tile.
++// Both buffers always contain fully rendered frames. No GPU readback.
++static void unlock(Texture *t) {
++    auto src=t->pixels.data();
++    if(t->previous.size()!=t->pixels.size() || t->h%4) {
++        update(t,nullptr,src,t->w*4);
++    } else if(strided && effects::compare){
++        transfer(t);
++    } else {
++        auto changed=[&](int y){
++            const auto *a=src+y*t->w,*b=t->previous.data()+y*t->w;
++            int units=4*t->w;
++            // Compare 128 bytes per iteration and stop at the first change.
++            for(;units>=32;units-=32,a+=32,b+=32){
++                uint32x4_t v0=vdupq_n_u32(0),v1=vdupq_n_u32(0);
++                for(int k=0;k<32;k+=8){
++                    v0=vorrq_u32(v0,veorq_u32(vld1q_u32(a+k),vld1q_u32(b+k)));
++                    v1=vorrq_u32(v1,veorq_u32(vld1q_u32(a+k+4),vld1q_u32(b+k+4)));
++                }
++                auto diff=vorrq_u32(v0,v1);
++                if(vget_lane_u64(vreinterpret_u64_u32(vorr_u32(vget_low_u32(diff),vget_high_u32(diff))),0))return true;
++            }
++            return units && memcmp(a,b,units*4)!=0;
++        };
++        // Join nearby changes to limit the number of driver calls.
++        int top=-1,last=0;
++        auto send=[&](){
++            SDL_Rect box{0,top,t->w,last-top};
++            update(t,&box,src+top*t->w,t->w*4);
++            top=-1;
++        };
++        for(int y=0;y<t->h;y+=4) {
++            if((!effects::compare || effects::touched(y/4).r!=0) && changed(y)){
++                if(top<0)top=y;
++                last=y+4;
++            } else if(top>=0 && y>=last+12)send();
++        }
++        if(top>=0)send();
++    }
++    t->pixels.swap(t->previous);
++}
++static void rect(float x,float y,float w,float h,float l,float t,float r,float b,const uint8_t *c){
++    const float X=2.f/device.w,Y=-2.f/device.h;
++    auto add=[&](float i,float j,float u,float v){vertices[used++]={i*X-1,j*Y+1,u,v,c[0],c[1],c[2],c[3]};};
++    add(x,y,l,t);add(x+w,y,r,t);add(x,y+h,l,b);
++    add(x+w,y,r,t);add(x+w,y+h,r,b);add(x,y+h,l,b);
++}
++static int copyF(Renderer*,Texture *tex,const SDL_Rect *src,const SDL_FRect *dst){
++    if(batch!=tex || used==std::size(vertices))flush();
++    batch=tex;
++    SDL_Rect q=src?*src:SDL_Rect{0,0,tex->w,tex->h};
++    float u=1.f/tex->w,v=1.f/tex->h;
++    rect(dst->x,dst->y,dst->w,dst->h,q.x*u,q.y*v,(q.x+q.w)*u,(q.y+q.h)*v,tex->color);
++    return 0;
++}
++static int copy(Renderer *r,Texture *t,const SDL_Rect *s,const SDL_Rect *d){
++    SDL_FRect f{float(d->x),float(d->y),float(d->w),float(d->h)};
++    return copyF(r,t,s,&f);
++}
++static int clip(Renderer*,const SDL_Rect *r){
++    flush();
++    if(!r)glDisable(GL_SCISSOR_TEST);
++    else {glEnable(GL_SCISSOR_TEST);glScissor(r->x,device.h-r->y-r->h,r->w,r->h);}
++    return 0;
++}
++static int clear(Renderer*){flush();glClear(GL_COLOR_BUFFER_BIT);return 0;}
++static void present(Renderer *r){flush();check("frame");SDL_GL_SwapWindow(r->win);}
++static void close(Renderer *r){
++    flush();glDeleteProgram(r->sprite);glDeleteProgram(r->heat);
++    glDeleteTextures(1,&r->field);SDL_GL_DeleteContext(r->ctx);*r={};
++}
++} // namespace es2
+diff --git a/port/es2_heat.h b/port/es2_heat.h
+new file mode 100644
+--- /dev/null
++++ b/port/es2_heat.h
+@@ -0,0 +1,97 @@
++// Included inside heat. The ARM still builds the waves and protects the
++// foreground. ES2 performs the dependent colour read and interpolation.
++// Keep a single row band so only the affected rows cross the texture bus.
++namespace warp {
++alignas(16) uint8_t fieldBytes[H][W*2];
++int y0=0,y1=0,x0=W,x1=0;
++bool enabled(){
++    static const bool on=SDL_GetHintBoolean("ABUSE_ES2_HEAT",SDL_TRUE);
++    return on;
++}
++void clear(){y0=y1=0;x0=W;x1=0;}
++// Test the sample segment for 8 pixels at a time. One-texel offsets
++// are most common, even at 3x; longer offsets must also see past every
++// intervening pixel. Never allow the bilinear sample to cross a sprite.
++template<int R> void encodeRows(){
++    const auto one=vdup_n_u8(256/gainSteps);
++    const auto two=vdup_n_u8(512/gainSteps);
++    const auto z=vdupq_n_u8(128);
++    for(int y=y0;y<y1;++y) {
++        const int l=rows[y].lo,r=rows[y].hi;
++        auto *out=fieldBytes[y];
++        memset(out,128,2*W);
++        if(l>=r)continue;
++        x0=std::min(l,x0);x1=std::max(r,x1);
++        int x=l;
++        for(;x+8<=r;x+=8) {
++            // A covered group cannot contribute a displaced sample.
++            if(!vget_lane_u64(vreinterpret_u64_u8(vld1_u8(scenery[y]+x)),0))continue;
++            auto raw=vld1q_u8(reinterpret_cast<const uint8_t*>(field[y]+x));
++            if(!vget_lane_u64(vreinterpret_u64_u8(vorr_u8(vget_low_u8(raw),vget_high_u8(raw))),0))continue;
++            auto pair=vuzp_s8(vreinterpret_s8_u8(vget_low_u8(raw)),vreinterpret_s8_u8(vget_high_u8(raw)));
++            auto u=pair.val[0],v=pair.val[1];
++            auto ax=vreinterpret_u8_s8(vabs_s8(u)),ay=vreinterpret_u8_s8(vabs_s8(v));
++            auto sign=vclt_s8(u,vdup_n_s8(0));
++            auto row=[&](int j) {
++                auto *p=scenery[j]+x;
++                auto next=[&](int n) {
++                    return vbsl_u8(sign,vld1_u8(p-n),vld1_u8(p+n));
++                };
++                auto mask=vand_u8(vld1_u8(p),vorr_u8(vceq_u8(ax,vdup_n_u8(0)),next(1)));
++                if(R>=2)mask=vand_u8(mask,vorr_u8(vcle_u8(ax,one),next(2)));
++                if(R>=3)mask=vand_u8(mask,vorr_u8(vcle_u8(ax,two),next(3)));
++                return mask;
++            };
++            auto valid=row(y);
++            if(vget_lane_u64(vreinterpret_u64_s8(v),0)) {
++                auto spanY=[&](int j,uint8x8_t limit) {
++                    auto mask=vbsl_u8(vclt_s8(v,vdup_n_s8(0)),row(y-j),row(y+j));
++                    valid=vand_u8(valid,vorr_u8(vcle_u8(ay,limit),mask));
++                };
++                spanY(1,vdup_n_u8(0));
++                if(R>=2 && vget_lane_u64(vreinterpret_u64_u8(vcgt_u8(ay,one)),0))spanY(2,one);
++                if(R>=3 && vget_lane_u64(vreinterpret_u64_u8(vcgt_u8(ay,two)),0))spanY(3,two);
++            }
++            auto mask=vtst_u8(valid,vdup_n_u8(1));
++            auto zip=vzip_u8(mask,mask);
++            vst1q_u8(out+2*x,veorq_u8(vandq_u8(raw,vcombine_u8(zip.val[0],zip.val[1])),z));
++        }
++        for(;x<r;++x) {
++            const auto d=field[y][x];
++            if(!(d.x|d.y))continue;
++            int dx=(std::abs(d.x)*gainSteps+255)>>8,dy=(std::abs(d.y)*gainSteps+255)>>8;
++            int u=d.x<0?x-dx:x,v=d.y<0?y-dy:y;
++            bool open=true;
++            for(int j=0;j<=dy;++j)for(int i=0;i<=dx;++i)
++                if(!scenery[v+j][u+i])open=false;
++            if(open){out[2*x]=128+d.x;out[2*x+1]=128+d.y;}
++        }
++    }
++}
++void encode() {
++    y0=first&~3;y1=(last+3)&~3;
++    if(reach==1)encodeRows<1>();
++    else if(reach==2)encodeRows<2>();
++    else encodeRows<3>();
++}
++void paint(){
++    if(y1<=y0 || x0>=x1)return;
++    using namespace es2;
++    flush();
++    const float sx=float(picture.w)/W,sy=float(picture.h)/H;
++    glDisable(GL_BLEND);
++    glUseProgram(device.heat);
++    glUniform1f(glGetUniformLocation(device.heat,"strength"),gainSteps/256.f);
++    glActiveTexture(GL_TEXTURE1);
++    glBindTexture(GL_TEXTURE_2D,device.field);
++    glTexSubImage2D(GL_TEXTURE_2D,0,0,y0,W/2,y1-y0,GL_RGBA,GL_UNSIGNED_BYTE,fieldBytes[y0]);
++    glActiveTexture(GL_TEXTURE0);
++    glBindTexture(GL_TEXTURE_2D,game_texture->name);
++    if(game_texture->filter!=GL_LINEAR)params(GL_LINEAR);
++    rect(picture.x+x0*sx,picture.y+y0*sy,(x1-x0)*sx,(y1-y0)*sy,
++         float(x0)/W,float(y0)/H,float(x1)/W,float(y1)/H,game_texture->color);
++    glDrawArrays(GL_TRIANGLES,0,used);used=0;
++    if(game_texture->filter!=GL_LINEAR)params(game_texture->filter);
++    glUseProgram(device.sprite);
++}
++} // namespace warp
+diff --git a/port/es2_indexed.h b/port/es2_indexed.h
+new file mode 100644
+--- /dev/null
++++ b/port/es2_indexed.h
+@@ -0,0 +1,158 @@
++#pragma once
++// Native-size color pass. The world remains indexed through the light pass.
++// Sample indices at pixel centers. Only the RGB result may be scaled or bent.
++namespace indexed {
++constexpr int W=384,H=240,N=128;
++struct State {
++    bool active=false,dirty=true;
++    GLuint shade=0,fb=0,indices=0,ramp=0,light=0;
++    es2::Texture *target=nullptr;
++    GLint transform=-1,minimum=-1;
++    float coords[4];
++    const uint8_t *lookup=nullptr;
++    uint32_t previous[256]{};
++    uint32_t table[65][256];
++    alignas(16) uint32_t nodes[N*N];
++    int width=0,height=0;
++    bool gridDirty=true;
++};
++static State s;
++static bool requested(){
++    static const bool use=SDL_GetHintBoolean("ABUSE_ES2_INDEXED",SDL_TRUE)
++                        && SDL_GetHintBoolean("ABUSE_ES2_HEAT",SDL_TRUE);
++    return use;
++}
++static void init(){
++    if(s.target)return;
++    using namespace es2;
++    flush();
++    s.shade=program(R"(
++        precision highp float;
++        uniform sampler2D image;
++        uniform sampler2D levels;
++        uniform sampler2D colors;
++        uniform sampler2D effects;
++        uniform vec4 grid;
++        uniform vec3 black;
++        varying mediump vec2 uv;
++        void main(){
++            vec4 pack4=texture2D(image,uv);
++            vec2 parity=step(vec2(0.5),fract(uv.xx*vec2(96.0,192.0)));
++            vec2 pair=mix(pack4.rg,pack4.ba,parity.x);
++            float i=mix(pair.r,pair.g,parity.y);
++            vec4 fx=texture2D(effects,uv);
++            float hud=step(0.75,fx.a);
++            float value=texture2D(levels,uv.yx*grid.xy+grid.zw).r;
++            float level=max(value*255.0,hud*64.0);
++            vec2 coord=(vec2(i*255.0,level)+0.5)*vec2(1.0/256.0,1.0/65.0);
++            vec3 base=texture2D(colors,coord).rgb;
++            vec3 shaded=mix(base,black,fx.a-hud);
++            gl_FragColor=vec4(shaded+(1.0-shaded)*fx.rgb,hud);
++        })");
++    s.transform=glGetUniformLocation(s.shade,"grid");
++    s.minimum=glGetUniformLocation(s.shade,"black");
++    glUniform1i(glGetUniformLocation(s.shade,"levels"),1);
++    glUniform1i(glGetUniformLocation(s.shade,"colors"),2);
++    glUniform1i(glGetUniformLocation(s.shade,"effects"),3);
++    auto alloc=[](GLuint &id,int w,int h,GLenum format,GLint f){
++        glGenTextures(1,&id);glBindTexture(GL_TEXTURE_2D,id);es2::params(f);
++        glTexImage2D(GL_TEXTURE_2D,0,format,w,h,0,format,GL_UNSIGNED_BYTE,nullptr);
++    };
++    alloc(s.indices,W/4,H,GL_RGBA,GL_NEAREST);
++    alloc(s.light,N,N,GL_RGBA,GL_LINEAR);
++    alloc(s.ramp,256,65,GL_RGBA,GL_NEAREST);
++    s.target=create(renderer,0,0,W,H);
++    es2::filter(s.target,game_texture->filter==GL_LINEAR?SDL_ScaleModeLinear:SDL_ScaleModeNearest);
++    glGenFramebuffers(1,&s.fb);glBindFramebuffer(GL_FRAMEBUFFER,s.fb);
++    glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,s.target->name,0);
++    if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE){
++        fprintf(stderr,"Abuse ES2 indexed target unavailable\n");exit(59);
++    }
++    glBindFramebuffer(GL_FRAMEBUFFER,0);glUseProgram(device.sprite);
++    check("indexed setup");
++    puts("Abuse ES2 indexed: four indices per RGBA texel, transposed light grid, palette lookup, native RGB target");
++}
++static void close(){
++    if(!s.target)return;
++    es2::flush();glDeleteFramebuffers(1,&s.fb);glDeleteProgram(s.shade);
++    GLuint maps[]={s.light,s.ramp,s.indices};
++    glDeleteTextures(3,maps);es2::destroy(s.target);
++    s.target=nullptr;s.active=false;s.dirty=s.gridDirty=true;
++}
++static void decode(es2::Texture *mods){
++    using namespace es2;
++    flush();
++    glActiveTexture(GL_TEXTURE0);
++    glBindTexture(GL_TEXTURE_2D,s.indices);
++    glTexSubImage2D(GL_TEXTURE_2D,0,0,0,W/4,H,GL_RGBA,GL_UNSIGNED_BYTE,presentation_screen->scan_line(0));
++    glActiveTexture(GL_TEXTURE1);
++    glBindTexture(GL_TEXTURE_2D,s.light);
++    if(s.gridDirty){
++        glTexSubImage2D(GL_TEXTURE_2D,0,0,0,s.width,s.height,GL_RGBA,GL_UNSIGNED_BYTE,s.nodes);
++        s.gridDirty=false;
++    }
++    glActiveTexture(GL_TEXTURE2);glBindTexture(GL_TEXTURE_2D,s.ramp);
++    if(s.dirty || memcmp(s.previous,lut,sizeof(s.previous))){
++        memcpy(s.previous,lut,sizeof(s.previous));
++        for(int j=0;j<64;++j)for(int i=0;i<256;++i)
++            s.table[j][i]=lut[s.lookup[256*j+i]];
++        memcpy(s.table[64],lut,sizeof(s.previous));
++        glTexSubImage2D(GL_TEXTURE_2D,0,0,0,256,65,GL_RGBA,GL_UNSIGNED_BYTE,s.table);
++        s.dirty=false;
++    }
++    glActiveTexture(GL_TEXTURE3);glBindTexture(GL_TEXTURE_2D,mods->name);
++    if(mods->filter!=GL_NEAREST)glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);
++    if(mods->filter!=GL_NEAREST)glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
++    glActiveTexture(GL_TEXTURE0);
++    glBindFramebuffer(GL_FRAMEBUFFER,s.fb);glViewport(0,0,W,H);
++    glDisable(GL_BLEND);glClear(GL_COLOR_BUFFER_BIT);glUseProgram(s.shade);
++    glUniform4fv(s.transform,1,s.coords);
++    glUniform3f(s.minimum,(palette_floor&255)/255.f,((palette_floor>>8)&255)/255.f,((palette_floor>>16)&255)/255.f);
++    // ES2's lower framebuffer row is texture v=0, the top of Abuse's picture.
++    rect(0,0,device.w,device.h,0,1,1,0,mods->color);
++    glDrawArrays(GL_TRIANGLES,0,used);used=0;
++    glBindFramebuffer(GL_FRAMEBUFFER,0);
++    if(mods->filter!=GL_NEAREST){
++        glActiveTexture(GL_TEXTURE3);
++        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,mods->filter);
++        glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,mods->filter);
++        glActiveTexture(GL_TEXTURE0);
++    }
++    glViewport(0,0,device.w,device.h);glUseProgram(device.sprite);
++}
++}
++namespace gpu_light {
++bool indexed_grid(int x,int y,int w,int h,int gx,int gy,int cols,int rows,int dx,int dy,
++                  const uint8_t *samples,const uint8_t *table,int ambient) {
++    using namespace indexed;
++    if(!requested() || !available() || !table || cols>N || rows>N ||
++       x<0 || y<0 || x+w>W || y+h>H)return false;
++    init();
++    s.active=true;
++    if(s.lookup!=table){s.lookup=table;s.dirty=true;}
++    static uint8_t last[N*N*4];
++    static int prevCols=0,prevRows=0,prevAmbient=-1;
++    if(samples){
++        // Pinedra rounds the first interpolation before the second. Abuse
++        // does Y before X, so store world Y as texture U.
++        s.width=(rows+7)&~7;s.height=(cols+7)&~7;
++        const size_t count=cols*rows*4;
++        if(s.gridDirty || cols!=prevCols || rows!=prevRows || memcmp(last,samples,count)){
++            memcpy(last,samples,count);prevCols=cols;prevRows=rows;prevAmbient=-1;
++            for(int i=0;i<cols;++i)for(int j=0;j<rows;++j)
++                s.nodes[i*s.width+j]=samples[(j*cols+i)*4];
++            s.gridDirty=true;
++        }
++        s.coords[0]=float(H)/(dy*N);s.coords[1]=float(W)/(dx*N);
++        s.coords[2]=(.5f-(y+gy+.5f)/dy)/N;
++        s.coords[3]=(.5f-(x+gx+.5f)/dx)/N;
++    }else{
++        s.width=s.height=8;
++        if(s.gridDirty || prevAmbient!=ambient){
++            memset(s.nodes,ambient,64*4);prevAmbient=ambient;prevCols=0;s.gridDirty=true;
++        }
++        s.coords[0]=s.coords[1]=0;s.coords[2]=s.coords[3]=.5f/N;
++    }
++    return true;
++}
++}
+diff --git a/port/floor_neon.h b/port/floor_neon.h
+new file mode 100644
+--- /dev/null
++++ b/port/floor_neon.h
+@@ -0,0 +1,72 @@
++// Indexed flat plates. Keep the integer rounding of the scalar path at every
++// step. Slopes and unusually strong emitters use the scalar loop.
++struct FlatProfile {
++    uint16_t rgb[3][30],led[3][30];
++    uint8_t lit[30];
++    bool make(const RGB *line,const RGB *trim) {
++        unsigned peak=0;
++        for(int j=0;j<30;++j){
++            auto &c=line[j];auto &t=trim[j];
++            unsigned v=c.r|c.g|c.b|t.r|t.g|t.b;
++            peak|=v;lit[j]=v?255:0;
++            rgb[0][j]=c.b;rgb[1][j]=c.g;rgb[2][j]=c.r;
++            led[0][j]=t.b;led[1][j]=t.g;led[2][j]=t.r;
++        }
++        return peak<=255;
++    }
++    void draw(const Plate& d,int y,int left,int right,uint32_t *row,
++              const uint8_t *visible,const uint8_t *weight,unsigned seed,int fade,int fringe)const{
++        const bool shadows=config.shadows();
++        const uint32_t *bits=contact::covered[y]+2;
++        static constexpr uint16_t steps[]={0,977,1954,2931,3908,4885,5862,6839};
++        static constexpr uint8_t flags[]={1,2,4,8,16,32,64,128};
++        const auto zero=vdupq_n_u16(0);
++        // Each result depends on the original surface and alpha, never
++        // previous RGB. The last 8 pixels may overlap the preceding block.
++        for(int x=left;;x=std::min(x+8,right-8)){
++            int k=y*W+x,j=x-d.x;
++            auto ink=vld1_u8(surfaceInk+k);
++            auto ok=vand_u8(vld1_u8(lit+j),vtst_u8(ink,ink));
++            ok=vand_u8(ok,vceq_u8(vld1_u8(visible+x),vld1_u8(gpu_light::base.data()+k)));
++            if(shadows) {
++                // Any owner disqualifies a floor pixel, including walkways.
++                // Extract the coverage bits once for all eight columns.
++                unsigned i=x/32,shift=x&31;
++                uint32_t mask=bits[i]>>shift;
++                if(shift>24)mask|=bits[i+1]<<(32-shift);
++                ok=vbic_u8(ok,vtst_u8(vdup_n_u8(mask),vld1_u8(flags)));
++                ok=vand_u8(ok,vmovn_u16(vceqq_u16(vld1q_u16(owner+k),zero)));
++            }
++            if(vget_lane_u64(vreinterpret_u64_u8(ok),0)){
++                uint8_t rough[8];
++                for(int a=0;a<8;++a)rough[a]=weight[surfaceInk[k+a]];
++                auto grain=vaddq_u16(vdupq_n_u16(unsigned(x+atmosphere::sx)*977u+seed),vld1q_u16(steps));
++                grain=veorq_u16(grain,vdupq_n_u16(seed>>9));
++                grain=vaddq_u16(vdupq_n_u16(201),vandq_u16(vshrq_n_u16(grain,6),vdupq_n_u16(63)));
++                auto s=vshrq_n_u16(vmull_u8(vld1_u8(rough),vdup_n_u8(fade)),8);
++                s=vshrq_n_u16(vmulq_n_u16(s,d.finish),8);
++                s=vshrq_n_u16(vmulq_u16(s,grain),8);
++                ok=vbic_u8(ok,vmovn_u16(vceqq_u16(s,zero)));
++                if(shadows) {
++                    auto a=vmull_u8(vld1_u8(contact::opacity+k),vdup_n_u8(3));
++                    s=vshrq_n_u16(vmulq_u16(s,vqsubq_u16(vdupq_n_u16(256),a)),8);
++                }
++                auto f=vminq_u16(vshlq_n_u16(s,1),vdupq_n_u16(222));
++                f=vshrq_n_u16(vmulq_n_u16(f,fringe),8);
++                auto *p=reinterpret_cast<uint8_t*>(row+x);
++                auto col=vld4_u8(p);
++                auto lift=[&](int i){
++                    auto v=vmulq_u16(vld1q_u16(rgb[i]+j),s);
++                    v=vqaddq_u16(v,vmulq_u16(vld1q_u16(led[i]+j),f));
++                    v=vminq_u16(v,vdupq_n_u16(43008));
++                    // floor(255*v/65536) == (v-ceil(v/256)) >> 8.
++                    v=vsubq_u16(v,vshrq_n_u16(vaddq_u16(v,vdupq_n_u16(255)),8));
++                    return vbsl_u8(ok,vshrn_n_u16(v,8),col.val[i]);
++                };
++                col.val[0]=lift(0);col.val[1]=lift(1);col.val[2]=lift(2);
++                vst4_u8(p,col);
++            }
++            if(x+8>=right)break;
++        }
++    }
++};
+diff --git a/port/gpu_light.h b/port/gpu_light.h
+--- a/port/gpu_light.h
++++ b/port/gpu_light.h
+@@ -8,9 +8,12 @@
+ inline int glow_count=0;
+ inline float fraction=1;
+ bool available();
++bool indexed_grid(int x,int y,int w,int h,int gx,int gy,int cols,int rows,int dx,int dy,
++                  const uint8_t *samples,const uint8_t *table,int ambient);
+ void glow(float x,float y,float radius,int r,int g,int b,float strength);
+ uint32_t *prepare(int x,int y,int width,int height,int gx,int gy,int cols,int rows,int dx,int dy);
+ bool upload();
++void protect_status(image *screen,image *mask,int left,int top,int w=0,int h=0);
+ void protect_panel(image *,int,int,int,int);
+ void remember(image *source);
+ }
+diff --git a/port/heat_draw.h b/port/heat_draw.h
+--- a/port/heat_draw.h
++++ b/port/heat_draw.h
+@@ -131,31 +131,48 @@
+     constexpr int unit=1<<24;
+     const int invWidth=(unit-1)/(14*r)+1,invRadius=(unit-1)/r+1;
+     auto radial=[&](int n){return (n*invRadius+(n<0?unit-1:0))>>24;};
++    // Reuse the same signed displacement kernel across explosions. Radius
++    // and power include every phase-dependent rounding operation. Only
++    // the positive-Y half is stored. Position and clipping stay live.
++    struct Kernel {
++        int radius,amplitude;
++        int8_t lo[67],hi[67];
++        Bend arc[67][133];
++    };
++    static Kernel cache[8]{};
++    static unsigned replace=0;
++    Kernel *shape=nullptr;
++    for(auto &k:cache)if(k.radius==r && k.amplitude==power){shape=&k;break;}
++    if(!shape){
++        shape=cache+(replace++ & 7);
++        shape->radius=r;shape->amplitude=power;
++        for(int v=0;v<=r+6;v++){
++            int hi=int(std::sqrt(float(outer-1-v*v)));
++            int lo=v*v>inner?0:1+int(std::sqrt(float(inner-v*v)));
++            shape->hi[v]=hi;shape->lo[v]=lo;
++            for(int u=lo;u<=hi;++u){
++                int d=u*u+v*v;
++                int f=(power*std::min(d-inner,outer-d)*invWidth)>>24;
++                auto a=int8_t(radial(u*f)),b=int8_t(radial(v*f));
++                shape->arc[v][66+u]={a,b};
++                shape->arc[v][66-u]={int8_t(-a),b};
++            }
++        }
++    }
+     for(int j=std::max(top+1,y-r-6);j<=std::min(bottom-2,y+r+6);++j) {
+         int v=j-y;
+-        // Only visit the two arcs that cross this row.
+-        int hi=int(std::sqrt(float(outer-1-v*v)));
+-        int lo=v*v>inner ? 0 : 1+int(std::sqrt(float(inner-v*v)));
++        int hi=shape->hi[std::abs(v)],lo=shape->lo[std::abs(v)];
+         auto arc=[&](int a,int b){
+             if(!span(a,b,j))return;
++            auto *src=shape->arc[std::abs(v)]+(66+a-x);
+             int i=a;
+ #if defined(__ARM_NEON)
+-            static constexpr int16_t offsets[]={0,1,2,3,4,5,6,7};
+-            auto u=vaddq_s16(vdupq_n_s16(a-x),vld1q_s16(offsets));
+-            for(;i+8<=b;i+=8,u=vaddq_s16(u,vdupq_n_s16(8))) {
+-                auto d=vmlaq_s16(vdupq_n_s16(v*v),u,u);
+-                auto depth=vminq_s16(vsubq_s16(d,vdupq_n_s16(inner)),vsubq_s16(vdupq_n_s16(outer),d));
+-                auto f=scale8(vreinterpretq_u16_s16(depth),power*invWidth);
+-                auto dx=scale8(vmulq_u16(vreinterpretq_u16_s16(vabsq_s16(u)),f),invRadius);
+-                auto dy=scale8(vmulq_n_u16(f,std::abs(v)),invRadius);
+-                put8(field[j]+i,signed8(dx,u),signed8(dy,vdupq_n_s16(v)));
+-            }
+-#endif
+-            for(;i<b;++i) {
+-                int u=i-x,d=u*u+v*v;
+-                int f=(power*std::min(d-inner,outer-d)*invWidth)>>24;
+-                put(field[j][i],radial(u*f),radial(v*f));
+-            }
++            for(;i+8<=b;i+=8,src+=8){
++                auto xy=vld2_s8(reinterpret_cast<const int8_t*>(src));
++                put8(field[j]+i,xy.val[0],v<0?vneg_s8(xy.val[1]):xy.val[1]);
++            }
++#endif
++            for(;i<b;++i,++src)put(field[j][i],src->x,v<0?-src->y:src->y);
+         };
+         if(lo)arc(x-hi,x-lo+1);
+         arc(lo?x+lo:x-hi,x+hi+1);
+@@ -249,7 +266,11 @@
+         for(int x=a-reach;x<b+reach;) {
+             int tx=scene_fx::tile(x+atmosphere::sx,30);
+             int end=std::min(b+reach,30*(tx+1)-atmosphere::sx);
+-            if(scene_fx::block(tx,ty)){
++            const bool blockedTile=scene_fx::block(tx,ty);
++            while(end<b+reach && scene_fx::block(tx+1,ty)==blockedTile){
++                ++tx;end=std::min(b+reach,end+30);
++            }
++            if(blockedTile){
+                 std::fill(scenery[y]+x,scenery[y]+end,0);x=end;continue;
+             }
+ #if defined(__ARM_NEON)
+@@ -271,6 +292,7 @@
+     sealed=true;
+ }
+
++#include "es2_heat.h"
+ void upload(void *dst,int pitch) {
+     auto world=gpu_light::base.data();
+     // Match the original clip before dropping per-tap bounds checks.
+@@ -279,6 +301,9 @@
+     // Add the HUD after lighting. Each point is compared once, even when
+     // several neighbouring rays sample it or cross the same thin edge.
+     for(int y=first-reach;y<last+reach;++y) {
++        // Indexed staging has already compared this entire row against
++        // the very same world snapshot, including forced status-bar ink.
++        if(effects::live && !effects::overlay[y])continue;
+         int x=samples[y].lo,end=samples[y].hi;
+         if(x>=end)continue;
+         auto *mask=scenery[y];
+@@ -291,6 +316,7 @@
+ #endif
+         for(;x<end;++x)if(src[x]!=hud[x])mask[x]=0;
+     }
++    if(warp::enabled()){warp::encode();return;}
+     for(int y=first;y<last;++y){
+         auto line=reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(dst)+pitch*y);
+         const auto *src=world+y*W;
+diff --git a/port/indexed_sprite.h b/port/indexed_sprite.h
+new file mode 100644
+--- /dev/null
++++ b/port/indexed_sprite.h
+@@ -0,0 +1,51 @@
++// Every stamp owns a contiguous sequence of runs. Apply only the last
++// surviving owner at a pixel. The rim test cares about occupancy, not ID.
++static void shade_sprites(uint32_t *frame){
++    static uint32_t palette[256]{};
++    static uint8_t brightness[256]{};
++    if(memcmp(lut,palette,sizeof palette)){
++        memcpy(palette,lut,sizeof palette);
++        for(int j=0;j<256;++j){
++            unsigned c=lut[j];
++            brightness[j]=((c&255)+((c>>8)&255)+((c>>16)&255))>>4;
++        }
++    }
++    uint32_t weights[48],rimColor=0;
++    int previous=-1;
++    for(int i=0;i<nruns;++i){
++        const auto &run=runs[i];
++        const int id=run.id;
++        const auto &s=shades[id];
++        if(!(s.r|s.g|s.b))continue;
++        int y=run.at/W;
++        if(y<gpu_light::y0 || y>=gpu_light::y1)continue;
++        int off=run.at%W,x=std::max(gpu_light::x0,off),end=std::min(gpu_light::x1,off+run.len);
++        if(x>=end)continue;
++        if(id!=previous){
++            auto tint=[&](int w){return uint32_t(((255*s.r*w>>16)<<16)|((255*s.g*w>>16)<<8)|(255*s.b*w>>16));};
++            for(int j=0;j<48;++j)weights[j]=tint(j+25);
++            rimColor=tint(232);
++            previous=id;
++        }
++        effects::mark(y,x,end);
++        const bool walkway=config.shadows() && bodies[id].kind==Walkway;
++        auto *src=presentation_screen->scan_line(y);
++        const int dx=s.dx,dy=(unsigned(y*W+s.dy)<W*H)?s.dy:0;
++        for(int k=y*W+x;x<end;++x,++k){
++            if(owner[k]!=id || src[x]!=gpu_light::base[k])continue;
++            bool rim=(unsigned(x+dx)<W && !owner[k+dx]) || !owner[k+dy];
++            edges+=rim;
++            unsigned value=rimColor;
++            if(!rim){
++                int j=brightness[src[x]];
++                if(walkway && contact::opacity[k] && contact::receiver(k)){
++                    uint32_t c=contact::darken(lut[src[x]],contact::opacity[k]);
++                    j=((c&255)+((c>>8)&255)+((c>>16)&255))>>4;
++                }
++                value=weights[j];
++            }
++            frame[k]=(frame[k]&0xff000000u)|value;
++            owner[k]|=0x8000u;
++        }
++    }
++}
+diff --git a/port/perf_recorder.h b/port/perf_recorder.h
+--- a/port/perf_recorder.h
++++ b/port/perf_recorder.h
+@@ -40,7 +40,7 @@
+ }
+ inline void init(unsigned fps) {
+     if(logbook || !SDL_GetHintBoolean("ABUSE_PERF",SDL_FALSE))return;
+-    const char *path=SDL_getenv("ABUSE_BENCH")?"/tmp/abuse-stress/flight.bin":"/tmp/abuse-flight.bin";
++    const char *path=SDL_getenv("ABUSE_BENCH")?"/tmp/abuse-es2-bench/flight.bin":"/tmp/abuse-es2-flight.bin";
+     // Replace the inode so a reader of a previous session can finish safely.
+     unlink(path);
+     int fd=open(path,O_RDWR|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
+diff --git a/port/phase2b.h b/port/phase2b.h
+--- a/port/phase2b.h
++++ b/port/phase2b.h
+@@ -1,7 +1,7 @@
+ #pragma once
+ #include <cstdint>
+ #include <optional>
+-struct SDL_Texture;
++namespace es2 { struct Texture; }
+ struct SDL_Rect;
+ struct SDL_FRect;
+ class image;
+@@ -55,6 +55,6 @@
+ void upload(void *dst,int pitch);
+ bool shaded();
+ int offset();
+-int copy(SDL_Texture *tex,const SDL_Rect *src,const SDL_FRect &rect,float x,float y,
++int copy(es2::Texture *tex,const SDL_Rect *src,const SDL_FRect &rect,float x,float y,
+          float scaleX,float scaleY,unsigned r,unsigned g,unsigned b);
+ }
+diff --git a/port/phase2b_draw.h b/port/phase2b_draw.h
+--- a/port/phase2b_draw.h
++++ b/port/phase2b_draw.h
+@@ -9,7 +9,7 @@
+ struct Door {int x,y,h;float open;};
+ struct Lamp {float x,y,r,strength,span;unsigned rgb;float width=0;bool beam=false;};
+ struct Body {int x,y;Material kind;int first=0,end=0;};
+-struct Run {int at,len;};
++struct Run {int at;uint16_t len,id;};
+ struct Shade {int r,g,b,dx,dy;};
+ int ax=0,ay=0,nd=0,nl=0,nruns=0,kick=0;
+ float px,py,wind;
+@@ -191,7 +191,7 @@
+             int a=std::max(0,x+i),b=std::min(W,x+i+n);
+             if(y+j>=0 && b>a && nruns<int(std::size(runs))) {
+                 int at=(y+j)*W+a;
+-                runs[nruns++]={at,b-a};
++                runs[nruns++]={at,uint16_t(b-a),uint16_t(id)};
+                 const auto *src=main_screen->scan_line(y+j)+a;
+                 int len=b-a;
+                 if(len<=7) {
+@@ -297,22 +297,25 @@
+                 while(j<runs[i].len && (owner[k+j]&0x7fff)==id)++j;
+                 SDL_Rect src{k%W+start,y,j-start,1};
+                 SDL_FRect dst{src.x*sx,y*sy,src.w*sx,sy};
+-                if(SDL_RenderCopyF(renderer,game_texture,&src,&dst)<0)return false;
++                if(es2::copyF(renderer,game_texture,&src,&dst)<0)return false;
+             }
+         }
+     }
+     return true;
+ }
++#include "indexed_sprite.h"
+ bool shaded(){return active && (lit>0 || (config.shadows() && contact::used) || rear::ready || reflection::ready);}
+ void upload(void *dst,int pitch) {
+     if(!shaded())return;
+     if(config.shadows())contact::upload(dst,pitch);
+     if(reflection::ready)reflection::upload(dst,pitch);
+     if(!lit)return;
++    if(indexed::s.active){shade_sprites(static_cast<uint32_t*>(dst));return;}
+     // Accumulate once per visible pixel even where several sprites overlap.
+     for(int i=0;i<nruns;++i) {
+         int k=runs[i].at,x=k%W,y=k/W;
+         if(y<gpu_light::y0 || y>=gpu_light::y1)continue;
++
+         auto pixels=reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(dst)+y*pitch)+x;
+         auto indices=presentation_screen->scan_line(y);
+         for(int j=0;j<runs[i].len;++j,++k,++x) {
+@@ -321,7 +324,7 @@
+             auto &s=shades[id];
+             if(!(s.r|s.g|s.b))continue;
+             if(x<gpu_light::x0 || x>=gpu_light::x1 || indices[x]!=gpu_light::base[k])continue;
+-            uint32_t p=lut[indices[x]]; // streaming texture is write-only
++            uint32_t p=lut[indices[x]]; // Used for the highlight weight only in indexed mode.
+             if(config.shadows() && bodies[id].kind==Walkway && contact::opacity[k] && contact::receiver(k))
+                 p=contact::darken(p,contact::opacity[k]);
+             auto exposed=[&](int d){
+@@ -332,6 +335,7 @@
+             int r=(p>>16)&255,g=(p>>8)&255,b=p&255;
+             int w=rim?232:25+((r+g+b)>>4);
+             edges+=rim;
++
+             r+=((255-r)*s.r*w)>>16;
+             g+=((255-g)*s.g*w)>>16;
+             b+=((255-b)*s.b*w)>>16;
+@@ -343,9 +347,9 @@
+
+ // Crop a halo in texture space. This keeps the renderer's viewport clip
+ // intact and the centre of the falloff fixed while the camera moves.
+-int copy(SDL_Texture *tex,const SDL_Rect *src,const SDL_FRect &rect,float x,float y,
++int copy(es2::Texture *tex,const SDL_Rect *src,const SDL_FRect &rect,float x,float y,
+          float scaleX,float scaleY,unsigned r,unsigned g,unsigned b) {
+-    if(!active || !config.geometry)return SDL_RenderCopyF(renderer,tex,src,&rect);
++    if(!active || !config.geometry)return es2::copyF(renderer,tex,src,&rect);
+     const int u=int(std::floor(x))+atmosphere::sx,v=int(std::floor(y))+atmosphere::sy;
+     int tx=tile(u,30),ty=tile(v,15);
+     float w=rect.w/scaleX,h=rect.h/scaleY;
+@@ -368,9 +372,9 @@
+         if(A>=Z || U>=V)return 0;
+         SDL_Rect part{s.x+A,s.y+U,Z-A,V-U};
+         SDL_FRect out{a*scaleX,t*scaleY,(z-a)*scaleX,(B-t)*scaleY};
+-        if(f<1 && SDL_SetTextureColorMod(tex,Uint8(r*f),Uint8(g*f),Uint8(b*f))<0)return -1;
+-        int status=SDL_RenderCopyF(renderer,tex,&part,&out);
+-        if(f<1 && SDL_SetTextureColorMod(tex,r,g,b)<0)return -1;
++        if(f<1 && es2::color(tex,Uint8(r*f),Uint8(g*f),Uint8(b*f))<0)return -1;
++        int status=es2::copyF(renderer,tex,&part,&out);
++        if(f<1 && es2::color(tex,r,g,b)<0)return -1;
+         return status;
+     };
+     // The nearest sliding door on each side can attenuate the far side.
+@@ -382,7 +386,7 @@
+         if(d.x>x && d.x<D){D=d.x;rf=d.open;}
+     }
+     if(l==X && R==X+w && t==Y && B==Y+h && L==l && D==R)
+-        return SDL_RenderCopyF(renderer,tex,src,&rect);
++        return es2::copyF(renderer,tex,src,&rect);
+     ++clipped;
+     if(draw(l,L,lf)<0 || draw(D,R,rf)<0)return -1;
+     return draw(L,D,1);
+diff --git a/port/rect_upload.h b/port/rect_upload.h
+new file mode 100644
+--- /dev/null
++++ b/port/rect_upload.h
+@@ -0,0 +1,52 @@
++// Included in es2. Pinedra samples four-row tiles. Keep rectangles aligned
++// and use the source stride so a cropped update needs no packing buffer.
++
++static bool equal32(const uint32_t *a,const uint32_t *b){
++    auto p=vdupq_n_u32(0),q=p;
++    for(int i=0;i<32;i+=8){
++        p=vorrq_u32(p,veorq_u32(vld1q_u32(a+i),vld1q_u32(b+i)));
++        q=vorrq_u32(q,veorq_u32(vld1q_u32(a+i+4),vld1q_u32(b+i+4)));
++    }
++    auto v=vorrq_u32(p,q);
++    return !vget_lane_u64(vreinterpret_u64_u32(vorr_u32(vget_low_u32(v),vget_high_u32(v))),0);
++}
++static void transfer(Texture *t){
++    constexpr GLenum rowLength=0x0cf2; // GL_UNPACK_ROW_LENGTH_EXT
++    constexpr int W=effects::W;
++    auto a=t->pixels.data(),b=t->previous.data();
++    int top=-1,last=0,l=W,r=0;
++    bool bound=false;
++    auto send=[&](){
++        if(!bound){
++            flush();glBindTexture(GL_TEXTURE_2D,t->name);
++            glPixelStorei(rowLength,W);bound=true;
++        }
++        glTexSubImage2D(GL_TEXTURE_2D,0,l,top,r-l,last-top,GL_RGBA,GL_UNSIGNED_BYTE,a+top*W+l);
++        top=-1;l=W;r=0;
++    };
++    for(int y=0;y<effects::H;y+=4){
++        auto span=effects::touched(y/4);
++        if(!span.r)continue;
++        // When direct writes are cheap, submit the entire union of the
++        // old and new footprints. No additional pass over staging memory.
++        static const bool whole=SDL_GetHintBoolean("ABUSE_ES2_BOUND_UPLOAD",SDL_TRUE);
++        int left=span.l&~31,right=(span.r+31)&~31;
++        int lo=whole?(span.l&~3):W,hi=whole?((span.r+3)&~3):0;
++        for(int j=y;!whole && j<y+4 && (lo>left || hi<right);++j){
++            int k=j*W;
++            int u=left,v=right;
++            while(u<lo && u<v && equal32(a+k+u,b+k+u))u+=32;
++            if(u==v)continue;
++            while(v>hi && v>u+32 && equal32(a+k+v-32,b+k+v-32))v-=32;
++            lo=std::min(lo,u);hi=std::max(hi,v);
++        }
++        if(hi<=lo)continue;
++        int nextL=std::min(l,lo),nextR=std::max(r,hi);
++        // Limit the extra area when merging separated changes.
++        if(top>=0 && (nextR-nextL)*(y+4-top)>(r-l)*(last-top)+(hi-lo)*4+2304)send();
++        if(top<0)top=y;
++        l=std::min(l,lo);r=std::max(r,hi);last=y+4;
++    }
++    if(top>=0)send();
++    if(bound)glPixelStorei(rowLength,0);
++}
+diff --git a/port/reflection_draw.h b/port/reflection_draw.h
+--- a/port/reflection_draw.h
++++ b/port/reflection_draw.h
+@@ -215,8 +215,21 @@
+     return true;
+ }
+
+-void upload(void *dst,int pitch) {
++#include "floor_neon.h"
++
++template<bool Indexed> void blend_floor(void *dst,int pitch) {
+     if(side::count)side::upload(dst,pitch);
++    // Reflectance depends on the palette, not the current light.
++    static uint32_t prev[256]{};
++    static uint8_t materialScale[256]{};
++    if(memcmp(prev,lut,sizeof(prev))){
++        memcpy(prev,lut,sizeof(prev));
++        for(int i=0;i<256;++i){
++            auto ink=lut[i];
++            int v=(((ink>>16)&255)+2*((ink>>8)&255)+(ink&255))>>2;
++            materialScale[i]=uint8_t(std::clamp((v-21)*5,0,255));
++        }
++    }
+     int budget=448;
+     for(int i=0;i<count && budget;++i) {
+         const auto &d=plates[i];
+@@ -226,8 +239,11 @@
+         for(int n=0;n<nl && budget;++n)if(profile(d,line,sources[n],false))--budget;
+         for(int n=0;n<indicators && budget;++n)if(profile(d,trim,panels[n],true))--budget;
+         if(before==budget)continue;
++        FlatProfile flat;
++        const bool vectorize=Indexed && !d.rake && flat.make(line,trim);
+         const int x0=std::max(gpu_light::x0,d.x),x1=std::min(gpu_light::x1,d.x+30);
+         const int y0=std::max(gpu_light::y0,d.y-d.back),y1=std::min(gpu_light::y1,d.y+d.front);
++        effects::area(x0,y0,x1,y1);
+         const int bankOffset=d.rake*15*tile(d.x+atmosphere::sx,30);
+         // The broad brush marks and hairline scratches belong to the plate.
+         // Use only the untouched scene and palette. SDL's lock is write-only.
+@@ -245,6 +261,10 @@
+             if(depth==0 || depth==-6)fade/=3;
+             unsigned seed=unsigned(y+atmosphere::sy)*2654435761u;
+             fade=fade*(186+int(seed>>26))>>8;
++            if(vectorize && right-left>=8) {
++                flat.draw(d,y,left,right,row,visible,materialScale,seed,fade,fringe);
++                continue;
++            }
+             for(int x=left;x<right;++x) {
+                 const int k=y*W+x;
+                 const auto &c=line[x-d.x],&pnl=trim[x-d.x];
+@@ -263,17 +283,17 @@
+                     fade=fade*(186+int(seed>>26))>>8;
+                     fringe=std::max(0,256-(depth+(d.back?15:0))*(d.back?15:39));
+                 }
+-                unsigned ink=lut[surfaceInk[k]];
+-                int value=(((ink>>16)&255)+2*((ink>>8)&255)+(ink&255))>>2;
+-                int rough=std::clamp((value-21)*5,0,255);
++                int rough=materialScale[surfaceInk[k]];
+                 unsigned grain=(unsigned(x+atmosphere::sx)*977u+seed) ^ (seed>>9);
+                 int scale=(((rough*fade)>>8)*d.finish)>>8;
+                 scale=scale*(201+int((grain>>6)&63))>>8;
+                 if(!scale)continue;
+-                unsigned p=atmosphere::options.heat && bent[k]?bent[k]:lut[visible[x]];
++                unsigned p=0;
++                if constexpr (!Indexed)
++                    p=atmosphere::options.heat && bent[k]?bent[k]:lut[visible[x]];
+                 if(config.shadows() && contact::opacity[k]) {
+                     int shade=contact::opacity[k];
+-                    p=contact::darken(p,shade);
++                    if(!Indexed)p=contact::darken(p,shade);
+                     scale=scale*std::max(0,256-3*shade)>>8;
+                 }
+                 // Small emitters catch the brushed grain near the rear seam.
+@@ -281,10 +301,14 @@
+                 auto brighten=[scale,led](int v,int spark,int strip){
+                     return v+(((255-v)*std::min(43008, spark*scale+strip*led))>>16);
+                 };
+-                row[x]=(brighten((p>>16)&255,c.r,pnl.r)<<16)|(brighten((p>>8)&255,c.g,pnl.g)<<8)
++                row[x]=(Indexed?row[x]&0xff000000u:0u)|(brighten((p>>16)&255,c.r,pnl.r)<<16)|(brighten((p>>8)&255,c.g,pnl.g)<<8)
+                        |brighten(p&255,c.b,pnl.b);
+             }
+         }
+     }
+ }
++void upload(void *dst,int pitch){
++    if(indexed::s.active)blend_floor<true>(dst,pitch);
++    else blend_floor<false>(dst,pitch);
++}
+ } // reflection
+diff --git a/port/shaft_draw.h b/port/shaft_draw.h
+--- a/port/shaft_draw.h
++++ b/port/shaft_draw.h
+@@ -12,7 +12,7 @@
+ };
+ Cone conesInView[limit];
+ int used=0;
+-SDL_Texture *atlas=nullptr;
++es2::Texture *atlas=nullptr;
+ bool failed=false,uploaded=false;
+ uint32_t pixels[rows*(limit/across)][pitch];
+ uint8_t light[limit][rows][cols];
+@@ -50,9 +50,9 @@
+ }
+ bool init() {
+     if(atlas)return true;
+-    atlas=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,pitch,rows*(limit/across));
+-    if(!atlas || SDL_SetTextureBlendMode(atlas,gpu_light::screen_mode())<0 ||
+-       SDL_SetTextureScaleMode(atlas,SDL_ScaleModeLinear)<0) {
++    atlas=es2::create(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,pitch,rows*(limit/across));
++    if(!atlas || es2::blend(atlas,gpu_light::screen_mode())<0 ||
++       es2::filter(atlas,SDL_ScaleModeLinear)<0) {
+         unavailable_texture();return false;
+     }
+     return true;
+@@ -200,7 +200,7 @@
+
+ void reset(){used=0;uploaded=false;}
+ void close(){
+-    if(atlas)SDL_DestroyTexture(atlas);
++    if(atlas)es2::destroy(atlas);
+     atlas=nullptr;failed=false;reset();
+ }
+ void add(int mark,int x,int y,int h,unsigned tint,float power,int tx,int ty) {
+@@ -217,7 +217,7 @@
+         trace(n);
+     }
+     SDL_Rect box{0,0,std::min(used,across)*cols,((used+across-1)/across)*rows};
+-    if(SDL_UpdateTexture(atlas,&box,pixels,pitch*4)<0){unavailable_texture();return;}
++    if(es2::update(atlas,&box,pixels,pitch*4)<0){unavailable_texture();return;}
+     uploaded=true;scatter();
+ }
+ void draw(float scaleX,float scaleY) {
+@@ -226,7 +226,7 @@
+         const auto &c=conesInView[n];
+         SDL_Rect src{(n%across)*cols,(n/across)*rows,cols,c.h/2+2};
+         SDL_FRect dst{(c.x-32)*scaleX,(c.y-2)*scaleY,64*scaleX,2*src.h*scaleY};
+-        if(SDL_RenderCopyF(renderer,atlas,&src,&dst)<0){unavailable_texture();return;}
++        if(es2::copyF(renderer,atlas,&src,&dst)<0){unavailable_texture();return;}
+         // Leave the original static quads intact until their replacement
+         // has been submitted. Also covers overflow and unavailable textures.
+         marks[c.mark].a=0;
+diff --git a/port/wall_reflection.h b/port/wall_reflection.h
+--- a/port/wall_reflection.h
++++ b/port/wall_reflection.h
+@@ -102,6 +102,7 @@
+         if(before==budget)continue;
+         const int x0=std::max(f.left(),gpu_light::x0),x1=std::min(f.right(),gpu_light::x1);
+         const int y0=std::max(f.y,gpu_light::y0),y1=std::min(f.y+15,gpu_light::y1);
++        effects::area(x0,y0,x1,y1);
+         for(int y=y0;y<y1;++y) {
+             const int j=y-f.y;
+             const auto &s=line[j];
+@@ -126,16 +127,16 @@
+                 constexpr int roll[]={103,189,240,248,233,205,179,154,107};
+                 int scale=((metal*f.finish)>>8)*roll[u]>>8;
+                 scale=scale*(177+int(seed>>27)+int((grain>>6)&47))>>8;
+-                unsigned p=atmosphere::options.heat && bent[k]?bent[k]:lut[visible[x]];
++                unsigned p=indexed::s.active?0:(atmosphere::options.heat && bent[k]?bent[k]:lut[visible[x]]);
+                 if(config.shadows() && contact::opacity[k]) {
+                     int shade=contact::opacity[k];
+-                    p=contact::darken(p,shade);
++                    if(!indexed::s.active)p=contact::darken(p,shade);
+                     scale=scale*std::max(0,256-3*shade)>>8;
+                 }
+                 auto lift=[scale](int v,int light){
+                     return v+(((255-v)*std::min(40960,light*scale))>>16);
+                 };
+-                row[x]=(lift((p>>16)&255,s.r)<<16)|(lift((p>>8)&255,s.g)<<8)|lift(p&255,s.b);
++                row[x]=(indexed::s.active?row[x]&0xff000000u:0u)|(lift((p>>16)&255,s.r)<<16)|(lift((p>>8)&255,s.g)<<8)|lift(p&255,s.b);
+             }
+         }
+     }
+diff --git a/src/light.cpp b/src/light.cpp
+--- a/src/light.cpp
++++ b/src/light.cpp
+@@ -917,6 +917,9 @@
+     {
+         if (output_scale == 2)
+             copy_doubled(source, destination, clip_min, clip_max, out_x, out_y);
++        else if (output_scale==1 && source==main_screen)
++            gpu_light::indexed_grid(clip_min.x,clip_min.y,width,height,0,0,1,1,1,1,
++                                    nullptr,light_lookup,64); // unmodified palette
+         return;
+     }
+
+@@ -939,6 +942,9 @@
+     if (flight::running) flight::f.lights=grid.radial.size()+grid.solid.size();
+     if (grid.radial.empty() && grid.solid.empty())
+     {
++        if (output_scale==1 && source==main_screen &&
++            gpu_light::indexed_grid(clip_min.x,clip_min.y,width,height,0,0,1,1,1,1,
++                                    nullptr,light_lookup,adjusted_ambient))return;
+         apply_uniform_light(source, destination, clip_min, clip_max, light_lookup + (adjusted_ambient << 8),
+                             output_scale, out_x, out_y);
+         return;
+@@ -1048,6 +1054,10 @@
+                 }
+             }
+         }
++        if (!has_colored_lights && source==main_screen &&
++            gpu_light::indexed_grid(clip_min.x,clip_min.y,width,height,first_local_x,first_local_y,
++                                    columns,rows,step_x,step_y,reinterpret_cast<const uint8_t*>(grid.samples.data()),
++                                    light_lookup,adjusted_ambient))return;
+         switch (light_detail)
+         {
+         case HIGH_DETAIL:
+diff --git a/src/sdlport/video.cpp b/src/sdlport/video.cpp
+--- a/src/sdlport/video.cpp
++++ b/src/sdlport/video.cpp
+@@ -40,6 +40,7 @@
+ #include "setup.h"
+ #include "errorui.h"
+
++#include "es2_draw.h"
+ image *main_screen = nullptr;
+
+ int xres, yres;
+@@ -51,16 +52,16 @@
+ {
+ SDL_Window *window = nullptr;
+ SDL_Surface *surface = nullptr;
+-SDL_Renderer *renderer = nullptr;
+-SDL_Texture *game_texture = nullptr;
++es2::Renderer *renderer = nullptr;
++es2::Texture *game_texture = nullptr;
+ image *presentation_screen = nullptr;
+ uint32_t lut[256];
+ uint32_t palette_floor=0;
+ int screen_w=640,screen_h=480;
+ SDL_Rect picture{0,0,640,480};
+ }
+-static SDL_Texture *new_texture(int w,int h);
+-// The 240p Pinedra backend uses a fixed-function renderer. A small RGB light
++static es2::Texture *new_texture(int w,int h);
++// A small RGB light
+ // texture supplies the emissive part of the existing indexed lighting pass.
+ #include "gpu_light.h"
+ #include "atmosphere.h"
+@@ -68,9 +69,10 @@
+ namespace scene_fx { bool restore_armour(float sx,float sy); }
+ #include "perf_recorder.h"
+ #include <vector>
++#include "es2_indexed.h"
+ namespace gpu_light {
+ namespace {
+-SDL_Texture *map_texture=nullptr,*halo=nullptr;
++es2::Texture *map_texture=nullptr,*halo=nullptr;
+ struct Glow { float x,y,radius; Uint8 red,green,blue; };
+ Glow lights[96];
+ bool has_map=false,halo_failed=false;
+@@ -93,21 +95,22 @@
+ }
+ void copy_world(image *src,std::vector<uint8_t> &dst) {
+     dst.resize(xres*yres);
+-    for(int y=y0;y<y1;++y)
+-        memcpy(dst.data()+y*xres+x0,src->scan_line(y)+x0,x1-x0);
++    memcpy(dst.data(),src->scan_line(0),xres*yres);
+ }
+ }
+ void close(){
++    indexed::close();
+     scene_fx::reset();
+     atmosphere::close();
+-    if(halo)SDL_DestroyTexture(halo);
++    if(halo)es2::destroy(halo);
+     halo=nullptr;halo_failed=has_map=false;glow_count=0;
+-    if(map_texture)SDL_DestroyTexture(map_texture);
++    if(map_texture)es2::destroy(map_texture);
+     map_texture=nullptr;
+     ready=enabled=eligible=broken=logged=false;
+     base.clear();
+ }
+ void begin(bool game) {
++    indexed::s.active=false;
+     eligible=game;ready=enabled=false;
+     atmosphere::clear();
+     scene_fx::active=scene_fx::capturing=false;
+@@ -133,10 +136,10 @@
+         unsigned c=unsigned(255.f*t*t/(1.f+5.f*d)+.5f);
+         texels[j*n+i]=0xff000000u | c*0x10101u;
+     }
+-    halo=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STATIC,n,n);
+-    if(!halo || SDL_UpdateTexture(halo,nullptr,texels,n*4)<0 ||
+-       SDL_SetTextureBlendMode(halo,screen_mode())<0 ||
+-       SDL_SetTextureScaleMode(halo,SDL_ScaleModeLinear)<0) {
++    halo=es2::create(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STATIC,n,n);
++    if(!halo || es2::update(halo,nullptr,texels,n*4)<0 ||
++       es2::blend(halo,screen_mode())<0 ||
++       es2::filter(halo,SDL_ScaleModeLinear)<0) {
+         fprintf(stderr,"Glow unavailable: %s\n",SDL_GetError());
+         halo_failed=true;
+         return false;
+@@ -165,10 +168,10 @@
+         SDL_GetCurrentVideoDriver() && !strcmp(SDL_GetCurrentVideoDriver(),"pinedra");
+     if(!allowed)return nullptr;
+     if(!map_texture) {
+-        map_texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,side,side);
++        map_texture=es2::create(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,side,side);
+         const auto screen=screen_mode();
+-        if(!map_texture || SDL_SetTextureBlendMode(map_texture,screen)<0 ||
+-           SDL_SetTextureScaleMode(map_texture,SDL_ScaleModeLinear)<0) {
++        if(!map_texture || es2::blend(map_texture,screen)<0 ||
++           es2::filter(map_texture,SDL_ScaleModeLinear)<0) {
+             reject("light texture");return nullptr;
+         }
+     }
+@@ -181,9 +184,27 @@
+     return pixels;
+ }
+ bool upload() {
+-    if(SDL_UpdateTexture(map_texture,&map_src,pixels,map_src.w*4)<0)return reject("upload");
++    if(es2::update(map_texture,&map_src,pixels,map_src.w*4)<0)return reject("upload");
+     ready=true;
+     return true;
++}
++void protect_status(image *screen,image *mask,int left,int top,int w,int h) {
++    if(!enabled || !indexed::s.active || screen!=main_screen)return;
++    // Identical unlit indices in the world and the transparent status
++    // bar must not dim health, weapon or ammo pixels.
++    if(mask){w=mask->Size().x;h=mask->Size().y;}
++    const int begin=std::max(x0,left),end=std::min(x1,left+w);
++    for(int y=std::max(y0,top);y<std::min(y1,top+h);++y){
++        auto *src=screen->scan_line(y);
++        auto *ink=mask?mask->scan_line(y-top):nullptr;
++        auto *ref=base.data()+y*xres;
++        int x=begin;
++        if(ink)for(;x+16<=end;x+=16){
++            auto holes=vceqq_u8(vld1q_u8(ink+x-left),vdupq_n_u8(0));
++            vst1q_u8(ref+x,vbslq_u8(holes,vld1q_u8(ref+x),vmvnq_u8(vld1q_u8(src+x))));
++        }
++        for(;x<end;++x)if(!ink || ink[x-left])ref[x]=src[x]^255;
++    }
+ }
+ void protect_panel(image *src,int x,int y,int w,int h) {
+     if(!enabled)return;
+@@ -196,7 +217,7 @@
+     if(glow_count && (!available() || (!halo && !init_halo())))glow_count=0;
+     has_map=ready;
+     if(!ready) {
+-        if(!glow_count && !atmosphere::count && !scene_fx::shaded() && !heat::ready())return;
++        if(!indexed::s.active && !glow_count && !atmosphere::count && !scene_fx::shaded() && !heat::ready())return;
+         ivec2 a,b;src->GetClip(a,b);
+         if(a.x<0 || a.y<0 || b.x>xres || b.y>yres || a.x>=b.x || a.y>=b.y)return;
+         viewport(a.x,a.y,b.x-a.x,b.y-a.y);
+@@ -205,30 +226,30 @@
+     enabled=true; ready=false;
+ }
+ bool layer(){
+-    if(SDL_RenderSetClipRect(renderer,&clip)<0)return reject("clip");
++    if(es2::clip(renderer,&clip)<0)return reject("clip");
+     float sx=float(picture.w)/xres,sy=float(picture.h)/yres;
+     int ok=0;
+     if(atmosphere::behindPlayer) {
+         atmosphere::paint(sx,sy,true);
+         if(!scene_fx::restore_armour(sx,sy))ok=-1;
+     }
+-    if(ok>=0 && has_map)ok=SDL_RenderCopyF(renderer,map_texture,&map_src,&quad);
++    if(ok>=0 && has_map)ok=es2::copyF(renderer,map_texture,&map_src,&quad);
+     for(int i=0;i<glow_count && !halo_failed && ok>=0;i++) {
+         const auto &l=lights[i];
+         const SDL_FRect rect={(l.x-l.radius)*sx,(l.y-l.radius)*sy,2*l.radius*sx,2*l.radius*sy};
+-        if(SDL_SetTextureColorMod(halo,l.red,l.green,l.blue)<0 || scene_fx::copy(halo,nullptr,rect,l.x,l.y,sx,sy,l.red,l.green,l.blue)<0){
++        if(es2::color(halo,l.red,l.green,l.blue)<0 || scene_fx::copy(halo,nullptr,rect,l.x,l.y,sx,sy,l.red,l.green,l.blue)<0){
+             fprintf(stderr,"Glow draw failed: %s\n",SDL_GetError());
+             halo_failed=true;
+         }
+     }
+     if(ok>=0)atmosphere::paint(sx,sy);
+-    SDL_RenderSetClipRect(renderer,nullptr);
++    es2::clip(renderer,nullptr);
+     if(ok<0)return reject("copy");
+     // Changes since light_screen() correspond to HUD, reticle and windows.
+     // Their alpha is 1. Render them again from the same streaming texture.
+-    if(SDL_SetTextureBlendMode(game_texture,SDL_BLENDMODE_BLEND)<0)return reject("HUD blend");
+-    ok=SDL_RenderCopy(renderer,game_texture,nullptr,&picture);
+-    SDL_SetTextureBlendMode(game_texture,SDL_BLENDMODE_NONE);
++    if(es2::blend(game_texture,SDL_BLENDMODE_BLEND)<0)return reject("HUD blend");
++    ok=es2::copy(renderer,game_texture,nullptr,&picture);
++    es2::blend(game_texture,SDL_BLENDMODE_NONE);
+     if(ok<0)return reject("HUD");
+     if(has_map && !logged){
+         printf("GPU tint active: %dx%d light grid, clip %dx%d, hardware linear screen blend\n",
+@@ -278,10 +299,10 @@
+ // set_mode()
+ // Set the video mode
+ //
+-static SDL_Texture *new_texture(int w,int h)
+-{
+-    auto t=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,w,h);
+-    if(t) SDL_SetTextureScaleMode(t,settings.linear_filter?SDL_ScaleModeLinear:SDL_ScaleModeNearest);
++static es2::Texture *new_texture(int w,int h)
++{
++    auto t=es2::create(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,w,h);
++    if(t) es2::filter(t,settings.linear_filter?SDL_ScaleModeLinear:SDL_ScaleModeNearest);
+     return t;
+ }
+
+@@ -291,14 +312,15 @@
+     {
+         if (auto v=SDL_getenv("ABUSE_VIDEO_WIDTH")) screen_w=std::clamp(atoi(v),320,1280);
+         if (auto v=SDL_getenv("ABUSE_VIDEO_HEIGHT")) screen_h=std::clamp(atoi(v),200,720);
+-        window=SDL_CreateWindow("Abuse",SDL_WINDOWPOS_UNDEFINED,SDL_WINDOWPOS_UNDEFINED,screen_w,screen_h,SDL_WINDOW_SHOWN);
+-        if(window) renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
+-        if(window && !renderer) renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED);
+-        if(!renderer){fprintf(stderr,"Pinedra renderer startup failed %s\n",SDL_GetError());exit(1);}
+-        SDL_RendererInfo info{};
+-        SDL_GetRendererInfo(renderer,&info);
++        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,SDL_GL_CONTEXT_PROFILE_ES);
++        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION,2);
++        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION,0);
++        SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER,1);
++        window=SDL_CreateWindow("Abuse ES2",SDL_WINDOWPOS_UNDEFINED,SDL_WINDOWPOS_UNDEFINED,
++                                screen_w,screen_h,SDL_WINDOW_OPENGL|SDL_WINDOW_SHOWN);
++        if(window)renderer=es2::start(window);
++        if(!renderer){fprintf(stderr,"Abuse ES2 startup failed: %s\n",SDL_GetError());exit(1);}
+         SDL_GetWindowSize(window,&screen_w,&screen_h);
+-        printf("Pinedra SDL2 %s renderer %s flags %x. Screen %dx%d. Framebuffer %dx%d.\n",SDL_GetCurrentVideoDriver(),info.name,info.flags,screen_w,screen_h,xres,yres);
+         SDL_ShowCursor(SDL_DISABLE);
+     }
+     picture = {0, 0, screen_w, screen_h};
+@@ -314,6 +336,7 @@
+     if(main_screen) close_framebuffer();
+     main_screen=new image(ivec2(xres,yres),nullptr,2);
+     presentation_screen=new image(ivec2(xres,yres));
++    effects::invalidate();
+     game_texture=new_texture(xres,yres);
+     if(!game_texture){fprintf(stderr,"Texture error %s\n",SDL_GetError());exit(1);}
+     main_screen->clear();
+@@ -351,18 +374,19 @@
+     if(w==xres&&h==yres)return true;
+     auto t=new_texture(w,h);
+     auto a=(uint8_t*)calloc(w,h), b=(uint8_t*)calloc(w,h);
+-    if(!a||!b||!t){free(a);free(b);SDL_DestroyTexture(t);return false;}
++    if(!a||!b||!t){free(a);free(b);es2::destroy(t);return false;}
+     main_screen->SetSize(ivec2(w,h),a);
+     presentation_screen->SetSize(ivec2(w,h),b);
+     gpu_light::close();
+-    SDL_DestroyTexture(game_texture);
++    es2::destroy(game_texture);
++    effects::invalidate();
+     game_texture=t;
+     xres=w;yres=h;
+     return true;
+ }
+ void close_framebuffer(){
+     gpu_light::close();
+-    if(game_texture) SDL_DestroyTexture(game_texture);
++    if(game_texture) es2::destroy(game_texture);
+     game_texture=nullptr;
+     delete main_screen; main_screen=nullptr;
+     delete presentation_screen; presentation_screen=nullptr;
+@@ -370,7 +394,7 @@
+ void close_graphics(){
+     delete lastl;lastl=nullptr;
+     close_framebuffer();
+-    if(renderer)SDL_DestroyRenderer(renderer);
++    if(renderer)es2::close(renderer);
+     if(window)SDL_DestroyWindow(window);
+     renderer=nullptr;window=nullptr;
+ }
+@@ -437,6 +461,10 @@
+         return;
+
+     uint8_t *destination = presentation_screen->scan_line(y) + x;
++    if(x==0 && x1==0 && copy_width==xres && im->Size().x==xres){
++        std::memmove(destination,im->scan_line(y1),size_t(copy_width)*copy_height);
++        return;
++    }
+     for (int row = 0; row < copy_height; row++)
+     {
+         std::memmove(destination, im->scan_line(y1 + row) + x1, static_cast<size_t>(copy_width));
+@@ -500,25 +528,45 @@
+     if(!game_texture||!presentation_screen)return;
+     flight::upload();
+     void *dst; int pitch;
+-    if(SDL_LockTexture(game_texture,nullptr,&dst,&pitch)<0)return;
+-    // Blend rear lighting against the already converted RGB (including heat)
+-    // in cached memory. SDL's streaming lock is write-only.
+-    void *texture=dst;
+-    int stride=pitch,first=0,last=yres;
+-    if(tint && scene_fx::active && scene_fx::rear::ready && xres==384 && yres==240){
+-        dst=scene_fx::rear::frame;
+-        pitch=384*4;
+-        first=scene_fx::rear::first;last=scene_fx::rear::last;
+-        if(heat::ready()){
+-            first=std::min(first,heat::first);
+-            last=std::max(last,heat::last);
++    if(es2::lock(game_texture,nullptr,&dst,&pitch)<0)return;
++    // The ES2 lock is our own tightly packed, cached CPU staging buffer.
++    // It is safe to read and shade in place before the texture transfer.
++    const bool useIndex=tint && indexed::s.active;
++    if(!useIndex)effects::invalidate();
++    if(useIndex){
++        // BGR holds screen-blend weights, alpha holds shadow opacity.
++        // Reserve alpha=255 for unlit pixels restored after the glow pass.
++        auto *out=static_cast<uint32_t*>(dst);
++        const int left=gpu_light::x0,right=gpu_light::x1;
++        effects::prepare(out,left,gpu_light::y0,right,gpu_light::y1);
++        out+=gpu_light::y0*xres;
++        auto &bands=effects::maps[effects::writing].rows;
++        effects::Span old;
++        for(int y=gpu_light::y0;y<gpu_light::y1;++y,out+=xres){
++            if(y==gpu_light::y0 || !(y&3)){
++                old=bands[y/4];bands[y/4]={};
++            }
++            const auto src=presentation_screen->scan_line(y);
++            const auto base=gpu_light::base.data()+y*xres;
++            if(effects::same(src+left,base+left,right-left)){
++                int a=std::max(left,old.l),b=std::min(right,old.r);
++                if(a<b)memset(out+a,0,(b-a)*4);
++                continue;
++            }
++            effects::overlay[y]=true;
++            effects::mark(y,left,right);
++            int x=left;
++            const auto zero=vdupq_n_u8(0);
++            for(;x+16<=right;x+=16){
++                auto visible=vmvnq_u8(vceqq_u8(vld1q_u8(src+x),vld1q_u8(base+x)));
++                uint8x16x4_t pixels{{zero,zero,zero,visible}};
++                vst4q_u8(reinterpret_cast<uint8_t*>(out+x),pixels);
++            }
++            for(;x<right;++x)out[x]=src[x]!=base[x]?0xff000000u:0;
+         }
+-    }
+-    for(int y=0;y<yres;++y){
++    }else for(int y=0;y<yres;++y){
+         const auto src=presentation_screen->scan_line(y);
+         auto row=reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(dst)+y*pitch);
+-        if(y<first || y>=last)
+-            row=reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(texture)+y*stride);
+         if(tint && y>=gpu_light::y0 && y<gpu_light::y1){
+             const uint8_t *world=gpu_light::base.data()+y*xres;
+             int x=0;
+@@ -539,24 +587,26 @@
+             for(;x<xres;++x)row[x]=lut[src[x]];
+         }else for(int x=0;x<xres;++x)row[x]=lut[src[x]];
+     }
++    heat::warp::clear();
+     if(tint && heat::ready())heat::upload(dst,pitch);
+-    if(dst!=texture)scene_fx::rear::upload();
+-    if(dst!=texture){
+-        // Only the band containing rear lighting and heat used the scratch
+-        // surface. Later overlays can write directly into the SDL lock.
+-        if(pitch==stride)
+-            memcpy(static_cast<uint8_t*>(texture)+first*stride,static_cast<uint8_t*>(dst)+first*pitch,(last-first)*pitch);
+-        else for(int y=first;y<last;++y)
+-            memcpy(static_cast<uint8_t*>(texture)+y*stride,static_cast<uint8_t*>(dst)+y*pitch,pitch);
+-        dst=texture;pitch=stride;
+-    }
++    if(tint && scene_fx::active && scene_fx::rear::ready && xres==384 && yres==240)
++        scene_fx::rear::upload(static_cast<uint32_t*>(dst));
+     if(tint)scene_fx::upload(dst,pitch);
+-    SDL_UnlockTexture(game_texture);
++    es2::unlock(game_texture);
++    effects::finish();
++    auto *staging=game_texture;
++    if(useIndex){
++        indexed::decode(staging);
++        game_texture=indexed::s.target;
++    }
+     flight::submit();
+-    SDL_RenderClear(renderer);
+-    SDL_RenderCopy(renderer,game_texture,nullptr,&picture);
+-    if(tint && !gpu_light::layer()) SDL_RenderCopy(renderer,game_texture,nullptr,&picture);
++    es2::clear(renderer);
++    es2::copy(renderer,game_texture,nullptr,&picture);
++    heat::warp::paint();
++    if(tint && !gpu_light::layer()) es2::copy(renderer,game_texture,nullptr,&picture);
++    game_texture=staging;
++    indexed::s.active=false;
+     flight::presenting(tint ? gpu_light::glow_count : 0);
+-    SDL_RenderPresent(renderer);
++    es2::present(renderer);
+     flight::presented();
+ }
+diff --git a/src/ui/statbar.cpp b/src/ui/statbar.cpp
+--- a/src/ui/statbar.cpp
++++ b/src/ui/statbar.cpp
+@@ -16,6 +16,7 @@
+ #include "crt.h"
+
+ #include "sbar.h"
++#include "gpu_light.h"
+ #include "view.h"
+ #include "lisp.h"
+ #include "cache.h"
+@@ -95,6 +96,7 @@
+
+     x += dw;
+     scale_put(cache.img(offset[num]), main_screen, x, y, dw, dh);
++    if(!small_render)gpu_light::protect_status(main_screen,nullptr,x-2*dw,y,3*dw,dh);
+ }
+
+ void status_bar::redraw(image *screen)
+@@ -168,6 +170,10 @@
+                     scale_put_trans(cache.img(dweap[i]), screen, x_on, sy, ww, wh);
+
+                 scale_put_trans(cache.img(sbar_numpad), screen, x_on - 2, sy + np_yo, np_w, np_h);
++                if(!small_render){
++                    gpu_light::protect_status(screen,cache.img(display->current_weapon==i?bweap[i]:dweap[i]),x_on,sy);
++                    gpu_light::protect_status(screen,cache.img(sbar_numpad),x_on-2,sy+np_yo);
++                }
+
+                 if (display->current_weapon == i)
+                     draw_num(screen, ammo_x, ammo_y, display->weapon_total(i), bnum + 20);
+@@ -178,5 +184,6 @@
+                     scale_put_trans(cache.img(sbar_select), screen, x_on + sel_off, sy, sel_w, sel_h);
+             }
+         }
++        if(!small_render)gpu_light::protect_status(screen,sb,sx,sy);
+     }
+ }

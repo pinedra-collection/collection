@@ -28,12 +28,21 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -w "/w/$(basename "$SRC")" pin
     cp /usr/share/doc/libvorbis-dev/copyright package/LICENSE-libvorbis.txt
     cp /usr/share/doc/libogg-dev/copyright package/LICENSE-libogg.txt
 '
-cp "$HERE"/{run.sh,VERSION,settings.default.toml,effects.default.txt} package/
+# The ES2 executable has a different renderer. Keep its patches out of abuse-full.
+# Build against the same pinned GLES library that Collection installs, in a
+# private work directory so a concurrent es2core build is left alone.
+"$HERE/../es2core/build.sh" "$SRC"
+mkdir es2
+cp -R src port build-engine.py es2/
+git apply --directory=es2 "$HERE"/es2/*.patch
+docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -w "/w/$(basename "$SRC")/es2" pinedra-arm \
+    python3 build-engine.py /w/runtime ../package ../es2core-mister/lib
+cp "$HERE"/{run.sh,abuse-es2.sh,VERSION,settings.default.toml,effects.default.txt} package/
 cp COPYING package/LICENSE-Abuse.txt
 cp COPYING.GPL package/LICENSE-Abuse-GPL.txt
 cp COPYING.WTFPL package/LICENSE-Abuse-WTFPL.txt
 cp COPYING.toml11 package/LICENSE-toml11.txt
 cp AUTHORS package/AUTHORS-Abuse.txt
-chmod +x package/run.sh
+chmod +x package/run.sh package/abuse-es2.sh
 mkdir -p "$W/abuse-mister"
 cp -a package/. "$W/abuse-mister/"

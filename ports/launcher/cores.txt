@@ -42,6 +42,7 @@ ACGC|animalcrossing|main
 p_GLExcess|glexcess|run
 p_Super Geometry Dust|super-geometry-dust|run
 p_Abuse|abuse|run
+p_Abuse ES2|abuse|abuse-es2|pinedra/es2core/Pinedra ES2
 p_Tyrian|tyrian|run
 p_Voodoo Lights|voodoo-lights|run
 p_Homeworld|homeworld|run

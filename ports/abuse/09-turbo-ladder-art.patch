@@ -1,0 +1,405 @@
+diff --git a/src/ladder_armor.h b/src/ladder_armor.h
+index 0d7511a..69e0091 100644
+--- a/src/ladder_armor.h
++++ b/src/ladder_armor.h
+@@ -6,10 +6,46 @@
+
+ namespace ladder_armor
+ {
++// Hand-pixelled overlays in the native 8-bit palette. Spaces retain the
++// underlying suit. The exterior pixels can extend a hinge or a boot toe.
++struct Plate
++{
++    int width, height, first_row;
++    const char *rows;
++};
++
++inline constexpr Plate poses[18] = {
++#include "ladder_plates.h"
++};
++
++inline uint8_t metal(char tone)
++{
++    switch (tone)
++    {
++        case '#': return 39;
++        case ':': return 204;
++        case '-': return 199;
++        case '+': return 196;
++        case 'o': return 193;
++        case 's': return 191;
++        case 'S': return 190;
++        case 'h': return 189;
++        case 'H': return 188;
++        case '*': return 187;
++        case 't': return 18;
++        case 'r': return 28;
++        default: return 0;
++    }
++}
++
+ inline TransImage *sprite(figure *base, int pose, int direction)
+ {
+     if (pose < 0 || pose >= 18)
+         return nullptr;
++    const Plate &p = poses[pose];
++    if (!p.rows || base->width() != p.width || base->height() != p.height)
++        return nullptr;
++
+     // Only the player's own ladder set is used here. Build each pair once
+     // from the installed suit, then use the usual tint and fade renderers.
+     struct Pair { std::unique_ptr<TransImage> right, left; };
+@@ -19,13 +55,19 @@ inline TransImage *sprite(figure *base, int pose, int direction)
+     {
+         std::unique_ptr<image> body(base->forward->ToImage());
+         body->Lock();
+-        // Use the lower suit's own metal ramp. Keep the installed silhouette.
+-        for (int y = base->height() / 2; y < base->height(); ++y)
++        int x = 0, y = p.first_row;
++        for (const char *c = p.rows; *c && y < p.height; ++c)
+         {
+-            uint8_t *row = body->scan_line(y);
+-            for (int x = 0; x < base->width(); ++x)
+-                if (row[x] >= 190 && row[x] <= 204)
+-                    row[x] -= 3;
++            if (*c == '\n')
++            {
++                ++y;
++                x = 0;
++                continue;
++            }
++            const uint8_t pixel = metal(*c);
++            if (pixel && x < p.width)
++                body->scan_line(y)[x] = pixel;
++            ++x;
+         }
+         body->Unlock();
+         art.right.reset(new TransImage(body.get(), "turbo ladder"));
+diff --git a/src/ladder_plates.h b/src/ladder_plates.h
+new file mode 100644
+index 0000000..f5dc291
+--- /dev/null
++++ b/src/ladder_plates.h
+@@ -0,0 +1,322 @@
++// Original turbo leg pixels for ladder_armor::poses. One string per scanline.
++// Spaces leave the original pixel intact. The palette is in ladder_armor.h.
++    // Climb 1
++    {19, 42, 19,
++     "               Shs:\n"
++     "         sH*Sosh#-o\n"
++     "         ho+rs+#os\n"
++     "         o- -:#hs-\n"
++     "     rhSo  o:#Hs-\n"
++     "     +SHo -:s*o-\n"
++     "      sh+ o:H+-\n"
++     "      hS++:hS-\n"
++     "      sS-tsS+\n"
++     "      ro-+--:\n"
++     "     oShS\n"
++     "     h##s\n"
++     "     s:#S\n"
++     "     :So+\n"
++     "     +*sr\n"
++     "     sH:+\n"
++     "     Sh:+\n"
++     "      h:o\n"
++     "      S:o\n"
++     "      r+s\n"
++     "      +o-\n"
++     "      :Sho\n"
++     "     -Hs-\n"},
++    // Climb 2
++    {17, 39, 16,
++     "              +Ss\n"
++     "             :s#S\n"
++     "        osSHsSo#h\n"
++     "        so+r++:os\n"
++     "    hSo    s:#s-\n"
++     "    SHo   +:Sho-\n"
++     "    +sS  -:Sho-\n"
++     "    +hs  :s*o-\n"
++     "   +sSs -:Sh+\n"
++     "   SHs: osSs\n"
++     "   h##s :--:\n"
++     "   s:#ho\n"
++     "   :oSs-\n"
++     "   +HS:+\n"
++     "    s*:+\n"
++     "    oH:+\n"
++     "     ho:\n"
++     "     S:o\n"
++     "     r-s\n"
++     "     +o-\n"
++     "     :Sho\n"
++     "    -Hs-\n"},
++    // Climb 3
++    {17, 40, 20,
++     "    sSo  +oShs:\n"
++     " sh:HSo   :oh#S\n"
++     "+S:#hs    +:s#h\n"
++     " o:sh:    -Shso\n"
++     "  -:sho  +:HS+\n"
++     "   +S*s  -:hs-\n"
++     "    sHo:+:sHo\n"
++     "    :oS+-oSs-\n"
++     "     so-:Ss-\n"
++     "     :ho +--:\n"
++     "    +Ss-\n"},
++    // Climb 4
++    {19, 42, 19,
++     "hs:\n"
++     "S#o-\n"
++     "S#sShoS\n"
++     " s-:+osh\n"
++     " o:+++ss +Sh\n"
++     " -:sho-  rSH#o\n"
++     "  +:HS+- +ho#S\n"
++     "   :SHs-  -:sh\n"
++     "    +Sso  -Shs\n"
++     "    :--- o:*s\n"
++     "         +:ho\n"
++     "        -:Sh\n"
++     "        +:hs\n"
++     "        o+Ss\n"
++     "        :rSo\n"
++     "        :So\n"
++     "        -sH+\n"},
++    // Climb 5
++    {19, 42, 20,
++     "shs:\n"
++     "H#osSHsS\n"
++     " h#s+r+ssoSh\n"
++     " o::sho  +SHo\n"
++     "  -:sHo  oSho\n"
++     "   -:sSh  +SS\n"
++     "    -:sHs roS\n"
++     "     :shssSSo-\n"
++     "     :---h##s-\n"
++     "          s:#S\n"
++     "          -SS+\n"
++     "         -:hS+\n"
++     "         +o*S\n"
++     "         +oHs\n"
++     "          o:S\n"
++     "          r+s\n"
++     "          +o-\n"
++     "          :Sho\n"
++     "          -sH+\n"},
++    // Climb 6
++    {19, 42, 19,
++     ":shS\n"
++     "o-#hsoSHHs\n"
++     " so#+sr+oh\n"
++     " -sh#:- -o\n"
++     "  -sH#:o  oShr\n"
++     "   -oHs:- oHS+\n"
++     "    -+H:o +hs\n"
++     "     -Sh:++Sh\n"
++     "      +Sst-Ss\n"
++     "      :--+-or\n"
++     "          ShSo\n"
++     "          s##h\n"
++     "          S#:s\n"
++     "          +oS:\n"
++     "          rsH+\n"
++     "          +:Hs\n"
++     "          +:hS\n"
++     "          o:h\n"
++     "          o:S\n"
++     "          s+r\n"
++     "          -o+\n"
++     "         ohS:\n"
++     "          -sH-\n"},
++    // Climb 7
++    {17, 39, 16,
++     "sS+\n"
++     "S#s:\n"
++     "h#oSsHSso\n"
++     "so:++r+os\n"
++     " -s#:s    oSh\n"
++     " -ohS:+   oHS\n"
++     "  -ohS:-  Ss+\n"
++     "   -oHs:  sh+\n"
++     "    +hS:- sSs+\n"
++     "     sSso :sHS\n"
++     "     :--: s##h\n"
++     "         oh#:s\n"
++     "         -sSo:\n"
++     "         +:SH+\n"
++     "         +:Hs\n"
++     "         +:Ho\n"
++     "         :oh\n"
++     "         o:S\n"
++     "         s-r\n"
++     "         -o+\n"
++     "        ohS:\n"
++     "         -sH-\n"},
++    // Climb 8
++    {17, 40, 20,
++     "  :shSo+  oSs\n"
++     "  S#ho:   oSH:hs\n"
++     "  h#s:+    sh#:S+\n"
++     "  oshS-    :hs:o\n"
++     "   +SH:+  ohs:-\n"
++     "   -sh:-  sHS+\n"
++     "    oHs:+:oHs\n"
++     "    -sSo-+So:\n"
++     "     -sS:-os\n"
++     "    :--+ oh:\n"
++     "         -sS+\n"},
++    // Climb 9
++    {19, 42, 19,
++     "                :sh\n"
++     "               -o#S\n"
++     "            SohSs#S\n"
++     "           hso+:-s\n"
++     "       hS+ ss+++:o\n"
++     "     o#HSr  -ohs:-\n"
++     "     S#oh+ -+SH:+\n"
++     "     hs:-  -sHS:\n"
++     "     shS-  osS+\n"
++     "      sH:o ---:\n"
++     "      oh:+\n"
++     "       hS:-\n"
++     "       sh:+\n"
++     "       sS+o\n"
++     "       oSr:\n"
++     "        oS:\n"
++     "       +Hs-\n"},
++    // Climb 10
++    {19, 42, 20,
++     "               :shs\n"
++     "           SsHSso#H\n"
++     "       hSoss+r+s#h\n"
++     "      oHS+  ohs::o\n"
++     "      ohSo  oHs:-\n"
++     "      SS+  hSs:-\n"
++     "      Sor sHs:-\n"
++     "     -oSSsshs:\n"
++     "     -s##h---:\n"
++     "     S#:s\n"
++     "     +SS-\n"
++     "     +Sh:-\n"
++     "      SHo+\n"
++     "      sHo+\n"
++     "      S:o\n"
++     "      s+r\n"
++     "      -o+\n"
++     "     ohS:\n"
++     "     +Hs-\n"},
++    // Ledge 1
++    {13, 36, 13,
++     "           ss\n"
++     "          oh#\n"
++     "          -#s\n"
++     "         so#o\n"
++     "       ss:hS\n"
++     "       +ohS-\n"
++     "      -oHS-\n"
++     "      hS+-\n"
++     "     oSs-\n"
++     "     Sh-\n"
++     "     o+-\n"
++     "    or-\n"
++     "   +Sh-\n"
++     "  -h##s-\n"
++     "   S:#s\n"
++     "   +H+\n"
++     "  sHs-\n"
++     "  hS-\n"
++     "  s*-\n"
++     "  oS-\n"
++     "  s-\n"
++     " -hs\n"
++     "Ho-\n"},
++    // Ledge 2
++    {15, 38, 12,
++     "         oSo-\n"
++     "     sSosSh-\n"
++     "    oHSo:s-\n"
++     "    Sh:+s-\n"
++     "    s#-ss-\n"
++     "   +oS:\n"
++     "   hSo\n"
++     "  sH-\n"
++     "  So\n"
++     " h+\n"
++     "Ho-\n"},
++    // Ledge 3
++    {22, 39, 9,
++     "       sS+\n"
++     "        hS+-\n"
++     "       o:#so-\n"
++     "      sSh+:o\n"
++     "     -sH+-\n"
++     "    -oSs\n"
++     "  oSh-\n"
++     " -hs+\n"
++     ":Hhs\n"
++     "+so:\n"},
++    // Ledge 4
++    {23, 41, 6,
++     "  ho\n"
++     " oSH:\n"
++     "sHs-sSHhsSo-\n"
++     "o:+oo++---:#\n"
++     "      r\n"},
++    // Ledge 5
++    {27, 45, 4,
++     "                         so\n"
++     "                       ss#+\n"
++     "                       -#hS\n"
++     "                      osS-\n"
++     "                     oSh-\n"
++     "          ss-        sS+\n"
++     "        oSh-        o:+\n"
++     "     sHS+o            s+\n"
++     "  ohS#oSs-          ohS-\n"
++     " sHh+:-o+-          s:-ohs\n"
++     "oHSso-               :--++\n"
++     "+s-:\n"},
++    // Ledge 6
++    {29, 48, 9,
++     "                           so\n"
++     "                  :soo+osSh#o\n"
++     "           hSo-       +shS+\n"
++     "           s#os      osS-:\n"
++     "        oSHs:#s+      os+\n"
++     "     +shHSsshS-      sho+\n"
++     "  sHSo+:ooso-       :so-+\n"
++     " o#sShHso-          oh:-os+\n"
++     "sHS+s:               :- +--\n"
++     "+so:\n"},
++    // Ledge 7
++    {29, 50, 9,
++     "                  oS-      so\n"
++     "          shS+  -ssSho+sSh#o\n"
++     "         sHso-     :oS+:#S-\n"
++     "         h#-s        sSh+-\n"
++     "      oshSso        oSho+\n"
++     "    sHShso+-         sh+-\n"
++     "  sSo+sHso-          ss-\n"
++     " o#hsHho-           sS+-\n"
++     "sH:so+-            ohs-:\n"
++     " hs- -             hs:-osh+\n"
++     "SHs-               :-  :+o-\n"
++     "+o-:\n"},
++    // Ledge 8
++    {33, 58, 12,
++     "           HSo\n"
++     "          sHho :so+-\n"
++     "         sHS+-  osoS-\n"
++     "         h#-s   -shsSo  s\n"
++     "        s#so      osho:#s\n"
++     "      shSS-         s:#S\n"
++     "     oSHso-         +ss-\n"
++     "     hSso-         :sS+\n"
++     "    o*Hso-        -sho-\n"
++     "   ohSo-            +hs-\n"
++     "  sHs+-             sS-\n"
++     " ss#o-             oSh+\n"
++     " h+oso            :+So-\n"
++     " sHSo-             -hS+-\n"
++     " oHo-              sh:-osh+\n"
++     "Shs-               :-  :+o-\n"
++     "+o-:\n"},

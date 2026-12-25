@@ -1,0 +1,114 @@
+diff --git a/src/sdlport/sound.cpp b/src/sdlport/sound.cpp
+index dbf557b..bc19776 100644
+--- a/src/sdlport/sound.cpp
++++ b/src/sdlport/sound.cpp
+@@ -26,6 +26,8 @@
+
+ #include <algorithm>
+ #include <cerrno>
++#include <cmath>
++#include <cstdint>
+ #include <cstdio>
+ #include <cstring>
+ #include <filesystem>
+@@ -67,6 +69,53 @@ namespace{
+ bool opened=false;
+ song* current=nullptr;
+ constexpr int tracks=32;
++bool stereo16=false;
++
++// SDL2_mixer has no per-channel playback rate. Give it a silent chunk of
++// the desired duration and fill each mixer block before the pan effect.
++// All voices share this read-only silence. No resampling on the game thread.
++// 2 MiB covers 10.9 seconds at 48 kHz, including amb10 at its lowest rate.
++Uint8 silence[2*1024*1024]{};
++struct Voice {
++    Mix_Chunk chunk{};
++    Mix_Chunk *source=nullptr;
++    uint64_t pos=0,step=0;
++};
++Voice voices[tracks];
++
++void SDLCALL resample(int,void *stream,int len,void *userdata) {
++    auto &voice=*static_cast<Voice*>(userdata);
++    const auto *in=reinterpret_cast<const Sint16*>(voice.source->abuf);
++    auto *out=static_cast<Sint16*>(stream);
++    const unsigned last=voice.source->alen/4-1;
++    // Shared 32.32 frame cursor for the stereo pair. Hold the last sample
++    // when interpolating across the end of the input.
++    for(int i=0;i<len/4;++i,voice.pos+=voice.step) {
++        const unsigned a=std::min(unsigned(voice.pos>>32),last);
++        const unsigned b=std::min(a+1,last);
++        const int f=(voice.pos>>16)&65535;
++        for(unsigned c=0;c<2;++c)
++            *out++=(in[2*a+c]*(65536-f)+in[2*b+c]*f+32768)>>16;
++    }
++}
++
++Mix_Chunk *at_rate(int channel,Mix_Chunk *source,float rate) {
++    auto &voice=voices[channel];
++    voice.source=nullptr;
++    if(rate==1.f || !stereo16 || !std::isfinite(rate) || !source->alen || source->alen%4)
++        return source;
++    rate=std::clamp(rate,.01f,100.f);
++    const double length=(source->alen/4)/double(rate);
++    if(length>sizeof(silence)/4)return source;
++    const unsigned count=std::max(1u,unsigned(length+.5));
++    voice.chunk={0,silence,count*4,source->volume};
++    voice.source=source;
++    voice.pos=0;
++    voice.step=uint64_t(double(rate)*4294967296.0+.5);
++    if(Mix_RegisterEffect(channel,resample,nullptr,&voice))return &voice.chunk;
++    voice.source=nullptr;
++    return source;
++}
+ }
+ bool sound_init(){
+     if(opened)return true;
+@@ -84,6 +133,7 @@ bool sound_init(){
+     int hz = 0, channels = 0;
+     Uint16 format = 0;
+     Mix_QuerySpec(&hz, &format, &channels);
++    stereo16=format==AUDIO_S16SYS && channels==2;
+     printf("SDL2 audio %s, %d Hz %d channels 0x%x, MIDI %s (%s)\n",
+         SDL_GetCurrentAudioDriver(), hz, channels, format,
+         Mix_HasMusicDecoder("TIMIDITY") ? "Timidity" : "default", patches);
+@@ -93,6 +143,8 @@ bool sound_init(){
+ void sound_uninit(){
+     if(!opened)return;
+     Mix_HaltMusic();Mix_HaltChannel(-1);Mix_CloseAudio();Mix_Quit();
++    for(auto &voice:voices)voice=Voice{};
++    stereo16=false;
+     current=nullptr;opened=false;
+ }
+ bool sound_is_initialized(){return opened;}
+@@ -103,14 +155,27 @@ sound_effect::sound_effect(char const *file):m_audio(nullptr){
+     m_audio=Mix_LoadWAV(f.c_str());
+     if(!m_audio)fprintf(stderr,"Sound %s: %s\n",f.c_str(),Mix_GetError());
+ }
+-sound_effect::~sound_effect(){if(m_audio)Mix_FreeChunk(m_audio);}
++sound_effect::~sound_effect(){
++    if(!m_audio)return;
++    // Mix_FreeChunk only halts channels playing that exact chunk. Stop any
++    // pitch callbacks still reading it before the cache releases the data.
++    for(int i=0;i<tracks;++i)if(voices[i].source==m_audio){
++        Mix_HaltChannel(i);
++        voices[i].source=nullptr;
++    }
++    Mix_FreeChunk(m_audio);
++}
+ void sound_effect::play(float gain,float ratio,int pan){
+     if(!opened||settings.no_sound||ScopedSoundMute::active()||!m_audio)return;
+     pan=std::clamp(pan,0,255);
+     for(int i=0;i<tracks;i++)if(!Mix_Playing(i)){
+         Mix_Volume(i,int(std::clamp(gain,0.f,1.f)*MIX_MAX_VOLUME));
++        Mix_Chunk *chunk=at_rate(i,m_audio,ratio);
+         Mix_SetPanning(i,pan,255-pan);
+-        Mix_PlayChannel(i,m_audio,0);
++        if(Mix_PlayChannel(i,chunk,0)<0){
++            Mix_UnregisterAllEffects(i);
++            voices[i].source=nullptr;
++        }
+         return;
+     }
+ }

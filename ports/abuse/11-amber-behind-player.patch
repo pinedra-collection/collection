@@ -1,0 +1,224 @@
+diff --git a/port/atmosphere.h b/port/atmosphere.h
+index ad23ac2..7aad324 100644
+--- a/port/atmosphere.h
++++ b/port/atmosphere.h
+@@ -12,13 +12,14 @@ struct Options {
+ inline Options options{true,true,true,true,true,true,true};
+ inline bool cones(){return options.shafts && options.lights;}
+ inline bool active=false;
++inline bool amberLights=false,behindPlayer=false;
+ inline int sx=0,sy=0;
+ inline float clock=0;
+ inline uint32_t tick=0;
+ inline int count=0, sparks=0, wisps=0, fields=0, panels=0, lamps=0, trails=0;
+ void init();
+ void close();
+-void paint(float scaleX,float scaleY);
++void paint(float scaleX,float scaleY,bool background=false);
+ void clear();
+ void start(int cameraX,int cameraY,uint32_t game_tick,float fraction);
+ // Run of foreground tile 113, specified in world tile coordinates.
+diff --git a/port/atmosphere_draw.h b/port/atmosphere_draw.h
+index b358871..0e87a32 100644
+--- a/port/atmosphere_draw.h
++++ b/port/atmosphere_draw.h
+@@ -14,7 +14,7 @@ struct Quad {
+     uint8_t r,g,b,a;
+     Stamp shape;
+     uint8_t cropLeft=0,cropRight=0;
+-    bool mote=false;
++    bool mote=false,amber=false;
+ };
+ constexpr unsigned limit=3072;
+ int burst_sparks=0,burst_wisps=0;
+@@ -99,16 +99,17 @@ void init() {
+     if(!sheet || SDL_UpdateTexture(sheet,nullptr,pixels.data(),width*4)<0 ||
+         SDL_SetTextureScaleMode(sheet,SDL_ScaleModeLinear)<0)fail();
+ }
+-void paint(float scaleX,float scaleY) {
++void paint(float scaleX,float scaleY,bool background) {
+     if(!count || !sheet || unavailable)return;
+-    beams::prepare();
++    if(!background)beams::prepare();
+     // Draw the alpha-blended shapes together, then the light-emitting shapes.
+-    for(int pass=0;pass<2;pass++) {
+-        if(pass)beams::draw(scaleX,scaleY);
++    for(int pass=background?1:0;pass<2;pass++) {
++        if(pass && !background)beams::draw(scaleX,scaleY);
+         if(SDL_SetTextureBlendMode(sheet,pass?gpu_light::screen_mode():SDL_BLENDMODE_BLEND)<0){fail();return;}
+         for(int i=0;i<count;++i) {
+             const Quad &q=marks[i];
+             if(!q.a || int(q.shape>curtain)!=pass)continue;
++            if((behindPlayer && q.amber)!=background)continue;
+             // Stretch only the uniform middle of the halo along the tubes.
+             // The end caps use the two halves of that same atlas cell.
+             Stamp cell=q.shape>=lip_body?strip:q.shape>=column_body?pool_light:q.shape;
+@@ -134,6 +135,7 @@ void paint(float scaleX,float scaleY) {
+ }
+ void clear() {
+     beams::reset();
++    amberLights=behindPlayer=false;
+     npools=column_marks=burst_sparks=burst_wisps=0;
+     count=sparks=wisps=fields=panels=lamps=trails=0;
+     active=false;
+@@ -149,6 +151,11 @@ void start(int cameraX,int cameraY,uint32_t game_tick,float fraction) {
+     if(options.spatter)shower::begin();
+ }
+
++static void mark_amber(int first) {
++    if(first<count)amberLights=true;
++    for(int i=first;i<count;++i)marks[i].amber=true;
++}
++
+ // The three amber tubes repeat vertically through the entire bank. Use the
+ // real ends, even offscreen. No per-tile oscillators, joins or point-light quota.
+ void column(int tx,int top,int end) {
+@@ -189,6 +196,7 @@ void column(int tx,int top,int end) {
+             put(column_body,x+u,mid,12,height,0xffbd55,.58f*hum);
+     }
+     column_marks+=count-before;
++    mark_amber(before);
+ }
+
+ // Anchors are in the supplied game's 30x15 tile coordinates. Their phases
+@@ -218,6 +226,7 @@ void fixture(int tile,int tx,int ty,int x,int y,int clearance) {
+         bool cool=!amber && tile!=116 && !alien;
+         float X=x+15,Y=y+(ceiling?13:down?14:tile==144?9:7.5f);
+         unsigned tint=alien?0xed2416:cool?0x7bc9ff:0xffa448;
++        int first=count;
+         if(options.surfaces) {
+             put(strip,X,Y,ceiling?13:tile==144?27:12,2.6f,
+                 cool?0xc4eeff:alien?0xce1a08:0xffb24e,hum*(ceiling?.89f:.41f));
+@@ -236,6 +245,7 @@ void fixture(int tile,int tx,int ty,int x,int y,int clearance) {
+                     beams::add(mark,int(X),int(Y),int(h),tint,hum,tx,ty);
+             }
+         }
++        if(amber || tile==116)mark_amber(first);
+         if(down && clearance>=25) {
+             float h=std::min(94,clearance);
+             if(options.particles && (scene_fx::active || sparks<20))for(int i=0;i<4;i++) {
+diff --git a/port/phase2b_draw.h b/port/phase2b_draw.h
+index 69abd88..143ba57 100644
+--- a/port/phase2b_draw.h
++++ b/port/phase2b_draw.h
+@@ -8,7 +8,7 @@ constexpr int W=384,H=240;
+ constexpr int GW=22,GH=36;
+ struct Door {int x,y,h;float open;};
+ struct Lamp {float x,y,r,strength,span;unsigned rgb;float width=0;bool beam=false;};
+-struct Body {int x,y;Material kind;};
++struct Body {int x,y;Material kind;int first=0,end=0;};
+ struct Run {int at,len;};
+ struct Shade {int r,g,b,dx,dy;};
+ int ax=0,ay=0,nd=0,nl=0,nruns=0,kick=0;
+@@ -149,6 +149,7 @@ void lamp(float x,float y,float radius,unsigned rgb,float amount,float span,bool
+ // the original cloaking/afterimage passes are intentionally left alone.
+ void stamp(TransImage *sprite,int x,int y,Material kind,bool cast,std::optional<int> runCenter) {
+     if(!capturing || !sprite || !kind || actors+1>=int(std::size(bodies)))return;
++    if(!active && kind!=Armour)return;
+     auto size=sprite->Size();
+     if(x>=W || y>=H || x+size.x<=0 || y+size.y<=0 || !size.x || !size.y)return;
+     ++candidates;
+@@ -203,6 +204,15 @@ void stamp(TransImage *sprite,int x,int y,Material kind,bool cast,std::optional<
+             data+=n;i+=n;
+         }
+     }
++    if(kind==Armour && atmosphere::amberLights && nruns>firstRun) {
++        bodies[id].first=firstRun;
++        bodies[id].end=nruns;
++        for(int i=0;i<atmosphere::count && !atmosphere::behindPlayer;++i) {
++            const auto &q=atmosphere::marks[i];
++            if(q.amber && q.x<x+size.x && q.y<y+size.y && q.x+q.w>x && q.y+q.h>y)
++                atmosphere::behindPlayer=true;
++        }
++    }
+     if(config.projected && (cast || kind==Armour) && nruns>firstRun)
+         projection::remember(id,firstRun,nruns,runCenter.value_or(x+size.x/2),y+size.y-1,cast);
+     if(config.contacts) {
+@@ -250,14 +260,13 @@ void finish(image *screen) {
+     if(active && config.reactions())reaction::finish();
+     if(active && config.reflective())reflection::seal(screen);
+     if(active && config.background)rear::seal(screen);
+-    if(!active || !actors || !nl)return;
+-    if(config.projected)projection::draw();
+-    if(!config.sprites)return;
+-    for(int i=1;i<=actors;i++) {
++    if(!actors)return;
++    if(active && nl && config.projected)projection::draw();
++    if(active && nl && config.sprites)for(int i=1;i<=actors;i++) {
+         shades[i]=illuminate(bodies[i]);
+         if(shades[i].r || shades[i].g || shades[i].b)++lit;
+     }
+-    if(!lit)return;
++    if(!lit && !atmosphere::behindPlayer)return;
+     // Discard any pixel that was subsequently painted over, before the
+     // indexed lighting pass changes the palette indices.
+     for(int i=0;i<nruns;i++) {
+@@ -274,6 +283,26 @@ void finish(image *screen) {
+         for(;j<runs[i].len;++j)if(ink[k+j]!=row[j])owner[k+j]=0;
+     }
+ }
++// Reuse the lit game texture and exact opaque spans. Only restore pixels
++// still belonging to this body part, including those marked by upload().
++// Do this before the world tint, shots and smoke so they still affect Nick.
++bool restore_armour(float sx,float sy) {
++    for(int id=1;id<=actors;++id) {
++        const auto &body=bodies[id];
++        for(int i=body.first;i<body.end;++i) {
++            const int k=runs[i].at,y=k/W;
++            for(int j=0;j<runs[i].len;) {
++                if((owner[k+j]&0x7fff)!=id){++j;continue;}
++                int start=j++;
++                while(j<runs[i].len && (owner[k+j]&0x7fff)==id)++j;
++                SDL_Rect src{k%W+start,y,j-start,1};
++                SDL_FRect dst{src.x*sx,y*sy,src.w*sx,sy};
++                if(SDL_RenderCopyF(renderer,game_texture,&src,&dst)<0)return false;
++            }
++        }
++    }
++    return true;
++}
+ bool shaded(){return active && (lit>0 || (config.shadows() && contact::used) || rear::ready || reflection::ready);}
+ void upload(void *dst,int pitch) {
+     if(!shaded())return;
+diff --git a/src/level.cpp b/src/level.cpp
+index 817294e..c8818a3 100644
+--- a/src/level.cpp
++++ b/src/level.cpp
+@@ -841,7 +841,9 @@ void draw_aura(game_object *o,Aura a,float t)
+
+ void level::draw_objects(view *v)
+ {
+-    scene_fx::capturing=scene_fx::active && (scene_fx::config.sprites || scene_fx::config.shadows() || atmosphere::options.heat || atmosphere::cones()) && !(dev & MAP_MODE);
++    scene_fx::capturing=!(dev & MAP_MODE) && (atmosphere::amberLights ||
++        (scene_fx::active && (scene_fx::config.sprites || scene_fx::config.shadows() ||
++                              atmosphere::options.heat || atmosphere::cones())));
+     current_view = v;
+     game_object *o = first_active;
+     if (dev & MAP_MODE)
+diff --git a/src/sdlport/video.cpp b/src/sdlport/video.cpp
+index c73bc32..db6d0ac 100644
+--- a/src/sdlport/video.cpp
++++ b/src/sdlport/video.cpp
+@@ -65,6 +65,7 @@ static SDL_Texture *new_texture(int w,int h);
+ #include "gpu_light.h"
+ #include "atmosphere.h"
+ #include "phase2b.h"
++namespace scene_fx { bool restore_armour(float sx,float sy); }
+ #include "perf_recorder.h"
+ #include <vector>
+ namespace gpu_light {
+@@ -205,8 +206,13 @@ void remember(image *src) {
+ }
+ bool layer(){
+     if(SDL_RenderSetClipRect(renderer,&clip)<0)return reject("clip");
+-    int ok=has_map ? SDL_RenderCopyF(renderer,map_texture,&map_src,&quad) : 0;
+     float sx=float(picture.w)/xres,sy=float(picture.h)/yres;
++    int ok=0;
++    if(atmosphere::behindPlayer) {
++        atmosphere::paint(sx,sy,true);
++        if(!scene_fx::restore_armour(sx,sy))ok=-1;
++    }
++    if(ok>=0 && has_map)ok=SDL_RenderCopyF(renderer,map_texture,&map_src,&quad);
+     for(int i=0;i<glow_count && !halo_failed && ok>=0;i++) {
+         const auto &l=lights[i];
+         const SDL_FRect rect={(l.x-l.radius)*sx,(l.y-l.radius)*sy,2*l.radius*sx,2*l.radius*sy};

@@ -2313,10 +2313,9 @@ static void mgl_setname(char *s, size_t n, const char *name)
  * when written */
 /* the core file of game G's own core, as the row GPU clock chose: the ES2 profile's folder has its core for two
  * clocks as the shared one has (es2core, "Pinedra ES2" at 125 MHz and "Pinedra ES2 100 MHz") */
-static const char *own_core_now(int g)
+static const char *own_core_now(const char *c)
 {
     static const char slow[] = ES2_CORE " 100 MHz";
-    const char *c = core_file_of(g);
     char p[1100];
     snprintf(p, sizeof p, "%s/%s.rbf", root, slow);
     return !strcmp(c, ES2_CORE) && gpu_mhz_now == 100 && access(p, F_OK) == 0 ? slow : c;
@@ -2327,9 +2326,11 @@ static const char *mgl_core(const char *name)
 {
     if (!name)
         return SHARED_CORE;
+    if (!strcmp(name, CORE_PREFIX "Abuse ES2"))
+        return own_core_now(ES2_CORE);
     for (int g = 0; g < NGAMES; g++)
         if (core_file_of(g) && !strcmp(core_of(g), name))
-            return own_core_now(g);
+            return own_core_now(core_file_of(g));
     return game_core();
 }
 
@@ -2482,6 +2483,8 @@ static void menu_clear(const char *from)
         snprintf(p, sizeof p, "%s/%s.mgl", from, GAMES[g].name);
         unlink(p);
     }
+    snprintf(p, sizeof p, "%s/Abuse ES2.mgl", from);
+    unlink(p);
     rmdir(from);
 }
 
@@ -2507,6 +2510,32 @@ static void menu_old_name(void)
 }
 
 static void meta_write(void);
+
+/* Both MiSTer shortcuts share one installation. The Collection page
+ * owns the data, artwork and uninstall action for both renderers. */
+static int abuse_es2_sync(int g)
+{
+    static const char name[] = CORE_PREFIX "Abuse ES2";
+    static const char *files[] = { "abuse/abuse-es2", "abuse/abuse-es2.sh",
+                                  ES2_CORE ".rbf", "es2core/lib/swrast_dri.so" };
+    char mgl[1100], path[1100];
+    snprintf(mgl, sizeof mgl, "%s/Abuse ES2.mgl", menu_dir());
+    if (data_gone(g))
+        return 0;
+    int want = ready(g);
+    for (size_t i = 0; want && i < sizeof files / sizeof files[0]; i++) {
+        snprintf(path, sizeof path, "%s/%s", root, files[i]);
+        want = access(path, F_OK) == 0;
+    }
+    if (want) {
+        if (!mgl_names_f(mgl, name, NULL) && !mgl_write(mgl, name))
+            return 1;
+        return 0;
+    }
+    /* Preserve a separately installed launcher from cores.d. */
+    snprintf(path, sizeof path, "%s/cores.d/abuse-es2.txt", root);
+    return access(path, F_OK) != 0 && !unlink(mgl);
+}
 
 static int cores_sync(char *msg, size_t n)
 {
@@ -2539,6 +2568,10 @@ static int cores_sync(char *msg, size_t n)
     }
     int shared = shared_core();
     for (int g = 0; g < NGAMES; g++) {
+        if (!strcmp(GAMES[g].id, "abuse") && abuse_es2_sync(g)) {
+            snprintf(msg, n, "Updated the Abuse ES2 shortcut");
+            changed++;
+        }
         char mgl[1100];
         snprintf(mgl, sizeof mgl, "%s/%s.mgl", menu_dir(), GAMES[g].name);
         int have = access(mgl, F_OK) == 0, want = ready(g) && (core_file_of(g) ? core_there(g) : shared);
