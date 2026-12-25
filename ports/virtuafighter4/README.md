@@ -49,12 +49,15 @@ against the pinned SHA-256. Out: `WORKDIR/virtuafighter4-mister/` with the scrip
   another table makes it again; the disc is not read again.
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), shared with the other SPEC VR2 titles.
 - **Launch.** The shortcut loads the core as "p_Virtua Fighter 4 FT" (`cores.txt`'s fourth field). MiSTer changes to the
-  port's main program, which adds the options' page to the OSD and nothing else; the daemon starts `run.sh`. The game
+  port's main program, which adds the options' page and a page for each player's card to the OSD; the daemon starts `run.sh`. The game
   runs with the processor at the clock chosen in Settings. Fights are drawn at 30 frames a second and need 1000 MHz.
 - **Settings.** The OSD's page has Detail, Refresh rate, Reverb and Free play; the game's page in Pinedra
-  Collection has Detail too. All are lines of `settings/virtuafighter4.cfg`, which `run.sh` reads at the start.
+  Collection has Detail too, and VF.NET. All are lines of `settings/virtuafighter4.cfg`, which `run.sh` reads at the start.
+- **VF.NET** is off until the player turns it on. Then the program reports the cards' records and matches to
+  `vfnet.cloud-ip.cc`, over HTTPS, or to the server a `server.txt` in the data folder names. The OSD's card pages show
+  the login for its site. The program shares `/tmp/vf4_nvram` with the MiSTer main program for these pages.
 - **Leaving.** The OSD's Quit to Pinedra Collection.
-- **Delete** removes the data folder and the unpacked program. `MiSTer_VIRTUAFIGHTER4` and its section stay until
+- **Delete** removes the data folder, with the scores and cards in its `nvram.bin`, and the unpacked program. `MiSTer_VIRTUAFIGHTER4` and its section stay until
   `main.sh --remove`.
 
 ## The game data

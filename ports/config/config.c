@@ -2777,6 +2777,8 @@ static const setting SETTINGS[] = {
     /* Virtua Fighter 4 FT's own: a line of Collection's file, which its run.sh reads */
     { "Detail", "full_detail", "Reduced: fighters and stages with fewer triangles, a thinner crowd. Full: every model as "
       "originally, will not hit a solid 30fps.", 2, 0, { "Reduced", "Full" }, { "0", "1" } },
+    { "VF.NET", "vfnet", "On reports your cards' records and matches to vfnet.cloud-ip.cc, a player site anyone can see. "
+      "It gets your internet address too. The OSD's card page has your login.", 2, 0, { "Off", "On" }, { "0", "1" } },
     /* The native Pilotwings launcher understands these rows when display.sh is installed. */
     { "Graphics", "pw_preset", "Enhanced gives you a sharper picture and more distant detail. Normal uses 640 x 480, "
       "original detail distances and MSAA.", 2, 0, { "Normal", "Enhanced" }, { "normal", "enhanced" } },
@@ -2832,7 +2834,8 @@ static const setting SETTINGS[] = {
 #define SET_INERTIA 27                  /* Tyrian's Ship inertia */
 #define SET_BIOS 28                     /* hust's NAOMI ports' NAOMI BIOS */
 #define SET_DETAIL 29                   /* Virtua Fighter 4 FT's Detail */
-enum { SET_PW_PRESET = SET_DETAIL + 1, SET_PW_RATE, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
+#define SET_VFNET 30                    /* ... its VF.NET */
+enum { SET_PW_PRESET = SET_VFNET + 1, SET_PW_RATE, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
        SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET };
 #define SET_LAST SET_PW_RESET            /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
@@ -4033,6 +4036,8 @@ static int invert_row(int g)
 static int bios_row(int g) { return !strcmp(GAMES[g].id, "chaosfield") || !strcmp(GAMES[g].id, "borderdown"); }
 /* the one row a game on the SPEC VR2 core has of its own, after Analog video (-1: none) */
 static int vr2_own(int g) { return bios_row(g) ? SET_BIOS : !strcmp(GAMES[g].id, "virtuafighter4") ? SET_DETAIL : -1; }
+/* ... and a second one, after it */
+static int vr2_own2(int g) { return !strcmp(GAMES[g].id, "virtuafighter4") ? SET_VFNET : -1; }
 
 /* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla (GameMaker). Faster
  * without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh sets both */
@@ -4047,7 +4052,7 @@ static int nset(int g)
     if (pw_game(g))
         return pw_rows(g, rows);
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
+           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
              + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
@@ -4060,7 +4065,8 @@ static int set_at(int g, int r)
         return rows[r];
     }
     if (vr2_game(g))                    /* a game on the SPEC VR2 core: its Version where it has two, Analog video */
-        return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : r == (vr2_set(g) >= 0) ? SET_SCAN : vr2_own(g);
+        return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : r == (vr2_set(g) >= 0) ? SET_SCAN
+               : r == (vr2_set(g) >= 0) + 1 ? vr2_own(g) : vr2_own2(g);
     if (main_game(g)) {
         int rows[MAX_ROWS];
         main_rows(g, rows);
@@ -4428,7 +4434,7 @@ static int save_game(int g)
     }
     if (vr2_game(g)) {                  /* a game on the SPEC VR2 core: version= where it has two, and Analog video */
         for (int s = 0; s < NSET; s++)
-            if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0) && !(s == vr2_own(g) && v[s] > 0))
+            if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0) && !((s == vr2_own(g) || s == vr2_own2(g)) && v[s] > 0))
                 v[s] = -1;
         return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }

@@ -51,6 +51,17 @@ if [ "$(option full_detail)" = 1 ]; then export VF4_LESS_FILE=0; else export VF4
 [ "$(option reverb_off)" = 1 ] && export VF4_SOUND_FX=0
 [ "$(option freeplay)" = 1 ] && export VF4_FREEPLAY=1
 
+# Scores, settings and cards are in nvram.bin in the data folder. The OSD's card pages come from the port's MiSTer main,
+# which shares this file with the program; without it nothing is there to wait for.
+[ -f "${PND_FAT:-/media/fat}/MiSTer_VIRTUAFIGHTER4" ] && export VF4_NVRAM=/tmp/vf4_nvram
+# VF.NET, off unless chosen on the game's page: the port's server, or the one named in the data folder's server.txt
+# (ca.pem beside it: its root certificate, when it is not one of Let's Encrypt's)
+if [ "$(option vfnet)" = 1 ]; then
+    export VF4_SERVER=vfnet.cloud-ip.cc
+    [ -f "$D/server.txt" ] && export VF4_SERVER="$(sed -n '/^[[:space:]]*[^#[:space:]]/{s/[[:space:]]//g;p;q;}' "$D/server.txt")"
+    [ -f "$D/ca.pem" ] && export VF4_CA="$D/ca.pem"
+fi
+
 export PND_CPU_MHZ=0            # the clock is the player's, set above
 cd "$D" || { back; exit 1; }
 LD_LIBRARY_PATH="$PKG/port/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$PKG/port/vf4" "$D/vf41_s.dec"
