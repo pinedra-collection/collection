@@ -7587,6 +7587,9 @@ static _Atomic int su_state;            /* the check: 0 not yet, 1 asked, 2 a ne
 static _Atomic int su_noentry;          /* ... on a card without update_all's entry for Pinedra (an offline install) */
 static char su_what[2200];              /* the engine's command for the update (su_begin) */
 static int su_entry;                    /* the update wrote update_all's entry: "entry FILE" */
+/* the release's changelog lines scroll where they do not all fit: how far, where they are drawn (it follows) and
+ * the most, in the notice and in Settings, Update */
+static float su_scroll, su_sm, su_most, sup_scroll, sup_sm, sup_most;
 static char su_rel[16], su_title[200], su_item[SU_ITEMS][700];     /* the release and its changelog entry: the */
 static int su_nitem;                                                /* thread's, until su_state is 2 */
 static pthread_mutex_t su_mx = PTHREAD_MUTEX_INITIALIZER;
@@ -7811,6 +7814,8 @@ static void su_action(int a)
             return;
         if (a == A_LEFT || a == A_RIGHT)
             su_btn = a == A_RIGHT;
+        else if (a == A_UP || a == A_DOWN)
+            su_scroll = fminf(fmaxf(su_scroll + (a == A_UP ? -3 : 3) * ui_line_height(F_BODY), 0), su_most);
         else if (a == A_BACK || (ok && su_btn == 1))
             su_mode = 0;
         else if (ok)
@@ -8083,9 +8088,12 @@ static void action(int a)
         return;
     }
     if (page == PG_SETTINGS && sfocus && scat == SCAT_UPDATE && a != A_BACK) {
-        /* the release that is out: its button, and back to the categories */
+        /* the release that is out: its button, its lines scrolled, and back to the categories (a screen on its
+         * side: up from the lines' top) */
         if (a == A_OK || a == A_PLAY)
             su_begin();
+        else if ((a == A_UP || a == A_DOWN) && !(a == A_UP && tate && sup_scroll <= 0))
+            sup_scroll = fminf(fmaxf(sup_scroll + (a == A_UP ? -3 : 3) * ui_line_height(F_BODY), 0), sup_most);
         else if ((a == A_LEFT && !tate) || (a == A_UP && tate))
             sfocus = 0;
         return;
@@ -10903,38 +10911,44 @@ static void themes_panel(float px, float y, float iw, float ca, float a, float d
         focus_box(px, y + sm_row * (ih + gap), iw, ih, a, 1);
 }
 
-/* what the release brings: its changelog entry's lines, a small square before each, as many as fit MAXH. The
- * height they take; drawn with DRAW */
-static float su_items(float x, float y, float w, float maxh, float a, int draw)
+/* what the release brings: its changelog entry's lines, a small square before each, W wide with a scroll bar's
+ * room at the right. The height of all of them */
+static float su_items_height(float w)
 {
-    float h = 0, lh = ui_line_height(F_BODY), more = ui_line_height(F_SMALL) + 4, ih[SU_ITEMS];
-    int n = 0;
+    float h = 0;
     for (int i = 0; i < su_nitem; i++)
-        ih[i] = ui_text_wrap_height(F_BODY, su_item[i], w - 22) + 7;
-    /* as many as fit, and where some do not, a line that says how many (What's new shows them all after the update) */
-    for (float sum = 0; n < su_nitem && sum + ih[n] <= maxh; n++)
-        sum += ih[n];
-    if (n < su_nitem) {
-        float sum = 0;
-        for (n = 0; n < su_nitem && sum + ih[n] <= maxh - more; n++)
-            sum += ih[n];
-    }
-    for (int i = 0; i < n; i++) {
-        if (draw) {
-            ui_rect(x + 3, y + h + lh * 0.40f, 6, 6, C(P_ACCENT, a));
-            ui_text_wrap(F_BODY, x + 22, y + h, su_item[i], C(P_TEXT, 0.9f * a), w - 22);
-        }
-        h += ih[i];
-    }
-    if (n < su_nitem && maxh >= more) {
-        if (draw) {
-            char t[48];
-            snprintf(t, sizeof t, n ? "and %d more" : "%d changes", su_nitem - n);
-            ui_text(F_SMALL, x + (n ? 22 : 0), y + h, t, C(P_TEXT, 0.62f * a), 0);
-        }
-        h += more;
-    }
+        h += ui_text_wrap_height(F_BODY, su_item[i], w - 36) + 7;
     return h;
+}
+
+/* ... in a window VIEW high: the lines from *SMV on, which follows SCROLL, cut at the window's edges, and where
+ * there are more than fit a bar at the right as What's new has it. *MOST: how far it scrolls */
+static void su_items_view(float x, float y, float w, float view, float scroll, float *smv, float *most, float dt, float a)
+{
+    float total = su_items_height(w), lh = ui_line_height(F_BODY);
+    *most = fmaxf(0, total - view);
+    *smv = sm(*smv, fminf(fmaxf(scroll, 0), *most), dt, 14);
+    if (view < lh)
+        return;
+    float yy = y - *smv;
+    vb_flush();
+    glEnable(GL_SCISSOR_TEST);
+    ui_scissor(x, y - 2, w, view + 2);
+    for (int i = 0; i < su_nitem; i++) {
+        float ih = ui_text_wrap_height(F_BODY, su_item[i], w - 36) + 7;
+        if (yy + ih >= y && yy <= y + view) {
+            ui_rect(x + 3, yy + lh * 0.40f, 6, 6, C(P_ACCENT, a));
+            ui_text_wrap(F_BODY, x + 22, yy, su_item[i], C(P_TEXT, 0.9f * a), w - 36);
+        }
+        yy += ih;
+    }
+    vb_flush();
+    glDisable(GL_SCISSOR_TEST);
+    if (*most > 0) {
+        float th = fmaxf(24, view * view / total);
+        ui_rect(x + w - 4, y, 4, view, C(P_TEXT, 0.12f * a));
+        ui_rect(x + w - 4, y + (view - th) * *smv / *most, 4, th, C(P_ACCENT, a));
+    }
 }
 
 /* the update's steps in a line: those done with a check, the one at work lit, the ones to come faint */
@@ -10982,7 +10996,7 @@ static void su_named(char *t, size_t n, int font, float maxw, const char *before
 }
 
 /* the notice: a release of Pinedra is out. What it brings, Update now and Later */
-static void su_notice(void)
+static void su_notice(float dt)
 {
     static const char later_all[] = "You can also do it later, in Settings under Update, or with update_all as before.";
     static const char later_off[] = "You can also do it later, in Settings under Update, or install the next offline "
@@ -11001,8 +11015,10 @@ static void su_notice(void)
     char t[200];
     su_named(t, sizeof t, tf, iw - 2 * r - 14, "", " is out");
     float oh = noe ? ui_text_wrap_height(of, off, iw) + 8 : 0;
-    float fixed = 2 * pad + th + 14 + (su_title[0] ? rh + 10 : 0) + 8 + oh + ui_text_wrap_height(F_SMALL, later, iw) + 20 + bh;
-    float ih = su_items(0, 0, iw, compact ? BOTTOM - TOP - fixed - 8 : fminf(BOTTOM - TOP - fixed, 250), 0, 0);
+    float fixed = 2 * pad + th + 14 + (su_title[0] ? rh + 10 : 0) + 20 + oh + ui_text_wrap_height(F_SMALL, later, iw) + 20 + bh;
+    /* its lines: all of them where they fit, else a window of them that scrolls (two lines at the least) */
+    float room = compact ? BOTTOM - TOP - fixed - 8 : fminf(BOTTOM - TOP - fixed, 250);
+    float ih = fminf(su_items_height(iw), fmaxf(room, 2 * ui_line_height(F_BODY)));
     float h = fixed + ih, y = TOP + (BOTTOM - TOP - h) / 2, yy = y + pad;
     ui_rect(x, y, w, h, C(P_BACKGROUND, a));     /* (nothing of the page shows through its text) */
     panel(x, y, w, h, a);
@@ -11014,7 +11030,9 @@ static void su_notice(void)
         ui_text(F_ROW, x + pad, yy, fit(F_ROW, su_title, iw), C(P_ACCENT, a), 0);
         yy += rh + 10;
     }
-    yy += su_items(x + pad, yy, iw, ih, a, 1) + 8;
+    su_items_view(x + pad, yy, iw, ih, su_scroll, &su_sm, &su_most, dt, a);
+    ui_rect(x + pad, yy + ih + 8, iw, 2, C(P_TEXT, 0.14f * a));         /* (the lines end here: what follows is the notice's own) */
+    yy += ih + 20;
     if (noe) {
         ui_text_wrap(of, x + pad, yy, off, C(P_TEXT, a), iw);
         yy += oh;
@@ -11129,7 +11147,7 @@ static void su_window(float dt)
 }
 
 /* Settings, Update: the release that is out, what it brings, the button that takes it */
-static void su_panel(float px, float y, float iw, float ca)
+static void su_panel(float px, float y, float iw, float ca, float dt)
 {
     static const char help_all[] = "Downloads the new files and starts Pinedra Collection again, with your games, saves "
                                    "and settings as they are. update_all brings the same update.";
@@ -11154,7 +11172,7 @@ static void su_panel(float px, float y, float iw, float ca)
         ui_text(F_BODY, px, y, fit(F_BODY, su_title, iw), C(P_TEXT, ca), 0);
         y += ui_line_height(F_BODY) + 8;
     }
-    su_items(px, y, iw, by - 12 - y, ca, 1);
+    su_items_view(px, y, iw, fminf(su_items_height(iw), by - 12 - y), sup_scroll, &sup_sm, &sup_most, dt, ca);
     button(px, by, bw, bh, "Update now", ca, sfocus);
     ui_text_wrap(F_SMALL, px, by + bh + 14, help, C(P_TEXT, 0.62f * ca), iw - 14);
 }
@@ -11236,7 +11254,7 @@ static void settings_page(float dt)
         return;
     }
     if (scat == SCAT_UPDATE) {
-        su_panel(px, y, iw, ca);
+        su_panel(px, y, iw, ca, dt);
         return;
     }
     float rh2 = compact ? 39 : 48;
@@ -12790,7 +12808,7 @@ static void su_frame(float dt)
                 eng_g < 0 && mv_g < 0 && del_g < 0 && ini_g < 0 && warn_g < 0 && upd_g < 0 && dlg < 0 && !proc_open &&
                 !vis_on && !err_mode && !ins_mode && !party && t_exit < 0;
     if (su_pending && quiet && su_known()) {
-        su_pending = 0, su_mode = 1, su_btn = 0, t_su = now;
+        su_pending = 0, su_mode = 1, su_btn = 0, t_su = now, su_scroll = su_sm = 0;
         su_seen_write();
     }
     int st = atomic_load(&su_run);
@@ -12804,7 +12822,7 @@ static void su_frame(float dt)
     if (su_mode == 2 && st == 2 && su_auto && !su_restart && t_exit < 0 && now - t_su_end > 2.6f)
         su_restart = 1, t_exit = now;
     if (su_mode == 1)
-        su_notice();
+        su_notice(dt);
     else if (su_mode == 2)
         su_window(dt);
 }
@@ -12902,6 +12920,8 @@ static void footer(void)
         hint(&x, y, "Left Right", "Choose");
         hint(&x, y, "A", "OK");
         hint(&x, y, "B", "Later");
+        if (su_most > 0)
+            hint(&x, y, "Up Down", "Scroll");
         return;
     }
     if (su_mode == 2) {
@@ -13073,6 +13093,8 @@ static void footer(void)
     } else if (page == PG_SETTINGS && scat == SCAT_UPDATE) {
         hint(&x, y, "A", sfocus ? "Update now" : "Open");
         hint(&x, y, "B", "Back");
+        if (sfocus && sup_most > 0)
+            hint(&x, y, "Up Down", "Scroll");
     } else if (page == PG_SETTINGS && scat == SCAT_THEMES) {
         hint(&x, y, "Up Down", "Choose");
         hint(&x, y, "B", "Back");
@@ -13752,7 +13774,7 @@ int main(int argc, char **argv)
                 for (int k = 0; k < 100 && atomic_load(&su_state) < 2; k++)
                     usleep(100 * 1000);
                 if (su_known())
-                    su_mode = 1, su_btn = 0, t_su = now - 1;
+                    su_mode = 1, su_btn = 0, t_su = now - 1, su_scroll = su_sm = 0;
             } else if (!strncmp(tok, "updating", 8) && tok[8]) {
                 /* the update's window at a step, for pictures: 1 to 3 the engine's phases, f a failure */
                 now = t;

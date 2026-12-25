@@ -65,7 +65,9 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   (`su_notice`): once for a release (`settings/update_seen`), after What's new and the clocks' questions, and
   not in its first 0.7 s for a button that was meant for the page under it. From then on a mark stands at the
   Settings tab (`su_badge`) and Settings has a category **Update**, the last one, with the same button
-  (`su_panel`). The update is `pinedra_engine.py update` in a window of its own (`su_window`): the install
+  (`su_panel`). In both, the changelog's lines scroll where they do not all fit (Up and Down, a bar at the
+  right as What's new has it: `su_items_view`), which at 640x480 is nearly always. The update is
+  `pinedra_engine.py update` in a window of its own (`su_window`): the install
   window's ring, the steps Check, Download, Install and Restart in a line, B cancels until the files are put in
   place. The engine takes the files update_all would bring to this card (the drop-in's filter, a file the
   player keeps left alone), compares them with the card's, downloads those that differ beside the old ones and
