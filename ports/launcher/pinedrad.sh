@@ -594,6 +594,7 @@ run_game() {
         update_wait
         pins_wait "$dir"
         log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
+        [ "$dir" = - ] || [ "$dir" = config ] || osd_lines "$dir"
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
         status=$?
         gone=; [ -f "$note" ] && gone=1; rm -f "$note"
@@ -819,6 +820,47 @@ game_scan() {
         31) an=1 ;;
     esac
     [ -z "$sc$p240" ] || log "$1: its own analog video from Pinedra Collection:${sc:+ $sc kHz}${p240:+ 240p progressive}"
+}
+
+# A title's own lines in MiSTer's OSD (Pinedra Collection 0.55.0; a core of interface level 22, Pinedra GPU's
+# doc/CORE.md, section 6, "A program's own OSD lines"). A title's folder may hold osd.txt: options, actions
+# and pages of its own, which stand under Quit to Pinedra Collection (ports/README.md, "A title's own lines
+# in the OSD"). pinedra_osd.py beside this script (the Pinedra SDK's tool) writes the menu's text with them
+# into the core and prints the player's choices as PND_OSD_<NAME>=number, which the title's start script
+# gets in its environment, with PND_OSD_MAP and PND_OSD_PULSED, by which the driver's pnd_gl_osd_value and
+# pnd_gl_osd_pressed find the lines while the program runs. MiSTer keeps the choices under the title's
+# name when the player picks Save settings, and has them back in the core before this runs.
+# A core that takes no lines: every option at its first choice, as the tool prints them. A file with a
+# mistake, no tool or no python3: said in the log, and the title starts without the variables, as it does
+# on the core that is loaded under Pinedra Collection's name when its own shortcut is missing. Called in
+# the title's own shell, right before its start script. $1: the title's folder
+osd_lines() {
+    local f=$PND/$1/osd.txt rest=/tmp/pinedra_osd_rest out l n=0 shown=
+    [ -f "$f" ] || return 0
+    [ -f "$PND/pinedra_osd.py" ] && command -v python3 > /dev/null 2>&1 ||
+        { log "$1: osd.txt, but no pinedra_osd.py or no python3: no lines of its own in the OSD"; return 0; }
+    osd_rest > "$rest"
+    out=$(python3 "$PND/pinedra_osd.py" put "$f" --rest "$rest" 2>> /tmp/pinedra_launch.log < /dev/null) ||
+        { log "$1: no lines of its own in the OSD (osd.txt or the core: the launch log has the reason)"; return 0; }
+    while IFS= read -r l; do
+        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=[A-Za-z0-9_:,]*$ ]] || continue
+        export "$l"
+        case "$l" in PND_OSD_MAP=*) shown=1 ;; PND_OSD_PULSED=*) ;; *) n=$(( n + 1 )) ;; esac
+    done <<< "$out"
+    if [ -n "$shown" ]; then log "$1: its own lines in the OSD ($n options)"
+    else log "$1: this core shows no lines of a title: its $n options at their first choice"; fi
+}
+# What follows a title's lines in the menu's text, as the core's own text has it for Pinedra's titles: the
+# Video page with the two lines that say where its settings are, then the pad's button names and the
+# core's version (the control block's 0x58: patch, minor and major, 16 bits each). MiSTer's main program
+# draws none of the last three and finds a chosen line's item by counting every item that begins with a
+# letter, so they are the text's last. The same for every core of Pinedra's
+osd_rest() {
+    local lo=0 hi=0
+    lo=$(devmem 0x31000058 32 2> /dev/null) && hi=$(devmem 0x3100005C 32 2> /dev/null) || lo=0 hi=0
+    printf '%s\n' 'P1,Video;' 'P1-,Set in Pinedra Collection;' 'P1-,(Settings: Display);' '-;' \
+        'J,A,B,X,Y,L,R,Select,Start,L2,R2,L3,R3;' 'jn,A,B,X,Y,L,R,Select,Start;' \
+        "V,v$(( hi & 0xFFFF )).$(( lo >> 16 & 0xFFFF )).$(( lo & 0xFFFF ));"
 }
 
 # A core's interface level (Pinedra GPU's doc/CORE.md, section 6, "Levels"). A core of Pinedra's says two

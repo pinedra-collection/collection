@@ -110,6 +110,14 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   again, and Settings, General has a row, Arcade settings, that opens the question. The file as it was
   before Collection's last change is kept as `settings/MiSTer.ini.before`. Only `MiSTer.ini` is handled,
   not the alternative ini files, and the few settings that are lists in main cannot be taken back.
+- **A title's own lines in MiSTer's OSD (0.55.0).** A title with a file `osd.txt` in its folder
+  (`ports/README.md`, "A title's own lines in the OSD") gets options, actions and pages of its own in the
+  OSD, under Quit to Pinedra Collection. This is the daemon's work, not the program's: right before a
+  title's start script, `pinedrad.sh` (`osd_lines`) has `pinedra_osd.py`, the Pinedra SDK's tool beside
+  it, write the menu's text into the core and gives the start script the player's choices as
+  `PND_OSD_<NAME>`. The lines need a core of interface level 22 (Pinedra GPU's core 1.7.0). On an older
+  core, or with a mistake in the file, the title starts with every option at its first choice, and the
+  daemon's log says why. Host test: `tests/osd_lines.sh`.
 - **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
   release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
   by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right

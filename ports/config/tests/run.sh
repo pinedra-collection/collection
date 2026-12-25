@@ -56,6 +56,7 @@ run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh
 run tag_off bash tests/tag_off.sh
 run position bash tests/position.sh
+run osd_lines bash tests/osd_lines.sh
 run gpu_trial bash tests/gpu_trial.sh
 run start_failed bash tests/start_failed.sh
 run shots bash tests/shots.sh
