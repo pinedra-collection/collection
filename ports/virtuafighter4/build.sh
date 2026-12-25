@@ -14,7 +14,7 @@ O=$W/virtuafighter4-mister
 V=$(cat "$HERE/VERSION")
 PKG=virtuafighter4-collection-$V.tar.gz
 URL=https://gitlab.com/DecompRecomp/vf4ft-recomp/-/releases/$V/downloads/$PKG
-SHA=288284ce52978f1428cc0df35703128e188981c5d0ee38e68bd073fe7ee577c8
+SHA=a01e49361d61fec9a639092d0812d24a733c0551eca7e45ac5cf21bee0949450
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet
