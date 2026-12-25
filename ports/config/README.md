@@ -57,6 +57,30 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   the same popup, not with the game started.
 - **Engines with their games.** A game's engine is installed when its data is, from the offline
   package or update_all's database (`pinedra_engine.py`, `ports/launcher`).
+- **Pinedra's own update (0.53.0).** update_all updates Pinedra, and a player who does not run it never learns
+  that a release is out. At its start, unless Check for updates is Off, Pinedra Collection asks update_all's
+  database (`su_check_thread`, `pinedra_engine.py check`: the database, the release's `VERSIONS` and its
+  changelog, nothing written; five tries a minute apart where the network is not up yet). A release newer than
+  the installed one, by its name, gets a notice with the top of its changelog, **Update now** and **Later**
+  (`su_notice`): once for a release (`settings/update_seen`), after What's new and the clocks' questions, and
+  not in its first 0.7 s for a button that was meant for the page under it. From then on a mark stands at the
+  Settings tab (`su_badge`) and Settings has a category **Update**, the last one, with the same button
+  (`su_panel`). The update is `pinedra_engine.py update` in a window of its own (`su_window`): the install
+  window's ring, the steps Check, Download, Install and Restart in a line, B cancels until the files are put in
+  place. The engine takes the files update_all would bring to this card (the drop-in's filter, a file the
+  player keeps left alone), compares them with the card's, downloads those that differ beside the old ones and
+  puts them in place only when all are there, `VERSIONS` last: an update cut short changed nothing or is taken
+  up by the next. Then Pinedra Collection leaves and has the daemon load its core again
+  (`/tmp/pinedra_next`: `mgl ROOT/config/Pinedra Collection.rbf`), which starts the new program on the new core
+  and driver, and a new daemon takes over at that load. What's new opens there as after any update. The engine
+  ends with nothing changed when Pinedra Collection's core is taken away, and the daemon waits for its last
+  step before it starts a program (`update_wait`). Files the new release no longer has stay until the next
+  update_all, which finds the others as its database has them, whatever its own record says, and downloads
+  none of them again (MiSTer's Downloader hashes a file whose recorded hash differs: "No changes"). It counts
+  them as installed, though, so it restarts the MiSTer once at its end when the release brought a new daemon,
+  whose entry carries the database's reboot mark. Not for an offline install without update_all's drop-in: there is no database to ask. Host test:
+  `tests/self_update.sh`. Pictures: the demo's tokens `update` (the notice, once the check has an answer) and
+  `updating1`, `updating2`, `updating3`, `updatingf` (the window at a step, and after a failure).
 - **A game's new program, in the background (0.49.0).** A title whose program is its own repository's
   release (`pinedra/DIR/source.txt`'s `unpack` lines) gets a new pin's programs while Pinedra Collection runs,
   by itself, one game after the other (`bgu_next`, `pinedra_engine.py pinned DIR`). A line at the footer's right

@@ -582,6 +582,7 @@ run_game() {
         rm -f "$note"
         # (not for a game on a core of its own: the shared core's clock, and its frame count, are not that core's)
         [ "$dir" != config ] && [ -z "$(own_core "$core")" ] && gpu_trial_due && gpu_trial "$core" &
+        update_wait
         pins_wait "$dir"
         log_at=$(stat -c %s /tmp/pinedra_launch.log 2> /dev/null || echo 0)      # (failed_keep: this start's lines)
         PND_GONE_NOTE=$note "$prog" >> /tmp/pinedra_launch.log 2>&1 < /dev/null
@@ -994,6 +995,18 @@ pins_wait() {                   # pins_wait DIR, before DIR's game starts
     flock -n "$l" true 2> /dev/null && return 0
     log "$1: its programs are being unpacked, the start waits"
     flock -w 180 "$l" true 2> /dev/null || log "$1: still being unpacked after 180 s, started with what is there"
+}
+
+# Pinedra updated from inside Pinedra Collection (pinedra_engine.py update, which holds /tmp/pinedra_update.lock
+# from its first step to its last): while it puts the new files in place no program starts on a half of them.
+# The engine ends before that step when Pinedra Collection's core is taken away, so the wait is that step's
+# seconds. Up to 60 s, then the program starts with what is there
+update_wait() {                 # before a program starts (a test names another lock)
+    local l=${1:-/tmp/pinedra_update.lock}
+    [ -e "$l" ] && command -v flock > /dev/null 2>&1 || return 0
+    flock -n "$l" true 2> /dev/null && return 0
+    log "Pinedra is being updated, the start waits"
+    flock -w 60 "$l" true 2> /dev/null || log "still being updated after 60 s, started with what is there"
 }
 
 menu_sync() {
