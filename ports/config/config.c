@@ -234,6 +234,14 @@ static const game GAMES[] = {
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
+    /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
+     * and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the ports' release
+     * (source.txt), unpacked into port/; the player's disc image goes into the data folder (install.c's LUMINES). The
+     * package brings a MiSTer main for the unlocks on the OSD (osd_main) */
+    { "lumines", "Lumines", "lumines", "run", "port/lumines", "Tourniquet's port",
+      { "lumines.iso", "lumines.cso" }, { "USA", "USA" }, "", "Your PSP disc's image (ULUS10002), .iso or .cso", NULL, NULL },
+    { "lumines2", "Lumines II", "lumines2", "run", "port/lumines2", "Tourniquet's port",
+      { "lumines2.iso", "lumines2.cso" }, { "USA", "USA" }, "", "Your PSP disc's image (ULUS10183), .iso or .cso", NULL, NULL },
     { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
       { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
@@ -3868,6 +3876,10 @@ static int res_ok(int g, int k)
     /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
     if (!strcmp(GAMES[g].id, "maldita"))
         return !strcmp(RES[k], "640x480");
+    /* Lumines: a 4:3 picture whatever the size, drawn at it; a wider one would only have bars */
+    if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
+               || !strcmp(RES[k], "960x720");
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "tyrian"))
@@ -3930,7 +3942,7 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "lumines", "lumines2" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -4233,10 +4245,11 @@ static int invert_row(int g)
 static int bios_row(int g) { return !strcmp(GAMES[g].id, "chaosfield") || !strcmp(GAMES[g].id, "borderdown"); }
 
 /* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla (GameMaker). Faster
- * without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh sets both */
+ * without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh sets both. Lumines and
+ * Lumines II the same: their steps are the PSP's display's */
 static int paced_game(int g)
 {
-    return !strcmp(GAMES[g].id, "maldita");
+    return !strcmp(GAMES[g].id, "maldita") || !strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2");
 }
 
 static int nset(int g)
@@ -5760,6 +5773,7 @@ static float t_eng;
 
 /* gibletto's ports: what the engine step is at (install_dialog): 0 the Pinedra package's files, 1 his release
  * downloaded from his GitHub, 2 his setup */
+static int eng_ini;                      /* the player said yes to MiSTer.ini's section (ini_dialog) */
 static _Atomic int eng_phase;
 static char eng_from[160];              /* where it downloads from, for the dialog */
 static _Atomic int eng_read;            /* the kept package read this far, in 1/1000 (the engine's "read" lines) */
@@ -6188,7 +6202,7 @@ static void *eng_thread(void *arg)
         return NULL;
     }
     /* (a game on the SPEC VR2 core whose program is there: its files made alone, after an install of more of them) */
-    snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' %s '%s'%s%s 2>&1", fat_base(), root,
+    snprintf(cmd, sizeof cmd, "PND_FAT='%s' PND_INI_YES=%d python3 '%s/pinedra_engine.py' %s '%s'%s%s 2>&1", fat_base(), eng_ini, root,
              eng_prep ? "prepare" : "install", GAMES[eng_g].dir,
              eng_prep && eng_arg[0] ? " " : "", eng_prep ? eng_arg : "");
     FILE *f = popen(cmd, "r");
@@ -6223,6 +6237,9 @@ static void *eng_thread(void *arg)
 
 /* gibletto's ports: the player's yes to MiSTer.ini's section (ini_dialog), for this run of Collection */
 static int ini_g = -1, ini_next, ini_btn = 1, ini_yes[NGAMES];
+/* a game this daemon starts whose package brings a MiSTer main too, for its options on the OSD (Lumines and Lumines II):
+ * asked the same, and its prepare.sh adds the section when it gets PND_INI_YES=1 */
+static int osd_main(int g) { return !strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"); }
 /* after the page's Update went well (ENG_UPDATE): "Update to 0.7 was successful", Launch and Release Notes
  * (his notes for that release from GitHub, in What's new's sheet: notes_show) */
 static int upd_g = -1, upd_btn;
@@ -6233,7 +6250,7 @@ static void eng_start(int g, int next)
 {
     if (atomic_load(&eng_state) == 1 || bgu_refuse(g))
         return;
-    if (main_game(g) && !ini_has_section(core_of(g)) && !ini_yes[g]) {
+    if ((main_game(g) || osd_main(g)) && !ini_has_section(core_of(g)) && !ini_yes[g]) {
         ini_g = g, ini_next = next, ini_btn = 1, t_ini = now;   /* asked first; Back is the focus */
         return;
     }
@@ -6249,6 +6266,7 @@ static void eng_start(int g, int next)
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
     eng_prep = vr2_game(g) && gs[g].installed;
+    eng_ini = ini_yes[g];
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
     atomic_store(&eng_state, 1);
@@ -9055,6 +9073,14 @@ static const struct { const char *id, *text; } DESCS[] = {
                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
                        "https://github.com/Turbochop/pilotwings64-pinedra" },
+    { "lumines", "Q Entertainment's 2004 puzzle game for the PSP: two-coloured blocks fall to the music, and a line that "
+                 "sweeps in time clears the squares. Cross and Circle turn a block, down drops it. The OSD's page Unlocks "
+                 "gives all skins, puzzles and characters. Port by Tourniquet: "
+                 "https://gitlab.com/DecompRecomp/lumines-recomp" },
+    { "lumines2", "The 2006 sequel to Q Entertainment's puzzle game for the PSP, with music videos, missions and a "
+                  "sequencer. Cross and Circle turn a block, down drops it. The OSD's page Unlocks gives all skins, "
+                  "stages and characters; save with Start in the game's main menu. Port by Tourniquet: "
+                  "https://gitlab.com/DecompRecomp/lumines-recomp" },
     { "darkforces", "Star Wars: Dark Forces (LucasArts, 1995). Infiltrate Imperial bases as Kyle Katarn. "
                     "Ported to MiSTer by Andrea Bogazzi using The Force Engine and Pinedra GPU. "
                     "Press Select for Graphics and input settings, Start to pause and F10 to switch renderers. "
