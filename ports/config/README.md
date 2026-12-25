@@ -78,7 +78,16 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   update_all, which finds the others as its database has them, whatever its own record says, and downloads
   none of them again (MiSTer's Downloader hashes a file whose recorded hash differs: "No changes"). It counts
   them as installed, though, so it restarts the MiSTer once at its end when the release brought a new daemon,
-  whose entry carries the database's reboot mark. Not for an offline install without update_all's drop-in: there is no database to ask. Host test:
+  whose entry carries the database's reboot mark. **An offline install** has no entry of update_all's for
+  Pinedra, which is where the database's address is read from. There the check asks Pinedra's public database
+  (the engine's `noentry`, `PUBLIC_DB`), and the notice and the category say that Update now also adds Pinedra
+  to update_all: the update is `pinedra_engine.py update --entry DIR ...` with the games whose files are there
+  (`filter_dirs`), and once its files are in place it writes the entry, `downloader_pinedra_gpu.ini` in the
+  card's top folder with the filter line. The card is one like any other from then on: the next releases come
+  from the entry's database, a game installed later too (the kept package is the old release's, `from_package`),
+  and update_all, where the player runs it, updates Pinedra as well. Nothing is written when the update fails
+  or is stopped, and Later leaves the card as it is. A MiSTer that is not online gets no answer and no notice.
+  Host test:
   `tests/self_update.sh`. Pictures: the demo's tokens `update` (the notice, once the check has an answer) and
   `updating1`, `updating2`, `updating3`, `updatingf` (the window at a step, and after a failure).
 - **A game's new program, in the background (0.49.0).** A title whose program is its own repository's

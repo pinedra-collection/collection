@@ -6279,10 +6279,11 @@ static int bgu_note(int g, char *out, size_t n)
     return 1;
 }
 
-/* update_all's filter: the folders whose games have their files (data found, a demo too) */
-static void filter_sync(void)
+/* the folders whose games have their files (data found, a demo too), each with a space in front: update_all's
+ * filter, and what Pinedra's own update takes on a card that has no entry of update_all's yet (su_begin) */
+static void filter_dirs(char *dirs, size_t n)
 {
-    char cmd[4096], dirs[2048] = "";
+    dirs[0] = 0;
     for (int g = 0; g < NGAMES; g++) {
         int seen = 0;
         for (int h = 0; h < g; h++)
@@ -6295,11 +6296,18 @@ static void filter_sync(void)
                 /* its files there (its program then comes with update_all too), or on a drive not
                  * connected (it keeps its program) */
                 want |= (gs[h].installed || gs[h].avail) && (gs[h].data >= 0 || ggone[h]);
-        if (want && strlen(dirs) + strlen(GAMES[g].dir) + 2 < sizeof dirs) {
+        if (want && strlen(dirs) + strlen(GAMES[g].dir) + 2 < n) {
             strcat(dirs, " ");
             strcat(dirs, GAMES[g].dir);
         }
     }
+}
+
+/* update_all's filter, kept in its entry for Pinedra */
+static void filter_sync(void)
+{
+    char cmd[4096], dirs[2048];
+    filter_dirs(dirs, sizeof dirs);
     snprintf(cmd, sizeof cmd, "PND_FAT='%s' python3 '%s/pinedra_engine.py' filter%s > /dev/null 2>&1", fat_base(),
              root, dirs);
     if (access(root, F_OK) == 0) {
@@ -7568,9 +7576,17 @@ static float news_scroll;
  * pinedra_engine.py update, Pinedra's files as update_all would bring them to this card, in a window of its own
  * with the install window's ring. Then Pinedra Collection leaves and the daemon loads its core again (su_restart,
  * main): the new program on the new core, driver and daemon. Nothing is asked or downloaded while Pinedra
- * Collection does not run, and update_all stays what it was. */
+ * Collection does not run, and update_all stays what it was.
+ * A card set up with the offline package has no entry of update_all's for Pinedra, where the database's address
+ * is read from. There the check asks Pinedra's public database (the engine's "noentry"), the notice and the
+ * category say that Update now also adds Pinedra to update_all, and the update writes the entry once its files
+ * are in place (the engine's update --entry, with the games whose files are there): the card is one like any
+ * other from then on. Later leaves it as it is. */
 #define SU_ITEMS 12
 static _Atomic int su_state;            /* the check: 0 not yet, 1 asked, 2 a newer release is out, 3 none, 4 no answer */
+static _Atomic int su_noentry;          /* ... on a card without update_all's entry for Pinedra (an offline install) */
+static char su_what[2200];              /* the engine's command for the update (su_begin) */
+static int su_entry;                    /* the update wrote update_all's entry: "entry FILE" */
 static char su_rel[16], su_title[200], su_item[SU_ITEMS][700];     /* the release and its changelog entry: the */
 static int su_nitem;                                                /* thread's, until su_state is 2 */
 static pthread_mutex_t su_mx = PTHREAD_MUTEX_INITIALIZER;
@@ -7593,7 +7609,7 @@ static int su_busy(void) { return atomic_load(&su_run) == 1; }
  * when Pinedra Collection is leaving (exec: the shell becomes the engine, which the signals then reach) */
 static int su_engine(const char *what, void (*line_fn)(const char *))
 {
-    char cmd[2400], line[1024];
+    char cmd[4600], line[1024];
     int fd[2], st = -1, term;
     pid_t pid = 0;
     snprintf(cmd, sizeof cmd, "PND_FAT='%s' exec python3 '%s/pinedra_engine.py' %s 2>&1", fat_base(), root, what);
@@ -7628,7 +7644,7 @@ static int su_engine(const char *what, void (*line_fn)(const char *))
     return term ? -2 : pid && WIFEXITED(st) ? WEXITSTATUS(st) : -1;
 }
 
-static int suc_update, suc_current, suc_nodb;   /* the check's lines (its thread's alone) */
+static int suc_update, suc_current, suc_nodb, suc_noentry;      /* the check's lines (its thread's alone) */
 static void su_check_line(const char *l)
 {
     if (!strncmp(l, "update ", 7) && strlen(l + 7) < sizeof su_rel)
@@ -7639,8 +7655,10 @@ static void su_check_line(const char *l)
         snprintf(su_item[su_nitem++], sizeof su_item[0], "%.*s", (int)sizeof su_item[0] - 1, l + 5);
     else if (!strcmp(l, "current"))
         suc_current = 1;
+    else if (!strcmp(l, "noentry"))
+        suc_noentry = 1;                /* an offline install: the public database was asked */
     else if (!strncmp(l, "error no database", 17))
-        suc_nodb = 1;                   /* an offline install: update_all's drop-in is not there */
+        suc_nodb = 1;                   /* an entry that names no address */
 }
 
 static void *su_check_thread(void *arg)
@@ -7650,10 +7668,11 @@ static void *su_check_thread(void *arg)
         /* Check for updates Off: nothing is asked (as gl_thread); turned on later, then */
         while (atomic_load(&gl_off) && !atomic_load(&su_term))
             sleep(1);
-        suc_update = suc_current = suc_nodb = 0, su_nitem = 0, su_title[0] = 0;
+        suc_update = suc_current = suc_nodb = suc_noentry = 0, su_nitem = 0, su_title[0] = 0;
         atomic_store(&su_state, 1);
         int st = su_engine("check", su_check_line);
         if (st == 0 && suc_update) {
+            atomic_store(&su_noentry, suc_noentry);
             atomic_store(&su_state, 2);
             return NULL;
         }
@@ -7684,6 +7703,8 @@ static void su_update_line(const char *l)
         atomic_store(&su_phase, a);
     else if (sscanf(l, "updated %d %lld", &a, &c) == 2)
         su_got_files = a, su_got_bytes = c;
+    else if (!strncmp(l, "entry ", 6))
+        su_entry = 1;
     else if (!strcmp(l, "ok"))
         suu_ok = 1;
     else if (!strcmp(l, "stopped"))
@@ -7698,7 +7719,7 @@ static void *su_update_thread(void *arg)
 {
     (void)arg;
     suu_ok = suu_stopped = suu_current = 0;
-    int st = su_engine("update", su_update_line);
+    int st = su_engine(su_what, su_update_line);
     if (st == -1 && !su_err[0])
         snprintf(su_err, sizeof su_err, "could not start the update");
     atomic_store(&su_run, suu_stopped || st == -2 ? 4 : st == 0 && suu_ok ? suu_current ? 5 : 2 : 3);
@@ -7711,7 +7732,15 @@ static void su_begin(void)
     if (su_busy() || !su_known() || t_exit >= 0)
         return;
     su_mode = 2, su_btn = 0, t_su = now, t_su_end = -1, su_gauge = 0;
-    su_err[0] = 0, su_got_files = 0, su_got_bytes = 0;
+    su_err[0] = 0, su_got_files = 0, su_got_bytes = 0, su_entry = 0;
+    if (atomic_load(&su_noentry)) {
+        /* an offline install: from Pinedra's public database, Pinedra's files and those of the games that are
+         * there, and update_all's entry written once they are in place */
+        char dirs[2048];
+        filter_dirs(dirs, sizeof dirs);
+        snprintf(su_what, sizeof su_what, "update --entry%s", dirs);
+    } else
+        snprintf(su_what, sizeof su_what, "update");
     atomic_store(&su_phase, 0), atomic_store(&su_file, 0), atomic_store(&su_files, 0);
     atomic_store(&su_done, 0), atomic_store(&su_total, 0);
     atomic_store(&su_run, 1);
@@ -10955,7 +10984,14 @@ static void su_named(char *t, size_t n, int font, float maxw, const char *before
 /* the notice: a release of Pinedra is out. What it brings, Update now and Later */
 static void su_notice(void)
 {
-    static const char later[] = "You can also do it later, in Settings under Update, or with update_all as before.";
+    static const char later_all[] = "You can also do it later, in Settings under Update, or with update_all as before.";
+    static const char later_off[] = "You can also do it later, in Settings under Update, or install the next offline "
+                                    "package as before.";
+    /* a card without update_all's entry: what the button does there besides */
+    static const char off[] = "This MiSTer was set up with the offline package. Update now also adds Pinedra to "
+                              "update_all.";
+    int noe = atomic_load(&su_noentry), of = compact ? F_SMALL : F_BODY;
+    const char *later = noe ? later_off : later_all;
     float a = fminf(1, (now - t_su) / 0.2f);
     ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
     int tf = compact ? F_HEAD : F_TITLE;
@@ -10964,7 +11000,8 @@ static void su_notice(void)
     float th = ui_line_height(tf), rh = ui_line_height(F_ROW);
     char t[200];
     su_named(t, sizeof t, tf, iw - 2 * r - 14, "", " is out");
-    float fixed = 2 * pad + th + 14 + (su_title[0] ? rh + 10 : 0) + 8 + ui_text_wrap_height(F_SMALL, later, iw) + 20 + bh;
+    float oh = noe ? ui_text_wrap_height(of, off, iw) + 8 : 0;
+    float fixed = 2 * pad + th + 14 + (su_title[0] ? rh + 10 : 0) + 8 + oh + ui_text_wrap_height(F_SMALL, later, iw) + 20 + bh;
     float ih = su_items(0, 0, iw, compact ? BOTTOM - TOP - fixed - 8 : fminf(BOTTOM - TOP - fixed, 250), 0, 0);
     float h = fixed + ih, y = TOP + (BOTTOM - TOP - h) / 2, yy = y + pad;
     ui_rect(x, y, w, h, C(P_BACKGROUND, a));     /* (nothing of the page shows through its text) */
@@ -10978,6 +11015,10 @@ static void su_notice(void)
         yy += rh + 10;
     }
     yy += su_items(x + pad, yy, iw, ih, a, 1) + 8;
+    if (noe) {
+        ui_text_wrap(of, x + pad, yy, off, C(P_TEXT, a), iw);
+        yy += oh;
+    }
     yy += ui_text_wrap(F_SMALL, x + pad, yy, later, C(P_TEXT, 0.62f * a), iw) + 20;
     float bw = fminf(compact ? 200 : 240, (iw - gap) / 2);
     button(x + pad, yy, bw, bh, "Update now", a, su_btn == 0);
@@ -11057,7 +11098,9 @@ static void su_window(float dt)
         snprintf(t, sizeof t, "%d new file%s, %s", su_got_files, su_got_files == 1 ? "" : "s", s1);
         ui_text(F_ROW, ix, yy, t, C(P_ACCENT, a), 0);
         yy += lh * 1.3f;
-        ui_text_wrap(F_BODY, ix, yy, "Pinedra Collection starts again by itself and shows you what is new.", C(P_TEXT, a), iw2);
+        ui_text_wrap(F_BODY, ix, yy, su_entry ? "Pinedra Collection starts again by itself and shows you what is new. "
+                     "Pinedra is in update_all now too." : "Pinedra Collection starts again by itself and shows you what is new.",
+                     C(P_TEXT, a), iw2);
     }
     if (st == 1 || st == 2) {
         /* the steps along the bottom, under them what stays */
@@ -11070,7 +11113,10 @@ static void su_window(float dt)
         snprintf(t, sizeof t, "%s", su_err[0] ? su_err : "It failed");
         t[0] = (char)toupper((unsigned char)t[0]);
         yy += ui_text_wrap(F_BODY, ix, yy, t, C(P_ACCENT, a), iw2) + 8;
-        ui_text_wrap(F_SMALL, ix, yy, ph < 3 ? "Nothing was changed. You can try again, or run update_all."
+        int noe = atomic_load(&su_noentry);
+        ui_text_wrap(F_SMALL, ix, yy, ph < 3 ? noe ? "Nothing was changed. You can try again, or install the new offline package."
+                     : "Nothing was changed. You can try again, or run update_all."
+                     : noe ? "Some files are the new ones already. Try again, or install the new offline package, to finish it."
                      : "Some files are the new ones already. Try again, or run update_all, to finish it.",
                      C(P_TEXT, 0.62f * a), iw2);
         float bw = ui_text_width(F_ROW, "Try again") + 70;
@@ -11085,8 +11131,12 @@ static void su_window(float dt)
 /* Settings, Update: the release that is out, what it brings, the button that takes it */
 static void su_panel(float px, float y, float iw, float ca)
 {
-    static const char help[] = "Downloads the new files and starts Pinedra Collection again, with your games, saves "
-                               "and settings as they are. update_all brings the same update.";
+    static const char help_all[] = "Downloads the new files and starts Pinedra Collection again, with your games, saves "
+                                   "and settings as they are. update_all brings the same update.";
+    static const char help_off[] = "Downloads the new files and starts Pinedra Collection again, with your games, saves "
+                                   "and settings as they are. This MiSTer was set up with the offline package, so "
+                                   "Update now also adds Pinedra to update_all.";
+    const char *help = atomic_load(&su_noentry) ? help_off : help_all;
     char t[200], here[32];
     float bh = compact ? 44 : 54, bw = ui_text_width(F_ROW, "Update now") + (compact ? 60 : 80);
     float hh = ui_text_wrap_height(F_SMALL, help, iw - 14), by = BOTTOM - 12 - hh - 14 - bh;
