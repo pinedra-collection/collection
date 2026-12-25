@@ -3,6 +3,14 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-25
+Fixes for Virtua Tennis 2 and Giga Wing 2
+
+- Virtua Tennis 2 now finds the key file in vtennis2.zip whatever it is called there. Some sets name it 317-0318-exp.pic or keep it in a folder inside the zip, and the game then stopped with "vtennis2.zip has no 317-0318-com.pic". Thanks to Tourniquet.
+- If it still says so after this update, your vtennis2.zip is packed in a way the game cannot read, with zstd for example. Unpack the .pic file from it, make an ordinary zip with just that file and name it vtennis2.zip. Put it into the game's folder (games/pinedra/virtuatennis2) in place of the old one, then start the game again.
+- Giga Wing 2: the music no longer stops when a tune reaches its end and starts again. Thanks to Bitmapbilly for the report and to Tourniquet for the fix.
+- If you already have one of the two games, Pinedra Collection downloads its new program by itself the next time you start it.
+
 2026-12-24
 Five new games, and the new ES2 core
 
