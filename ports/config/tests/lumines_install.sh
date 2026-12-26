@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lumines' and Lumines II's install rules, on made-up images: taken by the disc's number whatever the file's name, .iso and
-# .cso (deflated and stored sectors), each game its own; and main.sh: MiSTer.ini's section only after the player's yes.
+# .cso (deflated and stored sectors), each game its own; and their lines in the OSD: the names the program asks the driver for.
 set -eu
 cd "$(dirname "$0")/.."
 T=$(mktemp -d "${TMPDIR:-/tmp}/lumines.XXXXXX")
@@ -45,17 +45,9 @@ image "$T/install/second.cso" "ULUS-10183|9F7E" stored
 plan lumines2 install
 test -f "$T/lumines2/lumines2.cso"
 
-G=$T/pinedra/lumines
-mkdir -p "$G/port"
-cp ../lumines/*.sh "$G/"
-echo program > "$G/port/MiSTer_LUMINES"
-printf '[MiSTer]\r\nvideo_mode=8' > "$T/MiSTer.ini"
-run() { PND_FAT=$T PND_INI_YES=$1 PYTHONDONTWRITEBYTECODE=1 python3 ../launcher/pinedra_engine.py prepare lumines; }
-[ "$(run 0)" = ok ] && [ "$(wc -l < "$T/MiSTer.ini")" = 1 ] && [ ! -e "$T/MiSTer_LUMINES" ]     # not asked: nothing of it
-run 1 > /dev/null
-run 0 > /dev/null
-[ "$(grep -cxF '[p_Lumines]' "$T/MiSTer.ini")" = 1 ] && [ "$(grep -cx 'main=MiSTer_LUMINES' "$T/MiSTer.ini")" = 1 ] && [ -x "$T/MiSTer_LUMINES" ]
-printf '[Lumines]\nmain=MiSTer_LUMINES\n' >> "$T/MiSTer.ini"            # the port installed by itself has the same program
-PND_FAT=$T sh "$G/main.sh" --remove
-[ -e "$T/MiSTer_LUMINES" ] && ! grep -q 'p_Lumines' "$T/MiSTer.ini"
+for g in lumines lumines2; do
+    head -c 20480 /dev/zero > "$T/mem"          # stands in for the core's memory
+    PND_OSD_MEM=$T/mem PND_OSD_FORCE=1 python3 -B ../launcher/pinedra_osd.py put "../$g/osd.txt" > "$T/env"
+    grep -qx 'PND_OSD_MAP=skins:25:0:0,stages:26:0:0,characters:27:0:0,everything:28:0:0,lock:29:0:0' "$T/env"
+done
 echo "lumines_install: ok"

@@ -1,21 +1,21 @@
 #!/bin/sh
-# main.sh: the port's MiSTer main program (port/MiSTer_LUMINES), which adds the game's unlocks to the OSD, put on the card, and its
-# section in MiSTer.ini: [p_Lumines] with main=MiSTer_LUMINES. The section is added only when the player said yes to it
-# (PND_INI_YES=1, from Pinedra Collection's question), once, after a dated copy of MiSTer.ini. The game runs without
-# either: then its OSD has the core's own lines alone.
-#   main.sh --remove    takes the section away, and the program where no other section names it
+# main.sh: the port's MiSTer main program (port/MiSTer_VIRTUAFIGHTER4), which adds the game's options to the OSD, put
+# on the card, and its section in MiSTer.ini: [p_Virtua Fighter 4 FT] with main=MiSTer_VIRTUAFIGHTER4. The section is
+# added only when the player said yes to it (PND_INI_YES=1, from Pinedra Collection's question), once, after a dated
+# copy of MiSTer.ini. The game runs without either: then its OSD has the core's own lines alone.
+#   main.sh --remove    takes the section and the program away
 cd "$(dirname "$0")" || exit 1
 FAT=${PND_FAT:-/media/fat}
-INI=$FAT/MiSTer.ini MAIN=MiSTer_LUMINES SECTION='[p_Lumines]'
+INI=$FAT/MiSTer.ini MAIN=MiSTer_VIRTUAFIGHTER4 SECTION='[p_Virtua Fighter 4 FT]'
 has() { tr -d '\r' < "$INI" 2> /dev/null | sed 's/[ 	]*$//' | grep -qxF "$SECTION"; }
-keep() { [ ! -f "$INI" ] || cp -p "$INI" "$INI.lumines-$(date +%Y%m%d-%H%M%S)"; }
+keep() { [ ! -f "$INI" ] || cp -p "$INI" "$INI.virtuafighter4-$(date +%Y%m%d-%H%M%S)"; }
 
 if [ "$1" = --remove ]; then
     if has; then
         keep && awk -v s="$SECTION" '/^\[/ { h = $0; sub(/[ \t\r]+$/, "", h); skip = h == s } !skip' "$INI" > "$INI.new" &&
-            cat "$INI.new" > "$INI" && rm -f "${INI:?}.new" || exit 1
+            cat "$INI.new" > "$INI" && rm -f "$INI.new" || exit 1
     fi
-    tr -d '\r' < "$INI" 2> /dev/null | grep -q "^main *= *$MAIN *\$" || rm -f "${FAT:?}/$MAIN"
+    rm -f "$FAT/$MAIN"
     exit 0
 fi
 

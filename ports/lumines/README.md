@@ -3,25 +3,23 @@
 Q Entertainment's puzzle game for the PSP, Lumines: Puzzle Fusion (ULUS10002), decompiled to C++ and built for the ARM. The port:
 <https://gitlab.com/DecompRecomp/lumines-recomp>. The release Pinedra Collection installs is its program-only package,
 `lumines-collection-<version>.tar.gz`, of the release `VERSION` names, pinned by its SHA-256 in `build.sh`. It holds the program
-(`lumines`), a MiSTer main program (`MiSTer_LUMINES`) and the licences. Nothing of the disc's music and pictures is in it.
+(`lumines`) and the licences. Nothing of the disc's music and pictures is in it.
 
 | File | What |
 |---|---|
 | `VERSION` | The port's release that is pinned, which Pinedra Collection shows |
 | `build.sh` | Downloads the pinned package, checks its SHA-256 and writes `source.txt` |
 | `run.sh` | Pinedra's start script, which passes the player's settings on |
-| `prepare.sh` | Runs `main.sh` after an install |
-| `main.sh` | Puts the MiSTer main program on the card and its section in `MiSTer.ini`; `main.sh --remove` takes both away |
+| `osd.txt` | The game's own lines in MiSTer's OSD |
 
 ## How Pinedra Collection installs and starts it
 
 - **Install game files** takes the player's disc image, `.iso` or `.cso`, by the disc's own number (ULUS10002), whatever its name.
-- **The question.** Before the first install Pinedra Collection asks whether the section `[p_Lumines]` with
-  `main=MiSTer_LUMINES` may go into `MiSTer.ini`, as for the other ports with a MiSTer main program of their own.
 - **The program** is downloaded with the game's engine step, checked by its SHA-256 and unpacked into `pinedra/lumines/port`.
 - **The core** is the shared one, Pinedra GPU's; the game draws through its OpenGL driver.
-- **Unlocks**: the page of that name on the OSD, all skins, stages and characters, and locked again. The main program and the
-  game share a file in memory, `/tmp/lumines_unlocks`.
+- **Unlocks**: the OSD's page of that name gives all skins, stages or characters, or everything. The page Lock everything again
+  takes them back. The game asks the driver once a picture (`pnd_gl_osd_pressed`); what was chosen before there is a player
+  waits for one. On a core without such lines the game runs and the pages are missing.
 - **Saves** are in the game's data folder, `save/`.
 - **Leaving.** The OSD's Quit to Pinedra Collection.
 
