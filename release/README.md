@@ -57,6 +57,7 @@ This release has:
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
+- Sunstreak and Sunstreak HD (sukoshi1507's own racing game, in their port)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
@@ -73,8 +74,8 @@ This release has:
 Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
 Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
-game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights and Super
-Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
+game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights, Sunstreak and
+Super Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
 and in-game settings with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
 from the port's release instead.
@@ -376,6 +377,15 @@ Gryzor87: "Get the game" downloads it (64 MB). The left stick or the D-pad
 moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
 OSD and choose Quit to Pinedra Collection. The game's site:
 https://www.locomalito.com
+
+Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions:
+Sunstreak draws 320 x 200 pixels, Sunstreak HD 640 x 360 for a 16:9 screen.
+"Get the game" downloads each one's files from the port's release 1.0.1
+(6 MB and 8 MB), so the MiSTer has to be online for it. You need no files of
+your own, and other versions' files don't work. Both editions share their
+scores, records and ghosts. The left stick or the D-pad steers, A or R is the
+gas, B, X or L the brake, Start pauses and Select goes back. The port:
+https://github.com/sukoshi1507/sunstreak-pinedra
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
