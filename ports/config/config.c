@@ -296,6 +296,13 @@ static const game GAMES[] = {
      * takes from the game's MiSTer release (install.c); its saves beside them */
     { "maldita", "Maldita Castilla", "maldita", "run", "gmloader", "gmloader-next",
       { "game.droid" }, { "Freeware game" }, "", "game.droid and mygame.apk (Get the game downloads them)", NULL, NULL },
+    /* Activision's MechWarrior 2 (1995) through BatMahn's MW2-Port (ports/mw2), an engine as the others here, built with
+     * the package, which draws through the Pinedra SPEC VR2 core (CORE_FILES). The player's image of the DOS CD in disc/,
+     * out of which the folder's prepare.sh takes the game's files (cd/, install/), and the PowerVR edition's two files
+     * in 3d/pvr (install.c). The data's alternatives: the image, else a folder filled by hand without one */
+    { "mw2", "MechWarrior 2", "mw2", "run", "mw2", "MW2-Port",
+      { "disc", "cd" }, { "Full game", "Full game" }, "",
+      "the DOS CD's image (.cue with its .bin) and the PowerVR edition's MW2.PRJ and skygnd.par", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -338,6 +345,7 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
     { "kofneowave", VR2_CORE },
     { "chaosfield", VR2_CORE },
     { "borderdown", VR2_CORE },
+    { "mw2", VR2_CORE },
     { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
     { "underdefeat", VR2_CORE },
     { "powerstone2", VR2_CORE },
@@ -9059,6 +9067,13 @@ static const struct { const char *id, *text; } DESCS[] = {
                      "and Start); set the buttons once in the OSD, as for any core. Saves go to the memory card in "
                      "the game's folder. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
                      "https://github.com/kimchiman52/powerstone2-mister" },
+    { "mw2", "Activision's 1995 simulation of BattleTech's war machines: as a pilot of Clan Wolf or Clan Jade Falcon you "
+             "fit out your BattleMech in the Mech Lab and fight through the Refusal War, or duel in the Trials of "
+             "Grievance. BatMahn's MW2-Port, a C version of the DOS game, plays it, and the Pinedra SPEC VR2 core draws "
+             "it with the look of the game's PowerVR edition. It needs the image of your own DOS CD, a .cue with its "
+             ".bin, and two files of the PowerVR edition, MW2.PRJ and skygnd.par. The menus need a mouse. In a mission "
+             "a keyboard, a gamepad or a joystick works, and Ctrl+Q ends the mission. "
+             "The engine: https://github.com/BatMahn/MW2-Port" },
     { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
                    "through the city before their time runs out. These are the games themselves. Their programs "
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
@@ -10227,6 +10242,7 @@ static const char *prep_text(int g, int from)
         { "virtuatennis2", "Unpacking the game's disc", "The game's file comes from the disc image gds-0015a.chd" },
         { "borderdown", "Unpacking the game's disc", "The files come from the disc image gdl-0023a.chd" },
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
+        { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
     };
