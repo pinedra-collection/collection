@@ -215,6 +215,9 @@ static const game GAMES[] = {
     { "abuse", "Abuse", "abuse", "run", "abuse-full", "Abuse 1.0.9",
       { "abuse.lsp", "data/abuse.lsp" }, { "Full game", "Full game" }, "",
       "abuse.lsp and the rest of the 1.0.9 game files", NULL, NULL },
+    { "opentie", "Star Wars: TIE Fighter", "opentie", "run", "opentie", "OpenTIE",
+      { "1998/IVFILES/XWING.OPT", "1995/STRINGS.DAT" }, { "1998", "1995 CD" }, "",
+      "TIE Fighter files in 1995 and/or 1998 folders", NULL, NULL },
     /* Eclipse Software's Tyrian (1995), freeware since 2004 (2.1): Get the game downloads it (install.c's
      * DEMOS), and Tyrian 2000's files work too. OpenTyrian plays it (ports/tyrian) */
     { "tyrian", "Tyrian", "tyrian", "run", "opentyrian", "OpenTyrian",
@@ -3868,6 +3871,9 @@ static int res_ok(int g, int k)
     /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
     if (!strcmp(GAMES[g].id, "maldita"))
         return !strcmp(RES[k], "640x480");
+    /* OpenTIE owns its output setting in user/config.yaml. */
+    if (!strcmp(GAMES[g].id, "opentie"))
+        return !strcmp(RES[k], "640x480");
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "tyrian"))
@@ -3936,6 +3942,8 @@ static int set_own(int g)
         return SET_DL;
     if (!strcmp(id, "openlara"))
         return SET_MIPS;
+    if (!strcmp(id, "opentie"))
+        return -1;
     if (!strcmp(id, "tyrian"))
         return SET_INERTIA;
 #ifdef PND_OVERLAY
@@ -8973,6 +8981,10 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "abuse", "Crack dot Com's side-scrolling action game. Move with the left stick or D-pad and aim "
                "with the right stick. Get the game downloads the files from the Abuse 1.0.9 release. "
                "Adjust the effects in Display Options, Enhancements." },
+    { "opentie", "Fly for the Empire in the 1995 Collector's CD or 1998 Windows edition. "
+                 "Select or Esc opens the controls, flight engine and video settings. "
+                 "OpenTIE by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
+                 "https://github.com/asturur/opentie-mister" },
     { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
                 "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
                 "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },

@@ -35,6 +35,7 @@ run turntest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/turntest' tests/turntest
 run addons_test bash tests/addons_test.sh
 run hh_install bash tests/hh_install.sh
 run openlara_install bash tests/openlara_install.sh
+run opentie_install bash tests/opentie_install.sh
 run homeworld_install bash tests/homeworld_install.sh
 run mdk_install bash tests/mdk_install.sh
 run darkforces_install bash tests/darkforces_install.sh

@@ -19,6 +19,7 @@ folder. The patches are changes to those projects and are under the same licence
 | Hexen, Deathkings, Heretic | dsda-doom 0.25.6 | github.com/kraflab/dsda-doom | GPL 2 |
 | Duke Nukem 3D | EDuke32 | voidpoint.io/terminx/eduke32 | GPL 2, and the Build engine's licence (BUILDLIC.TXT, Ken Silverman: free copies only) |
 | Tomb Raider | OpenLara | github.com/XProger/OpenLara | BSD 2-Clause |
+| TIE Fighter | OpenTIE with the MiSTer port | github.com/elyosh/OpenTIE and github.com/asturur/opentie-mister | GPL 3 |
 | Abuse | Abuse 1.0.9 | github.com/metinc/abuse | Mixed per upstream COPYING, including GPL 2 or later, WTFPL and public domain code. toml11 under MIT. |
 | Maldita Castilla | gmloader-next | github.com/gmcnaught/gmloader-next | GPL 2 |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |

@@ -507,6 +507,36 @@ static const rule HOMEWORLD[] = {
     R("", "hw_music.wxd", "", 1, 0, PAK_ANY, "homeworld.big", NULL),
     R("movies", "*.bik", "Movies", 0, 1, PAK_ANY, NULL, NULL),
 };
+/* Keep the editions separate. VOICE has one directory per mission,
+ * so anchor that subtree to the edition's own STRINGS.DAT. */
+#define TIE(dir, file, need) R(dir, file, dir, need, 2, PAK_ANY, NULL, NULL)
+#define TIE_DATA(y) \
+    TIE(y, "STRINGS.DAT", 1), TIE(y, "*.FNT", 1), TIE(y, "VGA.PAC", 1), \
+    TIE(y "/MISSION", "*.TIE", 1), TIE(y "/MISSION", "*.INV", 0), \
+    TIE(y "/RESOURCE", "TITLE.LFD", 1), TIE(y "/RESOURCE", "MAINMENU.LFD", 1), \
+    TIE(y "/RESOURCE", "*.LFD", 0), TIE(y "/RESOURCE", "*.ICO", 0), \
+    TIE(y "/CP320", "*.PNL", 1), TIE(y "/CP320", "*.INT", 0), TIE(y "/CP320", "*.LFD", 0), \
+    TIE(y "/CP640", "*.PNL", 1), TIE(y "/CP640", "*.INT", 0), TIE(y "/CP640", "*.LFD", 0), \
+    TIE(y "/RES320", "*.LFD", 1), TIE(y "/RES640", "*.LFD", 1), TIE(y "/ASTREAM", "*.WRK", 0), \
+    R(NULL, NULL, y "/VOICE", 0, 0, PAK_ANY, y "/STRINGS.DAT", "VOICE")
+static const rule OPENTIE[] = {
+    TIE_DATA("1995"),
+    TIE("1995/RESOURCE", "ADLIB.LFD", 1), TIE("1995/RESOURCE", "TIEMUSIC.LFD", 1),
+    TIE("1995/RESOURCE", "TIEMUS2.LFD", 1), TIE("1995/RESOURCE", "*.GMD", 0),
+    TIE("1995/RESOURCE", "*.LBM", 0), TIE("1995/RESOURCE", "*.ANI", 0),
+    TIE("1995/RESOURCE", "*.FLC", 0), TIE("1995/RESOURCE", "*.PAL", 0),
+    TIE("1995/RESOURCE", "*.LFB", 0),
+    TIE_DATA("1998"),
+    TIE("1998", "BATTLECD.LST", 0), TIE("1998", "TIE95.SUP", 0),
+    TIE("1998/RESOURCE", "MM640.LFD", 1), TIE("1998/RESOURCE", "BRIEF640.LFD", 1),
+    TIE("1998/RESOURCE", "REG640.LFD", 1), TIE("1998/RESOURCE", "TRAIN640.LFD", 1),
+    TIE("1998/RESOURCE", "*.320", 0),
+    TIE("1998/IVFILES", "XWING.OPT", 1), TIE("1998/IVFILES", "*.OPT", 0),
+    TIE("1998/IVFILES", "*.OP1", 0), TIE("1998/IVFILES", "*.ACT", 0), TIE("1998/IVFILES", "*.LST", 0),
+};
+#undef TIE_DATA
+#undef TIE
+
 /* Tyrian: the folder that holds tyrian1.lvl, whole: the freeware's tyrian21 or Tyrian 2000's */
 static const rule TY[] = {
     R("", "tyrian1.lvl", "", 1, 0, PAK_ANY, NULL, NULL),
@@ -657,6 +687,8 @@ static const game_rules GAMES[] = {
       "copy its Update.big as well.",
       "Homeworld.big, HW_Comp.vce and HW_Music.wxd (and the Movies folder for the cutscenes) from the classic "
       "game's folder Homeworld1Classic/Data"),
+    G("opentie", OPENTIE, 2, "Use your installed TIE Fighter Collector's CD or Windows game.",
+      "one or both folders named 1995 and 1998 with STRINGS.DAT, RESOURCE, MISSION and the other game files"),
     G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
       "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
     G("maldita", MALDITA, -1, "Maldita Castilla is freeware: Get the game downloads it.",
@@ -1361,6 +1393,20 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
     }
     if (keep)
         return;
+    /* Each TIE Fighter edition is complete on its own. If exactly one
+     * is present, waive the other edition's requirements. An empty
+     * install must still fail, as must a partial second edition. */
+    if (g->r == OPENTIE) {
+        int cd = 0, win = 0;
+        for (int k = 0; k < g->n; k++) {
+            if (satisfied[k] && !strncmp(g->r[k].dest, "1995", 4)) cd = 1;
+            if (satisfied[k] && !strncmp(g->r[k].dest, "1998", 4)) win = 1;
+        }
+        if (cd != win)
+            for (int k = 0; k < g->n; k++)
+                if (!strncmp(g->r[k].dest, cd ? "1998" : "1995", 4))
+                    satisfied[k] = 1;
+    }
     p->complete = 1;
     int needs = 0, any = 0;
     for (int k = 0; k < g->n; k++) {
@@ -2037,6 +2083,7 @@ int install_size_mb(const char *game_id)
 {
     static const struct { const char *id; int mb; } S[] = {
         { "quake", 100 }, { "armagon", 60 }, { "dissolution", 60 }, { "q2", 520 }, { "reckoning", 180 },
+        { "opentie", 850 },
         { "groundzero", 220 }, { "q3", 480 }, { "teamarena", 340 }, { "openlara", INST_OPENLARA_PC_MB },
         { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },

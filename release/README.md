@@ -54,6 +54,7 @@ This release has:
 - Abuse (Abuse 1.0.9, ported by Turbochop)
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Star Wars: TIE Fighter (OpenTIE, ported by Andrea Bogazzi)
 - Tyrian (OpenTyrian)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
@@ -265,6 +266,14 @@ Files packed in a `.7z` archive can go into the install folder as they are:
 Pinedra Collection unpacks the archive while it installs.
 
 Mission packs need the full version of their game.
+
+TIE Fighter accepts the 1995 Collector's CD or 1998 Windows edition, or
+both together. Copy your extracted game files to `pinedra/install/1995/`
+or `pinedra/install/1998/`. Keep STRINGS.DAT, VGA.PAC, the fonts, CP320,
+CP640, RES320, RES640, MISSION, RESOURCE, VOICE and ASTREAM, plus IVFILES
+for 1998. The 1995 resources supply adaptive AdLib music. CD music and
+the 1994 floppy edition are unsupported. Press Esc or Select to switch
+engines or configure the controls and display. See the [port guide](../ports/opentie/README.md).
 
 Homeworld needs three files from your own copy: `Homeworld.big`,
 `HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
