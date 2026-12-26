@@ -46,6 +46,7 @@ p_Tyrian|tyrian|run
 p_Voodoo Lights|voodoo-lights|run
 p_Homeworld|homeworld|run
 p_MDK|mdk|run
+p_X-Wing|openxw|run
 p_Dark Forces|darkforces|run
 p_Pilotwings 64|pilotwings64|run
 p_Maldita Castilla|maldita|run|pinedra/es2core/Pinedra ES2

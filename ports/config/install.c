@@ -555,6 +555,47 @@ static const rule MDK[] = {
 };
 #undef MDK_LEVEL
 #undef MDK_FILE
+/* Several editions can be present at once. Require year folders so the
+ * identically named resources never overwrite one another or a pilot. */
+#define XW(dir, file, need) R(dir, file, dir, need, 2, PAK_ANY, NULL, NULL)
+#define XW_DOS(year) \
+    XW(year, "TINY.FNT", 1), XW(year, "MICRO.FNT", 1), XW(year, "VGA.PAC", 1), XW(year, "*.XID", 0), \
+    XW(year "/RESOURCE", "SPECIES.LFD", 1), XW(year "/RESOURCE", "BWING.CFT", 1), \
+    XW(year "/RESOURCE", "ADLIB.LFD", 1), XW(year "/RESOURCE", "*.LFD", 0), \
+    XW(year "/CP", "XWING.INT", 1), XW(year "/CP", "YWING.INT", 1), \
+    XW(year "/CP", "AWING.INT", 1), XW(year "/CP", "BWING.INT", 1), \
+    XW(year "/CP", "XWINGP.PNL", 1), XW(year "/CP", "YWINGP.PNL", 1), \
+    XW(year "/CP", "AWINGP.PNL", 1), XW(year "/CP", "BWINGP.PNL", 1), \
+    XW(year "/CP", "PARTS.PNL", 1), XW(year "/CP", "CAMERAP.PNL", 1), \
+    XW(year "/CP", "CAMERA.LFD", 1), XW(year "/CP", "FILM.LFD", 1), \
+    XW(year "/CP", "*.LFD", 0), XW(year "/CP", "*.PNL", 0), XW(year "/MISSION", "*.*", 1)
+static const long long xw_cd_sizes[] = { 89526528, 0 };
+enum { XW_CD_IMAGE = 0 };
+static const rule OPENXW[] = {
+    [XW_CD_IMAGE] = RS(xw_cd_sizes, "1994", "game.gog", "1994", 0, 1, PAK_ANY, NULL, NULL),
+    XW_DOS("1993"),
+    XW("1993", "SMALL.FNT", 0),
+    XW("1993/RESOURCE", "BMISSION.LFD", 1), XW("1993", "TOUR5.XID", 1),
+    XW_DOS("1994"),
+    XW("1994/RESOURCE", "BLAST.LFD", 1), XW("1994/RESOURCE", "SFX.LFD", 1),
+    XW("1994/RESOURCE", "SPEECH.LFD", 1), XW("1994/RESOURCE", "XWING.LFD", 1),
+    XW("1994/RESOURCE", "ROLAND.LFD", 1), XW("1994/RESOURCE", "GMIDI.LFD", 1),
+    XW("1994/RESOURCE", "LGMUSIC.LFD", 1), XW("1994/RESOURCE", "TLMUSIC.LFD", 1),
+    XW("1994/RESOURCE", "INMUSIC.LFD", 1), XW("1994/RESOURCE", "MISSIONS.LFD", 1),
+    XW("1994/RESOURCE", "MAINMENU.LFD", 1), XW("1994/CLASSIC", "*.*", 1),
+    XW("1998/IVFiles", "XWING.OPT", 1), XW("1998/IVFiles", "*.OPT", 0),
+    XW("1998/IVFiles", "*.ACT", 0), XW("1998/IVFiles", "*.LST", 1),
+    XW("1998/X-Wing Data", "*.XID", 1), XW("1998/X-Wing Data", "*.FNT", 1),
+    XW("1998/X-Wing Data", "VGA.PAC", 1), XW("1998/X-Wing Data/CP640", "*.PNL", 1),
+    XW("1998/X-Wing Data/CP640", "*.LFD", 0), XW("1998/X-Wing Data/CP640", "*.INT", 0),
+    XW("1998/X-Wing Data/RESOURCE", "*.ICO", 0),
+    XW("1998/X-Wing Data/RESOURCE", "*.LFD", 1), XW("1998/X-Wing Data/MISSION", "*.*", 1),
+    XW("1998/X-Wing Data/CLASSIC", "*.*", 1), XW("1998/XWINGCD/MUSIC", "*.WAV", 1),
+    XW("1998/XWINGCD/TALK/ACKBAR", "*.*", 1), XW("1998/XWINGCD/TALK/DODONNA", "*.*", 0),
+    XW("1998/XWINGCD/X-WING DATA/RESOURCE", "*.LFD", 0),
+};
+#undef XW_DOS
+#undef XW
 
 static const rule DARKFORCES[] = {
     R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
@@ -663,6 +704,8 @@ static const game_rules GAMES[] = {
       "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
+    G("openxw", OPENXW, 2, "X-Wing Special Edition on GOG and Steam includes three editions.",
+      "one or more folders named 1993 (B-Wing), 1994 (game.gog or CD files) or 1998 (Windows)"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
       "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
 #ifdef PND_OVERLAY
@@ -1364,6 +1407,17 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
     p->complete = 1;
     int needs = 0, any = 0;
     for (int k = 0; k < g->n; k++) {
+        /* Only check editions the player supplied. A CD image stands
+         * alone and needs none of the extracted CD files. */
+        if (g->r == OPENXW && g->r[k].need) {
+            const char *year = g->r[k].dest;
+            int present = 0;
+            for (int j = 0; j < g->n; j++)
+                if (satisfied[j] && !strncmp(year, g->r[j].dest, 4))
+                    present = 1;
+            if (!present || (satisfied[XW_CD_IMAGE] && !strncmp(year, "1994", 4)))
+                continue;
+        }
         needs += g->r[k].need;
         any |= satisfied[k];
         if (g->r[k].need && !satisfied[k]) {
@@ -2041,7 +2095,7 @@ int install_size_mb(const char *game_id)
         { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
-        { "mdk", 155 },
+        { "mdk", 155 }, { "openxw", 800 },
         { "darkforces", 70 }, { "pilotwings64", 20 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */

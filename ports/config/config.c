@@ -232,6 +232,9 @@ static const game GAMES[] = {
       NULL, NULL },
     { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
+    { "openxw", "Star Wars: X-Wing", "openxw", "run", "openxw", "OpenXW",
+      { "1998/IVFiles/XWING.OPT", "1994", "1993/RESOURCE/BMISSION.LFD" }, { "1998", "1994 CD", "1993" }, "",
+      "One or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)", NULL, NULL },
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
     { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
@@ -3901,6 +3904,8 @@ static int res_ok(int g, int k)
     if (!strcmp(GAMES[g].id, "cavestory"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
                || !strcmp(RES[k], "1280x720");
+    if (!strcmp(GAMES[g].id, "openxw"))
+        return !strcmp(RES[k], "640x480");
     if (!strcmp(GAMES[g].id, "abuse"))
         return !strcmp(RES[k], "640x480");
     /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
@@ -3968,7 +3973,7 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "openxw", "darkforces", "pilotwings64" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -9107,6 +9112,10 @@ static const struct { const char *id, *text; } DESCS[] = {
              "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
              "Set resolution, FPS cap and filtering in Options > Video. "
              "https://github.com/asturur/mdk-sdl" },
+    { "openxw", "Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. "
+                "Select or F11 opens settings. Choose the flight engine and renderer on Game. "
+                "OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. "
+                "https://github.com/asturur/openxw-mister" },
     { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "

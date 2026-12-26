@@ -33,6 +33,7 @@ This release has:
 - Tomb Raider (OpenLara)
 - Duke Nukem 3D (EDuke32)
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
+- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
@@ -288,6 +289,13 @@ MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
 30 or 60 fps. In Enhanced, select Show advanced to change the resolution,
 detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
 https://github.com/Turbochop/pilotwings64-pinedra
+
+X-Wing accepts one or more installed editions under separate year folders
+in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
+for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
+`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
+Select or F11 opens the settings panel.
 
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
 from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
