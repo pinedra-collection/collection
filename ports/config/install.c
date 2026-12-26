@@ -556,6 +556,28 @@ static const rule MDK[] = {
 #undef MDK_LEVEL
 #undef MDK_FILE
 
+/* outlaws-mister prepares both original discs on the player's computer.
+ * Require the campaign and the current effect files before moving anything.
+ * Only take resources from game-data. A sibling user/ belongs to the player. */
+static const long long ol_gallery[] = { 65104, 0 }, ol_story[] = { 610, 0 };
+#define OL_FILE(name, need) R("game-data", name, "", need, 2, PAK_ANY, "GALLERY.LVB", NULL)
+#define OL_MAP(name) R("game-data/story/" name, "WORLD.LVT", "story/" name, 1, 2, PAK_ANY, "WORLD.INF", NULL)
+static const rule OUTLAWS[] = {
+    RS(ol_gallery, "game-data", "GALLERY.LVB", "", 1, 2, PAK_ANY, NULL, NULL),
+    RS(ol_story, "game-data/story", "OUTLAWS.RCS", "story", 1, 2, PAK_ANY, "../GALLERY.LVB", NULL),
+    OL_FILE("GALLERY.OBB", 1), OL_FILE("GALLERY.INF", 1), OL_FILE("IOIL.ITM", 1),
+    OL_FILE("LIGHT.WAV", 1), OL_FILE("BULLETHL.NWX", 1), OL_FILE("SMOKE.NWX", 1),
+    OL_FILE("*.ITM", 0), OL_FILE("*.NWX", 0), OL_FILE("*.WAV", 0), OL_FILE("*.PCX", 0),
+    OL_FILE("*.3DO", 0), OL_FILE("*.LAF", 0), OL_FILE("*.PHY", 0),
+    OL_MAP("HIDEOUT"), OL_MAP("TOWN"), OL_MAP("TRAIN"), OL_MAP("CANYON"), OL_MAP("MILL"),
+    OL_MAP("SIMMS"), OL_MAP("MINER"), OL_MAP("CLIFF"), OL_MAP("RANCH"),
+    R(NULL, NULL, "story", 0, 0, PAK_ANY, "GALLERY.LVB", "story"),
+    R("game-data/media", "*.olv", "media", 0, 0, PAK_ANY, "../GALLERY.LVB", NULL),
+    R("game-data/media", "*.pcm", "media", 0, 0, PAK_ANY, "../GALLERY.LVB", NULL),
+};
+#undef OL_FILE
+#undef OL_MAP
+
 static const rule DARKFORCES[] = {
     R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
     R("", "SOUNDS.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
@@ -663,6 +685,8 @@ static const game_rules GAMES[] = {
       "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
+    G("outlaws", OUTLAWS, 0, "Use both original English PC CDs and the converter at github.com/asturur/outlaws-mister.",
+      "The prepared game-data folder with story inside, plus optional media"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
       "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
 #ifdef PND_OVERLAY
@@ -2042,7 +2066,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
-        { "darkforces", 70 }, { "pilotwings64", 20 },
+        { "darkforces", 70 }, { "outlaws", 55 }, { "pilotwings64", 20 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */
         { "virtuatennis2", 300 },

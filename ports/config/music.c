@@ -1052,6 +1052,30 @@ static uint8_t *th_unlz(const uint8_t *src, size_t n, size_t usz)
     return out;
 }
 
+/* Only the CD tracks, never the film dialogue alongside them. The converter
+ * writes 48 kHz stereo samples without a header. Keep the two discs in order. */
+static void scan_outlaws(const char *dir, ilist *L)
+{
+    for (int disc = 1; disc <= 2; disc++)
+        for (int track = 2; track <= (disc == 1 ? 8 : 9); track++) {
+            char name[32], path[1024];
+            struct stat sb;
+            snprintf(name, sizeof name, "OUTLAWS_%d_%d.pcm", disc, track);
+            if (!ci_path(dir, name, path, sizeof path) || stat(path, &sb) || !S_ISREG(sb.st_mode) ||
+                sb.st_size < 48000 * 4 || sb.st_size > 48000 * 4 * 3600 || (sb.st_size & 3))
+                continue;
+            item *it = push(L);
+            if (!it)
+                return;
+            snprintf(it->t.path, sizeof it->t.path, "%s", path);
+            snprintf(it->t.label, sizeof it->t.label, "Disc %d, track %d", disc, track);
+            it->t.kind = MT_RANGE;
+            it->t.pcm = 48000;
+            it->t.fmt = MF_WAV;
+            it->t.len = it->t.ulen = (unsigned)sb.st_size;
+        }
+}
+
 static void scan_th7(const char *bgm, const char *dat, ilist *L)
 {
     FILE *f = fopen(dat, "rb");
@@ -1102,7 +1126,7 @@ static void scan_th7(const char *bgm, const char *dat, ilist *L)
         file_label(name, it->t.label, sizeof it->t.label);
         snprintf(it->t.path, sizeof it->t.path, "%s", bgm);
         it->t.kind = MT_RANGE;
-        it->t.pcm = 1;
+        it->t.pcm = 44100;
         it->t.fmt = MF_WAV;
         it->t.off = start, it->t.len = len, it->t.ulen = intro < len ? intro & ~3u : 0;
     }
@@ -1152,6 +1176,7 @@ static void scan_org(const char *path, ilist *L)
  *   hw Homeworld's HW_Music.wxd, played by its port's homeworld-music (music_set_homeworld)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
+ *   ol  Outlaws' converted CD audio tracks
  *   org Cave Story's folder of Organya songs
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
@@ -1188,6 +1213,7 @@ static const struct { const char *id, *src; } SRC[] = {
     { "tyrian", "t music.mus|tyrian21/music.mus" },
     { "mdk", "sni TRAVERSE" },
     { "darkforces", "gob SOUNDS.GOB" },
+    { "outlaws", "ol media" },
     /* Under Defeat (hust's port, as his Ikaruga): the arcade disc's ADX files through its underdefeat-music */
     { "underdefeat", "i data/romfs" },
     /* kimchiman52's ports: Touhou 6's music as the WAV files its setup puts in bgm/, Touhou 7's in the game's own
@@ -1669,6 +1695,8 @@ static void scan_source(const char *kind, const char *p, const char *base, const
         scan_afs(p, L);
     else if (!strcmp(kind, "gm"))
         scan_gm(p, L);
+    else if (!strcmp(kind, "ol"))
+        scan_outlaws(p, L);
     else if (!strcmp(kind, "th7") && base)
         scan_th7(p, base, L);
     else if (!strcmp(kind, "org"))
@@ -2533,9 +2561,10 @@ static SDL_RWops *pcm_rw(const mtrack *t)
         return NULL;
     }
     p->start = t->off, p->total = t->len / 4, p->intro = t->ulen / 4;
-    p->loop = p->intro < p->total && p->total - p->intro >= 44100;
-    uint64_t frames = p->loop ? p->total + (p->total - p->intro) + GEN_FADE_S * 44100u : p->total;
-    return gen_rw(p, pc_reset, pc_make, pc_drop, 44100, frames, p->loop ? frames - GEN_FADE_S * 44100u : UINT64_MAX);
+    unsigned rate = t->pcm;
+    p->loop = p->intro < p->total && p->total - p->intro >= rate;
+    uint64_t frames = p->loop ? p->total + (p->total - p->intro) + GEN_FADE_S * rate : p->total;
+    return gen_rw(p, pc_reset, pc_make, pc_drop, rate, frames, p->loop ? frames - GEN_FADE_S * rate : UINT64_MAX);
 }
 
 /* Cave Story's song (organya.h), played the same way: with its loop once more and a fade */

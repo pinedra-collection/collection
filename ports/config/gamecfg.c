@@ -67,6 +67,7 @@ static const gcfg CFGS[] = {
     Q3("teamarena", "home/missionpack/q3config.cfg"),
     { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
     { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
+    { "outlaws", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_rows.inc"
 #endif

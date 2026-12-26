@@ -236,6 +236,8 @@ static const game GAMES[] = {
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
     { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
       { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
+    { "outlaws", "Outlaws", "outlaws", "run", "outlaws-mister", "The Force Engine",
+      { "story/OUTLAWS.RCS" }, { "Campaign preview" }, "", "Prepare game-data from both original Outlaws CDs", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
      * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
      * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
@@ -3889,6 +3891,12 @@ static gsize gsz[NGAMES];
 /* the game's data folder (its configuration, its files for the picture) */
 static void game_dir(int g, char *p, size_t n) { snprintf(p, n, "%.511s", gdata[g]); }
 
+static int fixed_modes(int g)
+{
+    const char *id = GAMES[g].id;
+    return !strcmp(id, "mdk") || !strcmp(id, "darkforces") || !strcmp(id, "outlaws");
+}
+
 /* every size for every game (640 x 360 and 960 x 540 were the Quake games' alone at first) */
 static int res_ok(int g, int k)
 {
@@ -3910,7 +3918,7 @@ static int res_ok(int g, int k)
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "tyrian"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
-    if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
+    if (fixed_modes(g))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
                || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540")
                || !strcmp(RES[k], "1280x720");
@@ -3968,7 +3976,7 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "outlaws", "pilotwings64" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -4691,8 +4699,8 @@ static int size_set(int g, int n, int p240)
     char d[1024];
     game_dir(g, d, sizeof d);
     int rw = w, rh = h;
-    /* MDK and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
-    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "darkforces"))
+    /* For fixed modes, let the driver scale its full 640 x 480 window into the visible area. */
+    if (!fixed_modes(g))
         pnd_area_window(&rw, &rh, area_pct());
     int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
     if (r < 0)
@@ -4712,7 +4720,7 @@ static void area_games(void)
 {
     for (int g = 0; g < NGAMES; g++) {
         gsize *z = &gsz[g];
-        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
+        if (fixed_modes(g))
             continue;
         int rw = z->w, rh = z->h;
         pnd_area_window(&rw, &rh, area_pct());
@@ -9115,6 +9123,10 @@ static const struct { const char *id, *text; } DESCS[] = {
                     "Ported to MiSTer by Andrea Bogazzi using The Force Engine and Pinedra GPU. "
                     "Press Select for Graphics and input settings, Start to pause and F10 to switch renderers. "
                     "https://github.com/asturur/TheForceEngine/tree/pinedra-mister" },
+    { "outlaws", "Outlaws (LucasArts, 1997). Ride out as retired marshal James Anderson in this Western shooter. "
+                 "Campaign preview by Andrea Bogazzi using The Force Engine. RT fires, D-pad down reloads, "
+                 "Y opens doors, Start pauses and Select opens settings. Some puzzles and enemy behaviour differ. "
+                 "https://github.com/asturur/outlaws-mister" },
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
 #endif

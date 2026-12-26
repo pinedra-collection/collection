@@ -35,6 +35,7 @@ This release has:
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
+- Outlaws (1997 campaign preview, The Force Engine, ported by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
   games' own programs, drawn by the Pinedra SPEC VR2 core)
 - Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
@@ -278,6 +279,16 @@ Add the `Movies` folder if you want the cutscenes.
 
 Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
 TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+
+Outlaws needs both original English PC CDs (1997). On a computer, use the
+[Outlaws preparation tools](https://github.com/asturur/outlaws-mister/tree/b3b0d0e80db5d94559c670b1c96993a12313ed97)
+with `OUTLAWS_1.BIN` and `OUTLAWS_2.BIN`. The two matching CUE files and
+FFmpeg are needed only for optional movies and music. Copy the complete
+`game-data` folder into `pinedra/install` and choose **Install game files**.
+Keep `story` and optional `media` inside it. The installer cannot use raw
+disc images, the demo or the remaster directly. All nine campaign levels
+load, though some puzzles and enemy behaviour still differ. Press Y to
+open doors, D-pad down to reload and Select for settings.
 
 Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
 unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
