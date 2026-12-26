@@ -28,6 +28,8 @@ run restest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/restest' tests/restest.c 
 run ghreltest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/ghreltest' tests/ghreltest.c && '$T/ghreltest'"
 run bgtest sh -c "$CC -std=gnu11 -Wall -Wextra -pthread -o '$T/bgtest' tests/bgtest.c && '$T/bgtest'"
 run fadetest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/fadetest' tests/fadetest.c fade.c -lm && '$T/fadetest'"
+run padtest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/padtest' tests/padtest.c padnames.c && '$T/padtest'"
+run entry_mra bash tests/entry_mra.sh
 run seasontest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/seasontest' tests/seasontest.c season.c && '$T/seasontest'"
 run turntest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/turntest' tests/turntest.c -lm && '$T/turntest'"
 run addons_test bash tests/addons_test.sh
@@ -50,16 +52,19 @@ run pilotwings64_install bash tests/pilotwings64_install.sh
 run pilotwings64_display sh ../pilotwings64/test-display.sh
 run maldita_install bash tests/maldita_install.sh
 run pinned bash tests/pinned.sh
+run sgd_storage bash tests/sgd_storage.sh
 run pins bash tests/pins.sh
 run prepare bash tests/prepare.sh
 run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh
 run tag_off bash tests/tag_off.sh
 run position bash tests/position.sh
+run osd_lines bash tests/osd_lines.sh
 run gpu_trial bash tests/gpu_trial.sh
 run start_failed bash tests/start_failed.sh
 run shots bash tests/shots.sh
 run engine_db bash tests/engine_db.sh
+run self_update bash tests/self_update.sh
 run startup_line bash tests/startup_line.sh
 if [ -z "${STB:-}" ]; then
     pin=$(sed -n 's/^STB=\([0-9a-f]*\).*/\1/p' build.sh)

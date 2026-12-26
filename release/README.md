@@ -74,7 +74,10 @@ Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
 Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
 game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights and Super
-Geometry Dust.
+Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
+and in-game settings with the game. **Delete** removes them too. To keep them, use the
+[standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
+from the port's release instead.
 More games are coming in later releases.
 
 This is a beta: please report anything that breaks (see "When something goes
@@ -497,6 +500,15 @@ itself after 12 seconds if you don't confirm. The OSD (F12 or the menu
 button) still has MiSTer's own settings for each game, such as the scaler
 and the volume.
 
+Some games name their buttons in MiSTer's button dialog (OSD, Define
+buttons): Cave Story asks for "Fire" and "Jump" in place of A and B. The
+buttons are where they were, and a controller you set up before works as
+before. MiSTer treats these games' menu entries like an arcade core's. If
+your MiSTer.ini has a section `[arcade]`, Pinedra Collection asks once
+whether it may add a few lines at the end of MiSTer.ini, so that these
+games keep the settings they have now. It shows the lines first. You can
+also do this later in Settings, General, Arcade settings.
+
 Quake II controls: WASD and mouse (space jumps, C crouches, the wheel
 switches weapons), or the arrows like the original. On a controller the left
 stick moves and the right stick looks, A jumps, B crouches, X and Y switch
@@ -602,7 +614,12 @@ in `MiSTer.ini`, the setting that turns MiSTer's own menu: 1 is CW and 2 is
 CCW. The resolutions stay the same, 640 × 480 on a 15 kHz CRT included, and
 the CRT picture's position on the same page then moves the picture the way
 you see it. Games are not turned, so this is for a cabinet with games made
-for such a screen. The OSD in Pinedra's games is not turned either.
+for such a screen.
+
+MiSTer's OSD is turned with `osd_rotate` too, so it stands upright on such
+a screen: in Pinedra Collection and in the games drawn by Pinedra GPU's
+first core. In the games of the Pinedra ES2 and Pinedra SPEC VR2 cores the
+OSD is not turned yet.
 
 ## When something goes wrong
 
@@ -637,6 +654,23 @@ update_all fetches every new version, nothing else to do. With the offline
 package: install the new package the same way. Settings, saves and game
 files stay. Files from the previous version that the new one no longer has
 get removed.
+
+Pinedra Collection also tells you when a new release is out. When it starts
+it looks at the update database, and if there is a newer release than yours
+a notice says so and shows what the release brings. **Update now** downloads
+the new files and starts Pinedra Collection again. **Later** closes the
+notice, which comes once for each release. After that an exclamation mark
+at the Settings tab reminds you, and Settings, Update has the same button.
+This updates Pinedra the way update_all does, and nothing else on the
+MiSTer, so you can use either. With Settings, General, Check for updates
+off, Pinedra Collection does not look and shows no notice.
+
+A MiSTer set up with the offline package gets the notice too when it is
+online. There **Update now** also adds Pinedra to update_all: it puts
+`downloader_pinedra_gpu.ini` into the card's top folder, so later updates
+come the same way, and update_all keeps Pinedra up to date as well if you
+run it. **Later** leaves the MiSTer as it is, and the next offline package
+installs as before.
 
 Some games get their program from their own project (Crazy Taxi and Giga
 Wing 2, for example). After an update, Pinedra Collection downloads their

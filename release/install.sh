@@ -109,7 +109,7 @@ is_core() { case "$1" in pinedra/*/*.rbf) return 0 ;; esac; return 1; }
 # a core's place in the menu folder: its shortcut, and where a version before moved it
 # a core's shortcut out of the menu: NAME.mgl, a game's core p_NAME's too (0.10.0: its shortcut has the
 # game's name)
-menu_remove() { local n=${1##*/}; n=${n%.rbf}; rm -f "$MENUDIR/$n.rbf" "$MENUDIR/$n.mgl" "$MENUDIR/${n#p_}.mgl"; }
+menu_remove() { local n=${1##*/}; n=${n%.rbf}; rm -f "$MENUDIR/$n.rbf" "$MENUDIR/$n.mgl" "$MENUDIR/${n#p_}.mgl" "$MENUDIR/${n#p_}.mra"; }
 
 uninstall() {
     menu_old "$MENUDIR"           # an install from before Collection 0.32.0: its folder by the old name
@@ -133,6 +133,12 @@ uninstall() {
     for p in "$MENUDIR"/*.mgl; do
         grep -q '<rbf>pinedra/' "$p" 2> /dev/null && rm -f "$p"
     done
+    # the entries of the titles with their own button names (NAME.mra), and the cores' copies they load
+    for p in "$MENUDIR"/*.mra; do
+        grep -q '<setname>p_' "$p" 2> /dev/null && rm -f "$p"
+    done
+    rm -f "$MENUDIR"/cores/Pinedra\ *.rbf "$MENUDIR"/cores/Pinedra\ *.new
+    rmdir "$MENUDIR/cores" 2> /dev/null
     rmdir "$MENUDIR" 2> /dev/null
     startup_remove
     say "Pinedra Collection is removed. Your game files and saves (games/pinedra, or wherever you moved a game)"
