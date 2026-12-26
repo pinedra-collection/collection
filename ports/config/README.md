@@ -163,8 +163,10 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   allows. The themes' scenes draw what they spread over the width closer to the middle (`scene.c`, `narrow`),
   so the four candles and the snow stay in sight. The CRT picture's two position rows change names there and
   their values say the way as seen (`pos_options`): the signal's left is the top of a screen turned clockwise.
-  Not turned: the games, the music player's visualizer, and the OSD, whose rotation word from MiSTer's main
-  program the cores do not take.
+  Not turned: the games and the music player's visualizer. The OSD is turned by the core, not by Collection:
+  MiSTer's main program hands `osd_rotate` over with the OSD's show command, and Pinedra GPU's core takes it
+  from 1.7.0 on (its `doc/FRAMEWORK_INTERFACE.md`, section 31). The Pinedra ES2 and Pinedra SPEC VR2 cores
+  as released do not take it yet.
 - **Background check** (`bgcheck.c`). A thread reads `/proc` every 2 seconds and keeps the last 30
   seconds: each other program's time on a processor core (its threads' `schedstat`, and the programs it
   started and waited for, `cutime` and `cstime`, so a shell loop's short programs count as its own) and

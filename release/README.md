@@ -602,7 +602,12 @@ in `MiSTer.ini`, the setting that turns MiSTer's own menu: 1 is CW and 2 is
 CCW. The resolutions stay the same, 640 × 480 on a 15 kHz CRT included, and
 the CRT picture's position on the same page then moves the picture the way
 you see it. Games are not turned, so this is for a cabinet with games made
-for such a screen. The OSD in Pinedra's games is not turned either.
+for such a screen.
+
+MiSTer's OSD is turned with `osd_rotate` too, so it stands upright on such
+a screen: in Pinedra Collection and in the games drawn by Pinedra GPU's
+first core. In the games of the Pinedra ES2 and Pinedra SPEC VR2 cores the
+OSD is not turned yet.
 
 ## When something goes wrong
 
