@@ -556,6 +556,13 @@ static const rule MDK[] = {
 #undef MDK_LEVEL
 #undef MDK_FILE
 
+static const long long ROGUE_HDR[] = { 96, 0 };
+static const long long ROGUE_DAT[] = { 31670192, 0 };
+static const rule ROGUE3D[] = {
+    RS(ROGUE_HDR, "", "DATA.HDR", "", 1, 2, PAK_ANY, NULL, NULL),
+    RS(ROGUE_DAT, "", "DATA.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
+};
+
 static const rule DARKFORCES[] = {
     R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
     R("", "SOUNDS.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
@@ -663,6 +670,8 @@ static const game_rules GAMES[] = {
       "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
+    GS("rogue3d", ROGUE3D, "setup_sw_rogue_squadron3d_2.0.0.3.exe", "Use Rogue Squadron 3D from GOG, version 2.0.0.3.",
+       "DATA.HDR and DATA.DAT from ROGUE/DATA/OUT"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
       "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
 #ifdef PND_OVERLAY
@@ -2042,6 +2051,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
+        { "rogue3d", 32 },
         { "darkforces", 70 }, { "pilotwings64", 20 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */

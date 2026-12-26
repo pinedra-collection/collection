@@ -25,6 +25,7 @@ folder. The patches are changes to those projects and are under the same licence
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
 | Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
 | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
+| Rogue Squadron 3D | Scoundrel (local build only) | github.com/joankaradimov/scoundrel | No upstream licence listed. Engine excluded from packages. Menu under GPL 3, HUD font under the DejaVu terms. |
 | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
 | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
 | Homeworld's cutscenes | FFmpeg 7.1.1 (Bink's demuxer and decoders, libswscale; shared libraries in the package's lib/) | ffmpeg.org | LGPL 2.1 or later |

@@ -33,6 +33,12 @@ static const short Q3MODES[][2] = {
 #endif
 #define N(a) ((int)(sizeof a / sizeof a[0]))
 
+static const short ROGUE_MODES[][2] = {
+    { 640, 480 }, { 960, 720 }, { 1280, 960 }, { 1440, 1080 },
+    { 640, 360 }, { 960, 540 }, { 1280, 720 }, { 1920, 1080 },
+    { 640, 400 }, { 960, 600 }, { 1280, 800 }, { 1600, 1000 },
+};
+
 /* The order of hdmiMode in the Pinedra port of The Force Engine. */
 static const short DF_MODES[][2] = {
     { 640, 480 }, { 720, 540 }, { 800, 600 }, { 960, 720 }, { 640, 360 }, { 960, 540 }, { 1280, 720 },
@@ -67,6 +73,7 @@ static const gcfg CFGS[] = {
     Q3("teamarena", "home/missionpack/q3config.cfg"),
     { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
     { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
+    { "rogue3d", { "mister-video.cfg" }, INI, "", NULL, NULL, "resolution", ROGUE_MODES, N(ROGUE_MODES), 0 },
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_rows.inc"
 #endif
@@ -191,6 +198,13 @@ static int size_in(const char *buf, const gcfg *c, int *w, int *h)
     if (c->mode) {
         if (!num(buf, c, c->mode, &m))
             return 0;
+        if (c->modes == ROGUE_MODES) {
+            int aspect = 0;
+            num(buf, c, "aspect", &aspect);
+            if (m < 0 || m >= 4 || aspect < 0 || aspect >= 3)
+                return -1;
+            m += 4 * aspect;
+        }
         if (m >= 0) {
             if (m >= c->nmodes)
                 return -1;
@@ -284,7 +298,12 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
                 return -1;
             }
         }
-        buf = put(buf, &len, c, c->mode, mode, 0, nl);
+        if (c->modes == ROGUE_MODES) {
+            buf = put(buf, &len, c, "aspect", mode / 4, 0, nl);
+            mode %= 4;
+        }
+        if (buf)
+            buf = put(buf, &len, c, c->mode, mode, 0, nl);
     }
     if (buf && c->w)
         buf = put(buf, &len, c, c->w, w, c->h ? 0 : h, nl);

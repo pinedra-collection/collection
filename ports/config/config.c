@@ -234,6 +234,8 @@ static const game GAMES[] = {
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
+    { "rogue3d", "Rogue Squadron 3D", "rogue3d", "run", "rogue3d", "Scoundrel",
+      { "DATA.DAT" }, { "Mos Eisley" }, "", "Local build and DATA.HDR and DATA.DAT from GOG 2.0.0.3", NULL, NULL },
     { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
       { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
     /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
@@ -3908,6 +3910,10 @@ static int res_ok(int g, int k)
         return !strcmp(RES[k], "640x480");
     /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
      * 960 x 720 and 1280 x 720 */
+    if (!strcmp(GAMES[g].id, "rogue3d"))
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1440x1080")
+               || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "1280x720")
+               || !strcmp(RES[k], "1920x1080");
     if (!strcmp(GAMES[g].id, "tyrian"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
     if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
@@ -3968,7 +3974,7 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "rogue3d", "darkforces", "pilotwings64" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -4691,8 +4697,8 @@ static int size_set(int g, int n, int p240)
     char d[1024];
     game_dir(g, d, sizeof d);
     int rw = w, rh = h;
-    /* MDK and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
-    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "darkforces"))
+    /* MDK, Rogue Squadron and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
+    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "rogue3d") && strcmp(GAMES[g].id, "darkforces"))
         pnd_area_window(&rw, &rh, area_pct());
     int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
     if (r < 0)
@@ -4712,7 +4718,7 @@ static void area_games(void)
 {
     for (int g = 0; g < NGAMES; g++) {
         gsize *z = &gsz[g];
-        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
+        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "rogue3d") || !strcmp(GAMES[g].id, "darkforces"))
             continue;
         int rw = z->w, rh = z->h;
         pnd_area_window(&rw, &rh, area_pct());
@@ -9111,6 +9117,10 @@ static const struct { const char *id, *text; } DESCS[] = {
                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
                        "https://github.com/Turbochop/pilotwings64-pinedra" },
+    { "rogue3d", "Star Wars: Rogue Squadron 3D (1998). Defend Mos Eisley in an X-wing. First mission only. "
+                 "Requires a local build and GOG 2.0.0.3. A selects and fires, B launches a secondary weapon, "
+                 "Start pauses and R3 opens Graphics. Scoundrel port by Andrea Bogazzi. "
+                 "https://github.com/pinedra-collection/collection/tree/main/ports/rogue3d" },
     { "darkforces", "Star Wars: Dark Forces (LucasArts, 1995). Infiltrate Imperial bases as Kyle Katarn. "
                     "Ported to MiSTer by Andrea Bogazzi using The Force Engine and Pinedra GPU. "
                     "Press Select for Graphics and input settings, Start to pause and F10 to switch renderers. "

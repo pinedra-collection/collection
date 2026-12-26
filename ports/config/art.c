@@ -308,7 +308,12 @@ static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
     uint8_t h[16] = { 0 };
     size_t hn = fread(h, 1, sizeof h, f);
     uint8_t *r = NULL;
-    if (hn >= 12 && !memcmp(h, "PACK", 4))
+    if (!strcmp(name, "backdrop/title") && !fstat(fileno(f), &st) && st.st_size == 31670192) {
+        /* GOG 2.0.0.3 stores the title JPEG uncompressed in DATA.DAT. */
+        *n = 61819;
+        r = read_at(f, 29020944, *n);
+    }
+    else if (hn >= 12 && !memcmp(h, "PACK", 4))
         r = pak_entry(f, h, name, n);
     else if (hn >= 12 && (!memcmp(h, "IWAD", 4) || !memcmp(h, "PWAD", 4)))
         r = wad_entry(f, h, name, n);
@@ -1126,6 +1131,7 @@ static const recipe RECIPES[] = {
     { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
                                  WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    { "rogue3d", SP_NONE, { { "DATA.DAT", "backdrop/title", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* MDK's and Dark Forces' title screens from libretro-thumbnails, which go before the pictures above
      * (art_thumb_first: those are a credits screen and the "loading mission" screen). MDK's is 320 x 240, whole;
      * Dark Forces' 320 x 200, a 4:3 screen's as its own picture: stretched */

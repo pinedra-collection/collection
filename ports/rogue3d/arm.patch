@@ -1,0 +1,127 @@
+diff --git a/include/rs3d_types.h b/include/rs3d_types.h
+index cbfbabc..3dad6e5 100644
+--- a/include/rs3d_types.h
++++ b/include/rs3d_types.h
+@@ -23703,0 +23704,3 @@ RS3D_CHECK_OFFSET(trail_loc, length, 0xc);
++#ifdef __arm__
++typedef __builtin_va_list va_list;
++#else
+@@ -23704,0 +23708 @@ typedef char *va_list;
++#endif
+diff --git a/src/HAL/hal_IsSphereVisible.c b/src/HAL/hal_IsSphereVisible.c
+index 4db0b6b..2d13123 100644
+--- a/src/HAL/hal_IsSphereVisible.c
++++ b/src/HAL/hal_IsSphereVisible.c
+@@ -71,0 +72,3 @@ bool __fastcall hal_IsSphereVisible(hal_view *view, hal_matrix *m, hal_vec3 *cen
++#ifdef PINEDRA
++        aspect = hal_GetViewAspect(view);
++#endif
+@@ -117,0 +121,3 @@ bool __fastcall hal_IsSphereVisible(hal_view *view, hal_matrix *m, hal_vec3 *cen
++#ifdef PINEDRA
++    aspect = hal_GetViewAspect(view);
++#endif
+diff --git a/src/RoguePC/main/camera.c b/src/RoguePC/main/camera.c
+index adea8ef..93129e4 100644
+--- a/src/RoguePC/main/camera.c
++++ b/src/RoguePC/main/camera.c
+@@ -2,0 +3,4 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++#endif
++
+@@ -663,0 +668,3 @@ void __cdecl camera_ClipToWorld(camera *cam)
++#ifdef PINEDRA
++        vec.x *= horizontal_scale();
++#endif
+diff --git a/src/RoguePC/main/score.c b/src/RoguePC/main/score.c
+index a95cbfb..f9bd604 100644
+--- a/src/RoguePC/main/score.c
++++ b/src/RoguePC/main/score.c
+@@ -2,0 +3,4 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++#endif
++
+@@ -969,0 +974,7 @@ int __cdecl score_HudHandler(message_obj *obj, ushort msg, void *data)
++
++#ifdef PINEDRA
++                // radar_Update restores this camera-space disc every frame. Its bezel is a separate HUD layer.
++                float half_height = part->matrix.pos[2] * tan(draw->view->fov * 0.008726646f);
++                part->matrix.pos[0] += half_height * (4.0f / 3.0f) * (horizontal_scale() - 1.0f);
++#endif
++
+@@ -1113,0 +1125,9 @@ void __cdecl score_InitSprite(score_vars *sv, int index, ushort *map, layer_pos
++#ifdef PINEDRA
++    if (index == HUD_WIPE)
++        layer_flags |= HudWipe;
++    else if (index == HUD_RADAR || index == HUD_PLAYER_ID)
++        layer_flags |= HudRight;
++    else
++        layer_flags |= HudLeft;
++#endif
++
+diff --git a/src/RoguePC/world/tile_cache.c b/src/RoguePC/world/tile_cache.c
+index 95c6faf..9b200f9 100644
+--- a/src/RoguePC/world/tile_cache.c
++++ b/src/RoguePC/world/tile_cache.c
+@@ -225,2 +225 @@ tile_cache_tile * __cdecl tile_cache_GetTile(int x, int z, int use_cached)
+-                /* note: reads cnorm[5], which is flags, before it tests the index */
+-                for (n = 0; tile->cnorm[n] != 0 && n < 5; n++) {
++                for (n = 0; n < 5 && tile->cnorm[n] != 0; n++) {
+diff --git a/src/RoguePC/world/tile_light.c b/src/RoguePC/world/tile_light.c
+index e97befb..1743444 100644
+--- a/src/RoguePC/world/tile_light.c
++++ b/src/RoguePC/world/tile_light.c
+@@ -205,3 +205 @@ int __cdecl tile_light_FreeNormals(void)
+-            /* note: the block is read before the index is tested, so a tile with all five has cnorm[5], its
+-               flags, read too */
+-            for (i = 0; tile->cnorm[i] != 0 && i < NUM_NORMAL_BLOCKS; i++) {
++            for (i = 0; i < NUM_NORMAL_BLOCKS && tile->cnorm[i] != 0; i++) {
+diff --git a/src/RoguePC/world/world.c b/src/RoguePC/world/world.c
+index fa4237f..206a117 100644
+--- a/src/RoguePC/world/world.c
++++ b/src/RoguePC/world/world.c
+@@ -2,0 +3,4 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++#endif
++
+@@ -440,0 +445,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    corner.x *= horizontal_scale();
++#endif
++
+@@ -456,0 +465,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    profile_stage(Scan);
++#endif
++
+@@ -457,0 +470,5 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++
++#ifdef PINEDRA
++    profile_stage(Collect);
++#endif
++
+@@ -458,0 +476,5 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++
++#ifdef PINEDRA
++    profile_stage(Lod);
++#endif
++
+@@ -464,0 +487,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    profile_stage(Scene);
++#endif
++
+@@ -1244,0 +1271,4 @@ void __cdecl world_LoadLevel(int num_tiles)
++#ifdef PINEDRA
++    num_tiles = (num_tiles * 9 + 3) / 4;
++#endif
++
+@@ -1569,0 +1600,6 @@ void __cdecl world_UpdateViewDist(hal_view *view)
++
++#ifdef PINEDRA
++    extern float terrain_distance(void);
++    world_view_dist *= terrain_distance();
++#endif
++

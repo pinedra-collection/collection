@@ -38,6 +38,7 @@ run openlara_install bash tests/openlara_install.sh
 run homeworld_install bash tests/homeworld_install.sh
 run mdk_install bash tests/mdk_install.sh
 run darkforces_install bash tests/darkforces_install.sh
+run rogue3d_install bash tests/rogue3d_install.sh
 run crazytaxi_install bash tests/crazytaxi_install.sh
 run gigawing2_install bash tests/gigawing2_install.sh
 run zerogunner2_install bash tests/zerogunner2_install.sh
