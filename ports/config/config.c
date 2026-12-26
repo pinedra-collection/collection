@@ -302,6 +302,14 @@ static const game GAMES[] = {
      * takes from the game's MiSTer release (install.c); its saves beside them */
     { "maldita", "Maldita Castilla", "maldita", "run", "gmloader", "gmloader-next",
       { "game.droid" }, { "Freeware game" }, "", "game.droid and mygame.apk (Get the game downloads them)", NULL, NULL },
+    /* sukoshi1507's Sunstreak (2026), their own racing game for the browser in their native port (ports/sunstreak).
+     * Its resolution is fixed when it is compiled: two programs of the same source, two entries, as Doom's games
+     * share a folder. Get the game takes each edition's files from the port's release (install.c's DEMOS) into a folder
+     * of its own; the scores beside them are both editions' */
+    { "sunstreak", "Sunstreak", "sunstreak", "run", "sunstreak", "sukoshi1507's port 1.0.1",
+      { "sd/game.dat.gz" }, { "Free download" }, "sd", "the folder sd/ (Get the game downloads it)", NULL, NULL },
+    { "sunstreak-hd", "Sunstreak HD", "sunstreak", "hd", "sunstreak-hd", "sukoshi1507's port 1.0.1",
+      { "hd/game.dat.gz" }, { "Free download" }, "hd", "the folder hd/ (Get the game downloads it)", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -3579,7 +3587,8 @@ static int fps_default(int g)
 static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
-                                "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita" };
+                                "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita", "sunstreak",
+                                "sunstreak-hd" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -3984,7 +3993,8 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64" };
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "sunstreak",
+                                  "sunstreak-hd" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
@@ -8955,6 +8965,15 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "voodoo-lights", "Sergio Duarte's screensaver for 3dfx's Voodoo from 1997: sparks, flares and streaks of light "
                        "drifting past in a slow flight, at the Voodoo's 25 frames a second. Get the game downloads its "
                        "textures from the archive of the CD it came on. Any button ends it." },
+    { "sunstreak", "sukoshi1507's arcade racer of 2026 in the style of the eighties: eight worlds against the clock, a "
+                   "Grand Tour with eight routes, rival races, sprints against your own ghost and five bonus games. "
+                   "This edition draws 320 x 200 pixels. A or R is the gas, B, X or L the brake, Start pauses, Select "
+                   "goes back. Get the game downloads its files from the port's GitHub: "
+                   "https://github.com/sukoshi1507/sunstreak-pinedra" },
+    { "sunstreak-hd", "sukoshi1507's arcade racer of 2026, Sunstreak, drawn at 640 x 360 for a 16:9 screen. The game is "
+                      "the same, and so are the scores, records and ghosts. A or R is the gas, B, X or L the brake, "
+                      "Start pauses, Select goes back. Get the game downloads its files from the port's GitHub: "
+                      "https://github.com/sukoshi1507/sunstreak-pinedra" },
     { "homeworld", "Relic's real-time strategy game of 1999 in full 3D space: the mothership's fleet, built and "
                    "researched on the way, crosses the galaxy back to its homeworld in sixteen missions, with "
                    "skirmishes against the computer. Gardens of Kadesh, the HomeworldSDL fork of Relic's released "
@@ -10369,6 +10388,11 @@ static void install_dialog(float dt)
             snprintf(t, sizeof t, "Its textures are Sergio Duarte's own, from the screensaver's folder on the CD \"The "
                      "Best of Down Under Games\" (1997): not part of the Pinedra package. Each file is checked to be the "
                      "one the port was made with.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].dir, "sunstreak")) {
+            /* its program is in the package, its files come from the release that program was made for */
+            snprintf(t, sizeof t, "Its pictures, music and rules are the author's own, from the port's release: not part "
+                     "of the Pinedra package. The download is checked to be the release the program was made for.");
             ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
         } else if (dl_full(g)) {
             snprintf(t, sizeof t, "%s is freeware, so it isn't part of the Pinedra package. The download is checked to be "
