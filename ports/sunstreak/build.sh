@@ -9,7 +9,7 @@
 # sprites, the synthesizer and SDL2. The resolution is fixed when it is compiled, so there are two programs of
 # the same source: sunstreak (320 x 200) and sunstreak-hd (640 x 360).
 #
-# Out: WORKDIR/sunstreak-mister/ with both programs, run.sh, hd.sh, VERSION and quickjs-ng's licence. The game's
+# Out: WORKDIR/sunstreak-mister/ with both programs, run.sh, VERSION and quickjs-ng's licence. The game's
 # files (game.js and three data files an edition) come from the same release: Pinedra Collection downloads
 # them into the game's data folder (install.c's DEMOS).
 set -euo pipefail
@@ -54,7 +54,7 @@ link sunstreak-hd 1
 
 O=$W/sunstreak-mister
 rm -rf "$O" && mkdir -p "$O"
-cp "$W/sunstreak-obj/sunstreak" "$W/sunstreak-obj/sunstreak-hd" "$HERE/run.sh" "$HERE/hd.sh" "$HERE/VERSION" "$O/"
+cp "$W/sunstreak-obj/sunstreak" "$W/sunstreak-obj/sunstreak-hd" "$HERE/run.sh" "$HERE/VERSION" "$O/"
 cp "$W/sunstreak-quickjs/LICENSE" "$O/LICENSE-quickjs-ng.txt"
-chmod +x "$O/run.sh" "$O/hd.sh" "$O/sunstreak" "$O/sunstreak-hd"
+chmod +x "$O/run.sh" "$O/sunstreak" "$O/sunstreak-hd"
 echo "$O: $(du -sh "$O" | cut -f1)"

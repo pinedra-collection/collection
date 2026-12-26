@@ -59,7 +59,7 @@ This release has:
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
-- Sunstreak and Sunstreak HD (sukoshi1507's own racing game, in their port)
+- Sunstreak (sukoshi1507's own racing game, in their port)
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
@@ -391,13 +391,14 @@ moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
 OSD and choose Quit to Pinedra Collection. The game's site:
 https://www.locomalito.com
 
-Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions:
-Sunstreak draws 320 x 200 pixels, Sunstreak HD 640 x 360 for a 16:9 screen.
-"Get the game" downloads each one's files from the port's release 1.0.1
-(6 MB and 8 MB), so the MiSTer has to be online for it. You need no files of
-your own, and other versions' files don't work. Both editions share their
-scores, records and ghosts. The left stick or the D-pad steers, A or R is the
-gas, B, X or L the brake, Start pauses and Select goes back. The port:
+Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
+under one entry. The Resolution in its Settings picks one: 640 x 480 is the
+4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
+game" downloads both editions' files from the port's release 1.0.1 (14 MB),
+so the MiSTer has to be online for it. You need no files of your own, and
+other versions' files don't work. Both editions share their scores, records
+and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
+the brake, Start pauses and Select goes back. The port:
 https://github.com/sukoshi1507/sunstreak-pinedra
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a

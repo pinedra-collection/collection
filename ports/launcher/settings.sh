@@ -161,7 +161,7 @@ esac
 # Hexen's three, Super Geometry Dust, Voodoo Lights, Homeworld, Maldita Castilla and Sunstreak (and for every new game); Pinedra
 # Collection has the same list (vsync_default)
 case $1 in
-doom | doom2 | plutonia | tnt | openlara | duke3d | hexen | heretic | deathkings | super-geometry-dust | voodoo-lights | homeworld | maldita | sunstreak | sunstreak-hd) _pnd_vsync=1 ;;
+doom | doom2 | plutonia | tnt | openlara | duke3d | hexen | heretic | deathkings | super-geometry-dust | voodoo-lights | homeworld | maldita | sunstreak) _pnd_vsync=1 ;;
 *) _pnd_vsync= ;;
 esac
 # A file written by hand counts as Config's does (the multisampling, which no row sets any more, is

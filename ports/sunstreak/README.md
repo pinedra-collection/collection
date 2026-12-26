@@ -21,7 +21,6 @@ No patches: the port's source is built as it is.
 |---|---|
 | `build.sh` | Clones both at their pins and builds the two programs |
 | `run.sh` | The start script |
-| `hd.sh` | `run.sh` for the HD edition |
 | `title.png` | The game's title screen, for its page in Pinedra Collection (the author's own picture) |
 | `VERSION` | The port's version |
 
@@ -38,14 +37,14 @@ libc, libm, libpthread and SDL2.
 
 ## On the MiSTer
 
-Two entries in Pinedra Collection share one folder, as Doom's games do. Get the game downloads the entry's zip from
-the port's release, checks its SHA-256 and takes four files out of it (`game.js`, `game.dat.gz`, `audio.dat.gz`,
-`sizes.dat.gz`) into the data folder, `/media/fat/games/pinedra/sunstreak/` unless the player moved it:
+One entry in Pinedra Collection for both editions. Get the game downloads both zips from the port's release, checks
+their SHA-256 and takes four files out of each (`game.js`, `game.dat.gz`, `audio.dat.gz`, `sizes.dat.gz`) into the
+data folder, `/media/fat/games/pinedra/sunstreak/` unless the player moved it:
 
-| Entry | Files | Zip |
-|---|---|---|
-| Sunstreak | `sd/` | `SUNSTREAK-1.0.1-MiSTer-SD.zip` |
-| Sunstreak HD | `hd/` | `SUNSTREAK-1.0.1-MiSTer-HD.zip` |
+| Edition | Picture | Files | Zip |
+|---|---|---|---|
+| 4:3 | 320 x 200 | `sd/` | `SUNSTREAK-1.0.1-MiSTer-SD.zip` |
+| 16:9 | 640 x 360 | `hd/` | `SUNSTREAK-1.0.1-MiSTer-HD.zip` |
 
 The program and start script in those zips belong to the port's standalone package and are not used. The scores
 and settings (`sunstreak.json`) and up to eight ghosts lie beside the two folders, and both editions use them.
@@ -53,8 +52,10 @@ and settings (`sunstreak.json`) and up to eight ghosts lie beside the two folder
 **A new version changes the programs and the files together:** the commit in `build.sh`, `VERSION`, and the two
 entries in `install.c`'s `DEMOS`.
 
-- **Resolution** is the screen's size, 640 x 480 without a setting. The picture is enlarged into it: Sunstreak's
-  at 4:3, Sunstreak HD's at 16:9, so with black bars at 640 x 480. Soft Display in the game's menu smooths it.
+- **Resolution** is the screen's size, 640 x 480 without a setting, and it picks the edition (`run.sh`): a 16:9
+  size starts `sunstreak-hd`, any other size `sunstreak`, so the picture fills the screen either way. Pinedra
+  Collection offers one size for each, 640 x 480 and 640 x 360. `SUNSTREAK_EDITION=sd` or `hd` in the
+  environment names one whatever the size. Soft Display in the game's menu smooths the enlarged picture.
 - **Vertical sync** is on by default. **Show FPS** is the driver's counter. There is no Textures row: the game has
   one texture, its whole picture.
 - **Controller:** the left stick or the D-pad steers, A or R is the gas, B, X or L the brake, Start pauses, Select
