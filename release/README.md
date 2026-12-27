@@ -72,6 +72,7 @@ This release has:
 - rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
 - Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
 - Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
+- PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
 - Marvel vs. Capcom 2, Capcom vs. SNK 2 and Capcom vs. SNK Pro (gibletto's
   ports, which Pinedra Collection installs from his GitHub)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
@@ -89,7 +90,7 @@ Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
 Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
 game"). "Get the game" also downloads Abuse, Bar Hop, GLExcess, Voodoo Lights, Sunstreak, rRootage,
-Gunroar, Noiz2sa and
+Gunroar, Noiz2sa, PARSEC47 and
 Super Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
 and in-game settings with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
@@ -481,6 +482,15 @@ ship down, and Start or Select pauses. Level 10 runs at 59 to 60
 pictures a second with the processor at 800 MHz and at 1000 MHz. The
 scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
 https://github.com/sukoshi1507/noiz2sa-pinedra
+
+PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.0 (5 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves and picks the difficulty, A or Y shoots, B or X
+slows down for the special and picks the mode (Roll or Lock) in the title,
+Start pauses, and Select then goes back to the title. The scores (p47.prf) are
+in `games/pinedra/parsec47/`. The port:
+https://github.com/sukoshi1507/parsec47-pinedra
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
