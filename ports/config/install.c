@@ -2307,6 +2307,14 @@ static const demo_src DEMOS[] = {
       "github.com", "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b", "pinedra/noiz2sa/data", 12851425,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 12661758, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
+    /* TUMIKI Fighters (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.1 on GitHub: the folder with the
+     * author's stages, toys, bullet patterns, music and sounds whole. The program is built here (ports/tumiki), so
+     * the zip's stays out */
+    { "tumiki", "https://github.com/sukoshi1507/tumiki-pinedra/releases/download/v0.1.1/"
+      "tumiki-pinedra-0.1.1.zip",
+      "github.com", "bd3945d21084bbb731af25f487d1465c9e4e58740f106b6594aac981705a4d40", "pinedra/tumiki/data", 5298161,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4713510, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/install_demos.inc"
 #endif
