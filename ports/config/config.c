@@ -333,9 +333,9 @@ static const game GAMES[] = {
     { "donutdodo", "Donut Dodo", "donutdodo", "run", "donutdodo", "gmcnaught's port (Godot 3.5.2)",
       { "DonutDodo.pck" }, { "RetroPie Edition" }, "", "DonutDodo.pck from your copy of the RetroPie Edition", NULL, NULL },
     /* Cash Cow DX through Godot 4.3 with the port's changes (ports/cashcowdx): the player's own CashCowDX.pck of the
-     * GOG release, of the one version the port knows (install.c) */
+     * GOG release or of Steam's, of the one version the port knows (install.c) */
     { "cashcowdx", "Cash Cow DX", "cashcowdx", "run", "cashcowdx", "gmcnaught's port (Godot 4.3)",
-      { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy of the GOG release", NULL, NULL },
+      { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy, GOG's or Steam's", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -9053,7 +9053,7 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "Cow's riches back from the Pig Pockets through five levels of several screens each, with bonus "
                    "stages and secrets, and without continues. "
                    "The D-pad or left stick moves, B jumps and confirms, A goes back, Start pauses. It needs "
-                   "CashCowDX.pck from your own copy of the GOG release. gmcnaught's port, through Godot 4.3: "
+                   "CashCowDX.pck from your own copy, GOG's or Steam's. gmcnaught's port, through Godot 4.3: "
                    "https://github.com/gmcnaught/cash.cow.dx-mister" },
     /* gibletto's ports (0.21.0) */
     { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "

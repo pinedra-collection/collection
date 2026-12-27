@@ -611,13 +611,18 @@ static const rule DONUTDODO[] = {
     { "", "donutdodo.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, DONUTDODO_PCK, "DonutDodo.pck" },
 };
 
-/* Cash Cow DX (ports/cashcowdx): CashCowDX.pck of the GOG release, of the one version the port was made for, known by
- * its size and its SHA-256. Another version's stays in the install folder, and so does one inside an archive, where it
- * can't be read before it is unpacked. The tests give a sum of their own */
+/* Cash Cow DX (ports/cashcowdx): CashCowDX.pck of the GOG release or of Steam's, of the one version the port was made
+ * for, each known by its size and its SHA-256. Another version's stays in the install folder, and so does one inside
+ * an archive, where it can't be read before it is unpacked. Steam's file is the same game with Steam's own part,
+ * which does not load here (ports/cashcowdx/README.md). The tests give sums of their own */
 #ifndef CASHCOWDX_SHA256
 #define CASHCOWDX_SHA256 "4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c"
 #endif
-static const long long CASHCOWDX_PCK[] = { 24861488, 0 };
+#ifndef CASHCOWDX_STEAM_SHA256
+#define CASHCOWDX_STEAM_SHA256 "42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e"
+#endif
+#define CASHCOWDX_STEAM_SIZE 24861552
+static const long long CASHCOWDX_PCK[] = { 24861488, CASHCOWDX_STEAM_SIZE, 0 };
 static const rule CASHCOWDX[] = {
     { "", "cashcowdx.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, CASHCOWDX_PCK, "CashCowDX.pck" },
 };
@@ -801,9 +806,10 @@ static const game_rules GAMES[] = {
       "at zapposh.itch.io/donut-dodo-retropie-edition. Only version 1.39 works, which this port was made for: the "
       "file of another version or edition is not taken and stays in the install folder.",
       "DonutDodo.pck (32,821,568 bytes, unpacked from the download, where it is in DonutDodo/gamedata)"),
-    G("cashcowdx", CASHCOWDX, -1, "Cash Cow DX needs your own copy of the GOG release. Only the version this port was made "
-      "for works: the file of another version is not taken and stays in the install folder.",
-      "CashCowDX.pck (24,861,488 bytes, unpacked from GOG's Linux installer, where it is in data/noarch/game)"),
+    G("cashcowdx", CASHCOWDX, -1, "Cash Cow DX needs your own copy, from GOG or from Steam. Only the version this port was "
+      "made for works: the file of another version is not taken and stays in the install folder.",
+      "CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. "
+      "Steam: 24,861,552 bytes, from the installed game's folder)"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
@@ -1460,7 +1466,9 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     continue;
                 if (r == DONUTDODO && (fl[i].inst >= 0 || !sha256_is(fl[i].path, DONUTDODO_SHA256)))
                     continue;
-                if (r == CASHCOWDX && (fl[i].inst >= 0 || !sha256_is(fl[i].path, CASHCOWDX_SHA256)))
+                if (r == CASHCOWDX &&
+                    (fl[i].inst >= 0 || !sha256_is(fl[i].path, fl[i].size == CASHCOWDX_STEAM_SIZE ? CASHCOWDX_STEAM_SHA256
+                                                                                                 : CASHCOWDX_SHA256)))
                     continue;
                 if (r == &CURSEDCASTILLA[0] && (fl[i].inst >= 0 || !cursed_win(fl[i].path)))
                     continue;
