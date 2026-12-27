@@ -23,6 +23,7 @@ game and the work of its author.
   score formats (10 and 20) for incomplete records, invalid menu choices and locked starting
   points before using the saved selection.
 - Barrages are loaded in the order of their names, not the disk's.
+- Retro lines combine consecutive squares in each row or column into a single rectangle. The original stair steps and random flashes are preserved.
 - A shorter sound buffer.
 
 ## This folder

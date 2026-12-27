@@ -298,3 +298,94 @@ index 1ec4c7a..625b3b8 100644
      bool sound_opened = false;
      static if (SDL_MIXER_VERSION_ATLEAST(2, 0, 2)) {
        const SDL_version *link_version = Mix_Linked_Version();
+diff --git i/sources/src/abagames/p47/P47Screen.d w/sources/src/abagames/p47/P47Screen.d
+index 3a65c58..e0d69f9 100644
+--- i/sources/src/abagames/p47/P47Screen.d
++++ w/sources/src/abagames/p47/P47Screen.d
+@@ -125,55 +125,36 @@ public class P47Screen: Screen3D {
+       float ds = retroSize * retro;
+       float ds2 = ds / 2;
+-      float lx = std.math.fabs(x2 - x1);
+-      float ly = std.math.fabs(y2 - y1);
++      // Collapse adjacent pixels into a single rectangle while the
++      // staircase stays on the same row or column. Keep the original
++      // stepping and color (including the random flash) for each line.
++      bool vertical = std.math.fabs(x2 - x1) < std.math.fabs(y2 - y1);
++      float major = vertical ? y1 : x1, minor = vertical ? x1 : y1;
++      float end = vertical ? y2 : x2;
++      int n = cast(int)(std.math.fabs(end - major) / ds);
++      if (n <= 0)
++        return;
++      float step = end < major ? -ds : ds;
++      float delta = ((vertical ? x2 : y2) - minor) / n;
++      float offset = 0, first = major;
+       glBegin(GL_QUADS);
+-      if (lx < ly) {
+-	int n = cast(int)(ly / ds);
+-	if (n > 0) {
+-	  float xo = (x2 - x1) / n, xos  = 0;
+-	  float yo;
+-	  if (y2 < y1)
+-	    yo = -ds;
+-	  else
+-	    yo = ds;
+-	  float x = x1, y = y1;
+-	  for (int i = 0; i <= n; i++, xos += xo, y += yo) {
+-	    if (xos >= ds) {
+-	      x += ds;
+-	      xos -= ds;
+-	    } else if (xos <= -ds) {
+-	      x -= ds;
+-	      xos += ds;
+-	    }
+-	    glVertex3f(x - ds2, y - ds2, retroZ);
+-	    glVertex3f(x + ds2, y - ds2, retroZ);
+-	    glVertex3f(x + ds2, y + ds2, retroZ);
+-	    glVertex3f(x - ds2, y + ds2, retroZ);
+-	  }
+-	}
+-      } else {
+-	int n = cast(int)(lx / ds);
+-	if (n > 0) {
+-	  float yo = (y2 - y1) / n, yos = 0;
+-	  float xo;
+-	  if (x2 < x1)
+-	    xo = -ds;
+-	  else
+-	    xo = ds;
+-	  float x = x1, y = y1;
+-	  for (int i = 0; i <= n; i++, x += xo, yos += yo) {
+-	    if (yos >= ds) {
+-	      y += ds;
+-	      yos -= ds;
+-	    } else if (yos <= -ds) {
+-	      y -= ds;
+-	      yos += ds;
+-	    }
+-	    glVertex3f(x - ds2, y - ds2, retroZ);
+-	    glVertex3f(x + ds2, y - ds2, retroZ);
+-	    glVertex3f(x + ds2, y + ds2, retroZ);
+-	    glVertex3f(x - ds2, y + ds2, retroZ);
+-	  }
+-	}
++      for (int i = 0; i <= n; i++) {
++        offset += delta;
++        if (i == n || offset >= ds || offset <= -ds) {
++          float lo = (step < 0 ? major : first) - ds2;
++          float hi = (step < 0 ? first : major) + ds2;
++          float left = vertical ? minor - ds2 : lo;
++          float right = vertical ? minor + ds2 : hi;
++          float bottom = vertical ? lo : minor - ds2;
++          float top = vertical ? hi : minor + ds2;
++          glVertex3f(left, bottom, retroZ);
++          glVertex3f(right, bottom, retroZ);
++          glVertex3f(right, top, retroZ);
++          glVertex3f(left, top, retroZ);
++          float shift = offset >= ds ? ds : -ds;
++          minor += shift;
++          offset -= shift;
++          first = major + step;
++        }
++        major += step;
+       }
+       glEnd();
