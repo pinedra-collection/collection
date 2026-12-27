@@ -25,6 +25,25 @@ index 0a6d9f4..e91a736 100644
      return pl;
    }
  
+diff --git i/sources/src/abagames/tt/enemy.d w/sources/src/abagames/tt/enemy.d
+index 81a520c..584f857 100644
+--- i/sources/src/abagames/tt/enemy.d
++++ w/sources/src/abagames/tt/enemy.d
+@@ -364,10 +364,11 @@ public class Enemy: Actor {
+     }
+     glRotatef(d1 * 180 / PI, 0, 1, 0);
+     glRotatef(d2 * 180 / PI, 1, 0, 0);
+-    if (!damaged)
+-      spec.shape.draw();
++    auto model = damaged ? spec.damagedShape : spec.shape;
++    if (sp.z > 85 && Ship.simplifyDistance())
++      model.drawDistant();
+     else
+-      spec.damagedShape.draw();
++      model.draw();
+     glPopMatrix();
+     if (bitBullet) {
+       foreach (BulletActor bb; bitBullet) {
 diff --git i/sources/src/abagames/tt/gamemanager.d w/sources/src/abagames/tt/gamemanager.d
 index 8351f24..5de28e8 100644
 --- i/sources/src/abagames/tt/gamemanager.d
@@ -70,7 +89,7 @@ index 8351f24..5de28e8 100644
        SoundManager.playSe("timeup_beep.wav");
        nextBeepTime -= 1000;
 diff --git i/sources/src/abagames/tt/particle.d w/sources/src/abagames/tt/particle.d
-index 48c437b..a6626b3 100644
+index 48c437b..38ad357 100644
 --- i/sources/src/abagames/tt/particle.d
 +++ w/sources/src/abagames/tt/particle.d
 @@ -14,6 +14,7 @@ private import abagames.util.sdl.luminous;
@@ -89,7 +108,7 @@ index 48c437b..a6626b3 100644
    Tunnel tunnel;
    Ship ship;
    Vector3 pos;
-@@ -185,37 +187,26 @@ public class Particle: LuminousActor {
+@@ -185,37 +187,25 @@ public class Particle: LuminousActor {
    }
  
    private void drawSpark() {
@@ -121,14 +140,13 @@ index 48c437b..a6626b3 100644
 +
 +  // A square around (x, y) with its light at p, as triangles for the pool to draw together.
 +  private void addSpark(Vector3 p, float x, float y, float a) {
-+    const uint c = VertexBatch.color(r, g, b, a), e = VertexBatch.color(r, g, b, 0);
-+    static const float[5] CX = [-SIZE, SIZE, SIZE, -SIZE, -SIZE];
-+    static const float[5] CY = [-SIZE, -SIZE, SIZE, SIZE, -SIZE];
-+    for (int i = 0; i < 4; i++) {
-+      sparks.vertex(p, c);
-+      sparks.vertex(x + CX[i], y + CY[i], sp.z, e);
-+      sparks.vertex(x + CX[i + 1], y + CY[i + 1], sp.z, e);
++    // A distant spark becomes a short gradient line along its trail.
++    if (sp.z > 85 && Ship.simplifyDistance()) {
++      stars.vertex(p, VertexBatch.color(r, g, b, a));
++      stars.vertex(x, y, sp.z, VertexBatch.color(r, g, b, 0));
++      return;
      }
++    sparks.spark(p, x, y, sp.z, SIZE, VertexBatch.color(r, g, b, a));
    }
  
    private void drawStar() {
@@ -143,7 +161,7 @@ index 48c437b..a6626b3 100644
    }
  
    private void drawFragment() {
-@@ -259,4 +250,11 @@ public class ParticlePool: LuminousActorPool!(Particle) {
+@@ -259,4 +249,11 @@ public class ParticlePool: LuminousActorPool!(Particle) {
    public this(int n, Object[] args) {
      super(n, args);
    }
@@ -310,7 +328,7 @@ index a57313b..9870581 100644
      padRecord.load(fd);
      fd.close();
 diff --git i/sources/src/abagames/tt/shape.d w/sources/src/abagames/tt/shape.d
-index 00e8832..6f3897b 100644
+index 00e8832..9db4592 100644
 --- i/sources/src/abagames/tt/shape.d
 +++ w/sources/src/abagames/tt/shape.d
 @@ -13,6 +13,7 @@ private import abagames.util.rand;
@@ -321,20 +339,40 @@ index 00e8832..6f3897b 100644
  private import abagames.tt.particle;
  
  /**
-@@ -104,9 +105,11 @@ public class ShipShape: Collidable, Drawable {
+@@ -102,12 +103,16 @@ public class ShipShape: Collidable, Drawable {
+   }
+
    private void createDisplayList() {
-     displayList = new DisplayList(1);
-     displayList.beginNewList();
-+    ShapeRecorder rec;
-     foreach (Structure st; structure) {
+-    displayList = new DisplayList(1);
+-    displayList.beginNewList();
+-    foreach (Structure st; structure) {
 -      st.createDisplayList();
-+      st.record(rec);
++    displayList = new DisplayList(2);
++    displayList.resetList();
++    foreach (level; 0 .. 2) {
++      displayList.newList();
++      ShapeRecorder rec;
++      foreach (Structure st; structure)
++        st.record(rec, level != 0);
++      rec.draw();
++      displayList.endList();
      }
-+    rec.draw();
-     displayList.endNewList();
+-    displayList.endNewList();
+   }
+
+   private void createSmallType(bool damaged = false) {
+@@ -334,6 +339,10 @@ public class ShipShape: Collidable, Drawable {
+     }
    }
  
-@@ -374,20 +377,15 @@ public class Structure {
++  public final void drawDistant() {
++    displayList.call(1);
++  }
++
+   public void draw() {
+     displayList.call(0);
+   }
+@@ -374,100 +383,104 @@ public class Structure {
      pos = new Vector;
    }
  
@@ -343,7 +381,10 @@ index 00e8832..6f3897b 100644
 -    glTranslatef(pos.x, pos.y, 0);
 -    glRotatef(-d2, 1, 0, 0);
 -    glRotatef(d1, 0, 0, 1);
-+  public void record(ref ShapeRecorder rec) {
++  public void record(ref ShapeRecorder rec, bool distant) {
++    // At long range the parallel wing outlines project less than a
++    // pixel apart. Preserve the silhouette and the colored face.
++    int divisions = distant && divNum > 2 ? 2 : divNum;
      if (shape == Shape.ROCKET)
 -      glScalef(width, width, height);
 +      rec.place(pos.x, pos.y, -d2, d1, width * shapeXReverse, width, height);
@@ -358,11 +399,11 @@ index 00e8832..6f3897b 100644
 +    rec.color(COLOR_RGB[color][0], COLOR_RGB[color][1], COLOR_RGB[color][2]);
      switch (shape) {
      case Shape.SQUARE:
-       for (int i = 0; i < divNum; i++) {
-@@ -395,25 +393,25 @@ public class Structure {
-         float x12 = x11 + (1.0 / divNum) * 0.8;
-         float x21 = -0.5 + (0.8 / divNum) * i;
-         float x22 = x21 + (0.8 / divNum) * 0.8;
+-      for (int i = 0; i < divNum; i++) {
+-        float x11 = -0.5 + (1.0 / divNum) * i;
+-        float x12 = x11 + (1.0 / divNum) * 0.8;
+-        float x21 = -0.5 + (0.8 / divNum) * i;
+-        float x22 = x21 + (0.8 / divNum) * 0.8;
 -        glBegin(GL_LINE_LOOP);
 -        glVertex3f(x21, 0, -0.5);
 -        glVertex3f(x22, 0, -0.5);
@@ -382,18 +423,25 @@ index 00e8832..6f3897b 100644
 -        glVertex3f(x12, 0, 0.5);
 -        glVertex3f(x11, 0, 0.5);
 -        glEnd();
++      for (int i = 0; i < divisions; i++) {
++        float x11 = -0.5 + (1.0 / divisions) * i;
++        float x12 = x11 + (1.0 / divisions) * 0.8;
++        float x21 = -0.5 + (0.8 / divisions) * i;
++        float x22 = x21 + (0.8 / divisions) * 0.8;
 +        rec.begin(GL_LINE_LOOP);
 +        rec.vertex(x21, 0, -0.5);
 +        rec.vertex(x22, 0, -0.5);
 +        rec.vertex(x12, 0, 0.5);
 +        rec.vertex(x11, 0, 0.5);
 +        rec.end();
-+        rec.begin(GL_LINE_LOOP);
-+        rec.vertex(x21, 0.1, -0.5);
-+        rec.vertex(x22, 0.1, -0.5);
-+        rec.vertex(x12, 0.1, 0.5);
-+        rec.vertex(x11, 0.1, 0.5);
-+        rec.end();
++        if (!distant) {
++          rec.begin(GL_LINE_LOOP);
++          rec.vertex(x21, 0.1, -0.5);
++          rec.vertex(x22, 0.1, -0.5);
++          rec.vertex(x12, 0.1, 0.5);
++          rec.vertex(x11, 0.1, 0.5);
++          rec.end();
++        }
 +        rec.color(COLOR_RGB[color][0], COLOR_RGB[color][1], COLOR_RGB[color][2], alp);
 +        rec.begin(GL_TRIANGLE_FAN);
 +        rec.vertex(x21, 0, -0.5);
@@ -404,8 +452,12 @@ index 00e8832..6f3897b 100644
        }
        break;
      case Shape.WING:
-@@ -422,25 +420,25 @@ public class Structure {
-         float x2 = x1 + (1.0 / divNum) * 0.8;
+-      for (int i = 0; i < divNum; i++) {
+-        float x1 = -0.5 + (1.0 / divNum) * i;
+-        float x2 = x1 + (1.0 / divNum) * 0.8;
++      for (int i = 0; i < divisions; i++) {
++        float x1 = -0.5 + (1.0 / divisions) * i;
++        float x2 = x1 + (1.0 / divisions) * 0.8;
          float y1 = x1;
          float y2 = x2;
 -        glBegin(GL_LINE_LOOP);
@@ -433,12 +485,14 @@ index 00e8832..6f3897b 100644
 +        rec.vertex(x2, 0, 0.5);
 +        rec.vertex(x1, 0, 0.5);
 +        rec.end();
-+        rec.begin(GL_LINE_LOOP);
-+        rec.vertex(x1, 0.1, y1);
-+        rec.vertex(x2, 0.1, y2);
-+        rec.vertex(x2, 0.1, 0.5);
-+        rec.vertex(x1, 0.1, 0.5);
-+        rec.end();
++        if (!distant) {
++          rec.begin(GL_LINE_LOOP);
++          rec.vertex(x1, 0.1, y1);
++          rec.vertex(x2, 0.1, y2);
++          rec.vertex(x2, 0.1, 0.5);
++          rec.vertex(x1, 0.1, 0.5);
++          rec.end();
++        }
 +        rec.color(COLOR_RGB[color][0], COLOR_RGB[color][1], COLOR_RGB[color][2], alp);
 +        rec.begin(GL_TRIANGLE_FAN);
 +        rec.vertex(x1, 0, y1);
@@ -449,10 +503,11 @@ index 00e8832..6f3897b 100644
        }
        break;
      case Shape.TRIANGLE:
-@@ -449,25 +447,25 @@ public class Structure {
-         float x2 = x1 + (1.0 / divNum) * 0.8;
-         float y1 = -0.5 + (1.0 / divNum) * fabs(i - cast(float)divNum / 2) * 2;
-         float y2 = -0.5 + (1.0 / divNum) * fabs(i + 0.8 - cast(float)divNum / 2) * 2;
+-      for (int i = 0; i < divNum; i++) {
+-        float x1 = -0.5 + (1.0 / divNum) * i;
+-        float x2 = x1 + (1.0 / divNum) * 0.8;
+-        float y1 = -0.5 + (1.0 / divNum) * fabs(i - cast(float)divNum / 2) * 2;
+-        float y2 = -0.5 + (1.0 / divNum) * fabs(i + 0.8 - cast(float)divNum / 2) * 2;
 -        glBegin(GL_LINE_LOOP);
 -        glVertex3f(x1, 0, y1);
 -        glVertex3f(x2, 0, y2);
@@ -472,18 +527,25 @@ index 00e8832..6f3897b 100644
 -        glVertex3f(x2, 0, 0.5);
 -        glVertex3f(x1, 0, 0.5);
 -        glEnd();
++      for (int i = 0; i < divisions; i++) {
++        float x1 = -0.5 + (1.0 / divisions) * i;
++        float x2 = x1 + (1.0 / divisions) * 0.8;
++        float y1 = -0.5 + (1.0 / divisions) * fabs(i - cast(float)divisions / 2) * 2;
++        float y2 = -0.5 + (1.0 / divisions) * fabs(i + 0.8 - cast(float)divisions / 2) * 2;
 +        rec.begin(GL_LINE_LOOP);
 +        rec.vertex(x1, 0, y1);
 +        rec.vertex(x2, 0, y2);
 +        rec.vertex(x2, 0, 0.5);
 +        rec.vertex(x1, 0, 0.5);
 +        rec.end();
-+        rec.begin(GL_LINE_LOOP);
-+        rec.vertex(x1, 0.1, y1);
-+        rec.vertex(x2, 0.1, y2);
-+        rec.vertex(x2, 0.1, 0.5);
-+        rec.vertex(x1, 0.1, 0.5);
-+        rec.end();
++        if (!distant) {
++          rec.begin(GL_LINE_LOOP);
++          rec.vertex(x1, 0.1, y1);
++          rec.vertex(x2, 0.1, y2);
++          rec.vertex(x2, 0.1, 0.5);
++          rec.vertex(x1, 0.1, 0.5);
++          rec.end();
++        }
 +        rec.color(COLOR_RGB[color][0], COLOR_RGB[color][1], COLOR_RGB[color][2], alp);
 +        rec.begin(GL_TRIANGLE_FAN);
 +        rec.vertex(x1, 0, y1);
@@ -494,7 +556,7 @@ index 00e8832..6f3897b 100644
        }
        break;
      case Shape.ROCKET:
-@@ -477,25 +475,24 @@ public class Structure {
+@@ -477,25 +490,24 @@ public class Structure {
          const float dCosM = cos(d - 0.3f);
          const float dSinP = sin(d + 0.3f);
          const float dCosP = cos(d + 0.3f);
@@ -533,7 +595,7 @@ index 00e8832..6f3897b 100644
    }
  }
  
-@@ -768,45 +765,48 @@ public class ShotShape: Collidable, Drawable {
+@@ -768,45 +780,48 @@ public class ShotShape: Collidable, Drawable {
    public void create(bool charge) {
      displayList = new DisplayList(1);
      displayList.beginNewList();
@@ -608,6 +670,60 @@ index 00e8832..6f3897b 100644
      displayList.endNewList();
      _collision = new Vector(0.15, 0.3);
    }
+diff --git i/sources/src/abagames/tt/ship.d w/sources/src/abagames/tt/ship.d
+index 63a2030..3a95963 100644
+--- i/sources/src/abagames/tt/ship.d
++++ w/sources/src/abagames/tt/ship.d
+@@ -39,6 +39,11 @@ public class Ship: BulletTarget {
+   static string[] GRADE_LETTER = ["N", "H", "E"];
+   static string[] GRADE_STR = ["NORMAL", "HARD", "EXTREME"];
+   static bool replayMode, cameraMode, drawFrontMode;
++  private static bool fullDetail;
++
++  public static bool simplifyDistance() {
++    return !fullDetail && !replayMode;
++  }
+   bool isGameOver;
+  private:
+   static const int RESTART_CNT = 268;
+@@ -104,6 +109,10 @@ public class Ship: BulletTarget {
+   bool btnPressed;
+
+   public this(Pad pad, Tunnel tunnel) {
++    import core.stdc.stdlib : getenv;
++    import core.stdc.string : strcmp;
++    auto detail = getenv("TT_FULL_DETAIL");
++    fullDetail = detail !is null && strcmp(detail, "1") == 0;
+     rand = new Rand;
+     this.pad = cast(RecordablePad) pad;
+     this.tunnel = tunnel;
+diff --git i/sources/src/abagames/tt/shot.d w/sources/src/abagames/tt/shot.d
+index 7f0f66d..82d87ac 100644
+--- i/sources/src/abagames/tt/shot.d
++++ w/sources/src/abagames/tt/shot.d
+@@ -198,8 +198,20 @@ public class Shot: Actor {
+     glPushMatrix();
+     Screen.glTranslate(sp);
+     glRotatef(deg * 180 / PI, 0, 1, 10);
+-    glRotatef(cnt * 7, 0, 0, 1);
+-    shape.draw();
++    if (!chargeShot && Ship.simplifyDistance() && sp.z > 85) {
++      // Keep the length and color of distant shots as their four
++      // rotating fins converge on screen.
++      Screen.setColor(0.8, 1, 0.7);
++      glBegin(GL_LINES);
++      glVertex3f(0, 0, 1);
++      glVertex3f(0, 0, -1.4);
++      glVertex3f(-0.5, 0, 0);
++      glVertex3f(0.5, 0, 0);
++      glEnd();
++    } else {
++      glRotatef(cnt * 7, 0, 0, 1);
++      shape.draw();
++    }
+     glPopMatrix();
+   }
+
 diff --git i/sources/src/abagames/tt/soundmanager.d w/sources/src/abagames/tt/soundmanager.d
 index 42091b2..0a21d5e 100644
 --- i/sources/src/abagames/tt/soundmanager.d
@@ -634,7 +750,7 @@ index 42091b2..0a21d5e 100644
        string ext = extension(fileName);
        if (ext != ".ogg" && ext != ".wav")
 diff --git i/sources/src/abagames/tt/tunnel.d w/sources/src/abagames/tt/tunnel.d
-index c7484b0..3650aff 100644
+index c7484b0..5ebf7e4 100644
 --- i/sources/src/abagames/tt/tunnel.d
 +++ w/sources/src/abagames/tt/tunnel.d
 @@ -13,6 +13,7 @@ private import abagames.util.sdl.displaylist;
@@ -645,9 +761,34 @@ index c7484b0..3650aff 100644
  
  /**
   * Tunnel course manager.
-@@ -432,6 +433,9 @@ public class Slice {
+@@ -358,10 +359,18 @@ public class Tunnel {
+   public void draw() {
+     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+     float lineBn = 0.4, polyBn = 0, lightBn = 0.5 - Slice.darkLineRatio * 0.2f;
+-    slice[slice.length - 1].setPointPos();
+-    for (int i = cast(int)(slice.length - 1); i >= 1; i--) {
+-      slice[i - 1].setPointPos();
+-      slice[i].draw(slice[i - 1], lineBn, polyBn, lightBn, this);
++    int far = cast(int) slice.length - 1;
++    slice[far].setPointPos();
++    for (int i = far; i >= 1; i--) {
++      // Only coarsen the distant wire grid. Keep ring markers and
++      // open edges, the solid panels, replay cameras and physics intact.
++      if (!(i > slice.length / 2 && i % 2 == 0 && Ship.simplifyDistance() &&
++            !slice[i-1].state.ring && slice[i-1].state.courseWidth == slice[i-1].state.pointNum &&
++            slice[i].state.courseWidth == slice[i].state.pointNum)) {
++        slice[i - 1].setPointPos();
++        slice[far].draw(slice[i - 1], lineBn, polyBn, lightBn, this);
++        far = i - 1;
++      }
+       lineBn *= 1.02;
+       if (lineBn > 1)
+         lineBn = 1;
+@@ -430,8 +439,10 @@ public class Slice {
+   float pointRatio;
+   Vector3[] pointPos;
    Vector3 radOfs;
-   Vector3 polyPoint;
+-  Vector3 polyPoint;
    float _depth;
 +  static VertexBatch lines, polys;
 +  static int ringPointNum = -1;
@@ -655,7 +796,15 @@ index c7484b0..3650aff 100644
  
    public this() {
      _state = new SliceState;
-@@ -480,30 +484,30 @@ public class Slice {
+@@ -440,7 +451,6 @@ public class Slice {
+     foreach (ref Vector3 pp; pointPos)
+       pp = new Vector3;
+     radOfs = new Vector3;
+-    polyPoint = new Vector3;
+   }
+
+   public void setFirst(float pf, SliceState state, float dpt) {
+@@ -480,30 +490,24 @@ public class Slice {
      bool roundSlice = false;
      if (_state.courseWidth == _state.pointNum)
        roundSlice = true;
@@ -665,38 +814,38 @@ index c7484b0..3650aff 100644
 +    const uint polyFarCol = VertexBatch.color(polyR, polyG, polyB, polyBn / 2);
      for (;;) {
        if (!isFirst) {
-         int psPi = cast(int) (pi * prevSlice.state.pointNum / _state.pointNum);
-         int psPrevPi = cast(int) (prevPi * prevSlice.state.pointNum / _state.pointNum);
+-        int psPi = cast(int) (pi * prevSlice.state.pointNum / _state.pointNum);
+-        int psPrevPi = cast(int) (prevPi * prevSlice.state.pointNum / _state.pointNum);
 -        Screen.setColor(lineR * lineBn, lineG * lineBn, lineB * lineBn);
 -        glBegin(GL_LINE_STRIP);
 -        Screen.glVertex(pointPos[cast(int) pi]);
 -        Screen.glVertex(prevSlice.pointPos[psPi]);
 -        Screen.glVertex(prevSlice.pointPos[psPrevPi]);
 -        glEnd();
-+        lines.vertex(pointPos[cast(int) pi], lineCol);
-+        lines.vertex(prevSlice.pointPos[psPi], lineCol);
-+        lines.vertex(prevSlice.pointPos[psPi], lineCol);
-+        lines.vertex(prevSlice.pointPos[psPrevPi], lineCol);
++        int psPi = cast(int) pi, psPrevPi = cast(int) prevPi;
++        if (_state.pointNum != prevSlice._state.pointNum) {
++          psPi = cast(int) (pi * prevSlice._state.pointNum / _state.pointNum);
++          psPrevPi = cast(int) (prevPi * prevSlice._state.pointNum / _state.pointNum);
++        }
++        lines.edges(pointPos[cast(int) pi], prevSlice.pointPos[psPi],
++                    prevSlice.pointPos[psPrevPi], lineCol);
          if (polyBn > 0) {
            if (roundSlice || (!polyFirst && width > 0)) {
 -            Screen.setColor(polyR, polyG, polyB, polyBn);
 -            glBegin(GL_TRIANGLE_FAN);
-             polyPoint.blend(pointPos[cast(int) prevPi], prevSlice.pointPos[psPi], 0.9);
+-            polyPoint.blend(pointPos[cast(int) prevPi], prevSlice.pointPos[psPi], 0.9);
 -            Screen.glVertex(polyPoint);
-+            polys.vertex(polyPoint, polyCol);
-             polyPoint.blend(pointPos[cast(int) pi], prevSlice.pointPos[psPrevPi], 0.9);
+-            polyPoint.blend(pointPos[cast(int) pi], prevSlice.pointPos[psPrevPi], 0.9);
 -            Screen.glVertex(polyPoint);
 -            Screen.setColor(polyR, polyG, polyB, polyBn / 2);
-+            polys.vertex(polyPoint, polyCol);
-             polyPoint.blend(pointPos[cast(int) prevPi], prevSlice.pointPos[psPi], 0.1);
+-            polyPoint.blend(pointPos[cast(int) prevPi], prevSlice.pointPos[psPi], 0.1);
 -            Screen.glVertex(polyPoint);
-+            polys.vertex(polyPoint, polyFarCol);
-+            polys.repeat(3);
-+            polys.repeat(2);
-             polyPoint.blend(pointPos[cast(int) pi], prevSlice.pointPos[psPrevPi], 0.1);
+-            polyPoint.blend(pointPos[cast(int) pi], prevSlice.pointPos[psPrevPi], 0.1);
 -            Screen.glVertex(polyPoint);
 -            glEnd();
-+            polys.vertex(polyPoint, polyFarCol);
++            polys.panel(pointPos[cast(int) prevPi], pointPos[cast(int) pi],
++                        prevSlice.pointPos[psPi], prevSlice.pointPos[psPrevPi],
++                        polyCol, polyFarCol);
            } else {
              polyFirst = false;
            }
@@ -740,7 +889,7 @@ index c7484b0..3650aff 100644
 +    }
 +    const float r = _state.rad * Tunnel.RAD_RATIO;
 +    const float s1 = sin(_d1), c1 = cos(_d1), s2 = sin(_d2), c2 = cos(_d2);
-+    foreach (int i, Vector3 pp; pointPos) {
++    foreach (int i, Vector3 pp; pointPos[0 .. pn]) {
 +      const float rx = -r * ringSin[i], ry = r * ringCos[i];
 +      const float rz = rx * s1;
 +      pp.x = rx * c1 + _centerPos.x;
@@ -988,10 +1137,10 @@ index e9b4a9f..3324bab 100644
        const SDL_version *link_version = Mix_Linked_Version();
 diff --git i/sources/src/abagames/util/sdl/vertexbatch.d w/sources/src/abagames/util/sdl/vertexbatch.d
 new file mode 100644
-index 0000000..b7bf696
+index 0000000..03d6980
 --- /dev/null
 +++ w/sources/src/abagames/util/sdl/vertexbatch.d
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,104 @@
 +/*
 + * Vertices gathered to be drawn with one call, for the MiSTer port.
 + */
@@ -1020,6 +1169,55 @@ index 0000000..b7bf696
 +    return c <= 0 ? 0 : c >= 1 ? 255 : cast(uint) (c * 255 + 0.5f);
 +  }
 +
++  // Reserve a complete primitive before writing its vertices.
++  private Vertex* reserve(int count) {
++    if (num + count > v.length)
++      v.length = v.length ? v.length * 2 : 256;
++    Vertex* dst = v.ptr + num;
++    num += count;
++    return dst;
++  }
++
++  public void edges(Vector3 a, Vector3 b, Vector3 c, uint col) {
++    Vertex* dst = reserve(4);
++    dst[0] = Vertex(a.x, a.y, a.z, col);
++    dst[1] = Vertex(b.x, b.y, b.z, col);
++    dst[2] = dst[1];
++    dst[3] = Vertex(c.x, c.y, c.z, col);
++  }
++
++  private static Vertex inset(Vector3 a, Vector3 b, float t, uint col) {
++    return Vertex(a.x*t + b.x*(1-t), a.y*t + b.y*(1-t), a.z*t + b.z*(1-t), col);
++  }
++
++  // Same diagonal blends, winding and per-corner alpha as the original fan.
++  public void panel(Vector3 a, Vector3 b, Vector3 c, Vector3 d, uint col, uint farCol) {
++    Vertex* dst = reserve(6);
++    dst[0] = inset(a, c, 0.9f, col);
++    dst[1] = inset(b, d, 0.9f, col);
++    dst[2] = inset(a, c, 0.1f, farCol);
++    dst[3] = dst[0];
++    dst[4] = dst[2];
++    dst[5] = inset(b, d, 0.1f, farCol);
++  }
++
++  public void spark(Vector3 p, float x, float y, float z, float size, uint c) {
++    Vertex* dst = reserve(12);
++    uint e = c & 0x00ffffff;
++    dst[0] = Vertex(p.x, p.y, p.z, c);
++    dst[1] = Vertex(x - size, y - size, z, e);
++    dst[2] = Vertex(x + size, y - size, z, e);
++    dst[3] = dst[0];
++    dst[4] = dst[2];
++    dst[5] = Vertex(x + size, y + size, z, e);
++    dst[6] = dst[0];
++    dst[7] = dst[5];
++    dst[8] = Vertex(x - size, y + size, z, e);
++    dst[9] = dst[0];
++    dst[10] = dst[8];
++    dst[11] = dst[1];
++  }
++
 +  public void vertex(float x, float y, float z, uint c) {
 +    if (num >= v.length)
 +      v.length = v.length ? v.length * 2 : 256;
@@ -1032,12 +1230,6 @@ index 0000000..b7bf696
 +
 +  public void vertex(Vector3 p, uint c) {
 +    vertex(p.x, p.y, p.z, c);
-+  }
-+
-+  // The vertex added n vertices ago, again.
-+  public void repeat(int n) {
-+    const Vertex o = v[num - n];
-+    vertex(o.x, o.y, o.z, o.color);
 +  }
 +
 +  public void draw(uint mode) {

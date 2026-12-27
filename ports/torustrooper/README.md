@@ -23,7 +23,7 @@ game and the work of its author.
 - Scores are saved at each game over, first thing on leaving, and never half written.
 - The last replay is kept whichever way the game-over screen is left.
 - Barrages and music are taken in the order of their names, not the disk's.
-- Less work for the same picture: the tunnel's sines are worked out once per ring instead of once per point, and the tunnel, sparks, ships and shots are drawn in a few large pieces instead of thousands of small ones.
+- The renderer batches the tunnel panels, edges and sparks. During play it also simplifies distant wing outlines, sparks, ordinary player shots and the wire grid on closed sections of the tunnel. Replays use full detail. Set `TT_FULL_DETAIL=1` in the launch environment for full detail during play too. Collision shapes and enemy bullet patterns are unchanged.
 - A damaged score file gives the starting values, and a damaged replay is left out.
 - A shorter sound buffer.
 
