@@ -1275,6 +1275,8 @@ static const struct { const char *id, *src; } SRC[] = {
     { "super-geometry-dust", "d ." },
     /* Gunroar: its four pieces, Ogg Vorbis, in a folder without the sound effects */
     { "gunroar", "d sounds/musics" },
+    /* Torus Trooper: its four pieces, Ogg Vorbis, in a folder without the sound effects */
+    { "torustrooper", "d sounds/musics" },
     /* Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive */
     { "crazytaxi", "afs dc/SONG01.AFS" },
     { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },

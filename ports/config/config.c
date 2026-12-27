@@ -349,6 +349,12 @@ static const game GAMES[] = {
     { "noiz2sa", "Noiz2sa", "noiz2sa", "run", "noiz2sa", "sukoshi1507's port 0.1.3",
       { "sounds/stg0.ogg" }, { "Free download" }, "", "the folders with its pictures, music, sounds and bullet patterns "
       "(Get the game downloads them)", NULL, NULL },
+    /* Kenta Cho's Torus Trooper (2004), free with its source, in sukoshi1507's port (ports/torustrooper): Get the
+     * game takes the author's picture, music, sounds and bullet patterns out of the port's release (install.c's
+     * DEMOS) */
+    { "torustrooper", "Torus Trooper", "torustrooper", "run", "torustrooper", "sukoshi1507's port 0.1.0",
+      { "sounds/musics/tt1.ogg" }, { "Free download" }, "", "the folders with its picture, music, sounds and bullet patterns "
+      "(Get the game downloads them)", NULL, NULL },
     /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core
      * with the OpenGL ES 2 profile (CORE_FILES): the player's own DonutDodo.pck, of the one version the port knows
      * (install.c) */
@@ -3677,7 +3683,8 @@ static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
                                 "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita", "sunstreak",
-                                "donutdodo", "cashcowdx", "cursedcastilla", "rrootage", "gunroar", "noiz2sa", "undertale", "barhop", "pvz" };
+                                "donutdodo", "cashcowdx", "cursedcastilla", "rrootage", "gunroar", "noiz2sa", "torustrooper", "undertale",
+                                "barhop", "pvz" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -9129,6 +9136,11 @@ static const struct { const char *id, *text; } DESCS[] = {
                "green stars that are worth more when taken in a row. A or Y shoots and chooses, B or X slows "
                "the ship down, Start or Select pauses. Get the game downloads its files from the port's "
                "GitHub: https://github.com/sukoshi1507/noiz2sa-pinedra" },
+    { "torustrooper", "Kenta Cho's speeding shooter of 2004 (ABA Games): down a winding tunnel against the "
+                    "clock, where a hit costs fifteen seconds and points and bosses give time back. Up speeds "
+                    "up, A or Y shoots, B or X held and let go is the charge shot, Start pauses, then Select "
+                    "goes back to the title. Get the game downloads its files from the port's GitHub: "
+                    "https://github.com/sukoshi1507/torustrooper-pinedra" },
     { "homeworld", "Relic's real-time strategy game of 1999 in full 3D space: the mothership's fleet, built and "
                    "researched on the way, crosses the galaxy back to its homeworld in sixteen missions, with "
                    "skirmishes against the computer. Gardens of Kadesh, the HomeworldSDL fork of Relic's released "
@@ -10626,6 +10638,12 @@ static void install_dialog(float dt)
         } else if (!strcmp(GAMES[g].id, "noiz2sa")) {
             /* the author's files, from the release of the port */
             snprintf(t, sizeof t, "Its pictures, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
+                     "from the port's release: not part of the Pinedra package. The download is checked to be "
+                     "the release the program was made for.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].id, "torustrooper")) {
+            /* the author's files, from the release of the port */
+            snprintf(t, sizeof t, "Its picture, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
                      "from the port's release: not part of the Pinedra package. The download is checked to be "
                      "the release the program was made for.");
             ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);

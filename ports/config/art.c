@@ -1232,6 +1232,8 @@ static const recipe RECIPES[] = {
     { "rrootage", SP_NONE, { { "", "images/title.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
     /* Gunroar: its name as the title screen shows it, white on black */
     { "gunroar", SP_NONE, { { "", "images/title.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
+    /* Torus Trooper: its name as the title screen shows it, white on black */
+    { "torustrooper", SP_NONE, { { "", "images/title.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
     { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
                                  WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
