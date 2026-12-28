@@ -237,10 +237,10 @@ static const game GAMES[] = {
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
-    /* Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986): zoharxero's port with the Pinedra GPU, the program
+    /* Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986): a port to the Pinedra GPU, the program
      * from the pin of the port's release in source.txt, unpacked into port/ (pin_ok); the player's ROM set (install.c's
      * CANNONBALL) in the data folder, laid out by the folder's prepare.sh */
-    { "cannonball", "Cannonball", "cannonball", "run", "port/lr_pnd", "OutRun engine, zoharxero's port",
+    { "cannonball", "Cannonball", "cannonball", "run", "port/lr_pnd", "OutRun engine",
       { "outrun.zip" }, { "Arcade (Rev B)" }, "", "Your OutRun Revision B ROM set (.zip), and optionally its music", NULL, NULL },
     /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
      * and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the ports' release

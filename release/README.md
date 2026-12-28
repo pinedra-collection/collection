@@ -35,7 +35,7 @@ This release has:
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
   decompiled)
-- Cannonball (the engine of Sega's arcade game OutRun, zoharxero's port)
+- Cannonball (the engine of Sega's arcade game OutRun)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
@@ -349,7 +349,7 @@ detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
 https://github.com/Turbochop/pilotwings64-pinedra
 
 Cannonball is Chris White's enhanced engine for Sega's arcade game OutRun, in
-zoharxero's port. It needs your own copy of the arcade's Revision B ROM set as
+the Pinedra port. It needs your own copy of the arcade's Revision B ROM set as
 a .zip, MAME's `outrun.zip` or a Cannonball set such as `OutRun (CannonBall).zip`,
 and no BIOS. The music is optional: put `track1.wav` to `track4.wav` in the
 same zip. Its program is downloaded when you install the game, so the MiSTer
@@ -357,7 +357,7 @@ has to be online then, and the install lays the ROM set out in about a minute;
 a missing file or one of another revision is named there. The picture is 4:3 in
 a 4:3 window and widescreen in a wider one. B accelerates, Y brakes, X and A
 shift gears, L changes the view, Select puts in a coin and Start starts. To
-leave, open the OSD and choose Quit to Pinedra Collection. zoharxero's port:
+leave, open the OSD and choose Quit to Pinedra Collection. The port:
 https://github.com/zoharxero/cannonball-pinedra
 
 Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
