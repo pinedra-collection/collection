@@ -975,11 +975,12 @@ static void scan_afs(const char *path, ilist *L)
     fclose(f);
 }
 
-/* ---- a GameMaker game's music (Maldita Castilla) -----------------------------------------------
+/* ---- a GameMaker game's music (Maldita Castilla, Bar Hop) --------------------------------------
  * The game's data file (game.droid) is an IFF: "FORM", then chunks of a name, a length and that many bytes.
  * SOND lists the sounds: a count and that many offsets, at each the offset of its name (a string, its length in
  * the four bytes before it) and, in the ninth word, the number of its audio. AUDO holds the audio the same way:
- * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_..., Ogg Vorbis */
+ * a count, the offsets, at each a length and the bytes. The music: the sounds named msc_... (Maldita Castilla) or
+ * game_... (Bar Hop, whose effects are snd_...), Ogg Vorbis */
 static void scan_gm(const char *path, ilist *L)
 {
     FILE *f = fopen(path, "rb");
@@ -1011,7 +1012,8 @@ static void scan_gm(const char *path, ilist *L)
             continue;
         name[nl] = 0;
         ao = rd32(ap + 4 * id);
-        if (strncmp(name, "msc_", 4) || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
+        int pre = !strncmp(name, "msc_", 4) ? 4 : !strncmp(name, "game_", 5) ? 5 : 0;
+        if (!pre || fseek(f, (long)ao, SEEK_SET) != 0 || fread(h, 1, 8, f) != 8 ||
             (len = rd32(h)) < MIN_AUDIO || len > (64u << 20) || memcmp(h + 4, "OggS", 4) ||
             (unsigned long long)ao + 4 + len > (unsigned long long)st.st_size)
             continue;
@@ -1021,7 +1023,7 @@ static void scan_gm(const char *path, ilist *L)
         /* msc_town_of_tolomera_1: Town of Tolomera 1 */
         char up[64];
         size_t k = 0;
-        for (const char *c = name + 4; *c; c++)
+        for (const char *c = name + pre; *c; c++)
             up[k++] = *c == '_' ? ' ' : (char)toupper((unsigned char)*c);
         up[k] = 0;
         title_case(up, it->t.label, sizeof it->t.label);
@@ -1271,6 +1273,8 @@ static const struct { const char *id, *src; } SRC[] = {
     { "cavestory", "org data/org" },
     /* Super Geometry Dust: its songs lie beside its sounds, which the titles' table leaves out (MN_ONLY) */
     { "super-geometry-dust", "d ." },
+    /* Gunroar: its four pieces, Ogg Vorbis, in a folder without the sound effects */
+    { "gunroar", "d sounds/musics" },
     /* Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive */
     { "crazytaxi", "afs dc/SONG01.AFS" },
     { "chaosfield", "afs data/romfs/CHAOSSONG.AFS" },
@@ -1279,6 +1283,7 @@ static const struct { const char *id, *src; } SRC[] = {
     { "borderdown", "a data/romfs" },
     { "maldita", "gm game.droid" },
     { "cursedcastilla", "gm game.droid" },
+    { "barhop", "gm game.droid" },
     /* Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music */
     { "homeworld", "hw HW_Music.wxd" },
     /* Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it.
@@ -1353,6 +1358,11 @@ static const mname N_TEAMARENA[] = {
 static const mname N_GLEXCESS[] = {
     { "intro", "Intro" }, { "ingame", "Ingame" }, { "trpintsp", "Trip into space" }, { "fall", "Fall" },
     { "lasersho", "Lasershow" }, { "endcred", "End credits" }, { "outro", "Outro" },
+    { NULL, NULL } };
+/* Bar Hop: a tune for each day of the game's week, by the days, in their order (the game's own list of them) */
+static const mname N_BARHOP[] = {
+    { "game_04", "Monday" }, { "game_02", "Tuesday" }, { "game_03", "Wednesday" }, { "game_01", "Thursday" },
+    { "game_06", "Friday" }, { "game_05", "Saturday" }, { "game_07", "Sunday" },
     { NULL, NULL } };
 /* Doom (Bobby Prince), by lump: the maps' pieces by the titles of his own lists (doomwiki.org's Doom music has them
  * with their sources). E2M9 and E3M1 share a piece without a title */
@@ -1713,6 +1723,7 @@ static const struct { const char *id; const mname *names; int flags; } NAMES[] =
     { "q3", N_Q3, 0 },
     { "teamarena", N_TEAMARENA, 0 },
     { "glexcess", N_GLEXCESS, MN_ORDER },
+    { "barhop", N_BARHOP, MN_ORDER },
     { "doom", N_DOOM, 0 },
     { "doom2", N_DOOM2, 0 },
     { "tnt", N_TNT, 0 },

@@ -1,0 +1,409 @@
+diff --git i/src/attractmanager.c w/src/attractmanager.c
+index b167ead..3d49b76 100644
+--- i/src/attractmanager.c
++++ w/src/attractmanager.c
+@@ -28,13 +28,16 @@ int score;
+ static int nextExtend, neAdd;
+ int left, stage, scene;
+ static float rank;
+-unsigned long seed;
++unsigned int seed;
+ int bombUsed, shipUsed;
+ int mode;
+ 
+ static HiScore hiScore;
+ 
+-#define PREF_FILE "rr.prf"
++static const char *prefFile() {
++  const char *file = getenv("RROOTAGE_PREF");
++  return file != NULL ? file : "rr.prf";
++}
+ #define DEFAULT_HISCORE 100000
+ 
+ static void initHiScore() {
+@@ -62,12 +65,13 @@ void loadPreference() {
+   FILE *fp;
+   int i, j;
+   int version;
+-  if ( NULL == (fp = fopen(PREF_FILE,"rb")) ) {
++  if ( NULL == (fp = fopen(prefFile(),"rb")) ) {
+     initHiScore();
+     return;
+   }
+   version = getw(fp);
+   if ( version != VERSION_NUM ) {
++    fclose(fp);
+     initHiScore();
+     return;
+   }
+@@ -79,14 +83,23 @@ void loadPreference() {
+   }
+   hiScore.stage = getw(fp);
+   hiScore.mode = getw(fp);
++  // getw leaves EOF or the error flag set after any incomplete read.
++  if ( feof(fp) || ferror(fp) ||
++       hiScore.stage < 0 || hiScore.stage >= STAGE_NUM ||
++       hiScore.mode < 0 || hiScore.mode >= MODE_NUM ) {
++    initHiScore();
++  }
+   fclose(fp);
+ }
+ 
+ // Save preference.
+ void savePreference() {
+   FILE *fp;
+-  int i, j;
+-  if ( NULL == (fp = fopen(PREF_FILE,"wb")) ) return;
++  int i, j, ok;
++  char tmp[512];
++  // Into a file beside it, which then takes its place: ended halfway, the old scores stay.
++  if ( snprintf(tmp, sizeof(tmp), "%s.new", prefFile()) >= (int)sizeof(tmp) ) return;
++  if ( NULL == (fp = fopen(tmp,"wb")) ) return;
+   putw(VERSION_NUM, fp);
+   for ( j=0 ; j<MODE_NUM ; j++ ) {
+     for ( i=0 ; i<STAGE_NUM ; i++ ) {
+@@ -96,7 +109,9 @@ void savePreference() {
+   }
+   putw(hiScore.stage, fp);
+   putw(hiScore.mode, fp);
+-  fclose(fp);
++  ok = !ferror(fp);
++  if ( fclose(fp) != 0 ) ok = 0;
++  if ( ok ) rename(tmp, prefFile());
+ }
+ 
+ static void gotoNextScene() {
+@@ -404,7 +419,6 @@ void initGameoverAtr() {
+ void moveGameover() {
+   int btn = getButtonState();
+   if ( goCnt > 900 || (goCnt > 128 && mnp && (btn & PAD_BUTTON1)) ) {
+-    setHiScore(0);
+     initTitle();
+     return;
+   }
+@@ -453,12 +467,17 @@ void initBossScoreAtr(int bs) {
+ 
+ void moveBossScoreAtr() {
+   int btn = getButtonState();
+-  if ( bsCnt == 128 ) addScore(bsAdd);
++  if ( bsCnt == 128 ) {
++    addScore(bsAdd);
++    if ( status == STAGE_CLEAR ) {
++      setHiScore(1);
++      savePreference();
++    }
++  }
+   if ( bsCnt > 600 || (bsCnt > 160 && mnp && (btn & PAD_BUTTON1)) ) {
+     if ( status != STAGE_CLEAR ) {
+       gotoNextScene();
+     } else {
+-      setHiScore(1);
+       initTitle();
+     }
+     return;
+diff --git i/src/attractmanager.h w/src/attractmanager.h
+index 2e91ea2..9e1a3b6 100644
+--- i/src/attractmanager.h
++++ w/src/attractmanager.h
+@@ -20,7 +20,7 @@ typedef struct {
+ } HiScore;
+ 
+ extern int score, left, stage;
+-extern unsigned long seed;
++extern unsigned int seed;
+ extern int bombUsed, shipUsed;
+ 
+ #define NORMAL_MODE 0
+@@ -40,7 +40,7 @@ int extendShip();
+ int decrementShip();
+ void addLeftBonus();
+ void setClearScore();
+-void setHiScore();
++void setHiScore(int cleard);
+ void showScore();
+ void drawScore();
+ void drawRPanel();
+diff --git i/src/barragemanager.cc w/src/barragemanager.cc
+index 3b40348..70031d6 100644
+--- i/src/barragemanager.cc
++++ w/src/barragemanager.cc
+@@ -11,6 +11,9 @@
+  */
+ extern "C" {
+ #include "SDL.h"
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
+ #include <sys/types.h>
+ #include <dirent.h>
+ #include "genmcr.h"
+@@ -26,25 +29,35 @@ static const char *BARRAGE_DIR_NAME[BARRAGE_TYPE_NUM] = {
+   "normal", "reversible", "morph", "simple", "morph_heavy", "psy",
+ };
+ 
++// The stages' bosses choose their barrages by number: the files in the order of their names,
++// as Windows lists them, not in the order the disk has them.
++static int xmlFilter(const struct dirent *dir) {
++  const char *ext = strrchr(dir->d_name, '.');
++  return ext != NULL && strcmp(ext, ".xml") == 0 && dir->d_name[0] != '.';
++}
++
++static int nameOrder(const struct dirent **a, const struct dirent **b) {
++  return strcasecmp((*a)->d_name, (*b)->d_name);
++}
++
+ static int readBulletMLFiles(const char *dirPath, Barrage brg[]) {
+-  DIR *dp;
+-  struct dirent *dir;
+-  int i = 0;
++  struct dirent **list;
++  int i, n;
+   char fileName[256];
+-  if ( (dp = opendir(dirPath)) == NULL ) {
++  if ( (n = scandir(dirPath, &list, xmlFilter, nameOrder)) < 0 ) {
+     fprintf(stderr, "Can't open directory: %s\n", dirPath);
+     exit(1);
+   }
+-  while ((dir = readdir(dp)) != NULL) {
+-    if ( strcmp(strrchr(dir->d_name, '.'), ".xml") != 0 ) continue; // Read .xml files.
++  for ( i=0 ; i<n && i<BARRAGE_PATTERN_MAX ; i++ ) {
+     strcpy(fileName, dirPath);
+     strcat(fileName, "/");
+-    strncat(fileName, dir->d_name, sizeof(fileName)-strlen(fileName)-1);
++    strncat(fileName, list[i]->d_name, sizeof(fileName)-strlen(fileName)-1);
+     brg[i].bulletml = new BulletMLParserTinyXML(fileName);
+-    brg[i].bulletml->build(); i++;
++    brg[i].bulletml->build();
+     printf("%s\n", fileName);
+   }
+-  closedir(dp);
++  for ( int j=0 ; j<n ; j++ ) free(list[j]);
++  free(list);
+   return i;
+ }
+ 
+diff --git i/src/rr.c w/src/rr.c
+index beef3a0..09d0137 100644
+--- i/src/rr.c
++++ w/src/rr.c
+@@ -47,13 +47,13 @@ static void initFirst() {
+ 
+ // Quit and save preference.
+ void quitLast() {
++  savePreference(); // First: a program whose core went away has little time left.
+   if ( !noSound ) closeSound();
+-  savePreference();
+   closeFoes();
+   closeBarragemanager();
+   closeSDL();
+   SDL_Quit();
+-  exit(1);
++  exit(0);
+ }
+ 
+ int status;
+@@ -102,6 +102,8 @@ void initGame(int stg) {
+ void initGameover() {
+   status = GAMEOVER;
+   initGameoverAtr();
++  setHiScore(0);
++  savePreference(); // Keep the scores when the game is ended from outside.
+ }
+ 
+ static void move() {
+@@ -250,10 +252,15 @@ int main(int argc, char *argv[]) {
+   initTitle();
+ 
+   while ( !done ) {
+-    SDL_PollEvent(&event);
+-    keys = SDL_GetKeyState(NULL);
++    while ( SDL_PollEvent(&event) ) {
++      if ( event.type == SDL_QUIT ) done = 1;
++      if ( event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED ) {
++	resized(event.window.data1, event.window.data2);
++      }
++    }
++    keys = SDL_GetKeyboardState(NULL);
+     buttons = getButtonState();
+-    if ( keys[SDLK_ESCAPE] == SDL_PRESSED || event.type == SDL_QUIT ) done = 1;
++    if ( keys[SDL_SCANCODE_ESCAPE] ) done = 1;
+     if ( buttons & PAD_BUTTONP ) {
+       if ( !pPrsd ) {
+ 	if ( status == IN_GAME ) {
+@@ -266,9 +273,6 @@ int main(int argc, char *argv[]) {
+     } else {
+       pPrsd = 0;
+     }
+-    if ( event.type == SDL_VIDEORESIZE ) {
+-      resized(event.resize.w, event.resize.h);
+-    }
+ 
+     nowTick = SDL_GetTicks();
+     frame = (int)(nowTick-prvTickCount) / interval;
+diff --git i/src/screen.c w/src/screen.c
+index 63a8ab5..fa231e4 100644
+--- i/src/screen.c
++++ w/src/screen.c
+@@ -117,7 +117,8 @@ static GLuint titleTexture;
+ int lowres = 0;
+ int windowMode = 0;
+ int brightness = DEFAULT_BRIGHTNESS;
+-Uint8 *keys;
++const Uint8 *keys;
++static SDL_Window *window = NULL;
+ SDL_Joystick *stick = NULL;
+ 
+ void initSDL() {
+@@ -139,30 +140,24 @@ void initSDL() {
+ 
+   /* Create an OpenGL screen */
+   if ( windowMode ) {
+-    videoFlags = SDL_OPENGL | SDL_RESIZABLE;
++    videoFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE;
+   } else {
+-    if ( !lowres ) {
+-      // Use native desktop resolution if -lowres is not specified.
+-      screenWidth = 0;
+-      screenHeight = 0;
+-    }
+-    videoFlags = SDL_OPENGL | SDL_FULLSCREEN;
++    videoFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN_DESKTOP;
+   } 
+-  if ( SDL_SetVideoMode(screenWidth, screenHeight, 0, videoFlags) == NULL ) {
++  SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
++  window = SDL_CreateWindow(CAPTION, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
++			    screenWidth, screenHeight, videoFlags);
++  if ( window == NULL || SDL_GL_CreateContext(window) == NULL ) {
+     fprintf(stderr, "Unable to create OpenGL screen: %s\n", SDL_GetError());
+     SDL_Quit();
+     exit(2);
+   }
+ 
+-  SDL_Surface* videoSurface = SDL_GetVideoSurface();
+-  screenWidth = videoSurface->w;
+-  screenHeight = videoSurface->h;
++  SDL_GL_GetDrawableSize(window, &screenWidth, &screenHeight);
++  SDL_GL_SetSwapInterval(1);
+ 
+   stick = SDL_JoystickOpen(0);
+ 
+-  /* Set the title bar in environments that support it */
+-  SDL_WM_SetCaption(CAPTION, NULL);
+-
+   initGL();
+   loadGLTexture(STAR_BMP, &starTexture);
+   loadGLTexture(SMOKE_BMP, &smokeTexture);
+@@ -219,7 +214,7 @@ void drawGLSceneEnd() {
+ }
+ 
+ void swapGLScene() {
+-  SDL_GL_SwapBuffers();
++  SDL_GL_SwapWindow(window);
+ }
+ 
+ void drawBox(GLfloat x, GLfloat y, GLfloat width, GLfloat height, 
+@@ -797,6 +792,10 @@ void startDrawBoards() {
+ }
+ 
+ void endDrawBoards() {
++  // The projection too: left on its stack, it overflowed after some thirty frames.
++  glMatrixMode(GL_PROJECTION);
++  glPopMatrix();
++  glMatrixMode(GL_MODELVIEW);
+   glPopMatrix();
+   screenResized();
+ }
+@@ -947,16 +946,16 @@ int getPadState() {
+       hat = SDL_JoystickGetHat(stick, 0);
+     }
+   }
+-  if ( keys[SDLK_RIGHT] == SDL_PRESSED || keys[SDLK_KP6] == SDL_PRESSED || x > JOYSTICK_AXIS || (hat & SDL_HAT_RIGHT)) {
++  if ( keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_KP_6] || x > JOYSTICK_AXIS || (hat & SDL_HAT_RIGHT)) {
+     pad |= PAD_RIGHT;
+   }
+-  if ( keys[SDLK_LEFT] == SDL_PRESSED || keys[SDLK_KP4] == SDL_PRESSED || x < -JOYSTICK_AXIS || (hat & SDL_HAT_LEFT)) {
++  if ( keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_KP_4] || x < -JOYSTICK_AXIS || (hat & SDL_HAT_LEFT)) {
+     pad |= PAD_LEFT;
+   }
+-  if ( keys[SDLK_DOWN] == SDL_PRESSED || keys[SDLK_KP2] == SDL_PRESSED || y > JOYSTICK_AXIS || (hat & SDL_HAT_DOWN)) {
++  if ( keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_KP_2] || y > JOYSTICK_AXIS || (hat & SDL_HAT_DOWN)) {
+     pad |= PAD_DOWN;
+   }
+-  if ( keys[SDLK_UP] == SDL_PRESSED ||  keys[SDLK_KP8] == SDL_PRESSED || y < -JOYSTICK_AXIS || (hat & SDL_HAT_UP)) {
++  if ( keys[SDL_SCANCODE_UP] ||  keys[SDL_SCANCODE_KP_8] || y < -JOYSTICK_AXIS || (hat & SDL_HAT_UP)) {
+     pad |= PAD_UP;
+   }
+   return pad;
+@@ -967,33 +966,30 @@ int buttonReversed = 0;
+ int getButtonState() {
+   int btn = 0;
+   int btn1 = 0, btn2 = 0, btn3 = 0, btn4 = 0;
+-  int btn5 = 0, btn6 = 0, btn7 = 0, btn8 = 0, btn9 = 0;
++  int btn7 = 0, btn8 = 0;
+   if ( stick != NULL ) {
+     btn1 = SDL_JoystickGetButton(stick, 0);
+     btn2 = SDL_JoystickGetButton(stick, 1);
+     btn3 = SDL_JoystickGetButton(stick, 2);
+     btn4 = SDL_JoystickGetButton(stick, 3);
+-    btn5 = SDL_JoystickGetButton(stick, 4);
+-    btn6 = SDL_JoystickGetButton(stick, 5);
+     btn7 = SDL_JoystickGetButton(stick, 6);
+     btn8 = SDL_JoystickGetButton(stick, 7);
+-    btn9 = SDL_JoystickGetButton(stick, 9);
+   }
+-  if ( keys[SDLK_z] == SDL_PRESSED || btn1 || btn4 ) {
++  if ( keys[SDL_SCANCODE_Z] || btn1 || btn4 ) {
+     if ( !buttonReversed ) {
+       btn |= PAD_BUTTON1;
+     } else {
+       btn |= PAD_BUTTON2;
+     }
+   }
+-  if ( keys[SDLK_x] == SDL_PRESSED || btn2 || btn3 ) {
++  if ( keys[SDL_SCANCODE_X] || btn2 || btn3 ) {
+     if ( !buttonReversed ) {
+       btn |= PAD_BUTTON2;
+     } else {
+       btn |= PAD_BUTTON1;
+     }
+   }
+-  if (keys [SDLK_p] == SDL_PRESSED || btn5 || btn6 || btn7 || btn8 || btn9) {
++  if (keys[SDL_SCANCODE_P] || btn7 || btn8) {
+     btn |= PAD_BUTTONP;
+   }
+   return btn;
+diff --git i/src/screen.h w/src/screen.h
+index 9640697..387948e 100644
+--- i/src/screen.h
++++ w/src/screen.h
+@@ -27,7 +27,7 @@
+ extern float eyeX, eyeY, eyeZ;
+ extern float pitch, roll;
+ extern float zoom;
+-extern Uint8 *keys;
++extern const Uint8 *keys;
+ extern SDL_Joystick *stick;
+ extern int buttonReversed;
+ extern int lowres;
+diff --git i/src/soundmanager.c w/src/soundmanager.c
+index 6cb129c..bd08568 100644
+--- i/src/soundmanager.c
++++ w/src/soundmanager.c
+@@ -15,7 +15,7 @@
+ #include <signal.h>
+ #include <string.h>
+ 
+-#include "SDL_mixer.h"
++#include <SDL_mixer.h>
+ #include "soundmanager.h"
+ 
+ static int useAudio = 0;
+@@ -105,7 +105,7 @@ void initSound() {
+   audio_rate = 44100;
+   audio_format = AUDIO_S16;
+   audio_channels = 1;
+-  audio_buffers = 4096;
++  audio_buffers = 1024;
+   
+   if (Mix_OpenAudio(audio_rate, audio_format, audio_channels, audio_buffers) < 0) {
+     fprintf(stderr, "Couldn't open audio: %s\n", SDL_GetError());

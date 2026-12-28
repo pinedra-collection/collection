@@ -1,0 +1,483 @@
+diff --git i/sources/src/abagames/gr/gamemanager.d w/sources/src/abagames/gr/gamemanager.d
+index 65d06ac..766c886 100644
+--- i/sources/src/abagames/gr/gamemanager.d
++++ w/sources/src/abagames/gr/gamemanager.d
+@@ -185,9 +185,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+     startTitle();
+   }
+ 
+-  public void startTitle(bool fromGameover = false) {
+-    if (fromGameover)
+-      saveLastReplay();
++  public void startTitle() {
+     titleState.replayData = inGameState.replayData;
+     state = titleState;
+     startState();
+@@ -211,7 +209,10 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+   private void saveLastReplay() {
+     try {
+       inGameState.saveReplay("last.rpl");
+-    } catch (Exception o) {}
++    } catch (Exception o) {
++      import std.stdio: stderr;
++      stderr.writeln("The replay could not be saved: " ~ o.msg);
++    }
+   }
+ 
+   private void loadLastReplay() {
+@@ -486,7 +487,12 @@ public class InGameState: GameState {
+   }
+ 
+   public override void move() {
+-    if (pad.keys[SDL_SCANCODE_P] == SDL_PRESSED) {
++    // Select leaves a paused game, or one that is over.
++    if ((pauseCnt > 0 || isGameOver) && pad.selectPressed()) {
++      gameManager.startTitle();
++      return;
++    }
++    if (pad.keys[SDL_SCANCODE_P] == SDL_PRESSED || pad.startPressed()) {
+       if (!pausePressed) {
+         if (pauseCnt <= 0 && !isGameOver)
+           pauseCnt = 1;
+@@ -510,7 +516,7 @@ public class InGameState: GameState {
+           (gameMode == InGameState.GameMode.MOUSE &&
+            (mouseInput.button & MouseState.Button.LEFT))) {
+         if (gameOverCnt > 60 && !btnPressed)
+-          gameManager.startTitle(true);
++          gameManager.startTitle();
+         btnPressed = true;
+       } else {
+         btnPressed = false;
+@@ -520,7 +526,7 @@ public class InGameState: GameState {
+         SoundManager.disableBgm();
+       }
+       if (gameOverCnt > 1200)
+-        gameManager.startTitle(true);
++        gameManager.startTitle();
+     }
+   }
+ 
+@@ -619,6 +625,9 @@ public class InGameState: GameState {
+         SoundManager.disableSe();
+         prefManager.prefData.recordResult(scoreReel.actualScore, _gameMode);
+         _replayData.score = scoreReel.actualScore;
++        prefManager.save();
++        // Keep the completed run even if Escape or a core change leaves this screen.
++        gameManager.saveLastReplay();
+       }
+     }
+   }
+diff --git i/sources/src/abagames/gr/mouseandpad.d w/sources/src/abagames/gr/mouseandpad.d
+index 69bee51..06e8635 100644
+--- i/sources/src/abagames/gr/mouseandpad.d
++++ w/sources/src/abagames/gr/mouseandpad.d
+@@ -50,6 +50,7 @@ public class MouseAndPadState {
+     padState.clear();
+   }
+ 
++  public enum serializedBytes = MouseState.serializedBytes + PadState.serializedBytes;
+   public void read(File fd) {
+     mouseState.read(fd);
+     padState.read(fd);
+diff --git i/sources/src/abagames/gr/prefmanager.d w/sources/src/abagames/gr/prefmanager.d
+index eb0daa3..6c01dd2 100644
+--- i/sources/src/abagames/gr/prefmanager.d
++++ w/sources/src/abagames/gr/prefmanager.d
+@@ -6,6 +6,8 @@
+ module abagames.gr.prefmanager;
+ 
+ private import std.stdio;
++private import std.file;
++private import std.process: environment;
+ private import abagames.util.prefmanager;
+ private import abagames.gr.gamemanager;
+ 
+@@ -19,6 +21,12 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+   static string PREF_FILE = "gr.prf";
+   PrefData _prefData;
+ 
++  // The folder of the scores and the replays: GUNROAR_DATA, the current one without.
++  public static string dataFile(string name) {
++    string dir = environment.get("GUNROAR_DATA", "");
++    return dir.length ? dir ~ "/" ~ name : name;
++  }
++
+   public this() {
+     _prefData = new PrefData;
+   }
+@@ -27,14 +35,21 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+     scope File fd;
+     try {
+       int[1] read_data;
+-      fd.open(PREF_FILE);
+-      fd.rawRead(read_data);
++      fd.open(dataFile(PREF_FILE));
++      if (fd.rawRead(read_data).length != read_data.length)
++        throw new Exception("Incomplete save data");
+       if (read_data[0] == VERSION_NUM_13)
+         _prefData.loadVer13(fd);
+       else if (read_data[0] != VERSION_NUM)
+         throw new Exception("Wrong version num");
+       else
+         _prefData.load(fd);
++      if (_prefData.gameMode < 0 || _prefData.gameMode >= InGameState.GAME_MODE_NUM ||
++          (read_data[0] == VERSION_NUM_13 && _prefData.gameMode >= 3))
++        throw new Exception("Invalid game mode");
++      foreach (score; _prefData._highScore)
++        if (score < 0)
++          throw new Exception("Invalid high score");
+     } catch (Exception e) {
+       _prefData.init();
+     } finally {
+@@ -44,14 +59,17 @@ public class PrefManager: abagames.util.prefmanager.PrefManager {
+   }
+ 
+   public void save() {
+-    scope File fd;
++    // Into a file beside it, which then takes its place: ended halfway, the old scores stay.
++    string file = dataFile(PREF_FILE);
+     try {
+-      fd.open(PREF_FILE, "wb");
++      File fd = File(file ~ ".new", "wb");
+       int[1] write_data = [VERSION_NUM];
+       fd.rawWrite(write_data);
+       _prefData.save(fd);
+-    } finally {
+       fd.close();
++      rename(file ~ ".new", file);
++    } catch (Exception e) {
++      stderr.writeln("The scores could not be saved: " ~ e.msg);
+     }
+   }
+ 
+@@ -73,19 +91,23 @@ public class PrefData {
+   }
+ 
+   public void load(File fd) {
+-    fd.rawRead(_highScore);
++    if (fd.rawRead(_highScore).length != _highScore.length)
++      throw new Exception("Incomplete save data");
+     int[1] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
+     _gameMode = read_data[0];
+   }
+ 
+   public void loadVer13(File fd) {
+     init();
+     int[3] read_data13;
+-    fd.rawRead(read_data13);
++    if (fd.rawRead(read_data13).length != read_data13.length)
++      throw new Exception("Incomplete save data");
+     _highScore[0..3] = read_data13[];
+     int[1] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
+     _gameMode = read_data[0];
+   }
+ 
+diff --git i/sources/src/abagames/gr/replay.d w/sources/src/abagames/gr/replay.d
+index 3cf7c33..a14799e 100644
+--- i/sources/src/abagames/gr/replay.d
++++ w/sources/src/abagames/gr/replay.d
+@@ -6,6 +6,8 @@
+ module abagames.gr.replay;
+ 
+ private import std.stdio;
++private import std.file: rename;
++private import abagames.gr.prefmanager;
+ private import abagames.util.sdl.recordableinput;
+ private import abagames.util.sdl.pad;
+ private import abagames.util.sdl.twinstick;
+@@ -35,7 +37,8 @@ public class ReplayData {
+     int[1] write_data_int;
+     long[1] write_data_long;
+     float[1] write_data_float;
+-    fd.open(dir ~ "/" ~ fileName, "wb");
++    string file = PrefManager.dataFile(dir ~ "/" ~ fileName);
++    fd.open(file ~ ".new", "wb");
+     write_data_int[0] = VERSION_NUM;
+     fd.rawWrite(write_data_int);
+     write_data_long[0] = seed;
+@@ -63,6 +66,7 @@ public class ReplayData {
+       break;
+     }
+     fd.close();
++    rename(file ~ ".new", file);
+   }
+ 
+   public void load(string fileName) {
+@@ -70,23 +74,31 @@ public class ReplayData {
+     int[1] read_data_int;
+     long[1] read_data_long;
+     float[1] read_data_float;
+-    fd.open(dir ~ "/" ~ fileName);
+-    fd.rawRead(read_data_int);
++    fd.open(PrefManager.dataFile(dir ~ "/" ~ fileName));
++    if (fd.rawRead(read_data_int).length != read_data_int.length)
++      throw new Exception("Incomplete save data");
+     if (read_data_int[0] != VERSION_NUM)
+       throw new Exception("Wrong version num");
+-    fd.rawRead(read_data_long);
++    if (fd.rawRead(read_data_long).length != read_data_long.length)
++      throw new Exception("Incomplete save data");
+     seed = read_data_long[0];
+-    fd.rawRead(read_data_int);
++    if (fd.rawRead(read_data_int).length != read_data_int.length)
++      throw new Exception("Incomplete save data");
+     score = read_data_int[0];
+-    fd.rawRead(read_data_float);
++    if (fd.rawRead(read_data_float).length != read_data_float.length)
++      throw new Exception("Incomplete save data");
+     shipTurnSpeed = read_data_float[0];
+-    fd.rawRead(read_data_int);
+-    if (read_data_int[0] == 1)
+-      shipReverseFire = true;
+-    else
+-      shipReverseFire = false;
+-    fd.rawRead(read_data_int);
++    if (fd.rawRead(read_data_int).length != read_data_int.length)
++      throw new Exception("Incomplete save data");
++    if (score < 0 || !(shipTurnSpeed >= 0 && shipTurnSpeed <= 5) ||
++        (read_data_int[0] != 0 && read_data_int[0] != 1))
++      throw new Exception("Invalid replay header");
++    shipReverseFire = read_data_int[0] == 1;
++    if (fd.rawRead(read_data_int).length != read_data_int.length)
++      throw new Exception("Incomplete save data");
+     gameMode = read_data_int[0];
++    if (gameMode < 0 || gameMode >= InGameState.GAME_MODE_NUM)
++      throw new Exception("Invalid replay mode");
+     switch (gameMode) {
+     case InGameState.GameMode.NORMAL:
+       padInputRecord = new InputRecord!(PadState);
+diff --git i/sources/src/abagames/gr/soundmanager.d w/sources/src/abagames/gr/soundmanager.d
+index aef4432..7c4ca00 100644
+--- i/sources/src/abagames/gr/soundmanager.d
++++ w/sources/src/abagames/gr/soundmanager.d
+@@ -6,6 +6,7 @@
+ module abagames.gr.soundmanager;
+ 
+ private import std.path;
++private import std.algorithm: sort;
+ private import std.file;
+ private import abagames.util.rand;
+ private import abagames.util.logger;
+@@ -46,7 +47,11 @@ public class SoundManager: abagames.util.sdl.sound.SoundManager {
+ 
+   private static void loadMusics() {
+     Music[string] musics;
+-    auto files = dirEntries(Music.dir, SpanMode.shallow);
++    // By name: the first is the boss's, whatever order the disk has them in.
++    string[] files;
++    foreach (string f; dirEntries(Music.dir, SpanMode.shallow))
++      files ~= f;
++    sort(files);
+     foreach (string fileName; files) {
+       string ext = extension(fileName);
+       if (ext != ".ogg" && ext != ".wav")
+@@ -116,11 +121,10 @@ public class SoundManager: abagames.util.sdl.sound.SoundManager {
+   }
+ 
+   public static void playMarkedSe() {
+-    string[] keys = seMark.keys;
+-    foreach (string key; keys) {
+-      if (seMark[key]) {
++    foreach (string key, ref bool marked; seMark) {
++      if (marked) {
+         se[key].play();
+-        seMark[key] = false;
++        marked = false;
+       }
+     }
+   }
+diff --git i/sources/src/abagames/util/sdl/mainloop.d w/sources/src/abagames/util/sdl/mainloop.d
+index 56ddd62..c5bbdbf 100644
+--- i/sources/src/abagames/util/sdl/mainloop.d
++++ w/sources/src/abagames/util/sdl/mainloop.d
+@@ -59,9 +59,9 @@ public class MainLoop {
+ 
+   // Quit and save preference.
+   private void quitLast() {
++    prefManager.save(); // First: a program whose core went away has little time left.
+     gameManager.close();
+     SoundManager.close();
+-    prefManager.save();
+     screen.closeSDL();
+     SDL_Quit();
+   }
+diff --git i/sources/src/abagames/util/sdl/mouse.d w/sources/src/abagames/util/sdl/mouse.d
+index dada2d1..0ab3297 100644
+--- i/sources/src/abagames/util/sdl/mouse.d
++++ w/sources/src/abagames/util/sdl/mouse.d
+@@ -155,14 +155,20 @@ public class MouseState {
+     button = 0;
+   }
+ 
++  public enum serializedBytes = 2 * float.sizeof + int.sizeof;
+   public void read(File fd) {
++    import std.math: isFinite;
+     float[2] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
+     x = read_data[0];
+     y = read_data[1];
+     int[1] read_data2;
+-    fd.rawRead(read_data2);
++    if (fd.rawRead(read_data2).length != read_data2.length)
++      throw new Exception("Incomplete save data");
+     button = read_data2[0];
++    if (!isFinite(x) || !isFinite(y) || (button & ~(Button.LEFT | Button.RIGHT)))
++      throw new Exception("Invalid mouse input");
+   }
+ 
+   public void write(File fd) {
+diff --git i/sources/src/abagames/util/sdl/pad.d w/sources/src/abagames/util/sdl/pad.d
+index 0d48092..3ee2224 100644
+--- i/sources/src/abagames/util/sdl/pad.d
++++ w/sources/src/abagames/util/sdl/pad.d
+@@ -59,12 +59,28 @@ public class Pad: Input {
+     keys = SDL_GetKeyboardState(null);
+   }
+ 
++  // The pad's Start, and its Select.
++  public bool startPressed() {
++    return stick && SDL_JoystickGetButton(stick, 7);
++  }
++
++  public bool selectPressed() {
++    return stick && SDL_JoystickGetButton(stick, 6);
++  }
++
+   public PadState getState() {
+     int x = 0, y = 0;
+     state.dir = 0;
+     if (stick) {
+       x = SDL_JoystickGetAxis(stick, 0);
+       y = SDL_JoystickGetAxis(stick, 1);
++      if (SDL_JoystickNumHats(stick) > 0) {
++        int hat = SDL_JoystickGetHat(stick, 0);
++        if (hat & SDL_HAT_RIGHT) state.dir |= PadState.Dir.RIGHT;
++        if (hat & SDL_HAT_LEFT) state.dir |= PadState.Dir.LEFT;
++        if (hat & SDL_HAT_DOWN) state.dir |= PadState.Dir.DOWN;
++        if (hat & SDL_HAT_UP) state.dir |= PadState.Dir.UP;
++      }
+     }
+     if (keys[SDL_SCANCODE_RIGHT] == SDL_PRESSED || keys[SDL_SCANCODE_KP_6] == SDL_PRESSED ||
+         keys[SDL_SCANCODE_D] == SDL_PRESSED || keys[SDL_SCANCODE_L] == SDL_PRESSED ||
+@@ -90,10 +106,10 @@ public class Pad: Input {
+     } else {
+       if (stick) {
+         btn1 = SDL_JoystickGetButton(stick, 0) + SDL_JoystickGetButton(stick, 3) +
+-               SDL_JoystickGetButton(stick, 4) + SDL_JoystickGetButton(stick, 7) +
++               SDL_JoystickGetButton(stick, 4) +
+                SDL_JoystickGetButton(stick, 8) + SDL_JoystickGetButton(stick, 11);
+         btn2 = SDL_JoystickGetButton(stick, 1) + SDL_JoystickGetButton(stick, 2) +
+-               SDL_JoystickGetButton(stick, 5) + SDL_JoystickGetButton(stick, 6) +
++               SDL_JoystickGetButton(stick, 5) +
+                SDL_JoystickGetButton(stick, 9) + SDL_JoystickGetButton(stick, 10);
+       }
+     }
+@@ -168,9 +184,13 @@ public class PadState {
+     dir = button = 0;
+   }
+ 
++  public enum serializedBytes = int.sizeof;
+   public void read(File fd) {
+     int[1] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
++    if (read_data[0] & ~(Dir.UP | Dir.DOWN | Dir.LEFT | Dir.RIGHT | Button.ANY))
++      throw new Exception("Invalid pad input");
+     dir = read_data[0] & (Dir.UP | Dir.DOWN | Dir.LEFT | Dir.RIGHT);
+     button = read_data[0] & Button.ANY;
+   }
+diff --git i/sources/src/abagames/util/sdl/recordableinput.d w/sources/src/abagames/util/sdl/recordableinput.d
+index 3e03c45..38204f1 100644
+--- i/sources/src/abagames/util/sdl/recordableinput.d
++++ w/sources/src/abagames/util/sdl/recordableinput.d
+@@ -112,11 +112,19 @@ public class InputRecord(T) {
+     int l, s;
+     T d;
+     int[1] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
+     l = read_data[0];
++    // One series length followed by a packed input state. Check before allocating.
++    const ulong recordBytes = int.sizeof + T.serializedBytes;
++    if (l <= 0 || fd.size != fd.tell() + cast(ulong) l * recordBytes)
++      throw new Exception("Invalid replay length");
+     for (int i = 0; i < l; i++) {
+-      fd.rawRead(read_data);
++      if (fd.rawRead(read_data).length != read_data.length)
++        throw new Exception("Incomplete save data");
+       s = read_data[0];
++      if (s <= 0)
++        throw new Exception("Invalid replay duration");
+       d = T.newInstance();
+       d.read(fd);
+       Record r;
+diff --git i/sources/src/abagames/util/sdl/screen3d.d w/sources/src/abagames/util/sdl/screen3d.d
+index 177aab1..b3ef740 100644
+--- i/sources/src/abagames/util/sdl/screen3d.d
++++ w/sources/src/abagames/util/sdl/screen3d.d
+@@ -36,7 +36,7 @@ public class Screen3D: Screen, SizableScreen {
+ version (PANDORA_OR_PYRA) {
+   bool _windowMode = false;
+ } else {
+-  bool _windowMode = true;
++  bool _windowMode = false;
+ }
+ 
+   protected abstract void init();
+diff --git i/sources/src/abagames/util/sdl/sound.d w/sources/src/abagames/util/sdl/sound.d
+index 3e3d919..037d749 100644
+--- i/sources/src/abagames/util/sdl/sound.d
++++ w/sources/src/abagames/util/sdl/sound.d
+@@ -33,7 +33,7 @@ public class SoundManager {
+     audio_rate = 44100;
+     audio_format = AUDIO_S16;
+     audio_channels = 1;
+-    audio_buffers = 4096;
++    audio_buffers = 1024;
+     bool sound_opened = false;
+     static if (SDL_MIXER_VERSION_ATLEAST(2, 0, 2)) {
+       const SDL_version *link_version = Mix_Linked_Version();
+diff --git i/sources/src/abagames/util/sdl/twinstick.d w/sources/src/abagames/util/sdl/twinstick.d
+index 2e38129..29dba98 100644
+--- i/sources/src/abagames/util/sdl/twinstick.d
++++ w/sources/src/abagames/util/sdl/twinstick.d
+@@ -77,6 +77,13 @@ version (PANDORA) {
+     if (stick) {
+       state.left.x = adjustAxis(SDL_JoystickGetAxis(stick, 0));
+       state.left.y = -adjustAxis(SDL_JoystickGetAxis(stick, 1));
++      if (SDL_JoystickNumHats(stick) > 0) {
++        int hat = SDL_JoystickGetHat(stick, 0);
++        if (hat & SDL_HAT_RIGHT) state.left.x = 1;
++        if (hat & SDL_HAT_LEFT) state.left.x = -1;
++        if (hat & SDL_HAT_DOWN) state.left.y = -1;
++        if (hat & SDL_HAT_UP) state.left.y = 1;
++      }
+       version (PANDORA) {
+         int rx = SDL_JoystickGetAxis(stick2, 0);
+         int ry = SDL_JoystickGetAxis(stick2, 1);
+@@ -206,9 +213,14 @@ public class TwinStickState {
+     left.x = left.y = right.x = right.y = 0;
+   }
+ 
++  public enum serializedBytes = 4 * float.sizeof;
+   public void read(File fd) {
+     float[4] read_data;
+-    fd.rawRead(read_data);
++    if (fd.rawRead(read_data).length != read_data.length)
++      throw new Exception("Incomplete save data");
++    foreach (axis; read_data)
++      if (!(axis >= -1 && axis <= 1))
++        throw new Exception("Invalid stick input");
+     left.x = read_data[0];
+     left.y = read_data[1];
+     right.x = read_data[2];

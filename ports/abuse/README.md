@@ -6,6 +6,20 @@ and draws interpolated frames at up to 60 fps. The 384 × 240 view fills a 640 �
 Collection's 240p mode each game row maps to one output row. The safe area moves the interface in
 from the edges. Check brightness on first launch or use X in Display Options to recalibrate.
 
+## Rendering and upgrades
+
+Launch **Abuse** from Collection or MiSTer's menu. Both load Pinedra's OpenGL ES 2
+core and use SDL2 for the window, controls and sound. Collection installs the
+shared ES2 core and driver with the game. Updating keeps the existing data folder,
+saved games, settings, effects and music cache. The launcher continues generating
+missing tracks in the background.
+
+The ES2 renderer batches sprites, sends packed palette indices and a light grid
+to the shader and applies heat distortion with a displacement texture. For
+comparisons, `ABUSE_ES2_INDEXED=0` disables indexed lighting and palette lookup.
+`ABUSE_ES2_HEAT=0` selects CPU heat and also disables the indexed path. The
+performance recorder uses `/tmp/abuse-es2-flight.bin`.
+
 ## Install and play
 
 Use **Get the game**. Collection verifies the [upstream Linux release](https://github.com/metinc/abuse/releases/tag/v1.0.9)
@@ -20,7 +34,7 @@ Settings and saved games live under `saves/` in the game's data folder. The laun
 | Control | Action |
 | --- | --- |
 | Left stick or D-pad | Move. In menus use the stick as a pointer or the D-pad to select items. |
-| Right stick | Aim. Release to hide the reticle. Travel restores forward aim after a short delay. |
+| Right stick | Aim. Release to hide the reticle. Holding Fire keeps your aim while moving. The delay before facing forward starts after you release both the stick and Fire. |
 | A / B | Jump or climb / interact. In menus confirm / cancel. |
 | RT / LT or X | Fire / special ability |
 | LB / RB | Previous / next selection |
@@ -32,7 +46,16 @@ lights, sprite highlights, light blocking, shadows, reflections, heat, smoke, sh
 impacts, trails and screen movement. Screen kick starts off. Lower heat from 3× in half steps or
 disable a group to compare. Performance recording is opt-in with `recorder=on` in `effects.txt`.
 
-## Music
+The speed suit uses hand-drawn leg plates for the ten climbing frames and eight ledge
+frames. Nick and his weapon occlude the glow of amber wall lights. Light can still
+catch the edges of his armour when sprite highlights are on.
+
+## Sound and music
+
+SDL2_mixer plays sound effects at the rates requested by the game, including the alien
+calls and screams. Each pitched channel resamples small blocks before stereo panning.
+Sounds at normal speed go straight to the mixer. A custom sound that would exceed
+10.9 seconds after pitch adjustment at 48 kHz falls back to its original speed.
 
 MIDI playback is available while the device builds its own 48 kHz stereo Vorbis cache.
 The low-priority helper uses the system's optional FluidSynth library (libfluidsynth.so.3),
@@ -49,9 +72,13 @@ The cache uses score-specific volume and pan changes. The original files stay in
 ## Build and verify
 
 From the repository root run `./build.sh WORKDIR abuse` with the Collection Docker toolchain.
-The recipe fetches the pinned engine and a checksum-verified toml11 header. The seven patches cover
+The recipe fetches the pinned engine and a checksum-verified toml11 header. The patches cover
 SDL2 and audio, controller input, menus and editor navigation, gameplay and presentation, video
-and lighting, atmosphere, and shadows and surface effects. Output goes to `WORKDIR/abuse-mister/`.
+and lighting, atmosphere, shadows, surface effects, held-fire aiming, speed suit art,
+effect pitch, amber light occlusion and ES2 rendering. The single engine links against
+the GLES library from the pinned `es2core` recipe. Output goes to `WORKDIR/abuse-mister/`.
+Run `bash ports/config/tests/abuse_es2.sh` to check upgrades, both game data layouts
+and the music cache helper with synthetic files.
 The helper uses the same static Vorbis and Ogg libraries as the Collection CD audio encoder.
 
 Before release, run the host tests and the ARM build. On a supported MiSTer core, verify fresh

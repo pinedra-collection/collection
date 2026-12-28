@@ -215,7 +215,7 @@ static const game GAMES[] = {
      * data folder on the SD card; the package's run.sh starts his */
     { "super-geometry-dust", "Super Geometry Dust", "super-geometry-dust", "run", "source.txt", "Turbochop's port",
       { "SuperGeometryDust-pinedra" }, { "Free download" }, "", "Turbochop's release, from GitHub", NULL, NULL },
-    { "abuse", "Abuse", "abuse", "run", "abuse-full", "Abuse 1.0.9",
+    { "abuse", "Abuse", "abuse", "run", "abuse-es2", "Abuse 1.0.9",
       { "abuse.lsp", "data/abuse.lsp" }, { "Full game", "Full game" }, "",
       "abuse.lsp and the rest of the 1.0.9 game files", NULL, NULL },
     /* Eclipse Software's Tyrian (1995), freeware since 2004 (2.1): Get the game downloads it (install.c's
@@ -321,6 +321,10 @@ static const game GAMES[] = {
     { "cursedcastilla", "Cursed Castilla", "cursedcastilla", "run", "../gmloader/gmloader", "gmloader-next",
       { "game.droid", "data.win" }, { "Steam version", "Steam version" }, "",
       "data.win from your Steam copy (depot 534291, manifest 8142126060031850682)", NULL, NULL },
+    /* Hypnotic Owl's Bar Hop (2022, free) through gmloader-next (ports/barhop), on the same core: the game's data,
+     * game.droid, and GameMaker's runner beside it, which Get the game takes from PortMaster's port (install.c) */
+    { "barhop", "Bar Hop", "barhop", "run", "../gmloader/gmloader", "gmloader-next",
+      { "game.droid" }, { "Free game" }, "", "game.droid and the folder lib (Get the game downloads them)", NULL, NULL },
     /* sukoshi1507's Sunstreak (2026), their own racing game for the browser in their native port (ports/sunstreak).
      * Its picture's size is fixed when it is compiled: two programs of the same source, one entry. The Resolution
      * row picks the program (run.sh): a 16:9 size the one drawn at 640 x 360, any other the one drawn at 320 x 200
@@ -330,6 +334,21 @@ static const game GAMES[] = {
     { "sunstreak", "Sunstreak", "sunstreak", "run", "sunstreak", "sukoshi1507's port 1.0.1",
       { "sd/game.dat.gz" }, { "Free download" }, "", "the folders sd/ and hd/ (Get the game downloads them)", NULL,
       NULL },
+    /* Kenta Cho's rRootage (2003), free with its source, in sukoshi1507's port (ports/rrootage): Get the game takes the
+     * author's pictures, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
+    { "rrootage", "rRootage", "rrootage", "run", "rrootage", "sukoshi1507's port 0.1.4",
+      { "sounds/stg_a.ogg" }, { "Free download" }, "", "images/, sounds/ and the bullet patterns (Get the game downloads "
+      "them)", NULL, NULL },
+    /* Kenta Cho's Gunroar (2005), free with its source, in sukoshi1507's port (ports/gunroar): Get the game takes the
+     * author's picture, music and sounds out of the port's release (install.c's DEMOS) */
+    { "gunroar", "Gunroar", "gunroar", "run", "gunroar", "sukoshi1507's port 0.1.2",
+      { "sounds/musics/gr0.ogg" }, { "Free download" }, "", "the folders with its picture, music and sounds "
+      "(Get the game downloads them)", NULL, NULL },
+    /* Kenta Cho's Noiz2sa (2002), free with its source, in sukoshi1507's port (ports/noiz2sa): Get the game takes the
+     * author's pictures, music, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
+    { "noiz2sa", "Noiz2sa", "noiz2sa", "run", "noiz2sa", "sukoshi1507's port 0.1.3",
+      { "sounds/stg0.ogg" }, { "Free download" }, "", "the folders with its pictures, music, sounds and bullet patterns "
+      "(Get the game downloads them)", NULL, NULL },
     /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core
      * with the OpenGL ES 2 profile (CORE_FILES): the player's own DonutDodo.pck, of the one version the port knows
      * (install.c) */
@@ -339,6 +358,17 @@ static const game GAMES[] = {
      * GOG release or of Steam's, of the one version the port knows (install.c) */
     { "cashcowdx", "Cash Cow DX", "cashcowdx", "run", "cashcowdx", "gmcnaught's port (Godot 4.3)",
       { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy, GOG's or Steam's", NULL, NULL },
+    /* Undertale (Toby Fox, 2015, sold) through gmloader-next (ports/undertale), on the same core, with the GameMaker
+     * runner of its own version (in its package): the player's own data of the Windows or the Linux version,
+     * data.win or game.unx with the music files (*.ogg) beside it. Its run.sh names the data game.droid and packs
+     * the music into the runner's file, undertale.apk, at the first start (install.c). The saves lie beside the data */
+    { "undertale", "Undertale", "undertale", "run", "../gmloader/gmloader", "gmloader-next",
+      { "game.droid", "data.win", "game.unx" }, { "Steam or GOG version", "Steam or GOG version", "Steam or GOG version" },
+      "", "data.win (the Linux version's game.unx) and the *.ogg files beside it, from your copy", NULL, NULL },
+    /* Plants vs. Zombies, the Game of the Year Edition, through PvZ-Portable in nullptr97j's fork (ports/pvz), on
+     * Pinedra GPU's core with the OpenGL ES 2 profile (CORE_FILES): the player's own main.pak (install.c) */
+    { "pvz", "Plants vs. Zombies", "pvz", "run", "pvz", "PvZ-Portable 0.2.7 (nullptr97j's fork)",
+      { "main.pak" }, { "Game of the Year" }, "", "main.pak from your copy of the Game of the Year Edition", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -355,6 +385,8 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
     { "ikaruga", "Ikaruga VR2" },
     /* the title is longer than the name MiSTer keeps for a core */
     { "virtuafighter4", "p_Virtua Fighter 4 FT" },
+    /* no dot in a core's name: MiSTer's files for it go by the name */
+    { "pvz", "p_Plants vs Zombies" },
     /* hust's Under Defeat: the same, its setup's [Under Defeat VR2] (from its 0.4) */
     { "underdefeat", "Under Defeat VR2" },
     /* kimchiman52's ports: their shortcuts' setname, as their setups' MiSTer.ini sections name them */
@@ -386,9 +418,13 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
     { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
     { "underdefeat", VR2_CORE },
     { "powerstone2", VR2_CORE },
+    { "abuse", ES2_CORE },
     { "maldita", ES2_CORE },
     { "cursedcastilla", ES2_CORE },
+    { "barhop", ES2_CORE },
     { "donutdodo", ES2_CORE },
+    { "undertale", ES2_CORE },
+    { "pvz", ES2_CORE },
     { "virtuatennis2", VR2_CORE },
     { "virtuafighter4", VR2_CORE },
 #ifdef PND_OVERLAY
@@ -3058,6 +3094,14 @@ static const setting SETTINGS[] = {
     { "CRT layout", "crt_layout", "On moves the score bar down and the whole picture up a little, so that a CRT that hides "
       "the picture's edges (overscan) shows the scores and a level's floor. Nothing is scaled. Leave it Off for HDMI.",
       2, 0, { "Off", "On" }, { "0", "1" } },
+    /* Undertale's own row: its run.sh hands gmloader the rooms drawn at 480 lines for it (ports/undertale) */
+    { "15 kHz lines", "crt_switch", "For a 15 kHz CRT: 240p and 480i is 240 steady lines, and all 480 in battles. Needs "
+      "640 x 480 here and Auto in Settings. HDMI may go black at a change.",
+      2, 0, { "As in Settings", "240p and 480i" }, { "0", "1" } },
+    /* Bar Hop's own row: its run.sh hides the overlay's object (ports/barhop) */
+    { "CRT overlay", "crt_overlay", "The scanlines, dark edges and rounded corners that the game draws over its picture. Off "
+      "for a real CRT, which has its own. At 640 x 240 they are always off.",
+      2, 0, { "On", "Off" }, { "1", "0" } },
     /* The native Pilotwings launcher understands these rows when display.sh is installed. */
     { "Graphics", "pw_preset", "Enhanced gives you a sharper picture and more distant detail. Normal uses 640 x 480, "
       "original detail distances and MSAA.", 2, 0, { "Normal", "Enhanced" }, { "normal", "enhanced" } },
@@ -3117,7 +3161,9 @@ static const setting SETTINGS[] = {
 #define SET_DETAIL 29                   /* Virtua Fighter 4 FT's Detail */
 #define SET_VFNET 30                    /* ... its VF.NET */
 #define SET_DONUT_CRT 31                /* Donut Dodo's CRT layout */
-enum { SET_PW_PRESET = SET_DONUT_CRT + 1, SET_PW_RATE, SET_PW_FILTER, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
+#define SET_UNDERTALE_LINES 32          /* Undertale's 15 kHz lines */
+#define SET_BARHOP_CRT 33               /* Bar Hop's CRT overlay */
+enum { SET_PW_PRESET = SET_BARHOP_CRT + 1, SET_PW_RATE, SET_PW_FILTER, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
        SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET };
 #define SET_LAST SET_PW_RESET            /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
@@ -3631,7 +3677,7 @@ static int vsync_default(int g)
 {
     static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
                                 "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita", "sunstreak",
-                                "donutdodo", "cashcowdx", "cursedcastilla" };
+                                "donutdodo", "cashcowdx", "cursedcastilla", "rrootage", "gunroar", "noiz2sa", "undertale", "barhop", "pvz" };
     for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
         if (!strcmp(GAMES[g].id, on[i]))
             return 2;                   /* "On" */
@@ -3978,9 +4024,21 @@ static int res_ok(int g, int k)
     /* Cursed Castilla: the same (its world is 288 x 216 too) */
     if (!strcmp(GAMES[g].id, "cursedcastilla"))
         return !strcmp(RES[k], "640x480");
+    /* Noiz2sa: the processor draws its picture at 640 x 480 whatever the setting */
+    if (!strcmp(GAMES[g].id, "noiz2sa"))
+        return !strcmp(RES[k], "640x480");
+    /* Bar Hop: drawn at its own 640 x 480 */
+    if (!strcmp(GAMES[g].id, "barhop"))
+        return !strcmp(RES[k], "640x480");
     /* Donut Dodo and Cash Cow DX: their 320 x 240 picture enlarged in whole steps, twice and three times */
     if (!strcmp(GAMES[g].id, "donutdodo") || !strcmp(GAMES[g].id, "cashcowdx"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720");
+    /* Undertale: its picture is 640 x 480, drawn as it is */
+    if (!strcmp(GAMES[g].id, "undertale"))
+        return !strcmp(RES[k], "640x480");
+    /* Plants vs. Zombies: a 4:3 picture made for 800 x 600; at 240 lines its small texts can't be read */
+    if (!strcmp(GAMES[g].id, "pvz"))
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "800x600") || !strcmp(RES[k], "960x720");
     /* Lumines: a 4:3 picture whatever the size, drawn at it; a wider one would only have bars */
     if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
@@ -4045,8 +4103,8 @@ static void size_scan(int g)
 }
 
 /* a game's own setting, the row after the four every game has (-1: none). Quake III and Team Arena:
- * Auto download. Tyrian: Ship inertia. Donut Dodo: CRT layout. None where the switch does nothing: Duke Nukem 3D and Tomb Raider have no
- * mipmapped texture as they come (their textures take the same memory with every value), Cash Cow DX has none
+ * Auto download. Tyrian: Ship inertia. Donut Dodo: CRT layout. Bar Hop: CRT overlay. None where the switch does nothing:
+ * Duke Nukem 3D and Tomb Raider have no mipmapped texture as they come (their textures take the same memory with every value), Cash Cow DX has none
  * either, and a game that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
  * Textures, a switch for every game that is not 16 bits anyway, but for the games on a core of their own
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
@@ -4063,6 +4121,10 @@ static int set_own(int g)
         return SET_INERTIA;
     if (!strcmp(id, "donutdodo"))
         return SET_DONUT_CRT;
+    if (!strcmp(id, "undertale"))
+        return SET_UNDERTALE_LINES;
+    if (!strcmp(id, "barhop"))
+        return SET_BARHOP_CRT;
 #ifdef PND_OVERLAY
 #include "overlay/config_set_own.inc"
 #endif
@@ -4369,13 +4431,15 @@ static int vr2_own(int g) { return bios_row(g) ? SET_BIOS : !strcmp(GAMES[g].id,
 /* ... and a second one, after it */
 static int vr2_own2(int g) { return !strcmp(GAMES[g].id, "virtuafighter4") ? SET_VFNET : -1; }
 
-/* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla and Cursed Castilla
- * (GameMaker). Faster without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh
- * sets both. Lumines and Lumines II the same: their steps are the PSP's display's */
+/* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla, Cursed Castilla and
+ * Bar Hop (GameMaker). Faster without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh
+ * sets both. Lumines and Lumines II the same: their steps are the PSP's display's. Undertale (GameMaker) takes 30
+ * steps a second, one a picture: its run.sh sets vertical sync and a frame rate of 30 */
 static int paced_game(int g)
 {
-    return !strcmp(GAMES[g].id, "maldita") || !strcmp(GAMES[g].id, "cursedcastilla") || !strcmp(GAMES[g].id, "lumines")
-           || !strcmp(GAMES[g].id, "lumines2");
+    return !strcmp(GAMES[g].id, "maldita") || !strcmp(GAMES[g].id, "cursedcastilla") || !strcmp(GAMES[g].id, "barhop")
+           || !strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2")
+           || !strcmp(GAMES[g].id, "undertale");
 }
 
 static int nset(int g)
@@ -9051,6 +9115,20 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "Settings picks one: 640 x 480 is the 4:3 picture, drawn at 320 x 200 pixels, 640 x 360 the 16:9 "
                    "one. A or R is the gas, B, X or L the brake, Start pauses, Select goes back. Get the game "
                    "downloads its files from the port's GitHub: https://github.com/sukoshi1507/sunstreak-pinedra" },
+    { "rrootage", "Kenta Cho's shooter of 2003 (ABA Games): one ship against huge generated battleships and their curtains "
+                  "of bullets, in four modes. Normal has a bomb, PSY rewards grazing the bullets, IKA absorbs those of the "
+                  "ship's colour and GW sends them back. A or Y is the laser, B or X the mode's special, Start pauses. "
+                  "In the menu B or X picks the mode. Get the game downloads its files from the port's GitHub: "
+                  "https://github.com/sukoshi1507/rrootage-pinedra" },
+    { "gunroar", "Kenta Cho's naval shooter of 2005 (ABA Games): a gunboat on an endless sea against ships and "
+               "shore batteries, in the modes Normal, Twin Stick, Double Play and Mouse (Down in the title "
+               "picks one). A or Y fires, and keeps the direction while held, B or X is the lance, Start "
+               "pauses, then Select goes back to the title. Get the game downloads its files from the port's "
+               "GitHub: https://github.com/sukoshi1507/gunroar-pinedra" },
+    { "noiz2sa", "Kenta Cho's abstract shooter of 2002 (ABA Games): plain shapes, dense curtains of bullets and "
+               "green stars that are worth more when taken in a row. A or Y shoots and chooses, B or X slows "
+               "the ship down, Start or Select pauses. Get the game downloads its files from the port's "
+               "GitHub: https://github.com/sukoshi1507/noiz2sa-pinedra" },
     { "homeworld", "Relic's real-time strategy game of 1999 in full 3D space: the mothership's fleet, built and "
                    "researched on the way, crosses the galaxy back to its homeworld in sixteen missions, with "
                    "skirmishes against the computer. Gardens of Kadesh, the HomeworldSDL fork of Relic's released "
@@ -9069,6 +9147,12 @@ static const struct { const char *id, *text; } DESCS[] = {
                         "console, download_depot 534290 534291 8142126060031850682. The first start makes the "
                         "game's file from it. gmcnaught's port, through gmloader-next: "
                         "github.com/gmcnaught/gmloader-next" },
+    { "barhop", "Hypnotic Owl's rhythm game of 2022 inspired by Frogger: hop across the street, the footpath and the "
+                "river to the bar and back home, seven days in a row, in time with the music and without getting hit or falling "
+                "in. Each day is harder and has a tune of its own, and hops, coins and safe returns score points for "
+                "the high score table. The D-pad or left stick hops, A, B or Start confirms, Select goes back to the "
+                "title and from there out of the game. Free: Get the game downloads it from PortMaster's port. "
+                "https://hypnoticowl.itch.io/bar-hop" },
     { "donutdodo", "Zapposh's arcade platformer, made as if it came from 1983: five single-screen levels and a bonus "
                    "stage, each with rules of its own, in 16 colours, with a high score table and chiptunes by "
                    "CosmicGem. The D-pad or left stick moves, B jumps and confirms, A goes back, X opens the "
@@ -9082,6 +9166,19 @@ static const struct { const char *id, *text; } DESCS[] = {
                    "The D-pad or left stick moves, B jumps and confirms, A goes back, Start pauses. It needs "
                    "CashCowDX.pck from your own copy, GOG's or Steam's. gmcnaught's port, through Godot 4.3: "
                    "https://github.com/gmcnaught/cash.cow.dx-mister" },
+    { "undertale", "Toby Fox's role-playing game of 2015: a child falls into the Underground, the land of the "
+                   "monsters, and looks for the way out. Every fight can end without a death: talk to the monsters, "
+                   "dodge their attacks, show mercy. The left stick or D-pad moves, the lower button confirms, the "
+                   "right one cancels, the upper or left one opens the game's menu, Start confirms too. It needs your own copy, from Steam or GOG, the "
+                   "Windows or the Linux version: data.win (game.unx) and the *.ogg files beside it. The first "
+                   "start packs the music, some 20 seconds. gmcnaught's port, through gmloader-next, after "
+                   "PortMaster's: github.com/gmcnaught/gmloader-next" },
+    { "pvz", "PopCap's tower defence game of 2009: plants in the front garden, on the pool and on the roof keep the "
+             "zombies out of the house, through fifty levels, minigames, puzzles and the Zen Garden. The left stick or "
+             "D-pad moves the cursor, B clicks and plants, A takes the shovel, L and R choose a seed packet, Y hits "
+             "with the hammer and pulls the slot machine's lever, Start opens the menu, Select pauses. A mouse works "
+             "too. It needs main.pak from your own copy of the Game of the Year Edition. Through PvZ-Portable, "
+             "in nullptr97j's fork: https://github.com/nullptr97j/PvZ-PortMaster" },
     /* gibletto's ports (0.21.0) */
     { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "
               "Capcom's games, three a side, with assists. gibletto's byte-matching decompilation, ported to the "
@@ -10513,6 +10610,24 @@ static void install_dialog(float dt)
             /* its program is in the package, its files come from the release that program was made for */
             snprintf(t, sizeof t, "Its pictures, music and rules are the author's own, from the port's release: not part "
                      "of the Pinedra package. The download is checked to be the release the program was made for.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].id, "rrootage")) {
+            /* the author's files, from the release of the port */
+            snprintf(t, sizeof t, "Its pictures, music and bullet patterns are Kenta Cho's own, free to pass on, from the "
+                     "port's release: not part of the Pinedra package. The download is checked to be the release the "
+                     "program was made for.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].id, "gunroar")) {
+            /* the author's files, from the release of the port */
+            snprintf(t, sizeof t, "Its picture, music and sounds are Kenta Cho's own, free to pass on, from the port's "
+                     "release: not part of the Pinedra package. The download is checked to be the release the "
+                     "program was made for.");
+            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        } else if (!strcmp(GAMES[g].id, "noiz2sa")) {
+            /* the author's files, from the release of the port */
+            snprintf(t, sizeof t, "Its pictures, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
+                     "from the port's release: not part of the Pinedra package. The download is checked to be "
+                     "the release the program was made for.");
             ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
         } else if (dl_full(g)) {
             snprintf(t, sizeof t, "%s is freeware, so it isn't part of the Pinedra package. The download is checked to be "

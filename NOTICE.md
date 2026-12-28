@@ -20,14 +20,18 @@ folder. The patches are changes to those projects and are under the same licence
 | Duke Nukem 3D | EDuke32 | voidpoint.io/terminx/eduke32 | GPL 2, and the Build engine's licence (BUILDLIC.TXT, Ken Silverman: free copies only) |
 | Tomb Raider | OpenLara | github.com/XProger/OpenLara | BSD 2-Clause |
 | Abuse | Abuse 1.0.9 | github.com/metinc/abuse | Mixed per upstream COPYING, including GPL 2 or later, WTFPL and public domain code. toml11 under MIT. |
-| Maldita Castilla, Cursed Castilla | gmloader-next | github.com/gmcnaught/gmloader-next | GPL 2. GameMaker's Android runner beside it comes from PortMaster's port of Cursed Castilla (github.com/PortsMaster/PortMaster-New), as it distributes it |
+| Maldita Castilla, Cursed Castilla, Undertale, Bar Hop | gmloader-next, with JeodC's OpenSL ES layer from Ganimoth's gmloader-next | github.com/gmcnaught/gmloader-next, github.com/Ganimoth/gmloader-next | GPL 2; Khronos' OpenSL ES headers: MIT-style. GameMaker's Android runner beside it comes from PortMaster's port of Cursed Castilla (github.com/PortsMaster/PortMaster-New), as it distributes it; Undertale's comes from PortMaster's port of Undertale, the same way; Bar Hop's comes with the game's download |
 | Cursed Castilla's data patch | xdelta 3.0.11, and PortMaster's patch.xdelta | github.com/jmacd/xdelta, github.com/PortsMaster/PortMaster-New | xdelta: GPL 2, its liblzma: public domain. The patch as PortMaster distributes it |
 | Donut Dodo | Godot 3.5.2 with FRT 2.1.0 | github.com/godotengine/godot, github.com/efornara/frt | MIT |
 | Cash Cow DX | Godot 4.3 with gmcnaught's port | github.com/godotengine/godot, github.com/gmcnaught/cash.cow.dx-mister | MIT (Godot, and the port's code here: `ports/cashcowdx/LICENSE`); GPL 3 (the port's script patches, which `build.sh` downloads) |
+| Plants vs. Zombies | PvZ-Portable 0.2.7 in nullptr97j's fork, with libopenmpt 0.7.13, fmt 11.2.0, miniz and stb_image | github.com/wszqkzqk/PvZ-Portable, github.com/nullptr97j/PvZ-PortMaster, github.com/OpenMPT/openmpt, github.com/fmtlib/fmt | LGPL 3; its framework: PopCap Games Framework License 1.1. libopenmpt: BSD 3-Clause; fmt, miniz and stb_image: MIT. This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/) |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
 | Voodoo Lights | Sérgio Duarte's screensaver of 1997, its sources as released | discmaster.textfiles.com (the CD "The Best of Down Under Games") | as stated there |
 | Sunstreak | sukoshi1507's port of their own game, with quickjs-ng | github.com/sukoshi1507/sunstreak-pinedra, github.com/quickjs-ng/quickjs | MIT, both |
+| rRootage | Kenta Cho's rRootage with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/abagames/rrootage, github.com/senquack/rRootage-for-Handhelds (libBulletML) | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister in them: their own (`ports/rrootage/LICENSES-libraries.txt`) |
+| Gunroar | Kenta Cho's Gunroar in M-HT's version for D 2 and SDL2, with sukoshi1507's port | github.com/M-HT/gunroar | BSD 2-Clause (the game and the patch) (`ports/gunroar/LICENSES-libraries.txt`) |
+| Noiz2sa | Kenta Cho's Noiz2sa in ledyba's SDL2 version, with sukoshi1507's port, and shinichiro.h's libBulletML | github.com/ledyba/noiz2sa | BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML and Boost's smart_ptr: their own (`ports/noiz2sa/LICENSES-libraries.txt`) |
 | MDK | MDK SDL with the MiSTer port | github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork) | GPL 3 |
 | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
 | Homeworld | Gardens of Kadesh, the HomeworldSDL fork of Relic's source | gitlab.com/gardens-of-kadesh/gardens-of-kadesh | Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code |
@@ -65,7 +69,7 @@ The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gu
 repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256 in
 `ports/vr2core`), under that repository's terms.
 
-Pinedra GPU's core with the OpenGL ES 2 profile, which Maldita Castilla, Cursed Castilla and Donut Dodo run on, comes
+Pinedra GPU's core with the OpenGL ES 2 profile, which Abuse, Maldita Castilla, Cursed Castilla, Donut Dodo, Undertale, Bar Hop and Plants vs. Zombies run on, comes
 with its driver as a release of its own (pinned by SHA-256 in `ports/es2core`): the core under GPL 3, the driver under
 LGPL 3, Mesa 21.3.9 around it mostly under MIT. Source: github.com/catallo/pinedra-gpu.
 
@@ -102,6 +106,14 @@ texts are in the bundle's `licenses/`. The bundle's libGL.so.1 is a link stub of
   its licence beside them).
 - **Voodoo Lights' five textures** (the draft above), from discmaster.textfiles.com's archive of the CD
   it came on, each checked by SHA-256. They are the author's, license as stated there.
+- **rRootage's files** (its pictures, sounds and bullet patterns, Kenta Cho's, BSD 2-Clause), from the port's release
+  on GitHub, checked by SHA-256.
+- **Gunroar's files** (its picture, music and sounds, Kenta Cho's, BSD 2-Clause), from the port's release on GitHub,
+  checked by SHA-256.
+- **Noiz2sa's files** (its pictures, music, sounds and bullet patterns, Kenta Cho's, BSD 2-Clause), from the port's
+  release on GitHub, checked by SHA-256.
+- **Bar Hop** (free, Hypnotic Owl's) with GameMaker's Android runner, YoYo Games', and a picture of the game, from
+  PortMaster's port on GitHub, which has the author's permission to pass the game on. The game is checked by SHA-256.
 - **Sunstreak's files** (its rules, pictures, music and sounds), from its author's release on GitHub, checked by
   SHA-256. MIT, as the port.
 Commercial game data is never included or downloaded: it comes from the player's own copy.

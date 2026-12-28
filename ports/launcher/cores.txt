@@ -42,11 +42,14 @@ TH07|th07|main
 ACGC|animalcrossing|main
 p_GLExcess|glexcess|run
 p_Super Geometry Dust|super-geometry-dust|run
-p_Abuse|abuse|run
+p_Abuse|abuse|run|pinedra/es2core/Pinedra ES2
 p_Tyrian|tyrian|run
 p_Voodoo Lights|voodoo-lights|run
 p_Homeworld|homeworld|run
 p_Sunstreak|sunstreak|run
+p_rRootage|rrootage|run
+p_Gunroar|gunroar|run
+p_Noiz2sa|noiz2sa|run
 p_MDK|mdk|run
 p_Dark Forces|darkforces|run
 p_Pilotwings 64|pilotwings64|run
@@ -54,8 +57,11 @@ p_Lumines|lumines|run
 p_Lumines II|lumines2|run
 p_Maldita Castilla|maldita|run|pinedra/es2core/Pinedra ES2
 p_Cursed Castilla|cursedcastilla|run|pinedra/es2core/Pinedra ES2
+p_Bar Hop|barhop|run|pinedra/es2core/Pinedra ES2
 p_Donut Dodo|donutdodo|run|pinedra/es2core/Pinedra ES2
+p_Plants vs Zombies|pvz|run|pinedra/es2core/Pinedra ES2
 p_Cash Cow DX|cashcowdx|run
+p_Undertale|undertale|run|pinedra/es2core/Pinedra ES2
 p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
 p_Giga Wing 2|gigawing2|run|pinedra/vr2core/Pinedra SPEC VR2
 p_Zero Gunner 2|zerogunner2|run|pinedra/vr2core/Pinedra SPEC VR2

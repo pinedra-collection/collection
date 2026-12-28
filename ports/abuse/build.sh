@@ -18,8 +18,11 @@ done
 curl -fsSL --retry 3 "https://raw.githubusercontent.com/ToruNiina/toml11/$TOML/single_include/toml.hpp" -o port/toml.hpp
 echo '71a65e312d8375f4fdbca3b921c6e3d9255058ea964071dd36f674183047d260  port/toml.hpp' | sha256sum -c -
 cp "$HERE"/{build-engine.py,music-cache.cpp,mix.h} .
+# Link against Collection's pinned ES2 driver. Use a private directory so
+# parallel builds of other titles can fetch the same release independently.
+"$HERE/../es2core/build.sh" "$SRC"
 docker run --rm -u "$(id -u):$(id -g)" -v "$W:/w" -w "/w/$(basename "$SRC")" pinedra-arm bash -ec '
-    python3 build-engine.py /w/runtime package
+    python3 build-engine.py /w/runtime package es2core-mister/lib
     L=/usr/lib/arm-linux-gnueabihf
     arm-linux-gnueabihf-g++ -O2 -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=c++17 -Wall -Wextra \
         -static-libstdc++ -static-libgcc -o package/abuse-cache music-cache.cpp \
@@ -36,4 +39,6 @@ cp COPYING.toml11 package/LICENSE-toml11.txt
 cp AUTHORS package/AUTHORS-Abuse.txt
 chmod +x package/run.sh
 mkdir -p "$W/abuse-mister"
+# A reused build directory may still contain the previous engine or preview launcher.
+rm -f "$W/abuse-mister/abuse-full" "$W/abuse-mister/abuse-es2.sh"
 cp -a package/. "$W/abuse-mister/"

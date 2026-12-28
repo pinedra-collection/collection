@@ -397,6 +397,37 @@ static int sha256_is(const char *path, const char *want)
     return !strncmp(last.sum, want, 64);
 }
 
+/* whether a file is the main.pak of Plants vs. Zombies' Game of the Year Edition, whichever language's or shop's: other
+ * games of its maker have a main.pak too, and the game's first edition has none of the pictures for achievements and
+ * the Zombatar. Every byte of it is XORed with F7h: C0 4A C0 BA, the version 0, then an entry a file: its flags (80h: the
+ * end), its name's length, the name, its size (4 bytes) and its date (8) */
+static int pvz_pak(const char *path)
+{
+    static const uint8_t head[8] = { 0xc0, 0x4a, 0xc0, 0xba, 0, 0, 0, 0 };
+    FILE *f = fopen(path, "rb");
+    int lawn = 0, goty = 0, c;
+    if (!f)
+        return 0;
+    for (int i = 0; i < 8; i++)
+        if (getc(f) != (head[i] ^ 0xf7)) {
+            fclose(f);
+            return 0;
+        }
+    while (!(lawn && goty) && (c = getc(f)) != EOF && !((c ^ 0xf7) & 0x80)) {
+        char nm[256];
+        int n = getc(f);
+        if (n == EOF || (n ^= 0xf7, fread(nm, 1, (size_t)n, f) != (size_t)n) || fseek(f, 12, SEEK_CUR))
+            break;
+        for (int i = 0; i < n; i++)
+            nm[i] = (char)tolower((uint8_t)nm[i] ^ 0xf7);
+        nm[n] = 0;
+        lawn |= !strcmp(nm, "properties\\lawnstrings.txt");
+        goty |= strstr(nm, "zombatar") || strstr(nm, "achievement");
+    }
+    fclose(f);
+    return lawn && goty;
+}
+
 static int pw64_cart(const char *path)
 {
     char sum[80] = "";
@@ -633,6 +664,17 @@ static const rule MALDITA[] = {
     RS(MALDITA_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
 };
 
+/* Bar Hop (ports/barhop): the game's data and GameMaker's Android runner (its 32-bit ARM libraries), out of PortMaster's
+ * port. Its 64-bit ones have the same names in another folder, so the folder and the size tell them apart */
+static const long long BARHOP_DROID[] = { 5270619, 0 }, BARHOP_YOYO[] = { 7419460, 0 }, BARHOP_OBOE[] = { 181928, 0 },
+                       BARHOP_CXX[] = { 600840, 0 };
+static const rule BARHOP[] = {
+    RS(BARHOP_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
+    RS(BARHOP_YOYO, "armeabi-v7a", "libyoyo.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
+    RS(BARHOP_OBOE, "armeabi-v7a", "liboboe.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
+    RS(BARHOP_CXX, "armeabi-v7a", "libc++_shared.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
+};
+
 /* Donut Dodo (ports/donutdodo): DonutDodo.pck of the RetroPie Edition, version 1.39, which the port was made for, known
  * by its size and its SHA-256. Another version's stays in the install folder, and so does one inside an archive, where
  * it can't be read before it is unpacked. The tests give a sum of their own */
@@ -660,6 +702,10 @@ static const rule CASHCOWDX[] = {
     { "", "cashcowdx.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, CASHCOWDX_PCK, "CashCowDX.pck" },
 };
 
+/* Plants vs. Zombies (ports/pvz): main.pak of the Game of the Year Edition, known by what it holds (pvz_pak). The files
+ * of the folder properties beside it are in it too. Inside an archive it can't be read before it is unpacked */
+static const rule PVZ[] = { RA("main.pak", "", "main.pak", "", 1, 0, PAK_ANY, NULL, NULL) };
+
 /* Cursed Castilla (ports/cursedcastilla): the Steam version's data.win of the one build the port takes, known by its
  * size and its header (cursed_win: another GameMaker game's file has the same name), with the rest of the folder
  * Steam's console downloaded or by itself. The port's run.sh makes game.droid from it at the first start and checks
@@ -684,6 +730,19 @@ static int cursed_win(const char *path)
     return ok && !memcmp(h, "FORM", 4) && !memcmp(h + 8, "GEN8", 4) && !memcmp(h + 36, GAME, 4) &&
            !memcmp(h + 108, BUILT, 8);
 }
+
+/* Undertale (ports/undertale): the player's own Windows version (data.win) or Linux version (game.unx, in its
+ * assets folder) with the music beside it, some 210 *.ogg files, all known by one of them beside them (another
+ * GameMaker game has a data.win too, and any game has *.ogg files). The port's run.sh names the data game.droid and
+ * packs the music into undertale.apk at the first start: that pair, made already, is taken as it is, each by the
+ * other beside it. Any of them is enough for the plan; run.sh says what is missing */
+static const rule UNDERTALE[] = {
+    R("", "data.win", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
+    R("", "game.unx", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
+    R("", "*.ogg", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
+    R("", "game.droid", "", 0, 0, PAK_ANY, "undertale.apk", NULL),
+    R("", "undertale.apk", "", 0, 0, PAK_ANY, "game.droid", NULL),
+};
 
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
 #define GS(id, rules, setup, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, 1, setup }
@@ -841,6 +900,12 @@ static const game_rules GAMES[] = {
       "on Steam, and of it one build: open Steam's console (steam://open/console) and enter download_depot 534290 "
       "534291 8142126060031850682. The build Steam installs by itself does not work.",
       "data.win (103,818,127 bytes) from the folder Steam's console downloaded, by itself or with the folder"),
+    G("undertale", UNDERTALE, 2, "Undertale needs your own copy, which is sold on Steam and GOG: the Windows or the "
+      "Linux version, installed.",
+      "the installed game's folder (data.win and the *.ogg files beside it; the Linux version's assets folder, with "
+      "game.unx)"),
+    G("barhop", BARHOP, -1, "Bar Hop is free: Get the game downloads it.",
+      "the folders assets and lib, unpacked from barhop.port (a zip) of PortMaster's port"),
     G("donutdodo", DONUTDODO, -1, "Donut Dodo needs your own copy of Donut Dodo - RetroPie Edition, which Zapposh sells "
       "at zapposh.itch.io/donut-dodo-retropie-edition. Only version 1.39 works, which this port was made for: the "
       "file of another version or edition is not taken and stays in the install folder.",
@@ -849,6 +914,9 @@ static const game_rules GAMES[] = {
       "made for works: the file of another version is not taken and stays in the install folder.",
       "CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. "
       "Steam: 24,861,552 bytes, from the installed game's folder)"),
+    G("pvz", PVZ, -1, "Plants vs. Zombies needs your own copy of the Game of the Year Edition, from Steam for example. "
+      "The main.pak of the game's first edition or of another game is not taken and stays in the install folder.",
+      "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
     G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
@@ -1509,6 +1577,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     (fl[i].inst >= 0 || !sha256_is(fl[i].path, fl[i].size == CASHCOWDX_STEAM_SIZE ? CASHCOWDX_STEAM_SHA256
                                                                                                  : CASHCOWDX_SHA256)))
                     continue;
+                if (r == PVZ && (fl[i].inst >= 0 || !pvz_pak(fl[i].path)))
+                    continue;
                 if (r == &CURSEDCASTILLA[0] && (fl[i].inst >= 0 || !cursed_win(fl[i].path)))
                     continue;
                 if ((r == &LUMINES[0] || r == &LUMINES[1]) && (fl[i].inst >= 0 || !psp_disc(fl[i].path, "ULUS-10002")))
@@ -2135,6 +2205,16 @@ static const demo_src DEMOS[] = {
       { { "mygame.apk", NULL, 2219310 }, { "saves/game.droid", "game.droid", 49439338 },
         { "LICENSE.malditacastilla.txt", NULL, 19126 }, { "maldita-castilla-readme.txt", NULL, 743 }, { NULL, NULL, 0 } },
       NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Hypnotic Owl's Bar Hop (2022), free, from PortMaster's port of it, which has the author's permission to pass the
+     * game on: barhop.port, a zip whatever its name, at a commit of PortMaster-New. Of it the game's data and the
+     * 32-bit runner, to where the port looks for them (ports/barhop/run.sh) */
+    { "barhop", "https://raw.githubusercontent.com/PortsMaster/PortMaster-New/90e4d2ac4fccad5a5762355803c3a5f9eb23d35f/"
+      "ports/barhop/barhop/barhop.port", "github.com",
+      "0847856dc397b001211510b69b5cf7b9f38cdc5228315f2751d46ad0e8c31928", "", 17494204,
+      { { "assets/game.droid", "game.droid", 5270619 }, { "lib/armeabi-v7a/libyoyo.so", NULL, 7419460 },
+        { "lib/armeabi-v7a/liboboe.so", NULL, 181928 }, { "lib/armeabi-v7a/libc++_shared.so", NULL, 600840 },
+        { NULL, NULL, 0 } },
+      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
     /* GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own
      * site (GPL 2: the folder data/ of glexcess.tar.gz, the build's same file), and its original
      * soundtrack, the seven full tracks of the site's music page (his own music, which no package
@@ -2206,6 +2286,27 @@ static const demo_src DEMOS[] = {
       { { "game.js", "hd/game.js", 894127 }, { "game.dat.gz", "hd/game.dat.gz", 4849912 },
         { "audio.dat.gz", "hd/audio.dat.gz", 900769 }, { "sizes.dat.gz", "hd/sizes.dat.gz", 1885871 }, { NULL, NULL, 0 } },
       NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
+    /* rRootage (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.4 on GitHub: the folder with the author's
+     * pictures, sounds and bullet patterns whole. The program is built here (ports/rrootage), so the zip's stays out */
+    { "rrootage", "https://github.com/sukoshi1507/rrootage-pinedra/releases/download/v0.1.4/rrootage-pinedra-0.1.4.zip",
+      "github.com", "9abd6273251b75f13c27ee13f6d68c52686d1e8768c89dd278fa4bf9ce35c649", "pinedra/rrootage/data", 4085612,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 3943538, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Gunroar (Kenta Cho, 2005; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the author's
+     * picture, music and sounds whole. The program is built here (ports/gunroar), so the zip's stays out */
+    { "gunroar", "https://github.com/sukoshi1507/gunroar-pinedra/releases/download/v0.1.2/"
+      "gunroar-pinedra-0.1.2.zip",
+      "github.com", "a3ab04351578566acb3ba8282e14a2c57fdb8d0834f65f36ee235c404d4a00a4", "pinedra/gunroar/data", 5405781,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4971940, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
+    /* Noiz2sa (Kenta Cho, 2002; BSD 2-Clause), from the port's release v0.1.3 on GitHub: the folder with the author's
+     * pictures, music, sounds and bullet patterns whole. The program is built here (ports/noiz2sa), so the zip's
+     * stays out */
+    { "noiz2sa", "https://github.com/sukoshi1507/noiz2sa-pinedra/releases/download/v0.1.3/"
+      "noiz2sa-pinedra-0.1.3.zip",
+      "github.com", "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b", "pinedra/noiz2sa/data", 12851425,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 12661758, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/install_demos.inc"
 #endif
@@ -2282,8 +2383,11 @@ int install_size_mb(const char *game_id)
         { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
+        { "barhop", 14 },
         { "donutdodo", 35 },
         { "cashcowdx", 25 },
+        { "undertale", 260 },    /* the data and the music, 160 MB, and the music a second time while it is packed */
+        { "pvz", 50 },
         { "kofneowave", 230 },    /* a set with other file names is written out a second time */
         { "virtuatennis2", 300 },
         { "virtuafighter4", 660 },
@@ -2727,9 +2831,9 @@ static int fetch_one(const char *stage, const demo_src *d, long long before)
         return 1;
     }
     size_t zl = strlen(d->url);
-    if (zl > 4 && !strcmp(d->url + zl - 4, ".zip")) {
+    if ((zl > 4 && !strcmp(d->url + zl - 4, ".zip")) || (zl > 5 && !strcmp(d->url + zl - 5, ".port"))) {
         /* a zip whose files are listed (a release of a game's port: its game files out of it, at their paths
-         * below `dir`) */
+         * below `dir`). PortMaster's .port files are zips too */
         un[a++] = "unzip";
         un[a++] = "-o";
         un[a++] = "-q";

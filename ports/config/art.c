@@ -326,6 +326,39 @@ static uint8_t *pck_entry(FILE *f, const char *name, size_t *n)
     return NULL;
 }
 
+/* Plants vs. Zombies' main.pak: every byte XORed with F7h. After its first 8 (C0 4A C0 BA, the version 0) an entry a file:
+ * its flags (80h: the end of them), its name's length, the name, its size (4 bytes) and its date (8). The files follow
+ * in the entries' order */
+static uint8_t *pvz_entry(FILE *f, const char *name, size_t *n)
+{
+    long off = 0, at = -1;
+    int c;
+    if (fseek(f, 8, SEEK_SET))
+        return NULL;
+    while ((c = getc(f)) != EOF && !((c ^ 0xf7) & 0x80)) {
+        uint8_t nm[256], e[12];
+        int nl = getc(f);
+        if (nl == EOF || (nl ^= 0xf7, fread(nm, 1, (size_t)nl, f) != (size_t)nl) || fread(e, 1, 12, f) != 12)
+            return NULL;
+        for (int i = 0; i < nl; i++)
+            nm[i] ^= 0xf7;
+        for (int i = 0; i < 4; i++)
+            e[i] ^= 0xf7;
+        unsigned len = rd32(e);
+        if (len > (64u << 20) || off > 0x40000000)
+            return NULL;
+        if (at < 0 && name_eq((char *)nm, (size_t)nl, name))
+            at = off, *n = len;
+        off += (long)len;
+    }
+    if (c == EOF || at < 0)
+        return NULL;
+    uint8_t *r = read_at(f, ftell(f) + at, *n);
+    for (size_t i = 0; r && i < *n; i++)
+        r[i] ^= 0xf7;
+    return r;
+}
+
 /* the entry NAME of the archive at PATH, whichever kind it is by its first bytes */
 static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
 {
@@ -367,6 +400,8 @@ static uint8_t *arc_entry(const char *path, const char *name, size_t *n)
         r = big_entry(f, h, name, n);
     else if (hn >= 4 && !memcmp(h, "GDPC", 4))
         r = pck_entry(f, name, n);
+    else if (hn >= 8 && !memcmp(h, "\x37\xbd\x37\x4d\xf7\xf7\xf7\xf7", 8))
+        r = pvz_entry(f, name, n);
 #ifdef PND_OVERLAY
 #include "overlay/art_container_dispatch.inc"
 #endif
@@ -1135,6 +1170,8 @@ static const recipe RECIPES[] = {
     /* Cursed Castilla: the runner's file holds no picture and the game's data is not read here: the game's logo from
      * libretro-thumbnails (art_thumb), 500 x 300 on black, whole */
     { "cursedcastilla@thumb", SP_NONE, { { "", "cursedcastilla.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
+    /* Bar Hop: a picture of the game, from PortMaster's port (its own are in GameMaker's texture format, not read here) */
+    { "barhop@thumb", SP_NONE, { { "", "barhop.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Donut Dodo: the game's icon, 256 x 256, whole. Its logo is a WebP in Godot's own texture file, which is not read
      * here */
     { "donutdodo", SP_NONE, { { "DonutDodo.pck", "Art/Icons/DonutDodo_Icon_256x256.png", K_PIC, NULL, NULL, WHOLE, WHOLE,
@@ -1143,6 +1180,13 @@ static const recipe RECIPES[] = {
      * is not read here */
     { "cashcowdx", SP_NONE, { { "CashCowDX.pck", "icons/cash_cow_icon_256x256_01.png", K_PIC, NULL, NULL, WHOLE, WHOLE,
                 FIT_CONTAIN } } },
+    /* Undertale: the game's logo, the box of its PlayStation Vita version in libretro-thumbnails (art_thumb), its
+     * part around the logo (512 x 683, the logo above the middle) */
+    { "undertale@thumb", SP_NONE, { { "", "undertale.png", K_PIC, NULL, NULL, { 0.0f, 0.107f, 1.0f, 0.669f }, WHOLE,
+                                      FIT_COVER } } },
+    /* Plants vs. Zombies: the picture its title screen has behind the logo, whole. The logo is in two files, its colours
+     * and its transparency, which are not put together here */
+    { "pvz", SP_NONE, { { "main.pak", "images/titlescreen.jpg", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "pilotwings64@thumb", SP_NONE, { { "", "pilotwings64.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     /* Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails */
     { "animalcrossing@thumb", SP_NONE, { { "", "animalcrossing.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
@@ -1184,6 +1228,10 @@ static const recipe RECIPES[] = {
                 FIT_COVER } } },
     { "voodoo-lights@thumb", SP_NONE, { { "", "voodoo-lights.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
     { "sunstreak@thumb", SP_NONE, { { "", "sunstreak.png", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
+    /* rRootage: its name as the title screen shows it, white on black */
+    { "rrootage", SP_NONE, { { "", "images/title.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
+    /* Gunroar: its name as the title screen shows it, white on black */
+    { "gunroar", SP_NONE, { { "", "images/title.bmp", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_CONTAIN } } },
     { "darkforces", SP_NONE, { { "TEXTURES.GOB", "WAIT.BM", K_DF_WAIT, "DARK.GOB", "WAIT.PAL",
                                  WHOLE, WHOLE, FIT_STRETCH } } },
     { "mdk", SP_NONE, { { "", "MISC/MDKS_001.GIF", K_PIC, NULL, NULL, WHOLE, WHOLE, FIT_COVER } } },
@@ -1210,10 +1258,11 @@ int art_known(const char *id) { return recipe_of(id) != NULL; }
 
 /* where libretro-thumbnails keeps a game's title screen (its own name for the arcade set Pinedra Collection
  * installs), NULL none: the games whose own files may give no picture (gibletto's ports with their arcade
- * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing, Cursed Castilla, whose logo it
- * is), and MDK and Dark Forces
+ * version alone, Ikaruga before its first start, Under Defeat, Animal Crossing, Cursed Castilla and Undertale,
+ * whose logo it is), and MDK and Dark Forces
  * (art_thumb_first). Voodoo Lights': this repository's ports/voodoo-lights/title.png, as no file of the game
- * gives one, and Sunstreak's ports/sunstreak/title.png, which its author made for it */
+ * gives one, and Sunstreak's ports/sunstreak/title.png, which its author made for it. Bar Hop's: PortMaster's picture
+ * of the game, at the commit its files come from (install.c) */
 const char *art_thumb(const char *id)
 {
     static const struct { const char *id, *url; } T[] = {
@@ -1230,6 +1279,8 @@ const char *art_thumb(const char *id)
         { "voodoo-lights", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/voodoo-lights/"
                            "title.png" },
         { "sunstreak", "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/sunstreak/title.png" },
+        { "barhop", "https://raw.githubusercontent.com/PortsMaster/PortMaster-New/"
+                    "90e4d2ac4fccad5a5762355803c3a5f9eb23d35f/ports/barhop/screenshot.png" },
         { "crazytaxi", "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/"
                        "Crazy%20Taxi.png" },
         { "pilotwings64", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/"
@@ -1259,6 +1310,8 @@ const char *art_thumb(const char *id)
                         "Border%20Down%20%28Rev%20A%29%20%28GDL-0023A%29.png" },
         { "cursedcastilla", "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/"
                             "Named_Boxarts/Cursed%20Castilla%20EX%20%28USA%29.png" },
+        { "undertale", "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Vita/master/"
+                       "Named_Boxarts/Undertale%20%28USA%29.png" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(T[i].id, id))

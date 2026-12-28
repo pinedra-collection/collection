@@ -55,16 +55,23 @@ This release has:
   Pinedra SPEC VR2 core)
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
   their GitHub)
-- Abuse (Abuse 1.0.9, ported by Turbochop)
+- Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Cave Story (NXEngine-evo)
 - Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Cursed Castilla, which is Maldita Castilla EX (gmloader-next, drawn by
   Pinedra GPU's OpenGL ES 2 core)
+- Bar Hop (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Donut Dodo (gmcnaught's port through Godot 3.5.2, drawn by Pinedra GPU's
   OpenGL ES 2 core)
 - Cash Cow DX (gmcnaught's port through Godot 4.3)
+- Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Plants vs. Zombies (PvZ-Portable in nullptr97j's fork, drawn by Pinedra
+  GPU's OpenGL ES 2 core)
 - Tyrian (OpenTyrian)
 - Sunstreak (sukoshi1507's own racing game, in their port)
+- rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
+- Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
+- Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
 - Marvel vs. Capcom 2, Capcom vs. SNK 2 and Capcom vs. SNK Pro (gibletto's
   ports, which Pinedra Collection installs from his GitHub)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
@@ -81,12 +88,18 @@ This release has:
 Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
 shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
 Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
-game"). "Get the game" also downloads Abuse, GLExcess, Voodoo Lights, Sunstreak and
+game"). "Get the game" also downloads Abuse, Bar Hop, GLExcess, Voodoo Lights, Sunstreak, rRootage,
+Gunroar, Noiz2sa and
 Super Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
 and in-game settings with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
 from the port's release instead.
 More games are coming in later releases.
+
+**Abuse** now uses the ES2 core from both Collection and the MiSTer menu.
+An update keeps your existing game files, saves, settings, effects and music cache.
+For a new installation, choose Get the game or put the contents of the 1.0.9
+release's `share/abuse` directory in `games/pinedra/abuse` or its `data` subfolder.
 
 This is a beta: please report anything that breaks (see "When something goes
 wrong"). News and new versions: https://www.patreon.com/pinedragpu
@@ -103,7 +116,9 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
   of the Windows game. For Animal Crossing: an image of your own USA
   GameCube disc. For Power Stone 2: an image of your own USA Dreamcast disc.
   For Donut Dodo: the RetroPie Edition from itch.io. For Cursed Castilla: one
-  build of your Steam copy.
+  build of your Steam copy. For Undertale: your
+  installed copy from Steam or GOG. For Plants vs. Zombies: the Game of the Year
+  Edition.
 - Keyboard and mouse, or a controller.
 - Any display the MiSTer can drive: HDMI, or analog video including 15 kHz
   CRTs. Games start at 640 × 480, which works everywhere.
@@ -422,6 +437,13 @@ does not work. The game's first start makes its own file from `data.win`. The le
 jumps, and Start opens the game's menu. To leave, open the OSD and choose Quit
 to Pinedra Collection.
 
+Bar Hop is Hypnotic Owl's free rhythm game of 2022 after Frogger: hop to the
+bar and back home on seven days, in time with the music. "Get the game"
+downloads it from PortMaster's port (17 MB), so the MiSTer has to be online for
+it. The D-pad or the left stick hops, and A, B or Start confirms. Select goes
+from a game back to the title, and from the title out of the game. The game's
+site: https://hypnoticowl.itch.io/bar-hop
+
 Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
 under one entry. The Resolution in its Settings picks one: 640 x 480 is the
 4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
@@ -431,6 +453,34 @@ other versions' files don't work. Both editions share their scores, records
 and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
 the brake, Start pauses and Select goes back. The port:
 https://github.com/sukoshi1507/sunstreak-pinedra
+
+rRootage is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.4 (4 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y fires the laser, B or X is the special
+of the mode you picked, and Start or Select pauses. In the menu, B or X picks
+the mode. The ship slows down while the laser fires. The scores are in
+`games/pinedra/rrootage/rr.prf`. The port:
+https://github.com/sukoshi1507/rrootage-pinedra
+
+Gunroar is Kenta Cho's (ABA Games) free shooter of 2005, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y fires (held, the boat keeps its
+direction), B or X is the lance, Start pauses, and Select then goes back to
+the title. Down in the title picks the mode: Twin Stick fires with the right
+stick, Double Play has a boat on each stick, Mouse needs a mouse. The scores
+(gr.prf) and the last replay (replay/) are in `games/pinedra/gunroar/`. The
+port: https://github.com/sukoshi1507/gunroar-pinedra
+
+Noiz2sa is Kenta Cho's (ABA Games) free shooter of 2002, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.3 (13
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y shoots and chooses, B or X slows the
+ship down, and Start or Select pauses. Level 10 runs at 59 to 60
+pictures a second with the processor at 800 MHz and at 1000 MHz. The
+scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
+https://github.com/sukoshi1507/noiz2sa-pinedra
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
@@ -448,6 +498,18 @@ up. To leave, press Select and Start together, or open the OSD and choose Quit
 to Pinedra Collection. gmcnaught's port:
 https://github.com/gmcnaught/donut.dodo-mister
 
+Plants vs. Zombies needs `main.pak` from your own copy of the Game of the Year
+Edition, for example Steam's: copy the file from the installed game's folder
+into the install folder. The game's first edition does not work. The left stick
+or the D-pad moves the cursor, from square to square on the lawn. B clicks and
+plants, A takes the shovel, L and R choose a seed packet, and Y hits with the
+hammer and pulls the slot machine's lever. Start opens the menu and Select
+pauses. A mouse works too. The game loads for some 20 seconds. The level is saved
+when you leave through the OSD's Quit to Pinedra Collection, and the game offers
+to continue it. 640 x 480 is the smallest size its texts can be read at.
+PvZ-Portable: https://github.com/wszqkzqk/PvZ-Portable, the fork:
+https://github.com/nullptr97j/PvZ-PortMaster
+
 Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
 In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
 bytes): unpack the installer on a PC with `unzip` and copy the file into the
@@ -462,6 +524,16 @@ scores are not there on the MiSTer. The D-pad or the left stick
 moves, B jumps and confirms, A goes back and Start pauses. To leave, open the
 OSD and choose Quit to Pinedra Collection. gmcnaught's port:
 https://github.com/gmcnaught/cash.cow.dx-mister
+
+Undertale is Toby Fox's role-playing game of 2015, which is sold on Steam and
+GOG. It needs the files of your own installed copy, the Windows or the Linux
+version: copy the game's folder (`data.win` and the `.ogg` files beside it;
+the Linux version's `assets` folder) into the install folder. The game's first
+start packs the music, which takes some 20 seconds. The left stick or the
+D-pad moves, the lower button confirms, the right one cancels, the upper or
+left one opens the game's menu, and Start confirms too. For a 15 kHz CRT the
+game's settings have 15 kHz lines, "240p and 480i": steady 240 lines, and all
+480 in battles. To leave, open the OSD and choose Quit to Pinedra Collection.
 
 Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
 `.deh` file of the same name if it comes with one), or a folder with one
@@ -515,7 +587,7 @@ music here. Crazy Taxi's music is the Dreamcast version's. Donut Dodo and Cash
 Cow DX list their levels' music, without the jingles. Some games keep their
 music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
 Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT,
-Lumines, Lumines II and the arcade version of Crazy Taxi.
+Lumines, Lumines II, Plants vs. Zombies and the arcade version of Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000
