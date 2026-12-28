@@ -14,7 +14,7 @@ O=$W/lumines2-mister
 V=$(cat "$HERE/VERSION")
 PKG=lumines2-collection-$V.tar.gz
 URL=https://gitlab.com/DecompRecomp/lumines-recomp/-/releases/$V/downloads/$PKG
-SHA=c55133dc3b9e861f61127f87eaf248fb10f5b4e3d76f7b425c18b9c562e7e8f1
+SHA=cb535e399d7ad972f992312ccb41bf2230b77278c8e7f102b9d24e45c081821b
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet

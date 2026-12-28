@@ -50,6 +50,7 @@ p_Sunstreak|sunstreak|run
 p_rRootage|rrootage|run
 p_Gunroar|gunroar|run
 p_Noiz2sa|noiz2sa|run
+p_TUMIKI Fighters|tumiki|run
 p_PARSEC47|parsec47|run
 p_MDK|mdk|run
 p_Dark Forces|darkforces|run

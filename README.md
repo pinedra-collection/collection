@@ -54,8 +54,8 @@ Not in this repository:
   Turbochop's Super Geometry Dust) stay in their own repositories: the catalogue names their tested
   release by its SHA-256, and Pinedra Collection downloads it from there when a player installs it.
 - **Game data.** Commercial game files (PAKs, WADs, GRPs, disc images, ROM sets) come from the player's
-  own copy. Pinedra Collection installs them from the install folder; for shareware and freeware it
-  downloads the original archives from their hosts and checks them by SHA-256.
+  own copy. Pinedra Collection installs them from the install folder or a USB drive; for shareware and
+  freeware it downloads the original archives from their hosts and checks them by SHA-256.
 
 ## Building
 

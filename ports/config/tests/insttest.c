@@ -17,6 +17,8 @@ int main(int argc, char **argv)
         return 2;
     }
     static inst_plan p;
+    if (getenv("INST_USB"))                    /* where the USB drives are: INST_USB0 to INST_USB7, /media/usb without */
+        usb_base = getenv("INST_USB");
     const char *root = argv[1], *game = argv[2];
     install_tools(argv[4]);
     install_language(getenv("INST_LANG"));     /* the language to take where a setup file has several */
@@ -29,6 +31,8 @@ int main(int argc, char **argv)
             printf(" %s", p.lang[i]);
         printf(", taken %s\n", p.language);
     }
+    if (p.usb)
+        printf("from a USB drive: %d\n", p.usb);
     for (int i = 0; i < p.nfiles; i++) {
         const char *s = p.files[i].src;
         if (!strncmp(s, root, strlen(root)))

@@ -35,7 +35,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | GLExcess (`glexcess`) | `glexcess` | GLExcess 1.0 (its source release) | free: Get the game downloads its textures and soundtrack |
 | Marvel vs. Capcom 2 (`mvc2`) | `mvc2` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's ROM set or the USA Dreamcast disc |
 | Capcom vs. SNK 2 (`cvs2`) | `cvs2` | gibletto's port, its release | your copy: the arcade's GD-ROM or the Japanese Dreamcast disc |
-| [Capcom vs. SNK Pro](cvspro/) (`cvspro`) | `cvspro` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M) |
+| [Capcom vs. SNK Pro](cvspro/) (`cvspro`) | `cvspro` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M); or the first game's: MAME's `capsnk` set, or its Japanese, USA or European disc |
 | Ikaruga (`ikaruga`) | `ikaruga` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `ikaruga` set) |
 | Under Defeat (`underdefeat`) | `underdefeat` | hust's port for the SPEC VR2 core, its release | your copy: the arcade's GD-ROM (MAME's `undefeat` set) |
 | Touhou 6 (`th06`) | `th06` | kimchiman52's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the Windows game, version 1.02h |
@@ -50,6 +50,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [rRootage](rrootage/) (`rrootage`) | `rrootage` | [abagames/rrootage](https://github.com/abagames/rrootage) (commit `1a4e316f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/rrootage-pinedra) | free: Get the game downloads its files from the port's release |
 | [Gunroar](gunroar/) (`gunroar`) | `gunroar` | [M-HT/gunroar](https://github.com/M-HT/gunroar) (commit `e9637628`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/gunroar-pinedra) | free: Get the game downloads its files from the port's release |
 | [Noiz2sa](noiz2sa/) (`noiz2sa`) | `noiz2sa` | [ledyba/noiz2sa](https://github.com/ledyba/noiz2sa) (commit `15a73922`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/noiz2sa-pinedra) | free: Get the game downloads its files from the port's release |
+| [TUMIKI Fighters](tumiki/) (`tumiki`) | `tumiki` | [M-HT/tumiki_fighters](https://github.com/M-HT/tumiki_fighters) (commit `e05fc53f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/tumiki-pinedra) | free: Get the game downloads its files from the port's release |
 | [PARSEC47](parsec47/) (`parsec47`) | `parsec47` | [M-HT/parsec47](https://github.com/M-HT/parsec47) (commit `5ed5ed3b`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/parsec47-pinedra) | free: Get the game downloads its files from the port's release |
 | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
 | [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fae9aa2a`) | your installed PC game |
@@ -78,7 +79,7 @@ A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pin
 cores, which settings reach which of them, and what such a title needs.
 
 "Your copy" means the game's own files from a copy you own: Pinedra Collection installs them from its
-install folder (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
+install folder or from the top of a USB drive (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
 this repository or in Pinedra GPU's package.
 
 ## A folder
@@ -163,6 +164,8 @@ reverb = Reverb: Off, Room, Hall, Cave
 
 - `name = Label: Choice, Choice` is an option. The first choice is the one a new player has.
 - `name = Label` without a colon is an action. Choosing it closes the OSD and tells the game once.
+- `name = Label: *.iso, *.zip` is a file: MiSTer's file browser opens, and the player picks one with these
+  extensions (up to three letters or digits each). For engines that play many games. Up to four in a title.
 - `[Name]` starts a page. The lines after it are on that page, and the OSD shows the page as an entry.
   Up to eight pages.
 - `-` is an empty line between entries, and a line that starts with `#` is a comment.
@@ -186,6 +189,11 @@ How the game gets the choices:
   for one. They are in the Pinedra SDK's `pinedra.h`, from driver 0.5.86 on. A program without the driver
   can run `python3 /media/fat/pinedra/pinedra_osd.py wait osd.txt`, which waits for the next change and
   prints it.
+
+A picked file is a path: `PND_OSD_GAME=/media/fat/games/p_My Engine/a.iso` for a line named `game`, and
+nothing behind the `=` when none was picked or the file is gone. MiSTer's browser starts in `games/` and the
+title's name in the OSD (`p_My Engine`), on the card or a USB drive. While the game runs, `pinedra_osd.py wait`
+prints a new pick, and the driver has no call for it. MiSTer keeps the last pick without Save settings.
 
 The choices are kept the way MiSTer keeps a core's options: the player picks Save settings in the OSD, and
 MiSTer has them back at the game's next start. They are saved under the title's name, so each title has
