@@ -3,6 +3,8 @@
 #
 #   - a login's own pull request may change the folders the list gives that login (* for everything), so
 #     a contributor can merge those on their own once CI has passed
+#   - but not the files its line ! names, in whatever folder: those count as outside (a title's entries, C code
+#     and tests, which go into Pinedra Collection itself)
 #   - anything else needs the approval of a login with * at the pull request's latest commit (a review
 #     runs the check again)
 #
@@ -26,6 +28,16 @@ folders_of() {
 }
 everything() { folders_of "$1" | grep -qx '\*'; }
 folders=$(folders_of "$author")
+# the patterns of the line !, one a line, and whether a path matches one (* takes a / too)
+guarded=$(awk '$1 == "!" { for (i = 2; i <= NF; i++) print $i }' .github/pr-folders.txt)
+is_guarded() {
+    local g
+    while IFS= read -r g; do
+        # shellcheck disable=SC2053  # a pattern on purpose
+        [ -n "$g" ] && [[ $1 == $g ]] && return 0
+    done <<< "$guarded"
+    return 1
+}
 
 # every path the pull request changes, a renamed file's old path too
 files=$(gh api --paginate "repos/$repo/pulls/$pr/files" --jq '.[] | .filename, (.previous_filename // empty)')
@@ -37,6 +49,7 @@ if ! everything "$author"; then
         while IFS= read -r d; do
             [ -n "$d" ] && [ "${f#"$d"}" != "$f" ] && { ok=1; break; }
         done <<< "$folders"
+        [ -z "$ok" ] || ! is_guarded "$f" || ok=
         [ -n "$ok" ] || outside+="$f"$'\n'
     done <<< "$files"
 fi
@@ -56,7 +69,7 @@ done
 
 say "Pull request #$pr by $author, latest commit ${head:0:12}"
 say "$author's own folders: $(printf '%s' "${folders:-none}" | tr '\n' ' ')"
-say "Changes $(grep -c . <<< "$files") paths, $(grep -c . <<< "$outside" || true) outside those folders"
+say "Changes $(grep -c . <<< "$files") paths, $(grep -c . <<< "$outside" || true) of them not $author's to merge alone"
 say "Approved at the latest commit by a login with *: ${approved:-no one}"
 if [ -z "$outside" ]; then
     say "OK: only what $author may change"
