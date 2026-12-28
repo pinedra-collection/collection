@@ -162,6 +162,8 @@ reverb = Reverb: Off, Room, Hall, Cave
 
 - `name = Label: Choice, Choice` is an option. The first choice is the one a new player has.
 - `name = Label` without a colon is an action. Choosing it closes the OSD and tells the game once.
+- `name = Label: *.iso, *.zip` is a file: MiSTer's file browser opens, and the player picks one with these
+  extensions (up to three letters or digits each). For engines that play many games. Up to four in a title.
 - `[Name]` starts a page. The lines after it are on that page, and the OSD shows the page as an entry.
   Up to eight pages.
 - `-` is an empty line between entries, and a line that starts with `#` is a comment.
@@ -185,6 +187,11 @@ How the game gets the choices:
   for one. They are in the Pinedra SDK's `pinedra.h`, from driver 0.5.86 on. A program without the driver
   can run `python3 /media/fat/pinedra/pinedra_osd.py wait osd.txt`, which waits for the next change and
   prints it.
+
+A picked file is a path: `PND_OSD_GAME=/media/fat/games/p_My Engine/a.iso` for a line named `game`, and
+nothing behind the `=` when none was picked or the file is gone. MiSTer's browser starts in `games/` and the
+title's name in the OSD (`p_My Engine`), on the card or a USB drive. While the game runs, `pinedra_osd.py wait`
+prints a new pick, and the driver has no call for it. MiSTer keeps the last pick without Save settings.
 
 The choices are kept the way MiSTer keeps a core's options: the player picks Save settings in the OSD, and
 MiSTer has them back at the game's next start. They are saved under the title's name, so each title has

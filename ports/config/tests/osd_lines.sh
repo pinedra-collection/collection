@@ -5,7 +5,7 @@
 # daemon's file. Checked: the menu text the core gets (the title's items, then the Video page's two lines,
 # the pad's names and the core's version from its own word), the number that makes the core take it, the
 # hide mask left as it was, the variables the title's start script gets (the choices MiSTer loaded), a core
-# that takes no lines, a file with a mistake, a title without the file, a line that tries to set another
+# that takes no lines, a file the player picked, a file with a mistake, a title without the file, a line that tries to set another
 # variable, and that MiSTer's main program finds the item it draws for every line (its two counts, as its
 # menu makes them). Status 0 when all of it holds.
 set -u
@@ -138,6 +138,24 @@ before=$PATH
 osd_lines sly
 [ "$PATH" = "$before" ] && [ "${PND_OSD_PATH-}" = 0 ] && [ "${PND_OSD_LD_PRELOAD-}" = 0 ] && [ -z "${LD_PRELOAD+x}" ] &&
     ok "names become PND_OSD_ variables alone" || bad "a name reached another variable"
+
+# a file picked in the OSD: its path reaches the title as it is, whatever its name has
+mkdir -p "$PND/pick" "$T/tmp" "$T/media/fat/config" "$T/media/fat/games/p_Engine"
+printf 'game = Load game: *.iso, *.zip\n' > "$PND/pick/osd.txt"
+printf 'p_Engine' > "$T/tmp/CORENAME"
+f="$T/media/fat/games/p_Engine/it's \$(touch ran) & 100% = 1.iso"
+touch "$f"
+printf '%s\0' "games/p_Engine/${f##*/}" > "$T/media/fat/config/p_Engine.s0"
+core 22
+export PINEDRA_OSD_BASE=$T
+osd_lines pick
+[ "$(text)" = "SC0,ISOZIP,Load game;$REST" ] && [ "${PND_OSD_GAME-}" = "$f" ] && [ ! -e ran ] &&
+    ok "a picked file's path" || bad "a picked file: $(text), ${PND_OSD_GAME-}"
+rm "$f"
+core 22
+osd_lines pick
+[ "${PND_OSD_GAME-x}" = "" ] && ok "a picked file that is gone: an empty value" || bad "a file that is gone: ${PND_OSD_GAME-}"
+unset PINEDRA_OSD_BASE
 
 # no tool beside the daemon
 mv "$PND/pinedra_osd.py" "$T/"

@@ -881,7 +881,8 @@ osd_lines() {
     out=$(python3 "$PND/pinedra_osd.py" put "$f" --rest "$rest" 2>> /tmp/pinedra_launch.log < /dev/null) ||
         { log "$1: no lines of its own in the OSD (osd.txt or the core: the launch log has the reason)"; return 0; }
     while IFS= read -r l; do
-        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=[A-Za-z0-9_:,]*$ ]] || continue
+        # (a picked file is a path from / on, with whatever its name has)
+        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=([A-Za-z0-9_:,]*|/.*)$ ]] || continue
         export "$l"
         case "$l" in PND_OSD_MAP=*) shown=1 ;; PND_OSD_PULSED=*) ;; *) n=$(( n + 1 )) ;; esac
     done <<< "$out"
