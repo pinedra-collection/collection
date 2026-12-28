@@ -4027,6 +4027,9 @@ static int res_ok(int g, int k)
     /* Noiz2sa: the processor draws its picture at 640 x 480 whatever the setting */
     if (!strcmp(GAMES[g].id, "noiz2sa"))
         return !strcmp(RES[k], "640x480");
+    /* Gunroar: up to 1280 x 720. From 1280 x 1024 on it ran at 30 to 38 frames a second */
+    if (!strcmp(GAMES[g].id, "gunroar"))
+        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
     /* Bar Hop: drawn at its own 640 x 480 */
     if (!strcmp(GAMES[g].id, "barhop"))
         return !strcmp(RES[k], "640x480");
