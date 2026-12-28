@@ -4039,10 +4039,10 @@ static int res_ok(int g, int k)
     /* Plants vs. Zombies: a 4:3 picture made for 800 x 600; at 240 lines its small texts can't be read */
     if (!strcmp(GAMES[g].id, "pvz"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "800x600") || !strcmp(RES[k], "960x720");
-    /* Lumines: a 4:3 picture whatever the size, drawn at it; a wider one would only have bars */
+    /* Lumines: the PSP's picture, 480 x 272, as large as it fits into the size; 16:9 sizes have no bars. 640 x 480
+     * has them above and below, for 15 kHz CRTs; a larger 4:3 one would only draw more of them */
     if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
-               || !strcmp(RES[k], "960x720");
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540");
     /* Sunstreak: one size for each of its two programs, which the size's shape picks (its run.sh): 640 x 480 for
      * the 4:3 picture drawn at 320 x 200, 640 x 360 for the 16:9 one drawn at that size. A larger size would
      * show the same picture, only enlarged before the core does it */
@@ -10063,6 +10063,9 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
     else if (res && !strcmp(GAMES[g].id, "sunstreak"))
         snprintf(help, sizeof help, "640 x 480 is the game's 4:3 picture, drawn at 320 x 200 (works on 15 kHz CRTs). "
                  "640 x 360 is its 16:9 picture, drawn at that size. 640 x 480 unless set here.");
+    else if (res && (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2")))
+        snprintf(help, sizeof help, "The game's picture is 16:9: 640 x 360 and 960 x 540 are all picture. 640 x 480 has "
+                 "bars above and below (works on 15 kHz CRTs). 640 x 480 unless set here.");
     else if (res && gsz[g].game)
         snprintf(help, sizeof help, "Stored in the game's own config (%s). Changing it in the game's own menu works "
                  "too.", strrchr(f, '/') ? strrchr(f, '/') + 1 : f);
