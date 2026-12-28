@@ -77,7 +77,7 @@ A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pin
 cores, which settings reach which of them, and what such a title needs.
 
 "Your copy" means the game's own files from a copy you own: Pinedra Collection installs them from its
-install folder (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
+install folder or from the top of a USB drive (a GOG setup file, the game's folder, a disc image). Nothing of a commercial game is in
 this repository or in Pinedra GPU's package.
 
 ## A folder

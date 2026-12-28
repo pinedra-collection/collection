@@ -7,7 +7,8 @@ time and fetches it on installation, following the pinned program convention.
 
 ## Installation
 
-1. Put an uncompressed dump of your own US cartridge in `/media/fat/pinedra/install/`.
+1. Put an uncompressed dump of your own US cartridge in `/media/fat/pinedra/install/`
+   or at the top of a USB drive.
    The 8 MiB dump may have any filename ending in `.z64`, `.v64` or `.n64`.
 2. Select **Pilotwings 64** in Pinedra Collection and install it. An internet connection is needed
    to fetch the program. Collection checks the cartridge locally before moving it.

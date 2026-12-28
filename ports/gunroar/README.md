@@ -65,5 +65,6 @@ port's standalone package and are not used. The scores (gr.prf) and the last rep
 | Pause | Start | P |
 | Back to the title | Select, while paused | Esc |
 
-**Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player plays the four pieces in `sounds/musics/`.
+**Resolution** is 640 x 480 without a setting. It goes up to 1280 x 720: from 1280 x 1024 on the game ran at 30 to 38
+frames a second. **Vertical sync** is on by default. **Show FPS** is the driver's counter. The Music Player plays the
+four pieces in `sounds/musics/`.
