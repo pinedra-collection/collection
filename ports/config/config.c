@@ -9430,8 +9430,9 @@ static const struct { const char *id, *text; } DESCS[] = {
              "fit out your BattleMech in the Mech Lab and fight through the Refusal War, or duel in the Trials of "
              "Grievance. BatMahn's MW2-Port, a C version of the DOS game, plays it, and the Pinedra SPEC VR2 core draws "
              "it with the look of the game's PowerVR edition. It needs the image of your own DOS CD, a .cue with its "
-             ".bin, and two files of the PowerVR edition, MW2.PRJ and skygnd.par. The menus need a mouse. In a mission "
-             "a keyboard, a gamepad or a joystick works, and Ctrl+Q ends the mission. "
+             ".bin, and two files of the PowerVR edition, MW2.PRJ and skygnd.par. You need a keyboard and a mouse to "
+             "play it: the menus need the mouse, and you type the pilot's name on the keyboard. In a mission a gamepad "
+             "or a joystick works too, and Ctrl+Q on the keyboard ends the mission. "
              "The engine: https://github.com/BatMahn/MW2-Port" },
     { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
                    "through the city before their time runs out. These are the games themselves. Their programs "
