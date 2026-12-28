@@ -9688,17 +9688,21 @@ static int main_newer(int g)
     return r && gs[g].installed && gs[g].hver[0] && ver_cmp(r->a.tag, gs[g].hver) > 0;
 }
 
+/* a game without data that its page can download: FREE for one that is free as a whole (Get the game), FREE DEMO for one
+ * with a free demo (Get the demo). NO DATA stays for the games that need the player's own files */
+static const char *free_state(int g) { return !demo_offer(g) ? "NO DATA" : dl_full(g) ? "FREE" : "FREE DEMO"; }
+
 /* the state a picture's corner names: "" for a game ready to play */
 static const char *game_state(int i, int *style)
 {
     /* a demo whose full game is in the install folder: INSTALL, as a game without data */
     const char *st = bgu_holds(i) ? "UPDATING" : !engine_ok(i) ? "MISSING" : data_gone(i) ? "NOT CONNECTED"
                      : !gs[i].installed && (gs[i].data >= 0 || data_free(i)) ? (main_older(i) ? "UPDATE" : "INSTALL")
-                     : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : "NO DATA")
+                     : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : free_state(i))
                      : !base_ok(i) ? "NEEDS GAME"
                      : (GAMES[i].kind[gs[i].data] && !strcmp(GAMES[i].kind[gs[i].data], "Demo"))
                          ? (found_inst[i] ? "INSTALL" : "DEMO") : main_newer(i) ? "UPDATE" : "";
-    *style = bgu_holds(i) ? 3 : ready(i) ? 1 : found_inst[i] ? 1 : 2;
+    *style = bgu_holds(i) ? 3 : ready(i) ? 1 : found_inst[i] || !strcmp(st, "FREE") ? 1 : 2;
     return st;
 }
 
