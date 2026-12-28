@@ -69,7 +69,8 @@ the files.
 | Back to the title | Select, while paused or when the game is over | Esc |
 | Quit | MiSTer's menu | Esc in the title |
 
-**Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player plays the four pieces in `sounds/musics/`. In play at 640 x 480 with the processor at 800
-MHz it runs at 57 to 59 pictures a second on average. In the busiest parts it can fall below 40 for a moment; the game
-keeps its pace.
+**Resolution** is 640 x 480 without a setting. It goes up to 1280 x 720: larger sizes ran at 53 pictures a second
+(1280 x 1024) down to 41 (1920 x 1080). **Vertical sync** is on by default. **Show FPS** is the driver's counter. The
+Music Player plays the four pieces in `sounds/musics/`. In play with the processor at 800 MHz it runs at 56 to 60
+pictures a second on average at every size offered. The course is made at random: one busy run averaged 46, and in the
+busiest parts it can fall below 40 for a moment; the game keeps its pace.

@@ -4016,6 +4016,9 @@ static int res_ok(int g, int k)
 {
     if (!strcmp(GAMES[g].id, "pilotwings64"))
         return k == RES_DEF;
+    /* Torus Trooper: up to 1280 x 720, 59 frames a second there. From 1280 x 1024 on it ran at 41 to 53 */
+    if (!strcmp(GAMES[g].id, "torustrooper"))
+        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
     /* Cave Story: the sizes of its engine's table that whole pixels fill: 640 x 480 and
      * 960 x 720 (its 320 x 240 view twice and three times over), 960 x 540 and 1280 x 720 (its
      * widescreen views). The game runs at 50 frames a second, which the GPU draws at these with room
