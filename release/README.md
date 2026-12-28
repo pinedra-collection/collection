@@ -488,9 +488,9 @@ sukoshi1507's fan port. "Get the game" downloads its files from the port's
 release 0.1.2 (5 MB), so the MiSTer has to be online for it. You need no files
 of your own. The D-pad or the left stick moves, A or Y shoots, B or X slows
 down and pulls the caught pieces in, Start pauses, and Select then goes back to
-the title. In play at 640 x 480 it runs at 60 pictures a second, with the
-processor at 800 MHz as at 1000 MHz. The scores (tf.prf) are in
-`games/pinedra/tumiki/`. The port:
+the title. In play it runs at 60 pictures a second at every size up to 1440 x
+1080 and at 56 at 1920 x 1080, with the processor at 800 MHz. The scores
+(tf.prf) are in `games/pinedra/tumiki/`. The port:
 https://github.com/sukoshi1507/tumiki-pinedra
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your

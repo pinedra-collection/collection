@@ -65,6 +65,7 @@ port's standalone package and are not used. The scores (tf.prf) are beside the f
 | Back to the title | Select, while paused | |
 | Quit | MiSTer's menu | Esc |
 
-**Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player is not supported: the music lies in one folder with the sound effects. In play at 640 x 480
-it runs at 60 pictures a second, with the processor at 800 MHz as at 1000 MHz.
+**Resolution** is 640 x 480 without a setting. Every size is offered, up to 1920 x 1080. **Vertical sync** is on by
+default. **Show FPS** is the driver's counter. The Music Player is not supported: the music lies in one folder with
+the sound effects. In play it runs at 60 pictures a second at every size up to 1440 x 1080 and at 56 at 1920 x 1080,
+with the processor at 800 MHz.
