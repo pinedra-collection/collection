@@ -917,6 +917,29 @@ quit_check() {
     mister_cmd "load_core $PND/config/Pinedra Collection.rbf"
 }
 
+# a game on a core of its own (own_core) whose shortcut still names the shared core: an update moved the game to
+# that core, and the shortcut is from before it (the shortcuts are brought up to date only after a program's
+# start, menu_sync). The right core is loaded once, by a shortcut made here. Status 0: loaded, that load starts
+# the game. Not again for the same name within 20 s: a load that didn't take leaves the game its error screen
+right_core_t=0 right_core_n=
+right_core() {
+    local name=$1 own now p
+    own=$(own_core_now "$name")
+    [ -n "$own" ] && [ -f "$FAT/$own.rbf" ] || return 1
+    case "$(cat /tmp/RBFNAME 2> /dev/null)" in "Pinedra Collection"* | "Pinedra Config" | Pinedra) ;; *) return 1 ;; esac
+    now=$(date +%s)
+    [ "$right_core_n" = "$name" ] && [ $((now - right_core_t)) -lt 20 ] && return 1
+    right_core_n=$name right_core_t=$now
+    # Pinedra Collection's Launch stays one over the second load (run_game)
+    p=$(cat /tmp/pinedra_from_collection 2> /dev/null)
+    [[ $p =~ ^[0-9]+$ ]] && [ $((now - p)) -lt 20 ] && echo "$now" > /tmp/pinedra_from_collection
+    printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>%s</setname>\n</mistergamedescription>\n' \
+        "$own" "$name" > /tmp/pinedra_load.mgl
+    log "$name: its shortcut loaded the shared core, loading ${own##*/}"
+    mister_cmd "load_core /tmp/pinedra_load.mgl"
+    return 0
+}
+
 # a core load (or, with "start", the core loaded when the daemon starts)
 handle() {
     local name line p i
@@ -958,6 +981,9 @@ handle() {
         else
             log "$name: its own main program starts it (not from Pinedra Collection: the OSD's own settings)"
         fi
+        return 0
+    fi
+    if [[ $line != *"|-|"* ]] && { [ "$mode" != start ] || [ -z "$(programs)" ]; } && right_core "$name"; then
         return 0
     fi
     hello
