@@ -4118,7 +4118,7 @@ static void size_scan(int g)
 static int set_own(int g)
 {
     static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "lumines", "lumines2",
-                                  "sunstreak", "cashcowdx" };
+                                  "sunstreak", "cashcowdx", "tumiki" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
         return SET_DL;
