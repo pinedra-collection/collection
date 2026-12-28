@@ -4058,6 +4058,9 @@ static int res_ok(int g, int k)
      * 960 x 720 and 1280 x 720 */
     if (!strcmp(GAMES[g].id, "tyrian"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
+    /* PARSEC47: up to 1280 x 720, 59 frames a second there. From 1280 x 1024 on it ran at 39 to 52 */
+    if (!strcmp(GAMES[g].id, "parsec47"))
+        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
     if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
                || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540")

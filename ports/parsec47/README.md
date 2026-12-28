@@ -66,6 +66,7 @@ the port's standalone package and are not used. The scores (p47.prf) are beside 
 | Back to the title | Select, while paused | |
 | Quit | QUIT in the title, or MiSTer's menu | Esc |
 
-**Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player is not supported: the music lies in one folder with the sound effects. In play at 640 x 480
-it runs at 60 pictures a second with the processor at 800 MHz.
+**Resolution** is 640 x 480 without a setting. It goes up to 1280 x 720: larger sizes ran at 52 pictures a second
+(1280 x 1024) down to 39 (1920 x 1080). **Vertical sync** is on by default. **Show FPS** is the driver's counter. The
+Music Player is not supported: the music lies in one folder with the sound effects. In play it runs at 59 to 60
+pictures a second at every size offered, with the processor at 800 MHz.

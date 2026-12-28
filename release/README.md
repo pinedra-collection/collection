@@ -488,8 +488,9 @@ port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
 so the MiSTer has to be online for it. You need no files of your own. The D-pad
 or the left stick moves and picks the difficulty, A or Y shoots, B or X slows
 down for the special and picks the mode (Roll or Lock) in the title, Start
-pauses, and Select then goes back to the title. In play at 640 x 480 it runs at
-60 pictures a second with the processor at 800 MHz. The scores (p47.prf) are in
+pauses, and Select then goes back to the title. In play it runs at 59 to 60
+pictures a second at every size offered, with the processor at 800 MHz. Its
+Resolution goes up to 1280 x 720. The scores (p47.prf) are in
 `games/pinedra/parsec47/`. The port:
 https://github.com/sukoshi1507/parsec47-pinedra
 
