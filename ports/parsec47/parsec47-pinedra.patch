@@ -44,10 +44,30 @@ index d4378b8..712df65 100644
      }
    }
 diff --git i/sources/src/abagames/p47/P47GameManager.d w/sources/src/abagames/p47/P47GameManager.d
-index efd15dd..2aed65a 100644
+index efd15dd..40c2d3d 100644
 --- i/sources/src/abagames/p47/P47GameManager.d
 +++ w/sources/src/abagames/p47/P47GameManager.d
-@@ -356,6 +356,7 @@ public class P47GameManager: GameManager {
+@@ -342,8 +342,7 @@ public class P47GameManager: GameManager {
+     Sound.stopMusic();
+   }
+
+-  private void startGameover() {
+-    state = GAMEOVER;
++  private void clearPlayfield() {
+     bonuses.clear();
+     shots.clear();
+     rolls.clear();
+@@ -351,11 +350,17 @@ public class P47GameManager: GameManager {
+     setScreenShake(0, 0);
+     mainLoop.interval = mainLoop.INTERVAL_BASE;
+     interval = mainLoop.INTERVAL_BASE;
++  }
++
++  private void startGameover() {
++    state = GAMEOVER;
++    clearPlayfield();
+     cnt = 0;
+     if (score > prefManager.hiScore[mode][difficulty][parsecSlot])
        prefManager.hiScore[mode][difficulty][parsecSlot] = score;
      if (stageManager.parsec > prefManager.reachedParsec[mode][difficulty])
        prefManager.reachedParsec[mode][difficulty] = stageManager.parsec;
@@ -55,7 +75,7 @@ index efd15dd..2aed65a 100644
      Sound.fadeMusic();
  
      version (PANDORA) {
-@@ -399,7 +400,7 @@ public class P47GameManager: GameManager {
+@@ -399,7 +404,7 @@ public class P47GameManager: GameManager {
      particles.move();
      fragments.move();
      moveScreenShake();
@@ -64,12 +84,13 @@ index efd15dd..2aed65a 100644
        if (!pPrsd) {
  	pPrsd = true;
  	startPause();
-@@ -480,7 +481,11 @@ public class P47GameManager: GameManager {
+@@ -480,7 +485,12 @@ public class P47GameManager: GameManager {
  
    private void pauseMove() {
      pauseCnt++;
 -    if (pad.keys[SDL_SCANCODE_P] == SDL_PRESSED) {
 +    if (pad.selectPressed()) { // Select leaves a paused game.
++      clearPlayfield();
 +      startTitle();
 +      return;
 +    }

@@ -19,7 +19,8 @@ game and the work of its author.
 `parsec47-pinedra.patch`, under the game's licence:
 
 - The D-pad works, Start pauses, Select leaves a paused game.
-- The game saves scores at game over and on exit. It checks both the original and current
+- The game saves your score and the parsec reached only at game over. If you quit
+  before then, the run does not count. The game checks both the original and current
   score formats (10 and 20) for incomplete records, invalid menu choices and locked starting
   points before using the saved selection.
 - Barrages are loaded in the order of their names, not the disk's.
