@@ -187,7 +187,7 @@ static const game GAMES[] = {
       { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0007a.chd with cvs2gd.zip, or your Japanese disc's image",
       NULL, NULL },
     { "cvspro", "Capcom vs. SNK Pro", "cvspro", "main", "source.txt", "gibletto's port",
-      { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0004.chd with cvsgd.zip, or your Japanese disc's image",
+      { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0004.chd with cvsgd.zip, capsnk.zip or your disc's image",
       NULL, NULL },
     /* hust's port of Treasure's NAOMI shooter, its C turned back from the game's machine code, carried as
      * gibletto's are (its author's release, downloaded from its archive.org item at the install: source.txt; its
@@ -1065,8 +1065,14 @@ static const main_ver MAIN_VERS[] = {
     { "cvs2", "Arcade", "arcade", "roms/cvs2", "gdl-0007a.chd|snkgd_sl.bin" },
     { "cvs2", "Arcade USA", "arcade-0008", "roms/cvs2", "gdl-0008.chd|snkgd_sl_0008.bin" },
     { "cvs2", "Dreamcast", "dc", "disc", "1st_read.bin|*.chd|*.gdi|*.cue|*.iso" },
-    { "cvspro", "Arcade", "arcade", "roms/cvs", "gdl-0004.chd|snkgd_sl.bin" },
-    { "cvspro", "Dreamcast", "dc", "disc", "1st_read.bin|*.chd|*.gdi|*.cue|*.iso" },
+    /* Capcom vs. SNK Pro's two, and since his 1.2.0 the first Capcom vs. SNK's four. The discs of both share a
+     * folder: which are there cvs_disc_there tells (NULL) */
+    { "cvspro", "Pro Arcade", "arcade", "roms/cvs", "gdl-0004.chd|snkgd_sl.bin" },
+    { "cvspro", "Pro Dreamcast", "dc", "disc", NULL },
+    { "cvspro", "CvS Arcade", "cvs-arcade", "roms/cvs", "capsnk.zip|capsnk.bin" },
+    { "cvspro", "CvS Japan", "cvs-japan", "disc", NULL },
+    { "cvspro", "CvS USA", "cvs-usa", "disc", NULL },
+    { "cvspro", "CvS Europe", "cvs-europe", "disc", NULL },
     /* Ikaruga: MAME's set (the GD-ROM; its first start unpacks it into data/ beside roms/, after which
      * the GD-ROM is no longer needed: games/ikaruga/ikaruga-pinedra) */
     { "ikaruga", "Arcade", "arcade", "roms/ikaruga", "gdl-0010.chd" },
@@ -1081,12 +1087,13 @@ static const main_ver MAIN_VERS[] = {
     { "animalcrossing", "GameCube", "gc", "disc", "*.iso|*.gcm|where.txt" },
 };
 #define NMAIN_VERS ((int)(sizeof MAIN_VERS / sizeof MAIN_VERS[0]))
+#define MAX_VERS 6                      /* versions a game can have (main_list) */
 
 /* the game's versions in order (their Version row's options), PATHS[k] their <file path>; their number */
 static int main_list(const char *id, const char **labels, const char **paths)
 {
     int n = 0;
-    for (int i = 0; i < NMAIN_VERS; i++) {
+    for (int i = 0; i < NMAIN_VERS && n < MAX_VERS; i++) {
         if (strcmp(MAIN_VERS[i].id, id))
             continue;
         int seen = 0;
@@ -1116,11 +1123,40 @@ static int dir_has(const char *dir, const char *pats)
     return r;
 }
 
+/* Capcom vs. SNK Pro's folder D of discs: whether the one PATH names (its <file path>) is there. Its image, told as
+ * the install tells it (install_cvs_disc), or its files: Pro's in D itself, the first game's in a folder of the
+ * version's name, where the port unpacks them. An image that says nothing of itself is taken for Pro's */
+static int cvs_disc_there(const char *d, const char *path)
+{
+    static const char *const DISCS[] = { "dc", "cvs-japan", "cvs-usa", "cvs-europe" };      /* CVS_PRO and on */
+    int want = 0, r;
+    while (strcmp(DISCS[want], path))
+        want++;
+    char own[900];
+    snprintf(own, sizeof own, "%s%s%s", d, want ? "/" : "", want ? path : "");
+    r = dir_has(own, "1st_read.bin");
+    DIR *o = r ? NULL : opendir(d);
+    struct dirent *e;
+    while (o && !r && (e = readdir(o))) {
+        const char *dot = strrchr(e->d_name, '.');
+        if (e->d_name[0] == '.' || !dot || (strcasecmp(dot, ".chd") && strcasecmp(dot, ".iso") &&
+                                            strcasecmp(dot, ".gdi") && strcasecmp(dot, ".cue")))
+            continue;
+        char p[1300];
+        snprintf(p, sizeof p, "%s/%s", d, e->d_name);
+        int k = install_cvs_disc(p);
+        r = k == want || (k < 0 && want == CVS_PRO && (!strcasecmp(dot, ".chd") || !strcasecmp(dot, ".iso")));
+    }
+    if (o)
+        closedir(o);
+    return r;
+}
+
 /* the versions whose data is on a drive, as a mask of main_list's order: games/DIR on the drives
  * Collection knows (the SD card, the USB drives, the network share), as his launchers look there */
 static unsigned main_versions_at(const char *id, const char *base)
 {
-    const char *labels[4], *paths[4];
+    const char *labels[MAX_VERS], *paths[MAX_VERS];
     int n = main_list(id, labels, paths);
     unsigned m = 0;
     for (int i = 0; i < NMAIN_VERS; i++) {
@@ -1128,6 +1164,12 @@ static unsigned main_versions_at(const char *id, const char *base)
             continue;
         char d[800], all[160], *save;
         snprintf(d, sizeof d, "%.600s/%s", base, MAIN_VERS[i].dir);
+        if (!MAIN_VERS[i].files) {
+            for (int k = 0; k < n; k++)
+                if (!strcmp(paths[k], MAIN_VERS[i].path) && cvs_disc_there(d, paths[k]))
+                    m |= 1u << k;
+            continue;
+        }
         snprintf(all, sizeof all, "%s", MAIN_VERS[i].files);
         int has = 1;
         for (char *t = strtok_r(all, "&", &save); t && has; t = strtok_r(NULL, "&", &save))
@@ -3131,6 +3173,15 @@ static const setting SETTINGS[] = {
       2, 0, { "On", "Off" }, { "1", "0" } },
     { "Restore defaults", "pw_reset", "Restore the five Advanced choices. Keep the current aspect ratio and frame rate.",
       1, 0, { "" }, { "" } },
+    /* Capcom vs. SNK Pro's Version, with the first game's (his 1.2.0; named as his OSD's Change game names them), and
+     * the first game's Unlock all (Pro has nothing to unlock) */
+    { "Version", "version", "Which game Launch starts: Pro, or the first Capcom vs. SNK (CvS). Only those whose files "
+      "are installed are listed.", 6, 0,
+      { "Pro: Arcade", "Pro: Dreamcast", "CvS: Arcade", "CvS: Dreamcast Japan", "CvS: Dreamcast USA",
+        "CvS: Dreamcast Europe" },
+      { "arcade", "dc", "cvs-arcade", "cvs-japan", "cvs-usa", "cvs-europe" } },
+    { "Unlock all", "unlock_cvs", "The first game's hidden fighters, EX forms and colours, and its discs' stages and "
+      "options. The saves stay as they are.", 2, 0, { "Off", "On" }, { "0", "1" } },
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -3170,8 +3221,10 @@ static const setting SETTINGS[] = {
 #define SET_UNDERTALE_LINES 32          /* Undertale's 15 kHz lines */
 #define SET_BARHOP_CRT 33               /* Bar Hop's CRT overlay */
 enum { SET_PW_PRESET = SET_BARHOP_CRT + 1, SET_PW_RATE, SET_PW_FILTER, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
-       SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET };
-#define SET_LAST SET_PW_RESET            /* the last public row */
+       SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET,
+       SET_VER_CVSPRO,                  /* Capcom vs. SNK Pro's Version row */
+       SET_UNLOCK_CVSPRO };             /* ... its Unlock all (the first game's versions') */
+#define SET_LAST SET_UNLOCK_CVSPRO       /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
@@ -4034,6 +4087,9 @@ static int res_ok(int g, int k)
     /* Noiz2sa: the processor draws its picture at 640 x 480 whatever the setting */
     if (!strcmp(GAMES[g].id, "noiz2sa"))
         return !strcmp(RES[k], "640x480");
+    /* Gunroar: up to 1280 x 720. From 1280 x 1024 on it ran at 30 to 38 frames a second */
+    if (!strcmp(GAMES[g].id, "gunroar"))
+        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
     /* Bar Hop: drawn at its own 640 x 480 */
     if (!strcmp(GAMES[g].id, "barhop"))
         return !strcmp(RES[k], "640x480");
@@ -4046,10 +4102,10 @@ static int res_ok(int g, int k)
     /* Plants vs. Zombies: a 4:3 picture made for 800 x 600; at 240 lines its small texts can't be read */
     if (!strcmp(GAMES[g].id, "pvz"))
         return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "800x600") || !strcmp(RES[k], "960x720");
-    /* Lumines: a 4:3 picture whatever the size, drawn at it; a wider one would only have bars */
+    /* Lumines: the PSP's picture, 480 x 272, as large as it fits into the size; 16:9 sizes have no bars. 640 x 480
+     * has them above and below, for 15 kHz CRTs; a larger 4:3 one would only draw more of them */
     if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
-               || !strcmp(RES[k], "960x720");
+        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540");
     /* Sunstreak: one size for each of its two programs, which the size's shape picks (its run.sh): 640 x 480 for
      * the 4:3 picture drawn at 320 x 200, 640 x 360 for the 16:9 one drawn at that size. A larger size would
      * show the same picture, only enlarged before the core does it */
@@ -4271,9 +4327,9 @@ static void addon_load(int g)
  * -1 for a port of one version (Ikaruga), whose page has no Version row */
 static int main_set(int g)
 {
-    if (!strcmp(GAMES[g].id, "mvc2") || !strcmp(GAMES[g].id, "cvspro"))
-        return SET_VER_MVC2;            /* (the same two versions) */
-    return !strcmp(GAMES[g].id, "cvs2") ? SET_VER_CVS2 : -1;
+    if (!strcmp(GAMES[g].id, "mvc2"))
+        return SET_VER_MVC2;
+    return !strcmp(GAMES[g].id, "cvs2") ? SET_VER_CVS2 : !strcmp(GAMES[g].id, "cvspro") ? SET_VER_CVSPRO : -1;
 }
 
 /* the version Launch starts: the row's, or the first whose data is there when the row's is not */
@@ -4345,7 +4401,7 @@ static const char *main_path(int g)
     /* kimchiman52's three: no file line */
     if (kimch_dir(GAMES[g].dir))
         return NULL;
-    const char *labels[4], *paths[4];
+    const char *labels[MAX_VERS], *paths[MAX_VERS];
     int n = main_list(GAMES[g].id, labels, paths), k = main_eff(g);
     return k >= 0 && k < n ? paths[k] : NULL;
 }
@@ -4358,11 +4414,17 @@ static int rate_row(int g)
            (!strcmp(GAMES[g].id, "mvc2") || !strcmp(GAMES[g].id, "cvs2") || !strcmp(GAMES[g].id, "cvspro"));
 }
 
+/* the version Launch starts is a Dreamcast one: "dc", or a disc of the first Capcom vs. SNK's ("cvs-usa") */
+static int main_dc(int g)
+{
+    const char *p = main_path(g);
+    return p && (!strcmp(p, "dc") || (!strncmp(p, "cvs-", 4) && strcmp(p, "cvs-arcade")));
+}
+
 /* the Frame rate setting of the version Launch starts: the Dreamcast's or the arcade game's */
 static int rate_set(int g)
 {
-    const char *p = main_path(g);
-    return p && !strcmp(p, "dc") ? SET_RATE_DC : SET_RATE_ARCADE;
+    return main_dc(g) ? SET_RATE_DC : SET_RATE_ARCADE;
 }
 
 /* the rows under Version on gibletto's ports' pages, the version Launch starts deciding: SETTINGS' places
@@ -4373,7 +4435,7 @@ static int main_rows(int g, int *rows)
     if (!main_game(g))
         return 0;
     const char *p = main_path(g);
-    int dc = p && !strcmp(p, "dc");
+    int dc = main_dc(g);
     if (!strcmp(GAMES[g].id, "mvc2") || !strcmp(GAMES[g].id, "cvs2") || !strcmp(GAMES[g].id, "cvspro"))
         rows[n++] = SET_RES_MAIN, rows[n++] = SET_SCAN;
     if (!strcmp(GAMES[g].id, "mvc2")) {
@@ -4388,8 +4450,10 @@ static int main_rows(int g, int *rows)
         if (!dc)
             rows[n++] = SET_FREEPLAY_CVS2;
     } else if (!strcmp(GAMES[g].id, "cvspro")) {
-        /* no Unlock all: the arcade game has nothing to unlock, and his port has no such setting */
+        /* Unlock all is the first game's: Pro has nothing to unlock */
         rows[n++] = dc ? SET_RATE_DC : SET_RATE_ARCADE;
+        if (p && !strncmp(p, "cvs-", 4))
+            rows[n++] = SET_UNLOCK_CVSPRO;
         if (!dc)
             rows[n++] = SET_FREEPLAY;
     } else if (!strcmp(GAMES[g].id, "ikaruga")) {
@@ -4606,6 +4670,7 @@ static const struct { const char *id; int set, env; const char *key, *on, *off; 
     { "mvc2", SET_RES_MAIN, 1, "PND_240P", "1", "0" },
     { "cvs2", SET_RES_MAIN, 1, "PND_240P", "1", "0" },
     { "cvspro", SET_FREEPLAY, 0, "freeplay", "on", "off" },
+    { "cvspro", SET_UNLOCK_CVSPRO, 0, "unlock", "all", "earned" },
     { "cvspro", SET_RES_MAIN, 1, "PND_240P", "1", "0" },
 };
 #define NMAIN_FILE ((int)(sizeof MAIN_FILE / sizeof MAIN_FILE[0]))
@@ -5594,6 +5659,7 @@ static void art_frame(void)
 /* "Install game files" (install.c) */
 static int can_inst[NGAMES];        /* rules, the engine there, the full game not (nothing or a demo), or
                                      * the full game without its music, or without its add-ons (0.19.0) */
+static int found_usb[NGAMES];       /* ... some of them on a USB drive */
 static int found_inst[NGAMES];      /* the install folder holds the game's files */
 static int vr2_stray[NGAMES];       /* ... of a game whose versions are all there (install_state) */
 static int addon_inst[NGAMES];      /* the full game there, and add-ons for it in the install folder that
@@ -5705,7 +5771,7 @@ static int main_more(int g)
 {
     if (!main_game(g))
         return 0;
-    const char *labels[4], *paths[4];
+    const char *labels[MAX_VERS], *paths[MAX_VERS];
     int n = main_list(GAMES[g].id, labels, paths);
     return gmask[g] != (1u << n) - 1;
 }
@@ -5721,16 +5787,19 @@ static const struct { const char *id, *path, *name, *need; } MAIN_NEED[] = {
     { "cvs2", "arcade-0008", "USA arcade", "MAME's gdl-0008.chd with cvs2gd.zip, the arcade's US GD-ROM" },
     { "cvs2", "dc", "Dreamcast", "the image of your own Japanese Dreamcast disc, as a .chd, a .gdi with its tracks, a "
       ".cue with its .bins or an .iso, with Capcom vs. SNK in its name" },
-    { "cvspro", "arcade", "arcade", "MAME's gdl-0004.chd with cvsgd.zip, the arcade's GD-ROM" },
-    { "cvspro", "dc", "Dreamcast", "the image of your own Japanese Dreamcast disc (T-1247M), as a .gdi with its tracks or "
-      "a .cue with its .bins, or as a .chd or an .iso with Capcom vs. SNK Pro in its name" },
+    { "cvspro", "arcade", "Pro arcade", "MAME's gdl-0004.chd with cvsgd.zip" },
+    { "cvspro", "dc", "Pro Dreamcast", "your own Japanese disc's image (T-1247M)" },
+    { "cvspro", "cvs-arcade", "CvS arcade", "MAME's capsnk.zip" },
+    { "cvspro", "cvs-japan", "CvS Japan", "your own disc's image (T-1217M)" },
+    { "cvspro", "cvs-usa", "CvS USA", "your own disc's image (T-1218N)" },
+    { "cvspro", "cvs-europe", "CvS Europe", "your own disc's image (T-7017D)" },
 };
 static const char *main_other(int g)
 {
     static char t[1100];
     if (!main_more(g) || !gmask[g])
         return NULL;
-    const char *labels[4], *paths[4], *have[4];
+    const char *labels[MAX_VERS], *paths[MAX_VERS], *have[MAX_VERS];
     int n = main_list(GAMES[g].id, labels, paths), nh = 0, nm = 0;
     char miss[900] = "";
     for (int k = 0; k < n; k++)
@@ -5747,11 +5816,11 @@ static const char *main_other(int g)
         }
     if (!nh || !nm)
         return NULL;
-    if (nh == 1)
-        snprintf(t, sizeof t, "The %s version is installed.", have[0]);
-    else
-        snprintf(t, sizeof t, "The %s and %s versions are installed.", have[0], have[1]);
-    snprintf(t + strlen(t), sizeof t - strlen(t), "%s Put the files into the install folder, then check again.", miss);
+    snprintf(t, sizeof t, "The %s", have[0]);
+    for (int k = 1; k < nh; k++)
+        snprintf(t + strlen(t), sizeof t - strlen(t), "%s%s", k == nh - 1 ? " and " : ", ", have[k]);
+    snprintf(t + strlen(t), sizeof t - strlen(t), nh == 1 ? " version is installed." : " versions are installed.");
+    snprintf(t + strlen(t), sizeof t - strlen(t), "%s Put the files into the install folder or at the top of a USB drive, then check again.", miss);
     return t;
 }
 
@@ -5794,12 +5863,13 @@ static void install_state(void)
          * alone, no install folder */
         can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
                       (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g));
-        found_inst[g] = 0;
+        found_inst[g] = found_usb[g] = 0;
         addon_inst[g] = 0;
         if (can_inst[g] && install_known(GAMES[g].id)) {
             inst_plan p;
             install_scan(root, GAMES[g].id, GAMES[g].dir, &p);
             found_inst[g] = p.complete && (p.nfiles > 0 || *p.ps1_image);
+            found_usb[g] = p.usb > 0;
             install_free(&p);
         } else if (gs[g].data == 0 && engine_ok(g) && install_addons(GAMES[g].id)) {
             /* the full game installed before its add-ons were taken (before 0.19.0): GOG's setup file
@@ -9204,7 +9274,7 @@ static const struct { const char *id, *text; } DESCS[] = {
               "byte-matching decompilation, ported to the MiSTer and drawn by Pinedra GPU. It plays the arcade's "
               "GD-ROM or your own Japanese Dreamcast disc, two players with two pads. For the Dreamcast version in "
               "English, use Derek Pascarella's English translation patch, release 1.2, as gibletto asks: put its file "
-              "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp into the install folder with your "
+              "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp into the install folder (or onto a USB drive) with your "
               "unpatched disc. Don't use a disc that is already patched. The game applies the patch itself at its "
               "next start. Set the buttons once in the OSD, as for any core. Hold Start and Coin for two seconds to "
               "quit. The game's picture here and its music in the Music Player come from the Dreamcast disc, as a "
@@ -9213,8 +9283,10 @@ static const struct { const char *id, *text; } DESCS[] = {
     { "cvspro", "Capcom's 2001 update of its first crossover fighter against SNK's fighters for the NAOMI arcade "
                 "board: teams of up to four by ratio, with Dan and Joe Higashi new in it. gibletto's byte-matching "
                 "decompilation, ported to the MiSTer and drawn by Pinedra GPU. It plays the arcade's GD-ROM or your "
-                "own Japanese Dreamcast disc, two players with two pads. For the Dreamcast version in English, put "
-                "the .xdelta file of Justin Gibbins's English translation patch into the install folder with your "
+                "own Japanese Dreamcast disc, two players with two pads. The first Capcom vs. SNK (2000) is in it "
+                "too: the arcade's (MAME's capsnk.zip) and its Japanese, USA and European discs. Version here or "
+                "Change game in the OSD picks one. For Pro's Dreamcast version in English, put "
+                "the .xdelta file of Justin Gibbins's English translation patch into the install folder (or onto a USB drive) with your "
                 "disc's image. The game applies the patch itself at its next start. Set the buttons once in the OSD, "
                 "as for any core. Hold Start and Coin for two seconds to quit. The game's picture here and its music "
                 "in the Music Player come from the Dreamcast disc, as a .gdi, .cue or .iso image or its files (not a "
@@ -9837,10 +9909,10 @@ static void game_buttons(int g, float x, float y, float w, float a, float dt)
             snprintf(help, sizeof help, "Install from GOG (about %d MB), or add optional USA PlayStation movies, music and loading screens (about %d MB total).",
                      INST_OPENLARA_PC_MB, INST_OPENLARA_HYBRID_MB);
         else if (kind == 1 && size_about(sz, sizeof sz, GAMES[g].id))
-            snprintf(help, sizeof help, "Installs its files (about %s) from the install folder, or shows how to get "
+            snprintf(help, sizeof help, "Installs its files (about %s) from the install folder or a USB drive, or shows how to get "
                 "them.", sz);
         else if (kind == 1)
-            snprintf(help, sizeof help, "Installs its files from the install folder, or shows how to get them.");
+            snprintf(help, sizeof help, "Installs its files from the install folder or a USB drive, or shows how to get them.");
         else if (gs[g].installed && gs[g].data >= 0)
             snprintf(help, sizeof help, "Needs %s's full game.", GAMES[base_of(g)].name);
         else
@@ -9875,12 +9947,12 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     float lstep = ui_line_height(F_BODY) * 1.38f;
     y += lstep * 1.05f;
     /* what its data is; gibletto's ports: the versions there */
-    char kinds[96];
+    char kinds[128];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
     if (vr2_two(g) >= 0 && gmask[g] == 3u)
         kd = "Arcade (NAOMI) and Dreamcast";
     if (main_game(g) && gs[g].data >= 0) {
-        const char *labels[4], *paths[4];
+        const char *labels[MAX_VERS], *paths[MAX_VERS];
         int n = main_list(GAMES[g].id, labels, paths), c = 0;
         kinds[0] = 0;
         for (int k = 0; k < n; k++)
@@ -9892,6 +9964,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
                 snprintf(kinds + strlen(kinds), sizeof kinds - strlen(kinds), "%s%s",
                          i == 1 ? "" : i == c ? " and " : ", ", labels[k]);
             }
+        if (c > 3)                      /* (more names than the page's lines hold) */
+            snprintf(kinds, sizeof kinds, "%d of %d versions", c, n);
         kd = kinds;
     }
     if (!gs[g].installed && gs[g].avail && gs[g].data >= 0)
@@ -9899,7 +9973,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     else if (!gs[g].installed && !gs[g].avail)
         snprintf(line, sizeof line, "Engine data missing: %s/%s", GAMES[g].dir, GAMES[g].engine);
     else if (gs[g].data < 0 && can_inst[g])
-        snprintf(line, sizeof line, "Data: %s", found_inst[g] ? "in the install folder, ready to install" : "missing");
+        snprintf(line, sizeof line, "Data: %s", !found_inst[g] ? "missing" : found_usb[g] ? "on a USB drive, ready to install"
+                 : "in the install folder, ready to install");
     else if (gs[g].data < 0)
         snprintf(line, sizeof line, "Data missing: put %s into %s", GAMES[g].needs, gdata[g]);
     else if (!base_ok(g))
@@ -10075,6 +10150,9 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
     else if (res && !strcmp(GAMES[g].id, "sunstreak"))
         snprintf(help, sizeof help, "640 x 480 is the game's 4:3 picture, drawn at 320 x 200 (works on 15 kHz CRTs). "
                  "640 x 360 is its 16:9 picture, drawn at that size. 640 x 480 unless set here.");
+    else if (res && (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2")))
+        snprintf(help, sizeof help, "The game's picture is 16:9: 640 x 360 and 960 x 540 are all picture. 640 x 480 has "
+                 "bars above and below (works on 15 kHz CRTs). 640 x 480 unless set here.");
     else if (res && gsz[g].game)
         snprintf(help, sizeof help, "Stored in the game's own config (%s). Changing it in the game's own menu works "
                  "too.", strrchr(f, '/') ? strrchr(f, '/') + 1 : f);
@@ -10104,19 +10182,19 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
                      b > 0 ? " (" : "", b > 0 ? bt : "", b > 0 ? ")" : "");
     }
     else if (row == ri2 && addon_inst[g])
-        snprintf(help, sizeof help, "Add-ons for this game are in the install folder (from DOOM + DOOM II). Install puts "
+        snprintf(help, sizeof help, "Add-ons for this game are ready to install (from DOOM + DOOM II). Install puts "
                  "them where Selected Add-on finds them.");
     else if (row == ri2 && (main_game(g) || vr2_two(g) >= 0))
-        snprintf(help, sizeof help, "Another version's files: install them from the install folder, or see what "
+        snprintf(help, sizeof help, "Another version's files: install them from the install folder or a USB drive, or see what "
                  "they are.");
     else if (row == ri2 && music_missing(g))
-        snprintf(help, sizeof help, "The game's music: from the install folder (the files, or a CD image Pinedra Collection "
+        snprintf(help, sizeof help, "The game's music: from the install folder or a USB drive (the files, or a CD image Pinedra Collection "
                  "rips), or how to get it.");
     else if (row == ri2 && size_about(sz, sizeof sz, GAMES[g].id))
-        snprintf(help, sizeof help, "The full game (about %s on the card): install it from the install folder, or "
+        snprintf(help, sizeof help, "The full game (about %s on the card): install it from the install folder or a USB drive, or "
                  "see how to get it.", sz);
     else if (row == ri2)
-        snprintf(help, sizeof help, "The full game: install it from the install folder, or see how to get it.");
+        snprintf(help, sizeof help, "The full game: install it from the install folder or a USB drive, or see how to get it.");
     else if (set_at(g, row) == SET_HZ && atoi(SETTINGS[SET_HZ].val[setv[g][SET_HZ]]) >= 70 && gsz[g].w > 960)
         /* from 70 on the HDMI transmitter doubles 960 pixels a line (driver 0.5.12) */
         snprintf(help, sizeof help, "From 70 fps up, HDMI output is 960 pixels wide (each pixel doubled): wider "
@@ -10552,7 +10630,7 @@ static void install_dialog(float dt)
         dlg_rescan = 0;
         dlg_look();                     /* (dlg_row stays: the row keeps the focus) */
     }
-    static const char ps1_option[] = "Optional: put a USA Tomb Raider PlayStation CHD or CUE/BIN beside the GOG setup in the install folder for its movies, music and loading screens.";
+    static const char ps1_option[] = "Optional: put a USA Tomb Raider PlayStation CHD or CUE/BIN beside the GOG setup (install folder or USB drive) for its movies, music and loading screens.";
     int g = dlg, st = atomic_load(&iprog.state);
     /* the game's files are there and its program is being installed, or asked about (ini_dialog), or it failed; the
      * frame in which the files' install has just ended is part of it */
@@ -10660,7 +10738,7 @@ static void install_dialog(float dt)
         return;
     }
     if (st == 0 && dlg_wait) {
-        ui_text(F_BODY, px, cy0, "Checking the install folder ...", C(P_TEXT, a), 0);
+        ui_text(F_BODY, px, cy0, "Looking for the game's files ...", C(P_TEXT, a), 0);
         return;
     }
     if (st == 0 && dlg_ps1_launch && !ps1_media_in_plan(&plan)) {
@@ -10784,9 +10862,11 @@ static void install_dialog(float dt)
         yy += lh * 1.15f;
         if (plan.ninst) {
             const char *b = strrchr(plan.inst[0], '/');
-            snprintf(t, sizeof t, "From %s%s", b ? b + 1 : plan.inst[0], plan.ninst > 1 ? " and others" : "");
+            snprintf(t, sizeof t, "From %s%s%s", b ? b + 1 : plan.inst[0], plan.ninst > 1 ? " and others" : "",
+                     install_on_usb(plan.inst[0]) ? ", on a USB drive" : "");
         } else {
-            snprintf(t, sizeof t, "From the install folder");
+            snprintf(t, sizeof t, "From %s", !plan.usb ? "the install folder" : plan.usb == plan.nfiles ? "a USB drive"
+                     : "the install folder and a USB drive");
         }
         yy += ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.9f * a), iw);
         snprintf(t, sizeof t, "To %s", gdata[g]);
@@ -10805,7 +10885,7 @@ static void install_dialog(float dt)
         }
         if (openlara) {
             if (plan.ps1_multiple)
-                yy += ui_text_wrap(F_SMALL, px, yy, "Leave one verified Tomb Raider disc image in the install folder.", C(P_ACCENT, a), iw);
+                yy += ui_text_wrap(F_SMALL, px, yy, "Leave one verified Tomb Raider disc image in the install folder or on the USB drive.", C(P_ACCENT, a), iw);
             else if (*ps1_name) {
                 snprintf(t, sizeof t, "About %d MB installed with PlayStation media.", INST_OPENLARA_HYBRID_MB);
                 yy += ui_text_wrap(F_SMALL, px, yy, t, C(P_TEXT, 0.8f * a), iw);
@@ -10821,7 +10901,7 @@ static void install_dialog(float dt)
         }
         int bg = base_of(g);
         if (bg >= 0 && !base_ok(g) && !strstr(plan.also, GAMES[bg].name)) {
-            snprintf(t, sizeof t, "It also needs %s's full game, which isn't in the install folder.",
+            snprintf(t, sizeof t, "It also needs %s's full game, which isn't there yet.",
                      GAMES[bg].name);
             yy += ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.8f * a), iw);
         }
@@ -10846,12 +10926,22 @@ static void install_dialog(float dt)
         free_text(ft, sizeof ft, fr);
         if (*plan.ps1_image) {
             bytes_text(s2, sizeof s2, space);
-            snprintf(t, sizeof t, "Allow %s of temporary space%s. The staged PlayStation image%s will be removed after installation succeeds.",
-                     s2, ft, plan.ninst ? " and setup file" : "");
+            if (plan.usb || install_on_usb(plan.ps1_image))
+                snprintf(t, sizeof t, "Allow %s of temporary space%s. Files on a USB drive stay there, those in the card's "
+                         "install folder are removed after installation succeeds.", s2, ft);
+            else
+                snprintf(t, sizeof t, "Allow %s of temporary space%s. The staged PlayStation image%s will be removed after installation succeeds.",
+                         s2, ft, plan.ninst ? " and setup file" : "");
         } else if (plan.ninst) {
             bytes_text(s2, sizeof s2, plan.unpack);
-            snprintf(t, sizeof t, "The %s gets unpacked next to itself (%s for a moment), then deleted%s%s",
+            if (plan.usb)
+                snprintf(t, sizeof t, "The %s gets unpacked on the card (%s for a moment). What is on the USB drive stays "
+                         "there%s%s", plan_7z() ? "archive" : "setup file", s2, ft, low ? ": not enough." : ".");
+            else
+                snprintf(t, sizeof t, "The %s gets unpacked next to itself (%s for a moment), then deleted%s%s",
                      plan_7z() ? "archive" : "setup file", s2, ft, low ? ": not enough." : ".");
+        } else if (plan.usb) {
+            snprintf(t, sizeof t, "The files on the USB drive get copied and stay there.");
         } else {
             snprintf(t, sizeof t, "The files get moved out of the install folder, so there's no second copy on the "
                 "card%s.", ft);
@@ -14483,6 +14573,7 @@ int main(int argc, char **argv)
         *strrchr(exe, '/') = 0;
         install_tools(exe);
     }
+    gd_choose(install_disc_own);
     games_scan();
     if (!err_mode)
         main_sync();                    /* the rows gibletto's files hold (0.24.0) */

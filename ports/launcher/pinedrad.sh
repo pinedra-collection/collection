@@ -48,6 +48,7 @@
 # match.
 PND=/media/fat/pinedra
 FAT=/media/fat
+ETC=/etc
 # the menu folder: in the folder of MiSTer's menu that Pinedra Collection's Storage page chose
 # (settings/paths.cfg, menu=_Computer), at the menu's top without it or where that folder is gone
 menu_dir() {
@@ -560,6 +561,42 @@ failed_show() {                 # failed_show CORE: 0 Pinedra Collection starts 
     return 1
 }
 
+# The proxy the network's downloads go through, for what is started here (Pinedra Collection, with curl and
+# pinedra_engine.py below it, and the games): the daemon starts at boot, without a login's environment, so the
+# variables a player set never reached them. In this order: the daemon's own environment, /etc/environment,
+# /etc/profile and /etc/profile.d (lines "http_proxy=..." with or without export, only read, never run), then
+# http_proxy in downloader.ini, which Downloader and update_all use as well. http_proxy alone serves https too, as
+# there. Read at every start, so a change needs no restart of the MiSTer. The log names the host alone: the
+# address may hold a password.
+proxy_of() {                            # proxy_of NAME FILE...: the last value of NAME (either case) in the files
+    local n=$1; shift
+    cat "$@" 2> /dev/null | tr -d '\r' | sed 's/^[[:space:]]*[#;].*//' |
+        grep -oiE "(^|[[:space:];])$n[[:space:]]*=[[:space:]]*[^[:space:];]+" | sed "s/^[^=]*=[[:space:]]*//; s/[\"']//g" |
+        grep -v '[$`]' | grep . | tail -n 1
+}
+proxy_env() {
+    local h=${http_proxy:-${HTTP_PROXY:-}} s=${https_proxy:-${HTTPS_PROXY:-}} no=${no_proxy:-${NO_PROXY:-}} from=environment f shown
+    if [ -z "$h$s" ]; then
+        # (through cat: a grep may answer with an error for a file that is not there, whatever it found)
+        cat "$ETC/environment" "$ETC/profile" "$ETC"/profile.d/*.sh "$FAT/downloader.ini" 2> /dev/null |
+            grep -iE 'https?_proxy' > /dev/null || return 0
+        for f in "$ETC/environment" "$ETC/profile $ETC/profile.d/*.sh" "$FAT/downloader.ini"; do
+            # (unquoted: the second is a list)
+            h=$(proxy_of http_proxy $f) s=$(proxy_of https_proxy $f)
+            [ -n "$no" ] || no=$(proxy_of no_proxy $f)
+            from=${f%% *}
+            [ -z "$h$s" ] || break
+        done
+        [ -n "$h$s" ] || return 0
+    fi
+    [ -n "$s" ] || s=$h
+    no=${no:-localhost,127.0.0.1}
+    [ -z "$h" ] || export http_proxy="$h" HTTP_PROXY="$h"
+    export https_proxy="$s" HTTPS_PROXY="$s" no_proxy="$no" NO_PROXY="$no"
+    shown=${s##*@}; shown=${shown#*://}
+    log "downloads go through the proxy ${shown%%/*} ($from)"
+}
+
 run_game() {
     local core=$1 dir=$2 script=$3 prog p back=$MENU where="the menu"
     if [ "$dir" = - ]; then prog=$(user_prog "$script"); else prog=$PND/$dir/$script.sh; fi
@@ -586,6 +623,7 @@ run_game() {
            echo "pinedra: $core runs under the main program $m, not /media/fat/MiSTer (main= in MiSTer.ini)" >> /tmp/pinedra_launch.log ;;
         esac
         rm -f /tmp/pinedra_next
+        proxy_env
         [ "$dir" = - ] || last_game "$dir" "$script"
         note=/tmp/pinedra_gone.$BASHPID                 # the driver's note that the core went away
         rm -f "$note"
@@ -843,7 +881,8 @@ osd_lines() {
     out=$(python3 "$PND/pinedra_osd.py" put "$f" --rest "$rest" 2>> /tmp/pinedra_launch.log < /dev/null) ||
         { log "$1: no lines of its own in the OSD (osd.txt or the core: the launch log has the reason)"; return 0; }
     while IFS= read -r l; do
-        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=[A-Za-z0-9_:,]*$ ]] || continue
+        # (a picked file is a path from / on, with whatever its name has)
+        [[ $l =~ ^PND_OSD_[A-Z0-9_]+=([A-Za-z0-9_:,]*|/.*)$ ]] || continue
         export "$l"
         case "$l" in PND_OSD_MAP=*) shown=1 ;; PND_OSD_PULSED=*) ;; *) n=$(( n + 1 )) ;; esac
     done <<< "$out"
@@ -917,6 +956,29 @@ quit_check() {
     mister_cmd "load_core $PND/config/Pinedra Collection.rbf"
 }
 
+# a game on a core of its own (own_core) whose shortcut still names the shared core: an update moved the game to
+# that core, and the shortcut is from before it (the shortcuts are brought up to date only after a program's
+# start, menu_sync). The right core is loaded once, by a shortcut made here. Status 0: loaded, that load starts
+# the game. Not again for the same name within 20 s: a load that didn't take leaves the game its error screen
+right_core_t=0 right_core_n=
+right_core() {
+    local name=$1 own now p
+    own=$(own_core_now "$name")
+    [ -n "$own" ] && [ -f "$FAT/$own.rbf" ] || return 1
+    case "$(cat /tmp/RBFNAME 2> /dev/null)" in "Pinedra Collection"* | "Pinedra Config" | Pinedra) ;; *) return 1 ;; esac
+    now=$(date +%s)
+    [ "$right_core_n" = "$name" ] && [ $((now - right_core_t)) -lt 20 ] && return 1
+    right_core_n=$name right_core_t=$now
+    # Pinedra Collection's Launch stays one over the second load (run_game)
+    p=$(cat /tmp/pinedra_from_collection 2> /dev/null)
+    [[ $p =~ ^[0-9]+$ ]] && [ $((now - p)) -lt 20 ] && echo "$now" > /tmp/pinedra_from_collection
+    printf '<mistergamedescription>\n  <rbf>%s</rbf>\n  <setname>%s</setname>\n</mistergamedescription>\n' \
+        "$own" "$name" > /tmp/pinedra_load.mgl
+    log "$name: its shortcut loaded the shared core, loading ${own##*/}"
+    mister_cmd "load_core /tmp/pinedra_load.mgl"
+    return 0
+}
+
 # a core load (or, with "start", the core loaded when the daemon starts)
 handle() {
     local name line p i
@@ -958,6 +1020,9 @@ handle() {
         else
             log "$name: its own main program starts it (not from Pinedra Collection: the OSD's own settings)"
         fi
+        return 0
+    fi
+    if [[ $line != *"|-|"* ]] && { [ "$mode" != start ] || [ -z "$(programs)" ]; } && right_core "$name"; then
         return 0
     fi
     hello

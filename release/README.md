@@ -185,14 +185,21 @@ files back by hand and Launch reads "Install". So the card only
 holds and updates the games you actually have.
 
 The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
-installs it, and it plays the demo's three levels until you add the full
-game (with update_all it's there right away). Other demos can't ship with
-Pinedra, so Pinedra Collection downloads them on the MiSTer ("Get the demo" on the
-game's page): the Quake, Doom, Heretic and Duke Nukem 3D shareware episodes
-and the Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
-of it, with Aeon Genesis' English translation. So is Tyrian 2.1, which "Get
-the game" downloads too. Tyrian 2000 (GOG) works as well: put its folder into
-the install folder and use "Install game files".
+installs it, and it plays the demo's three levels until you add the full game
+(with update_all it's there right away). Other demos can't ship with Pinedra,
+so Pinedra Collection downloads them on the MiSTer ("Get the demo" on the
+game's page): the Quake, Doom, Heretic and Duke Nukem 3D shareware episodes and
+the Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
+of it, with Aeon Genesis' English translation. So is Tyrian 2.1, which "Get the
+game" downloads too. Tyrian 2000 (GOG) works as well: put its folder into the
+install folder or at the top of a USB drive and use "Install game files".
+
+You can also install from a USB drive. Put the game's files, or the folder
+they are in, at the top of the drive, connect it, and use "Install game
+files" as usual. The files get copied and stay on the drive, while files in
+the card's install folder get moved. A GOG setup file or a `.7z` archive on
+the drive is unpacked on the card. MiSTer's own folders on the drive, such as
+`games` or `PSX`, are not searched.
 
 Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which
 Pinedra Collection downloads from his GitHub when you install a game's files.
@@ -207,15 +214,20 @@ https://github.com/gibletto/cvs2-naomi-dc
 
 Capcom vs. SNK Pro is gibletto's port too, installed and started the same way.
 It needs the arcade's GD-ROM as MAME's cvsgd set has it, gdl-0004.chd and
-cvsgd.zip, or an image of your own Japanese Dreamcast disc (T-1247M): a .gdi
-or .cue with its track files, whatever its name, or a .chd or .iso with
-"Capcom vs. SNK" and "Pro" in its name. The first Capcom vs. SNK, without
-Pro, doesn't work, and the install leaves it in the install folder. For the
-Dreamcast version in English, put the .xdelta file of Justin Gibbins's
-English translation patch into the install folder too: the game applies it
-to your disc's files at its next start, which takes a few seconds once. The
-rest of its options (region, volume, custom colours, netplay) are in its OSD.
-gibletto's port: https://github.com/gibletto/cvs-naomi-dc
+cvsgd.zip, or an image of your own Japanese Dreamcast disc (T-1247M): a .gdi or
+.cue with its track files, whatever its name, or a .chd or .iso with "Capcom
+vs. SNK" and "Pro" in its name. It plays the first Capcom vs. SNK too: the
+arcade's, MAME's capsnk.zip, and your own Japanese, USA or European disc
+(T-1217M, T-1218N, T-7017D), a .chd or .iso of it named as dumps are ("Capcom
+vs. SNK (USA)"). Any one of the six is enough, and Version on its page picks
+the one to start. Two .gdi images whose tracks have the same names don't fit
+into its folder together, and the install then leaves the second where it is:
+use a .chd for it. For Pro's Dreamcast version in
+English, put the .xdelta file of Justin Gibbins's English translation patch
+into the install folder or onto the USB drive too: the game applies it to your
+disc's files at its next start, which takes a few seconds once. The rest of its
+options (region, volume, custom colours, netplay) are in its OSD. gibletto's
+port: https://github.com/gibletto/cvs-naomi-dc
 
 Ikaruga is hust's port, which Pinedra Collection installs the same way, from
 hust's archive.org item, and starts through its own MiSTer main program. It needs the
@@ -259,26 +271,27 @@ New versions of Capcom vs. SNK Pro, Ikaruga and Under Defeat come with an update
 of Pinedra instead.
 
 Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
-SPEC VR2 core. It needs the image of your own USA disc (T-1211N, version
-1.000) as a `.gdi` or `.cue` with its track files, or a `.chd`; other releases
-don't work, and the install leaves them in the install folder. Its program is
-downloaded when you install the game, so the MiSTer has to be online then.
-Right after that the install takes the game's files out of the image, in a
-minute or two. Pads work as Dreamcast pads; set the buttons once in the OSD.
-To leave, open the OSD and choose Quit to Pinedra Collection. kimchiman52's
-port: https://github.com/kimchiman52/powerstone2-mister
+SPEC VR2 core. It needs the image of your own USA disc (T-1211N, version 1.000)
+as a `.gdi` or `.cue` with its track files, or a `.chd`; other releases don't
+work, and the install leaves them where they are. Its program is downloaded
+when you install the game, so the MiSTer has to be online then. Right after
+that the install takes the game's files out of the image, in a minute or two.
+Pads work as Dreamcast pads; set the buttons once in the OSD. To leave, open
+the OSD and choose Quit to Pinedra Collection. kimchiman52's port:
+https://github.com/kimchiman52/powerstone2-mister
 
-Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games page shows
-every game as a picture, made on the MiSTer from the game's own files
-(Pinedra ships none), with a state tag in the corner when it can't start yet.
-Pick one and press A (Enter) for its page: Launch starts it, Settings has its
-options. For a game without its files, open it and choose Install game files
-(for the Quake II demo: Settings, "Full game"): Pinedra Collection shows which files it
-needs and the install folder, `pinedra/install` on the card. Copy them there
-(over the network, or with the card in a PC), choose Install again, and the
-game gets set up and shows up in the menu. Where a game's music comes
-separately, it works the same way: the game's settings in Pinedra Collection then show
-"Music" with Install.
+Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games
+page shows every game as a picture, made on the MiSTer from the game's own
+files (Pinedra ships none), with a state tag in the corner when it can't start
+yet. Pick one and press A (Enter) for its page: Launch starts it, Settings has
+its options. For a game without its files, open it and choose Install game
+files (for the Quake II demo: Settings, "Full game"): Pinedra Collection shows
+which files it needs and the install folder, `pinedra/install` on the card.
+Copy them there (over the network, or with the card in a PC), or put them at
+the top of a USB drive and connect it, choose Install again, and the game gets
+set up and shows up in the menu. Where a game's music comes separately, it
+works the same way: the game's settings in Pinedra Collection then show "Music"
+with Install.
 
 Each game's files live in their own folder in `games/pinedra` on the card
 (`/media/fat/games/pinedra/<game>`), together with its settings, saves and
@@ -305,8 +318,8 @@ files for each:
 1. GOG's setup file, as is: Pinedra Collection unpacks it right on the MiSTer.
 2. The folders of the game installed on a PC (GOG or Steam).
 
-Files packed in a `.7z` archive can go into the install folder as they are:
-Pinedra Collection unpacks the archive while it installs.
+Files packed in a `.7z` archive can go into the install folder or onto the USB
+drive as they are: Pinedra Collection unpacks the archive while it installs.
 
 Mission packs need the full version of their game.
 
@@ -335,13 +348,12 @@ https://github.com/Turbochop/pilotwings64-pinedra
 Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
 Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
 the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
-(ULUS10183). Other releases do not work and stay in the install folder. The
-programs are downloaded when you install a game, so the MiSTer has to be online
-for it. The OSD has a page, Unlocks, that gives all skins, stages and
-characters, and another, Lock everything again, that takes them back. In
-Lumines II save with Start in the game's main menu to keep them. To leave, open
-the OSD and choose Quit to Pinedra Collection.
-https://gitlab.com/DecompRecomp/lumines-recomp
+(ULUS10183). Other releases do not work and stay where they are. The programs
+are downloaded when you install a game, so the MiSTer has to be online for it.
+The OSD has a page, Unlocks, that gives all skins, stages and characters, and
+another, Lock everything again, that takes them back. In Lumines II save with
+Start in the game's main menu to keep them. To leave, open the OSD and choose
+Quit to Pinedra Collection. https://gitlab.com/DecompRecomp/lumines-recomp
 
 MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
 from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
@@ -433,8 +445,9 @@ Cursed Castilla is Maldita Castilla EX, Locomalito's and Abylight's extended
 version of 2016, which is sold on Steam. It needs `data.win` from your own
 copy, and of one build only: open Steam's console (`steam://open/console`),
 enter `download_depot 534290 534291 8142126060031850682`, and copy the folder
-Steam downloaded into the install folder. The build Steam installs by itself
-does not work. The game's first start makes its own file from `data.win`. The left stick or the D-pad moves, A attacks, B
+Steam downloaded into the install folder or to the top of a USB drive. The
+build Steam installs by itself does not work. The game's first start makes its
+own file from `data.win`. The left stick or the D-pad moves, A attacks, B
 jumps, and Start opens the game's menu. To leave, open the OSD and choose Quit
 to Pinedra Collection.
 
@@ -496,13 +509,13 @@ https://github.com/sukoshi1507/tumiki-pinedra
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
 https://zapposh.itch.io/donut-dodo-retropie-edition. Unpack the download and
-copy the file from its folder `DonutDodo/gamedata` into the install folder: it
-is not found inside the zip. Only version 1.39 works, which this port was made
-for: the file has 32,821,568 bytes, and its SHA-256 is
-`b5b9cc58ef3d767d70cc3290924b5b34ef58caa8ef033b617db6e4530ee2b78d`. The file of
-another version, or of another edition such as Steam's, stays in the install
-folder. The D-pad or the left stick moves, B jumps and confirms, A goes back
-and X opens the options. Select or Start puts in a coin on the start screen and
+copy the file from its folder `DonutDodo/gamedata` into the install folder or
+to the top of a USB drive: it is not found inside the zip. Only version 1.39
+works, which this port was made for: the file has 32,821,568 bytes, and its
+SHA-256 is `b5b9cc58ef3d767d70cc3290924b5b34ef58caa8ef033b617db6e4530ee2b78d`.
+The file of another version, or of another edition such as Steam's, stays where
+it is. The D-pad or the left stick moves, B jumps and confirms, A goes back and
+X opens the options. Select or Start puts in a coin on the start screen and
 pauses in a level. If your CRT hides the scores or a level's floor, set CRT
 layout to On in the game's Settings: the score bar moves down and the picture
 up. To leave, press Select and Start together, or open the OSD and choose Quit
@@ -511,52 +524,54 @@ https://github.com/gmcnaught/donut.dodo-mister
 
 Plants vs. Zombies needs `main.pak` from your own copy of the Game of the Year
 Edition, for example Steam's: copy the file from the installed game's folder
-into the install folder. The game's first edition does not work. The left stick
-or the D-pad moves the cursor, from square to square on the lawn. B clicks and
-plants, A takes the shovel, L and R choose a seed packet, and Y hits with the
-hammer and pulls the slot machine's lever. Start opens the menu and Select
-pauses. A mouse works too. The game loads for some 20 seconds. The level is saved
-when you leave through the OSD's Quit to Pinedra Collection, and the game offers
-to continue it. 640 x 480 is the smallest size its texts can be read at.
-PvZ-Portable: https://github.com/wszqkzqk/PvZ-Portable, the fork:
+into the install folder or to the top of a USB drive. The game's first edition
+does not work. The left stick or the D-pad moves the cursor, from square to
+square on the lawn. B clicks and plants, A takes the shovel, L and R choose a
+seed packet, and Y hits with the hammer and pulls the slot machine's lever.
+Start opens the menu and Select pauses. A mouse works too. The game loads for
+some 20 seconds. The level is saved when you leave through the OSD's Quit to
+Pinedra Collection, and the game offers to continue it. 640 x 480 is the
+smallest size its texts can be read at. PvZ-Portable:
+https://github.com/wszqkzqk/PvZ-Portable, the fork:
 https://github.com/nullptr97j/PvZ-PortMaster
 
 Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
 In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
 bytes): unpack the installer on a PC with `unzip` and copy the file into the
-install folder. Pinedra Collection does not look into the installer itself.
-With Steam, copy the file from the installed game's folder (24,861,552 bytes.
-In Steam: Manage, Browse local files). Only the version this port was made for
-works. The SHA-256 of GOG's file is
+install folder or to the top of a USB drive. Pinedra Collection does not look
+into the installer itself. With Steam, copy the file from the installed game's
+folder (24,861,552 bytes. In Steam: Manage, Browse local files). Only the
+version this port was made for works. The SHA-256 of GOG's file is
 `4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c`, of Steam's
 `42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e`. The file of
-another version stays in the install folder. Steam's achievements and online
-scores are not there on the MiSTer. The D-pad or the left stick
-moves, B jumps and confirms, A goes back and Start pauses. To leave, open the
-OSD and choose Quit to Pinedra Collection. gmcnaught's port:
+another version stays where it is. Steam's achievements and online scores are
+not there on the MiSTer. The D-pad or the left stick moves, B jumps and
+confirms, A goes back and Start pauses. To leave, open the OSD and choose Quit
+to Pinedra Collection. gmcnaught's port:
 https://github.com/gmcnaught/cash.cow.dx-mister
 
 Undertale is Toby Fox's role-playing game of 2015, which is sold on Steam and
 GOG. It needs the files of your own installed copy, the Windows or the Linux
-version: copy the game's folder (`data.win` and the `.ogg` files beside it;
-the Linux version's `assets` folder) into the install folder. The game's first
-start packs the music, which takes some 20 seconds. The left stick or the
-D-pad moves, the lower button confirms, the right one cancels, the upper or
-left one opens the game's menu, and Start confirms too. For a 15 kHz CRT the
-game's settings have 15 kHz lines, "240p and 480i": steady 240 lines, and all
-480 in battles. To leave, open the OSD and choose Quit to Pinedra Collection.
+version: copy the game's folder (`data.win` and the `.ogg` files beside it; the
+Linux version's `assets` folder) into the install folder or to the top of a USB
+drive. The game's first start packs the music, which takes some 20 seconds. The
+left stick or the D-pad moves, the lower button confirms, the right one
+cancels, the upper or left one opens the game's menu, and Start confirms too.
+For a 15 kHz CRT the game's settings have 15 kHz lines, "240p and 480i": steady
+240 lines, and all 480 in battles. To leave, open the OSD and choose Quit to
+Pinedra Collection.
 
-Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a
-`.deh` file of the same name if it comes with one), or a folder with one
-add-on's files, into `addons` in Doom's games folder
-(`games/pinedra/doom/addons`), then pick it in the game's settings under
-"Selected Add-on". Doom lists the add-ons with maps for Doom, while Doom II, Plutonia
-and TNT list those with maps for Doom II. Each add-on keeps its own saves.
-Installing from GOG's or Steam's DOOM + DOOM II also brings Sigil, Sigil II,
-No Rest for the Living and the Master Levels. If you installed Doom before,
-put the setup file (or the game's folder) into the install folder again:
-the game's settings then show "Add-ons" with Install now. Classic, Boom and MBF map
-packs work, mods made only for GZDoom don't.
+Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a `.deh`
+file of the same name if it comes with one), or a folder with one add-on's
+files, into `addons` in Doom's games folder (`games/pinedra/doom/addons`), then
+pick it in the game's settings under "Selected Add-on". Doom lists the add-ons
+with maps for Doom, while Doom II, Plutonia and TNT list those with maps for
+Doom II. Each add-on keeps its own saves. Installing from GOG's or Steam's DOOM
++ DOOM II also brings Sigil, Sigil II, No Rest for the Living and the Master
+Levels. If you installed Doom before, put the setup file (or the game's folder)
+into the install folder or at the top of a USB drive again: the game's settings
+then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
+mods made only for GZDoom don't.
 
 ## Playing
 
@@ -815,6 +830,13 @@ OSD is not turned yet.
 - Pinedra Collection's System page can save a bug report too.
 - A game stutters every few seconds: look at Settings, CPU Activity, Processes
   for a program marked in yellow. The bug report lists them too.
+- Your network needs a proxy for downloads: put the line
+  `http_proxy = http://192.168.1.5:7890` (with your proxy's address) into the
+  `[MiSTer]` section of `downloader.ini` in the card's top folder. Pinedra
+  uses the same setting as update_all. It also takes `http_proxy` and
+  `https_proxy` from `/etc/environment` or `/etc/profile`, but a Linux update
+  of the MiSTer can remove those. A change works from the next start of
+  Pinedra Collection.
 - Running update_all (or the offline installer) again repairs an
   installation. Your settings, saves and game files stay.
 

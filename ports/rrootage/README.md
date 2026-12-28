@@ -55,5 +55,6 @@ port's standalone package and are not used. The scores are in `rr.prf` beside th
 
 - **Controller:** the D-pad or the left stick moves, A or Y fires the laser, B or X is the mode's special and picks the
   mode in the menu, Start or Select pauses.
-- **Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's counter.
+- **Resolution:** the game's Settings have this row, and every size in it works. The default is 640 x 480.
+- **Vertical sync** is on by default. **Show FPS** is the driver's counter.
 - **Music Player:** not supported. The three pieces lie in one folder with the sound effects.

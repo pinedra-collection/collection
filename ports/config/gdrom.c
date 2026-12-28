@@ -58,7 +58,11 @@ static int find_ci(const char *dir, const char *name, char *out, size_t n)
     return r;
 }
 
-/* the first file in DIR whose name ends in SUF (any case) into OUT */
+static int (*choose)(const char *path);
+
+void gd_choose(int (*fn)(const char *path)) { choose = fn; }
+
+/* the first file in DIR whose name ends in SUF (any case) into OUT, of those gd_choose's function takes */
 static int find_suffix(const char *dir, const char *suf, char *out, size_t n)
 {
     DIR *d = opendir(dir);
@@ -70,7 +74,7 @@ static int find_suffix(const char *dir, const char *suf, char *out, size_t n)
     while (!r && (e = readdir(d))) {
         size_t l = strlen(e->d_name);
         if (l > sl && !strcasecmp(e->d_name + l - sl, suf) && e->d_name[0] != '.')
-            r = snprintf(out, n, "%s/%s", dir, e->d_name) < (int)n;
+            r = snprintf(out, n, "%s/%s", dir, e->d_name) < (int)n && (!choose || choose(out));
     }
     closedir(d);
     return r;
