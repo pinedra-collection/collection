@@ -45,49 +45,51 @@ index 81a520c..584f857 100644
      if (bitBullet) {
        foreach (BulletActor bb; bitBullet) {
 diff --git i/sources/src/abagames/tt/gamemanager.d w/sources/src/abagames/tt/gamemanager.d
-index 8351f24..5de28e8 100644
+index 8351f24..829f97f 100644
 --- i/sources/src/abagames/tt/gamemanager.d
 +++ w/sources/src/abagames/tt/gamemanager.d
-@@ -179,7 +179,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
-       if (!escPressed) {
-         escPressed = true;
-         if (state == inGameState) {
--          startTitle();
-+          startTitle(ship.isGameOver);
-         } else {
-           mainLoop.breakLoop();
-         }
-@@ -363,7 +363,12 @@ public class InGameState: GameState {
+@@ -126,9 +126,7 @@ public class GameManager: abagames.util.sdl.gamemanager.GameManager {
+     startTitle();
+   }
+
+-  public void startTitle(bool fromGameover = false) {
+-    if (fromGameover)
+-      saveLastReplay();
++  public void startTitle() {
+     titleState.setReplayData(inGameState.replayData);
+     state = titleState;
+     startState();
+@@ -363,7 +361,12 @@ public class InGameState: GameState {
    }
  
    public override void move() {
 -    if (pad.keys[SDL_SCANCODE_P] == SDL_PRESSED) {
 +    // Select leaves a paused game, or one that is over.
 +    if ((pauseCnt > 0 || ship.isGameOver) && pad.selectPressed()) {
-+      gameManager.startTitle(ship.isGameOver);
++      gameManager.startTitle();
 +      return;
 +    }
 +    if (pad.keys[SDL_SCANCODE_P] == SDL_PRESSED || pad.startPressed()) {
        if (!pausePressed) {
          if (pauseCnt <= 0 && !ship.isGameOver)
            pauseCnt = 1;
-@@ -399,6 +404,7 @@ public class InGameState: GameState {
+@@ -399,12 +402,15 @@ public class InGameState: GameState {
          SoundManager.fadeBgm();
          SoundManager.disableSe();
          prefManager.prefData.recordResult(cast(int) stageManager.level, score);
-+        prefManager.save(); // Keep the scores when the game is ended from outside.
++        // A core change can end the game before it returns to the title.
++        prefManager.save();
++        gameManager.saveLastReplay();
        }
        gameOverCnt++;
        int btn = pad.getButtonState();
-@@ -412,7 +418,7 @@ public class InGameState: GameState {
-         btnPressed = false;
-       }
-       if (gameOverCnt > 1200)
--        gameManager.startTitle();
-+        gameManager.startTitle(true); // Its replay is kept too.
-     } else if (time <= nextBeepTime) {
-       SoundManager.playSe("timeup_beep.wav");
-       nextBeepTime -= 1000;
+       if (btn & Pad.Button.A) {
+         if (gameOverCnt > 60 && !btnPressed) {
+-          gameManager.startTitle(true);
++          gameManager.startTitle();
+           return;
+         }
+         btnPressed = true;
 diff --git i/sources/src/abagames/tt/particle.d w/sources/src/abagames/tt/particle.d
 index 48c437b..38ad357 100644
 --- i/sources/src/abagames/tt/particle.d

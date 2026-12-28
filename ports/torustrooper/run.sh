@@ -9,7 +9,7 @@ export LD_LIBRARY_PATH=/media/fat/pinedra/lib
 D=${pnd_data:-/media/fat/games/pinedra/torustrooper}
 [ "${pnd_data_ok-1}" ] || { echo "Torus Trooper: the drive with $D is not there" >&2; exit 1; }
 # one file of each folder: a folder alone may be an empty one
-for f in barrage/basic/straight.xml images/title.bmp sounds/chunks/boss_dest.wav; do
+for f in barrage/basic/straight.xml images/title.bmp sounds/chunks/boss_dest.wav sounds/musics/tt1.ogg; do
     [ -s "$D/$f" ] || { echo "Torus Trooper: no $f in $D (Pinedra Collection's Get the game)" >&2; exit 1; }
 done
 mkdir -p "$D/replay" || { echo "Torus Trooper: $D can't be written" >&2; exit 1; }
