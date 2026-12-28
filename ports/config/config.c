@@ -351,7 +351,7 @@ static const game GAMES[] = {
       "(Get the game downloads them)", NULL, NULL },
     /* Kenta Cho's PARSEC47 (2003), free with its source, in sukoshi1507's port (ports/parsec47): Get the game takes
      * the author's picture, music, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
-    { "parsec47", "PARSEC47", "parsec47", "run", "parsec47", "sukoshi1507's port 0.1.0",
+    { "parsec47", "PARSEC47", "parsec47", "run", "parsec47", "sukoshi1507's port 0.1.2",
       { "sounds/ptn0.ogg" }, { "Free download" }, "", "the folders with its picture, music, sounds and bullet patterns "
       "(Get the game downloads them)", NULL, NULL },
     /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core

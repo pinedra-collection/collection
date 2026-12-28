@@ -2307,12 +2307,12 @@ static const demo_src DEMOS[] = {
       "github.com", "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b", "pinedra/noiz2sa/data", 12851425,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 12661758, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
-    /* PARSEC47 (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.0 on GitHub: the folder with the
+    /* PARSEC47 (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
      * author's picture, music, sounds and bullet patterns whole. The program is built here (ports/parsec47), so the
      * zip's stays out */
-    { "parsec47", "https://github.com/sukoshi1507/parsec47-pinedra/releases/download/v0.1.0/"
-      "parsec47-pinedra-0.1.0.zip",
-      "github.com", "39e154bb8d97f2b1d03c722053fdd33867f6cb72ed759600dd242ee5ccbbe178", "pinedra/parsec47/data", 4789318,
+    { "parsec47", "https://github.com/sukoshi1507/parsec47-pinedra/releases/download/v0.1.2/"
+      "parsec47-pinedra-0.1.2.zip",
+      "github.com", "70f47c1a134a8eae6839267dd7e5a6d803e90d69a90c89625f4562238748801d", "pinedra/parsec47/data", 4789675,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4309020, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
 #ifdef PND_OVERLAY

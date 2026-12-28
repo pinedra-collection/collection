@@ -52,7 +52,7 @@ more.
 
 ## On the MiSTer
 
-Get the game downloads the zip of the port's release 0.1.0 (5 MB), checks its SHA-256 and takes the folder
+Get the game downloads the zip of the port's release 0.1.2 (5 MB), checks its SHA-256 and takes the folder
 `pinedra/parsec47/data` out of it into the data folder, `/media/fat/games/pinedra/parsec47/` unless the player moved
 it. These are the author's files as the repository above has them. The program and start script in that zip belong to
 the port's standalone package and are not used. The scores (p47.prf) are beside the files.
@@ -67,4 +67,5 @@ the port's standalone package and are not used. The scores (p47.prf) are beside 
 | Quit | QUIT in the title, or MiSTer's menu | Esc |
 
 **Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player is not supported: the music lies in one folder with the sound effects.
+counter. The Music Player is not supported: the music lies in one folder with the sound effects. In play at 640 x 480
+it runs at 60 pictures a second with the processor at 800 MHz.
