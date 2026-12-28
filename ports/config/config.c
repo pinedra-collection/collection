@@ -352,7 +352,7 @@ static const game GAMES[] = {
     /* Kenta Cho's TUMIKI Fighters (2004), free with its source, in sukoshi1507's port (ports/tumiki): Get the game
      * takes the author's stages, toys, bullet patterns, music and sounds out of the port's release (install.c's
      * DEMOS) */
-    { "tumiki", "TUMIKI Fighters", "tumiki", "run", "tumiki", "sukoshi1507's port 0.1.1",
+    { "tumiki", "TUMIKI Fighters", "tumiki", "run", "tumiki", "sukoshi1507's port 0.1.2",
       { "sounds/we_are_tumiki_fighters.ogg" }, { "Free download" }, "", "the folders with its stages, toys, bullet patterns, music and sounds "
       "(Get the game downloads them)", NULL, NULL },
     /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core

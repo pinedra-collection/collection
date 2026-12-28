@@ -485,11 +485,11 @@ https://github.com/sukoshi1507/noiz2sa-pinedra
 
 TUMIKI Fighters is Kenta Cho's (ABA Games) free shooter of 2004, in
 sukoshi1507's fan port. "Get the game" downloads its files from the port's
-release 0.1.1 (5 MB), so the MiSTer has to be online for it. You need no files
+release 0.1.2 (5 MB), so the MiSTer has to be online for it. You need no files
 of your own. The D-pad or the left stick moves, A or Y shoots, B or X slows
-down and pulls the caught pieces in, Start pauses, and Select then goes back
-to the title. The title runs at 57 to 60 pictures a second with the processor
-at 1000 MHz and at 45 to 60 at 800 MHz. The scores (tf.prf) are in
+down and pulls the caught pieces in, Start pauses, and Select then goes back to
+the title. In play at 640 x 480 it runs at 60 pictures a second, with the
+processor at 800 MHz as at 1000 MHz. The scores (tf.prf) are in
 `games/pinedra/tumiki/`. The port:
 https://github.com/sukoshi1507/tumiki-pinedra
 
