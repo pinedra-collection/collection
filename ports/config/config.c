@@ -352,7 +352,7 @@ static const game GAMES[] = {
     /* Kenta Cho's Torus Trooper (2004), free with its source, in sukoshi1507's port (ports/torustrooper): Get the
      * game takes the author's picture, music, sounds and bullet patterns out of the port's release (install.c's
      * DEMOS) */
-    { "torustrooper", "Torus Trooper", "torustrooper", "run", "torustrooper", "sukoshi1507's port 0.1.0",
+    { "torustrooper", "Torus Trooper", "torustrooper", "run", "torustrooper", "sukoshi1507's port 0.1.2",
       { "sounds/musics/tt1.ogg" }, { "Free download" }, "", "the folders with its picture, music, sounds and bullet patterns "
       "(Get the game downloads them)", NULL, NULL },
     /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core

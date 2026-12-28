@@ -483,14 +483,15 @@ pictures a second with the processor at 800 MHz and at 1000 MHz. The
 scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
 https://github.com/sukoshi1507/noiz2sa-pinedra
 
-Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in
-sukoshi1507's fan port. "Get the game" downloads its files from the port's
-release 0.1.0 (6 MB), so the MiSTer has to be online for it. You need no files
-of your own. The D-pad or the left stick steers and picks the grade and level,
-Up speeds up, A or Y shoots, B or X is the charge shot (hold it, let go),
-Start pauses, and Select then goes back to the title. In the busiest parts the
-picture rate falls below 60, the game keeps its pace. The scores (tt.prf) and
-the last replay (replay/) are in `games/pinedra/torustrooper/`. The port:
+Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in sukoshi1507's
+fan port. "Get the game" downloads its files from the port's release 0.1.2 (6
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick steers and picks the grade and level, Up speeds up, A
+or Y shoots, B or X is the charge shot (hold it, let go), Start pauses, and
+Select then goes back to the title. In play at 640 x 480 with the processor at
+800 MHz it runs at 57 to 59 pictures a second on average. In the busiest parts
+it can fall below 40 for a moment; the game keeps its pace. The scores (tt.prf)
+and the last replay (replay/) are in `games/pinedra/torustrooper/`. The port:
 https://github.com/sukoshi1507/torustrooper-pinedra
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your

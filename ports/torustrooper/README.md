@@ -53,7 +53,7 @@ more.
 
 ## On the MiSTer
 
-Get the game downloads the zip of the port's release 0.1.0 (6 MB), checks its SHA-256 and takes the folder
+Get the game downloads the zip of the port's release 0.1.2 (6 MB), checks its SHA-256 and takes the folder
 `pinedra/torustrooper/data` out of it into the data folder, `/media/fat/games/pinedra/torustrooper/` unless the player
 moved it. These are the author's files as the repository above has them. The program and start script in that zip
 belong to the port's standalone package and are not used. The scores (tt.prf) and the last replay (replay/) are beside
@@ -70,4 +70,6 @@ the files.
 | Quit | MiSTer's menu | Esc in the title |
 
 **Resolution** is 640 x 480 without a setting. **Vertical sync** is on by default. **Show FPS** is the driver's
-counter. The Music Player plays the four pieces in `sounds/musics/`.
+counter. The Music Player plays the four pieces in `sounds/musics/`. In play at 640 x 480 with the processor at 800
+MHz it runs at 57 to 59 pictures a second on average. In the busiest parts it can fall below 40 for a moment; the game
+keeps its pace.
