@@ -150,6 +150,36 @@ worry, move it to a USB drive, back it up, or delete it again with nothing left 
   it needs something newer, say so in the pull request.
 - Pinedra Collection makes the game's entry in the MiSTer menu, from its line in `cores.txt`.
 
+### Making Move work
+
+The Move button on a game's page takes its folder from `games/pinedra/` to a USB drive or the network. After
+that the game has to look there. It never needs to know the drive: `settings.sh` finds the folder and gives its
+place as `pnd_data`. A start script uses it like this:
+
+```sh
+#!/bin/sh
+cd "$(dirname "$0")"                        # settings.sh takes the game's folder name from here
+. /media/fat/pinedra/settings.sh "${PND_GAME:-mygame}"
+[ -n "$pnd_data_ok" ] || exit 1             # the folder can't be reached: a drive that isn't connected
+exec ./mygame --data "$pnd_data"            # or however your program takes its path
+```
+
+- Give the program its path when it starts, as an argument, an environment variable or its working folder.
+- Write saves, settings and everything the game makes into `pnd_data` too. Otherwise they stay behind on the card.
+- Don't write `/media/fat/games/...` or `/media/usb0/...` into the program, a script or a settings file. A USB
+  drive can have another number after the next start.
+- Don't rely on symbolic links or on upper and lower case to tell two files apart. Many cards and drives are
+  exFAT, which has neither.
+- The game starts through its `run.sh`. For a game that brings a MiSTer main program of its own, Pinedra
+  Collection shows no Move button, because those games have fixed places on the card. If you change such a port to work
+  this way, say so in the pull request, and the button comes with it.
+
+[Power Stone 2's `run.sh`](ports/powerstone2/run.sh) is a complete example of a port with its own repository.
+
+To test it, move the game to a USB drive in Pinedra Collection, play and save. Then restart the MiSTer and check that
+the game starts and the save is still there. Start it once without the drive too: it should end by itself and
+not make a new, empty folder on the card.
+
 ### A standalone version
 
 It is your game port, and you are free to release it on its own as well, for players without Pinedra
