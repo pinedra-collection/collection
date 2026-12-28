@@ -237,6 +237,11 @@ static const game GAMES[] = {
       { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
     { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
       { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
+    /* Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986): zoharxero's port with the Pinedra GPU, the program
+     * from the pin of the port's release in source.txt, unpacked into port/ (pin_ok); the player's ROM set (install.c's
+     * CANNONBALL) in the data folder, laid out by the folder's prepare.sh */
+    { "cannonball", "Cannonball", "cannonball", "run", "port/lr_pnd", "OutRun engine, zoharxero's port",
+      { "outrun.zip" }, { "Arcade (Rev B)" }, "", "Your OutRun Revision B ROM set (.zip), and optionally its music", NULL, NULL },
     /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
      * and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the ports' release
      * (source.txt), unpacked into port/; the player's disc image goes into the data folder (install.c's LUMINES).
@@ -4190,7 +4195,7 @@ static void size_scan(int g)
  * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "lumines", "lumines2",
+    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "cannonball", "lumines", "lumines2",
                                   "sunstreak", "cashcowdx", "tumiki", "parsec47", "torustrooper" };
     const char *id = GAMES[g].id;
     if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
@@ -9478,6 +9483,12 @@ static const struct { const char *id, *text; } DESCS[] = {
                        "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
                        "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
                        "https://github.com/Turbochop/pilotwings64-pinedra" },
+    { "cannonball", "Chris White's enhanced engine for Sega's 1986 arcade game OutRun, in widescreen at 60 fps. It needs your own "
+                    "copy of the arcade's Revision B ROM set as a .zip (MAME's outrun.zip), and, for the original music, "
+                    "track1.wav to track4.wav in it. The install lays the set out in about a minute. B accelerates, Y brakes, "
+                    "X and A shift gears, L changes the view, Select puts in a coin and Start starts. The game's own menu has "
+                    "its settings. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
+                    "https://github.com/zoharxero/cannonball-pinedra" },
     { "lumines", "Q Entertainment's 2004 puzzle game for the PSP: two-coloured blocks fall to the music, and a line that "
                  "sweeps in time clears the squares. Cross and Circle turn a block, down drops it. The OSD's page Unlocks "
                  "gives all skins, puzzles and characters. Port by Tourniquet: "
@@ -10617,6 +10628,7 @@ static const char *prep_text(int g, int from)
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
+        { "cannonball", "Checking the game's ROMs", "Each ROM in your outrun.zip is read and compared" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(GAMES[g].id, T[i].id))

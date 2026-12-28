@@ -56,6 +56,7 @@ p_Torus Trooper|torustrooper|run
 p_MDK|mdk|run
 p_Dark Forces|darkforces|run
 p_Pilotwings 64|pilotwings64|run
+p_Cannonball|cannonball|run
 p_Lumines|lumines|run
 p_Lumines II|lumines2|run
 p_Maldita Castilla|maldita|run|pinedra/es2core/Pinedra ES2

@@ -35,6 +35,7 @@ This release has:
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
 - Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
   decompiled)
+- Cannonball (the engine of Sega's arcade game OutRun, zoharxero's port)
 - MDK (MDK SDL, ported by Andrea Bogazzi)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
@@ -347,6 +348,18 @@ keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
 detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
 https://github.com/Turbochop/pilotwings64-pinedra
 
+Cannonball is Chris White's enhanced engine for Sega's arcade game OutRun, in
+zoharxero's port. It needs your own copy of the arcade's Revision B ROM set as
+a .zip, MAME's `outrun.zip` or a Cannonball set such as `OutRun (CannonBall).zip`,
+and no BIOS. The music is optional: put `track1.wav` to `track4.wav` in the
+same zip. Its program is downloaded when you install the game, so the MiSTer
+has to be online then, and the install lays the ROM set out in about a minute;
+a missing file or one of another revision is named there. The picture is 4:3 in
+a 4:3 window and widescreen in a wider one. B accelerates, Y brakes, X and A
+shift gears, L changes the view, Select puts in a coin and Start starts. To
+leave, open the OSD and choose Quit to Pinedra Collection. zoharxero's port:
+https://github.com/zoharxero/cannonball-pinedra
+
 Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
 Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
 the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
@@ -639,7 +652,8 @@ music here. Crazy Taxi's music is the Dreamcast version's. Donut Dodo and Cash
 Cow DX list their levels' music, without the jingles. Some games keep their
 music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
 Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT,
-Lumines, Lumines II, Plants vs. Zombies and the arcade version of Crazy Taxi.
+Lumines, Lumines II, Cannonball, Plants vs. Zombies and the arcade version of
+Crazy Taxi.
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000

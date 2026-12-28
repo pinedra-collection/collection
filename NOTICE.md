@@ -54,6 +54,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Super Geometry Dust | Turbochop's port of wermy's game | github.com/Turbochop/super-geometry-dust-pinedra | as stated there |
 | Pilotwings 64 | Turbochop's port, on the pw64 decompilation by Garrett Smith and contributors | github.com/Turbochop/pilotwings64-pinedra | MIT for the decompilation |
 | Lumines and Lumines II | Tourniquet's ports of the PSP games, decompiled | gitlab.com/DecompRecomp/lumines-recomp | as stated there |
+| Cannonball, the OutRun engine | zoharxero's port: libretro/cannonball with two patches, and its own frontend (GPL 2, from rossops' BennuGD_MiSTer) | github.com/zoharxero/cannonball-pinedra | Cannonball's licence: not for sale nor commercial use, the source of a modified build goes with it |
 | Crazy Taxi, the arcade game | Pinedra's port for the SPEC VR2 core | gitlab.com/catallo/crazy-taxi-naomi-port | as stated there |
 | Giga Wing 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/gigawing2-recomp | as stated there |
 | Zero Gunner 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/zerogunner2-recomp | as stated there |

@@ -272,6 +272,13 @@ static const rule IKARUGA[] = {
  * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
  * and so on, which no rule could know as this game's). What a program reads is made from them after the install
  * (the ports' prepare.py) */
+/* Cannonball (ports/cannonball, the OutRun engine): the player's ROM set of the arcade game, a .zip named outrun*.zip (MAME's
+ * outrun.zip, or a Cannonball set), into the data folder as outrun.zip. The port's prepare.py finds each ROM in it by its
+ * CRC-32 and says which one is missing or of another revision, so no size is checked here; the music (track1.wav to
+ * track4.wav) is read from the same zip when it holds it */
+static const rule CANNONBALL[] = {
+    RA("outrun.zip", "", "outrun*.zip", "", 1, 1, PAK_ANY, NULL, NULL),
+};
 /* Giga Wing 2 (ports/gigawing2, Tourniquet's port of the arcade game): its ROM set as MAME names it, into the
  * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
 static const rule GIGAWING2[] = {
@@ -930,6 +937,8 @@ static const game_rules GAMES[] = {
       "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
       "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
       ".bins) with Crazy Taxi in its name"),
+    G("cannonball", CANNONBALL, -1, "Cannonball needs the arcade game's Revision B ROM set (MAME's outrun.zip, or a Cannonball "
+      "set), and optionally its music, in the same .zip.", "outrun.zip"),
     G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
       "set.", "gwing2.zip"),
     G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
@@ -2673,7 +2682,7 @@ int install_size_mb(const char *game_id)
         { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
         { "abuse", 170 }, { "homeworld", 320 },
         { "mdk", 155 },
-        { "darkforces", 70 }, { "pilotwings64", 20 }, { "lumines", 210 }, { "lumines2", 1140 },
+        { "darkforces", 70 }, { "pilotwings64", 20 }, { "cannonball", 560 }, { "lumines", 210 }, { "lumines2", 1140 },
         { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
         { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
         { "barhop", 14 },

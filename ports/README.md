@@ -14,6 +14,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
 | [Lumines](lumines/) (`lumines`) | `lumines` | Tourniquet's port of the PSP game, its release (`VERSION`, SHA-256 in `build.sh`) | your PSP disc's image, US release (ULUS10002), .iso or .cso |
 | [Lumines II](lumines2/) (`lumines2`) | `lumines2` | the same | your PSP disc's image, US release (ULUS10183), .iso or .cso |
+| [Cannonball](cannonball/) (`cannonball`) | `cannonball` | the OutRun engine in [zoharxero's port](https://github.com/zoharxero/cannonball-pinedra), its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's Revision B ROM set (MAME's `outrun.zip`), and optionally its music (`track1.wav` to `track4.wav`) |
 | Quake (`quake`) | `quake` | QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`) | your copy (GOG, Steam), or the shareware episode: Get the demo downloads it |
 | Quake Armagon (`armagon`) | `quake` | the same | your copy (comes with Quake on GOG and Steam) |
 | Quake Dissolution (`dissolution`) | `quake` | the same | your copy (comes with Quake) |
