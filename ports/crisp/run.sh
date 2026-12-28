@@ -10,6 +10,6 @@ export PND_VSYNC="${PND_VSYNC:-1}"
 export PND_MODE="${PND_MODE:-${pnd_w:-640}x${pnd_h:-480}}"
 # Pinedra Collection's Show FPS: the driver's counter (the game has none)
 [ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
-# the program reads its files from the folder it starts in
+# The games are built in. Only the score table lives here.
 cd "$D" || { echo "crisp: $D can't be opened" >&2; exit 1; }
 exec "$PKG/crisp" "$@"
