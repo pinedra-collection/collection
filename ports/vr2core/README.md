@@ -39,6 +39,10 @@ sync pin, for a board that makes composite and S-Video with an encoder chip of i
 that is the default): the picture there was black and white before. With every other `vga_mode` the pins are as
 they were.
 
+Core 0.3.0 mends a fault of every core from 0.2.0 on: in a busy scene the core could stop in the middle of a frame,
+and the game stood still until it was started again (the core repository's issue 2). Its interface level is 22, as
+the GL core's 1.7.0 has it, so a title can have lines of its own in the OSD (`osd.txt`).
+
 ## The picture's width on a CRT
 
 Pinedra Collection's CRT visible area is made by the driver, which this core's games do not draw through: they

@@ -21,10 +21,10 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
-TAG=beta-20261224                                                           # the release with core 0.2.3, the build with clean timing
-ZIP=Pinedra_SPEC_VR2_beta_20261224.zip
-SHA=6846b1aa32a93b53f4a7e1242683437b81be93cbf81cef974b50e7bb4a672055      # that zip
-RBF=Pinedra_SPEC_VR2_beta_20261224/Pinedra_SPEC_VR2_20261224.rbf             # the core file in it
+TAG=beta-20261228                                                           # the release with core 0.3.0, the build with clean timing
+ZIP=Pinedra_SPEC_VR2_beta_20261228.zip
+SHA=9bc14c0eb5a2e1f3d91ab183df382c36ad7cc232b3e54b1532f42b6e581900a0      # that zip
+RBF=Pinedra_SPEC_VR2_beta_20261228/Pinedra_SPEC_VR2_20261228.rbf             # the core file in it
 URL=https://github.com/pinedra-collection/pinedra-gpu-spec-vr2/releases/download/$TAG/$ZIP
 [ -f "$W/$ZIP" ] || curl -fsSL -m 300 -o "$W/$ZIP" "$URL"
 echo "$SHA  $W/$ZIP" | sha256sum -c --quiet
