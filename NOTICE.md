@@ -24,6 +24,7 @@ folder. The patches are changes to those projects and are under the same licence
 | Cursed Castilla's data patch | xdelta 3.0.11, and PortMaster's patch.xdelta | github.com/jmacd/xdelta, github.com/PortsMaster/PortMaster-New | xdelta: GPL 2, its liblzma: public domain. The patch as PortMaster distributes it |
 | Donut Dodo | Godot 3.5.2 with FRT 2.1.0 | github.com/godotengine/godot, github.com/efornara/frt | MIT |
 | Cash Cow DX | Godot 4.3 with gmcnaught's port | github.com/godotengine/godot, github.com/gmcnaught/cash.cow.dx-mister | MIT (Godot, and the port's code here: `ports/cashcowdx/LICENSE`); GPL 3 (the port's script patches, which `build.sh` downloads) |
+| MechWarrior 2 | MW2-Port | github.com/BatMahn/MW2-Port | GPL 2 or later |
 | Plants vs. Zombies | PvZ-Portable 0.2.7 in nullptr97j's fork, with libopenmpt 0.7.13, fmt 11.2.0, miniz and stb_image | github.com/wszqkzqk/PvZ-Portable, github.com/nullptr97j/PvZ-PortMaster, github.com/OpenMPT/openmpt, github.com/fmtlib/fmt | LGPL 3; its framework: PopCap Games Framework License 1.1. libopenmpt: BSD 3-Clause; fmt, miniz and stb_image: MIT. This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/) |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
 | GLExcess | GLExcess 1.0, with freeglut 2.8.1's shapes | glexcess.com | GPL 2; freeglut: X11 licence |
@@ -69,7 +70,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 The catalogue pins each tested release by its SHA-256. Pinedra Collection downloads it from its author's
 repository when a player installs the game.
 
-The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT, Chaos Field, Border Down, Ikaruga, Under Defeat and Power Stone 2 run on, comes with Pinedra Collection's release as its own
+The Pinedra SPEC VR2 core, which Crazy Taxi's two versions, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT, Chaos Field, Border Down, MechWarrior 2, Ikaruga, Under Defeat and Power Stone 2 run on, comes with Pinedra Collection's release as its own
 repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256 in
 `ports/vr2core`), under that repository's terms.
 

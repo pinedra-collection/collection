@@ -793,6 +793,17 @@ static int cursed_win(const char *path)
            !memcmp(h + 108, BUILT, 8);
 }
 
+/* MechWarrior 2 (ports/mw2): the player's image of the DOS CD, a .cue under a name that says the game (MECH2.CUE,
+ * MechWarrior 2 ....cue), with the .bin files it names (sheet_tracks), into disc/: the folder's prepare.sh takes the game's
+ * files out of it, and refuses a disc of another game of the series. And the PowerVR edition's two files into 3d/pvr. All
+ * editions have an MW2.PRJ, so these are told by their sizes */
+static const long long MW2_PVR_PRJ[] = { 47688466, 0 }, MW2_PVR_SKY[] = { 5456, 0 };
+static const rule MW2[] = {
+    R("", "*mech*2*.cue", "disc", 1, 0, PAK_ANY, NULL, NULL),
+    RS(MW2_PVR_PRJ, "", "mw2.prj", "3d/pvr", 1, 2, PAK_ANY, NULL, NULL),
+    RS(MW2_PVR_SKY, "", "skygnd.par", "3d/pvr", 1, 1, PAK_ANY, NULL, NULL),
+};
+
 /* Undertale (ports/undertale): the player's own Windows version (data.win) or Linux version (game.unx, in its
  * assets folder) with the music beside it, some 210 *.ogg files, all known by one of them beside them (another
  * GameMaker game has a data.win too, and any game has *.ogg files). The port's run.sh names the data game.droid and
@@ -978,6 +989,10 @@ static const game_rules GAMES[] = {
       "made for works: the file of another version is not taken and stays where it is.",
       "CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. "
       "Steam: 24,861,552 bytes, from the installed game's folder)"),
+    G("mw2", MW2, -1, "MechWarrior 2 needs the image of your own DOS CD (1995), a .cue with its .bin files, and two files "
+      "of the game's PowerVR edition: MW2.PRJ (47,688,466 bytes) and skygnd.par.",
+      "the CD's image (.cue with its .bin files) with Mech and 2 in its name, and MW2.PRJ and skygnd.par from the "
+      "PowerVR edition"),
     G("pvz", PVZ, -1, "Plants vs. Zombies needs your own copy of the Game of the Year Edition, from Steam for example. "
       "The main.pak of the game's first edition or of another game is not taken and stays where it is.",
       "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
@@ -2695,6 +2710,7 @@ int install_size_mb(const char *game_id)
         { "virtuafighter4", 660 },
         { "borderdown", 420 },
         { "powerstone2", 1550 },
+        { "mw2", 1010 },
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif

@@ -380,6 +380,13 @@ static const game GAMES[] = {
      * GOG release or of Steam's, of the one version the port knows (install.c) */
     { "cashcowdx", "Cash Cow DX", "cashcowdx", "run", "cashcowdx", "gmcnaught's port (Godot 4.3)",
       { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy, GOG's or Steam's", NULL, NULL },
+    /* Activision's MechWarrior 2 (1995) through BatMahn's MW2-Port (ports/mw2), an engine as the others here, built with
+     * the package, which draws through the Pinedra SPEC VR2 core (CORE_FILES). The player's image of the DOS CD in disc/,
+     * out of which the folder's prepare.sh takes the game's files (cd/, install/), and the PowerVR edition's two files
+     * in 3d/pvr (install.c). The data's alternatives: the image, else a folder filled by hand without one */
+    { "mw2", "MechWarrior 2", "mw2", "run", "mw2", "MW2-Port",
+      { "disc", "cd" }, { "Full game", "Full game" }, "",
+      "the DOS CD's image (.cue with its .bin) and the PowerVR edition's MW2.PRJ and skygnd.par", NULL, NULL },
     /* Undertale (Toby Fox, 2015, sold) through gmloader-next (ports/undertale), on the same core, with the GameMaker
      * runner of its own version (in its package): the player's own data of the Windows or the Linux version,
      * data.win or game.unx with the music files (*.ogg) beside it. Its run.sh names the data game.droid and packs
@@ -437,6 +444,7 @@ static const struct { const char *id, *core; } CORE_FILES[] = {
     { "kofneowave", VR2_CORE },
     { "chaosfield", VR2_CORE },
     { "borderdown", VR2_CORE },
+    { "mw2", VR2_CORE },
     { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
     { "underdefeat", VR2_CORE },
     { "powerstone2", VR2_CORE },
@@ -9423,6 +9431,13 @@ static const struct { const char *id, *text; } DESCS[] = {
                      "and Start); set the buttons once in the OSD, as for any core. Saves go to the memory card in "
                      "the game's folder. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
                      "https://github.com/kimchiman52/powerstone2-mister" },
+    { "mw2", "Activision's 1995 simulation of BattleTech's war machines: as a pilot of Clan Wolf or Clan Jade Falcon you "
+             "fit out your BattleMech in the Mech Lab and fight through the Refusal War, or duel in the Trials of "
+             "Grievance. BatMahn's MW2-Port, a C version of the DOS game, plays it, and the Pinedra SPEC VR2 core draws "
+             "it with the look of the game's PowerVR edition. It needs the image of your own DOS CD, a .cue with its "
+             ".bin, and two files of the PowerVR edition, MW2.PRJ and skygnd.par. The menus need a mouse. In a mission "
+             "a keyboard, a gamepad or a joystick works, and Ctrl+Q ends the mission. "
+             "The engine: https://github.com/BatMahn/MW2-Port" },
     { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
                    "through the city before their time runs out. These are the games themselves. Their programs "
                    "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
@@ -9699,17 +9714,21 @@ static int main_newer(int g)
     return r && gs[g].installed && gs[g].hver[0] && ver_cmp(r->a.tag, gs[g].hver) > 0;
 }
 
+/* a game without data that its page can download: FREE for one that is free as a whole (Get the game), FREE DEMO for one
+ * with a free demo (Get the demo). NO DATA stays for the games that need the player's own files */
+static const char *free_state(int g) { return !demo_offer(g) ? "NO DATA" : dl_full(g) ? "FREE" : "FREE DEMO"; }
+
 /* the state a picture's corner names: "" for a game ready to play */
 static const char *game_state(int i, int *style)
 {
     /* a demo whose full game is in the install folder: INSTALL, as a game without data */
     const char *st = bgu_holds(i) ? "UPDATING" : !engine_ok(i) ? "MISSING" : data_gone(i) ? "NOT CONNECTED"
                      : !gs[i].installed && (gs[i].data >= 0 || data_free(i)) ? (main_older(i) ? "UPDATE" : "INSTALL")
-                     : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : "NO DATA")
+                     : gs[i].data < 0 ? (found_inst[i] ? "INSTALL" : free_state(i))
                      : !base_ok(i) ? "NEEDS GAME"
                      : (GAMES[i].kind[gs[i].data] && !strcmp(GAMES[i].kind[gs[i].data], "Demo"))
                          ? (found_inst[i] ? "INSTALL" : "DEMO") : main_newer(i) ? "UPDATE" : "";
-    *style = bgu_holds(i) ? 3 : ready(i) ? 1 : found_inst[i] ? 1 : 2;
+    *style = bgu_holds(i) ? 3 : ready(i) ? 1 : found_inst[i] || !strcmp(st, "FREE") ? 1 : 2;
     return st;
 }
 
@@ -10626,6 +10645,7 @@ static const char *prep_text(int g, int from)
         { "virtuafighter4", "Unpacking the game's disc", "The game's file comes from the disc image gds-0036f.chd" },
         { "borderdown", "Unpacking the game's disc", "The files come from the disc image gdl-0023a.chd" },
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
+        { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
         { "cannonball", "Checking the game's ROMs", "Each ROM in your outrun.zip is read and compared" },

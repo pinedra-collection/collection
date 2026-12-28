@@ -13,7 +13,8 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   On (`art_thumb`). For MDK and Dark Forces that title screen goes first (0.49.1, `art_thumb_first`):
   their own files give a credits screen and a loading screen, which show until the title screen is
   there, and on a MiSTer that cannot download it. A game that cannot start yet
-  shows its state (NO DATA, DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
+  shows its state (NO DATA, FREE for a game that is free as a whole, FREE DEMO for one with a free demo,
+  DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
   game files, Get the demo, Get the game), its settings, a description, its data, size and drive.
 - **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` or at the
   top of a USB drive (copied from there, `usb_collect`), in any layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
