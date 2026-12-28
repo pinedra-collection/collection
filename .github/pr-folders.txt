@@ -1,6 +1,9 @@
 # Who may merge what on their own (tools/pr_folders.sh, run by .github/workflows/folders.yml). Each line: a
 # GitHub login, then the folders that login's own pull requests may change, or * for everything. A pull
 # request that changes anything else needs the approval of a login with * at its latest commit.
+# The line that starts with ! names files that need that approval in anyone's folders too (* stands for any text):
+# what a title's folder gives to Pinedra Collection itself, its entries, C code and tests.
+! ports/*/port.toml ports/*/*.inc ports/*/*_test.sh
 catallo *
 gmcnaught *
 Turbochop ports/openlara/ ports/super-geometry-dust/

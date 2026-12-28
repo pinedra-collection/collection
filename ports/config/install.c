@@ -239,19 +239,19 @@ static const rule CVS2[] = {
 };
 /* Capcom vs. SNK Pro: the arcade's GD-ROM as MAME's cvsgd set has it (gdl-0004.chd) with its PIC's zip (cvsgd.zip), or
  * the decrypted image (SNKGD_SL.BIN), into roms/cvs; the Dreamcast version: the player's own Japanese disc (T-1247M)
- * into disc/, a .gdi or .cue of any name by its header (scan_game: dc_disc) with the tracks it names, a .chd or .iso
- * by the name "Capcom vs. SNK ... Pro" (or "CvS Pro"), as the first game's is not taken, and the English translation
- * patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port applies to the disc at its next start */
+ * into disc/, and the English translation patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port applies to
+ * the disc at its next start. The first Capcom vs. SNK, which the port plays too (its 1.2.0): the arcade's cartridge as
+ * MAME's capsnk set has it, and its Japanese, USA and European discs. Of the discs a .gdi or .cue of any name is told by
+ * its header, with the tracks it names, a .chd or .iso by its name (scan_game: install_cvs_disc) */
 static const rule CVSPRO[] = {
     R("", "*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "gdl-0004.chd", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
     R("", "cvsgd.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
+    R("", "*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "snkgd_sl.bin", "roms/cvs", 0, 2, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*pro*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*cvs*pro*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*pro*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*cvs*pro*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
+    R("", "capsnk.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
     R("", "*capcom*snk*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
     R("", "*cvs*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
 };
@@ -581,16 +581,71 @@ static int dc_disc(const char *sheet, const char *product, const char *version)
            !memcmp(ip + 0x4A, version, strlen(version));
 }
 
+/* a name of Capcom vs. SNK 2's: a 2 of its own after "SNK" or "CvS" ("Capcom vs. SNK 2 - Millionaire Fighting 2001",
+ * not "Capcom vs. SNK 2000") */
+static int names_cvs2(const char *name)
+{
+    const char *q = strcasestr(name, "snk");
+    if (!q)
+        q = strcasestr(name, "cvs");
+    if (!q)
+        return 0;
+    for (q += 3; *q && !isalnum((unsigned char)*q); q++)
+        ;
+    return *q == '2' && !isdigit((unsigned char)q[1]);
+}
+
+/* the first game's disc of a region by the name dumps have ("Capcom vs. SNK (USA)"; the Japanese one's is "Capcom vs.
+ * SNK - Millennium Fight 2000 (Japan)", and "Capcom vs. SNK (Japan)" is taken for it as well) */
+static int cvs_named(const char *name)
+{
+    int snk = !fnmatch("*capcom*snk*", name, FNM_CASEFOLD);
+    if (names_cvs2(name) || (!snk && fnmatch("*cvs*", name, FNM_CASEFOLD)))
+        return -1;
+    if (!fnmatch(snk ? "*capcom*snk*pro*" : "*cvs*pro*", name, FNM_CASEFOLD))
+        return CVS_PRO;
+    if (!snk)
+        return -1;
+    return !fnmatch("*snk*usa*", name, FNM_CASEFOLD)      ? CVS_USA
+           : !fnmatch("*snk*europe*", name, FNM_CASEFOLD) ? CVS_EUROPE
+           : !fnmatch("*snk*millennium*fight*", name, FNM_CASEFOLD) || !fnmatch("*snk*japan*", name, FNM_CASEFOLD)
+               ? CVS_JAPAN : -1;
+}
+
+/* a sheet by its disc's header, whatever its name; an image that is one file by its name */
+int install_cvs_disc(const char *path)
+{
+    static const char *const PRODUCTS[] = { "T1247M", "T1217M", "T1218N", "T7017D" };       /* CVS_PRO and on */
+    const char *name = strrchr(path, '/'), *dot = strrchr(path, '.');
+    name = name ? name + 1 : path;
+    if (!dot || (strcasecmp(dot, ".gdi") && strcasecmp(dot, ".cue")))
+        return cvs_named(name);
+    for (int k = CVS_PRO; k <= CVS_EUROPE; k++)
+        if (dc_disc(path, PRODUCTS[k], ""))
+            return k;
+    return -1;
+}
+
+int install_disc_own(const char *path)
+{
+    static const char DISC[] = "/cvspro/disc/";
+    const char *name = strrchr(path, '/');
+    size_t n = sizeof DISC - 1, l = name ? (size_t)(name + 1 - path) : 0;
+    if (l < n || strncasecmp(name + 1 - n, DISC, n))
+        return 1;
+    const char *dot = strrchr(name, '.');
+    int k = install_cvs_disc(path);
+    return k == CVS_PRO || (k < 0 && dot && !strcasecmp(dot, ".iso"));
+}
+
 /* a disc of the first Capcom vs. SNK or of Pro, which Capcom vs. SNK 2's rules leave alone ("Capcom vs. SNK" is in all
- * three names): by the name dumps have ("Capcom vs. SNK - Millennium Fight 2000 Pro (Japan)"), a sheet by its header
- * too */
+ * three names): by its name, a sheet by its header too (Capcom vs. SNK 2's own, T-1249M, is its whatever its name) */
 static int cvs1_disc(const char *path)
 {
     const char *name = strrchr(path, '/'), *dot = strrchr(path, '.');
-    name = name ? name + 1 : path;
-    if (!fnmatch("*capcom*snk*pro*", name, FNM_CASEFOLD) || !fnmatch("*capcom*snk*millennium*fight*", name, FNM_CASEFOLD))
-        return 1;
-    return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue")) && dc_disc(path, "T1247M", "");
+    if (dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue")) && dc_disc(path, "T1249M", ""))
+        return 0;
+    return cvs_named(name ? name + 1 : path) >= 0 || install_cvs_disc(path) >= 0;
 }
 
 /* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
@@ -839,11 +894,11 @@ static const game_rules GAMES[] = {
       "with its .bins, .iso) with Capcom vs. SNK in its name, and for English "
       "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"),
     G("cvspro", CVSPRO, -1, "Capcom vs. SNK Pro needs the arcade's GD-ROM (MAME's gdl-0004.chd with cvsgd.zip) or your own "
-      "Japanese Dreamcast disc (T-1247M). One of them is enough. The first Capcom vs. SNK, without Pro, doesn't work. "
-      "For the Dreamcast version in English, add the .xdelta file of Justin Gibbins's English translation patch: the "
-      "game applies the patch itself.",
-      "gdl-0004.chd with cvsgd.zip, or the disc's image (.gdi with its tracks or .cue with its .bins, or a .chd or "
-      ".iso with Capcom vs. SNK Pro in its name), and for English the patch's cvsproE.xdelta"),
+      "Japanese Dreamcast disc (T-1247M). It plays the first Capcom vs. SNK too: the arcade's (MAME's capsnk.zip) or your "
+      "own Japanese, USA or European disc. One of them is enough. For Pro's Dreamcast version in English, add the .xdelta "
+      "file of Justin Gibbins's English translation patch: the game applies the patch itself.",
+      "gdl-0004.chd with cvsgd.zip, capsnk.zip, or a disc's image (.gdi with its tracks or .cue with its .bins, or a .chd "
+      "or .iso named as dumps are: Capcom vs. SNK (USA)), and for English the patch's cvsproE.xdelta"),
     G("ikaruga", IKARUGA, -1, "Ikaruga needs the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and "
       "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
     G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
@@ -908,14 +963,14 @@ static const game_rules GAMES[] = {
       "the folders assets and lib, unpacked from barhop.port (a zip) of PortMaster's port"),
     G("donutdodo", DONUTDODO, -1, "Donut Dodo needs your own copy of Donut Dodo - RetroPie Edition, which Zapposh sells "
       "at zapposh.itch.io/donut-dodo-retropie-edition. Only version 1.39 works, which this port was made for: the "
-      "file of another version or edition is not taken and stays in the install folder.",
+      "file of another version or edition is not taken and stays where it is.",
       "DonutDodo.pck (32,821,568 bytes, unpacked from the download, where it is in DonutDodo/gamedata)"),
     G("cashcowdx", CASHCOWDX, -1, "Cash Cow DX needs your own copy, from GOG or from Steam. Only the version this port was "
-      "made for works: the file of another version is not taken and stays in the install folder.",
+      "made for works: the file of another version is not taken and stays where it is.",
       "CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. "
       "Steam: 24,861,552 bytes, from the installed game's folder)"),
     G("pvz", PVZ, -1, "Plants vs. Zombies needs your own copy of the Game of the Year Edition, from Steam for example. "
-      "The main.pak of the game's first edition or of another game is not taken and stays in the install folder.",
+      "The main.pak of the game's first edition or of another game is not taken and stays where it is.",
       "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
     GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
       "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
@@ -963,16 +1018,16 @@ int install_ways(const char *id, char *w1, size_t n1, char *w2, size_t n2)
     size_t n[2] = { n1, n2 };
     int k = 0;
     if (g->gog < 0) {                   /* no PC game: a ROM set, a disc (gibletto's ports) */
-        snprintf(w[k], n[k], "Copy %s into the install folder.", g->folder);
+        snprintf(w[k], n[k], "Copy %s into the install folder or to the top of a USB drive.", g->folder);
         return 1;
     }
     if (g->gog == 1 && g->setup)
         snprintf(w[k], n[k], "GOG setup file: put %s (a newer version's number may differ) into the install folder "
-                 "as is. Pinedra Collection unpacks it right on the MiSTer.", g->setup), k++;
+                 "or at the top of a USB drive, as is. Pinedra Collection unpacks it right on the MiSTer.", g->setup), k++;
     else if (g->gog == 1)
         snprintf(w[k], n[k], "GOG setup file: put setup_....exe (plus its .bin parts, if any) into the install "
-                 "folder as is. Pinedra Collection unpacks it right on the MiSTer."), k++;
-    snprintf(w[k], n[k], "From an install on a PC (%s): copy %s into the install folder.",
+                 "folder or at the top of a USB drive, as is. Pinedra Collection unpacks it right on the MiSTer."), k++;
+    snprintf(w[k], n[k], "From an install on a PC (%s): copy %s into the install folder or to the top of a USB drive.",
              g->gog ? "GOG or Steam" : "Steam", g->folder);
     return k + 1;
 }
@@ -996,9 +1051,49 @@ typedef struct {
     long long size;
     int inst;               /* the setup file (setups[]), -1 a real file */
     const char *inner;      /* the path inside the setup file */
+    size_t top;             /* the length of its install folder's path (the card's, or a USB drive's) */
 } found;
 static found *fl;
 static int nfl, capfl;
+
+/* Where game files are looked for: the card's install folder (ROOT/install), and the USB drives (0.57.0), at
+ * their top: files that lie there, and folders there with what is below them (usb_collect). A USB drive's files are
+ * only read: they are copied, and a setup file there is unpacked on the card and stays. MiSTer mounts one drive at
+ * two places (usb0 and usb2, say), so a drive is told by its top folder's device and inode */
+#define USB_DRIVES 8
+static const char *usb_base = "/media/usb";     /* (the host tests set another) */
+static struct { char path[256]; dev_t dev; ino_t ino; } usb[USB_DRIVES];
+static int nusb;
+
+static void usb_find(const char *root)
+{
+    struct stat st, card;
+    char p[PATHLEN + 4];
+    snprintf(p, sizeof p, "%s/..", root);
+    int have = stat(p, &card) == 0;     /* (a MiSTer that has its card's files on a USB drive) */
+    nusb = 0;
+    for (int i = 0; i < USB_DRIVES; i++) {
+        if (snprintf(usb[nusb].path, sizeof usb[0].path, "%s%d", usb_base, i) >= (int)sizeof usb[0].path ||
+            stat(usb[nusb].path, &st) || !S_ISDIR(st.st_mode))
+            continue;
+        int seen = have && st.st_dev == card.st_dev && st.st_ino == card.st_ino;
+        for (int k = 0; k < nusb; k++)
+            seen |= usb[k].dev == st.st_dev && usb[k].ino == st.st_ino;
+        if (!seen)
+            usb[nusb].dev = st.st_dev, usb[nusb++].ino = st.st_ino;
+    }
+}
+
+/* whether PATH lies on a USB drive: by the path alone, as the install's thread asks too, beside
+ * a scan that may be looking for the drives anew */
+int install_on_usb(const char *path)
+{
+    size_t n = strlen(usb_base);
+    return !strncmp(path, usb_base, n) && path[n] >= '0' && path[n] < '0' + USB_DRIVES &&
+           path[n + 1] == '/';
+}
+
+static size_t cur_top;              /* the install folder that is being read (found.top) */
 
 static void push(const char *path, long long size, int inst, const char *inner)
 {
@@ -1009,6 +1104,7 @@ static void push(const char *path, long long size, int inst, const char *inner)
     fl[nfl].path = strdup(path);
     fl[nfl].size = size;
     fl[nfl].inst = inst;
+    fl[nfl].top = cur_top;
     fl[nfl].inner = inner ? fl[nfl].path + strlen(path) - strlen(inner) : NULL;
     nfl++;
 }
@@ -1022,6 +1118,7 @@ static struct {
     int kind;               /* PAK_Q1: holds id1/pak0.pak, PAK_Q2: baseq2/pak0.pak */
     int ok;                 /* innoextract (7zr) read it */
     int arch;               /* 0 a GOG setup file (innoextract), 1 a 7-Zip archive (7zr) */
+    size_t top;             /* its install folder's path (found.top) */
     char lang[12];          /* the language its listing was made for */
     char *list;             /* "size path" lines */
 } setups[MAXSETUP];
@@ -1049,6 +1146,7 @@ static void list_setup(const char *path, const struct stat *st, int arch)
         memset(&setups[k], 0, sizeof setups[k]);
         snprintf(setups[k].path, sizeof setups[k].path, "%s", path);
     }
+    setups[k].top = cur_top;
     if (setups[k].list && setups[k].mtime == st->st_mtime && setups[k].size == st->st_size
         && (arch || !strcmp(setups[k].lang, gog_lang)))
         return;
@@ -1057,6 +1155,8 @@ static void list_setup(const char *path, const struct stat *st, int arch)
     setups[k].mtime = st->st_mtime, setups[k].size = st->st_size;
     setups[k].ok = 0, setups[k].kind = PAK_ANY, setups[k].arch = arch;
     snprintf(setups[k].lang, sizeof setups[k].lang, "%s", gog_lang);
+    if (strchr(path, '\''))             /* (it would end the quotes of the command below) */
+        return;
     char cmd[2300];
     if (arch)                           /* 7zr's technical list: "Path = ", "Size = ", "Folder = +" a file each */
         snprintf(cmd, sizeof cmd, "'%s/7zr' l -slt -ba '%s' 2>/dev/null", tools, path);
@@ -1147,6 +1247,8 @@ static int collect(const char *p, const struct stat *st, int flag, struct FTW *f
     if (flag != FTW_F || strstr(p, "/.unpack/"))
         return 0;
     const char *name = strrchr(p, '/') + 1;
+    if (!strncmp(name, "._", 2))        /* what macOS writes beside a file on a USB stick */
+        return 0;
     if (!fnmatch("setup_*.exe", name, FNM_CASEFOLD))
         list_setup(p, st, 0);
     else if (!fnmatch("*.7z", name, FNM_CASEFOLD))
@@ -1180,6 +1282,7 @@ static void collect_setups(void)
             } else if (!ren && sp && sp[1] && sp[strlen(sp) - 1] != '/' && strlen(setups[k].path) + strlen(sp) + 11 < 2200) {
                 char path[2200];
                 snprintf(path, sizeof path, "%s.contents/%s", setups[k].path, sp + 1);
+                cur_top = setups[k].top;
                 push(path, atoll(l), k, sp + 1);
             }
             if (!e)
@@ -1409,6 +1512,13 @@ static int is_sheet(const char *name)
     return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue"));
 }
 
+/* a disc's image: a sheet, a .chd or an .iso */
+static int is_image(const char *name)
+{
+    const char *dot = name ? strrchr(name, '.') : NULL;
+    return is_sheet(name) || (dot && (!strcasecmp(dot, ".chd") || !strcasecmp(dot, ".iso")));
+}
+
 static void add(inst_plan *p, const found *f, const char *dst)
 {
     const char *src = f->inst >= 0 ? f->inner : f->path;
@@ -1432,7 +1542,8 @@ static void add(inst_plan *p, const found *f, const char *dst)
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = f->size;
     o->inst = ii;
-    o->keep = 0;
+    o->keep = f->inst < 0 && install_on_usb(f->path);           /* a USB drive's file is copied */
+    p->usb += install_on_usb(f->path);
     p->total += f->size;
 }
 
@@ -1471,7 +1582,7 @@ static int dir_has_ci(const char *dir, const char *name)
  * sheet: the sheet's file; from: the directory its tracks are looked for in, NULL for anywhere in the install
  * folder (a sheet that is in place already without them: the top of the install folder first, else a file that
  * is the only one of its name); ddir: where they go. Loose files alone. */
-static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, const char *inst, const char *ddir)
+static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, const char *ddir)
 {
     static char names[SHEET_MAX][256];
     int n = sheet_names(sheet, names, SHEET_MAX);
@@ -1487,7 +1598,7 @@ static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, cons
             if (from) {
                 if (strlen(from) == dl && !strncasecmp(fl[i].path, from, dl))
                     take = i, count = 1;
-            } else if (strlen(inst) == dl && !strncasecmp(fl[i].path, inst, dl)) {
+            } else if (fl[i].top == dl) {
                 take = i, count = 1;
                 break;
             } else {
@@ -1504,11 +1615,67 @@ static void sheet_tracks(inst_plan *p, const char *sheet, const char *from, cons
     }
 }
 
+/* two files that begin alike, of one size (a disc's track 3 begins with its header) */
+static int same_start(const char *a, const char *b)
+{
+    char x[4096], y[4096];
+    struct stat sa, sb;
+    FILE *f = fopen(a, "rb"), *h = fopen(b, "rb");
+    int r = f && h && fstat(fileno(f), &sa) == 0 && fstat(fileno(h), &sb) == 0 && sa.st_size == sb.st_size;
+    if (r) {
+        size_t n = fread(x, 1, sizeof x, f);
+        r = n == fread(y, 1, sizeof y, h) && !memcmp(x, y, n);
+    }
+    if (f)
+        fclose(f);
+    if (h)
+        fclose(h);
+    return r;
+}
+
+/* Several discs into one folder (Capcom vs. SNK Pro's port's): a file of the sheet's (itself, or a track beside it in
+ * FROM) would go where another disc's lies or is about to go, as every .gdi may call its tracks track01.bin and so on.
+ * Such a disc stays in the install folder whole: the sheet alone would name the other disc's tracks */
+static int tracks_taken(const inst_plan *p, const char *sheet, const char *from, const char *ddir)
+{
+    static char names[SHEET_MAX + 1][256];
+    int n = sheet_names(sheet, names, SHEET_MAX);
+    snprintf(names[n++], sizeof names[0], "%s", strrchr(sheet, '/') + 1);
+    for (int t = 0; t < n; t++) {
+        const char *src = NULL;
+        size_t dl = strlen(from);
+        for (int i = 0; i < nfl && !src; i++)
+            if (fl[i].inst < 0 && !strncasecmp(fl[i].path, from, dl) && fl[i].path[dl] == '/' &&
+                !strcasecmp(fl[i].path + dl + 1, names[t]))
+                src = fl[i].path;
+        if (!src)
+            continue;                   /* (moved already, by an install that was stopped) */
+        char dst[2300];
+        for (int i = 0; i < p->nfiles; i++) {
+            snprintf(dst, sizeof dst, "%s/%s", ddir, names[t]);
+            if (!strcasecmp(p->files[i].dst, dst) && !same_start(p->files[i].src, src))
+                return 1;
+        }
+        DIR *d = opendir(ddir);
+        struct dirent *e;
+        int other = 0;
+        while (d && !other && (e = readdir(d)))
+            if (!strcasecmp(e->d_name, names[t])) {
+                snprintf(dst, sizeof dst, "%s/%s", ddir, e->d_name);
+                other = !same_start(dst, src);
+            }
+        if (d)
+            closedir(d);
+        if (other)
+            return 1;
+    }
+    return 0;
+}
+
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
                       int keep)
 {
-    char inst[PATHLEN], gdir[PATHLEN];
-    snprintf(inst, sizeof inst, "%s/install", root);
+    char gdir[PATHLEN];
     game_path(gdir, sizeof gdir, root, dir);
     int satisfied[g->n + 1];
     memset(satisfied, 0, sizeof satisfied);
@@ -1540,7 +1707,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 char base[PATHLEN];
                 snprintf(base, sizeof base, "%s", parent);
                 int ok = 0;
-                while (!ok && strlen(base) > strlen(inst)) {
+                while (!ok && strlen(base) > fl[i].top) {
                     for (int j = 0; j < nb && !ok; j++)
                         ok = !strcasecmp(base, bases[j]);
                     if (!ok)
@@ -1587,7 +1754,9 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     continue;
                 if ((r == &POWERSTONE2[0] || r == &POWERSTONE2[1]) && (fl[i].inst >= 0 || !dc_disc(fl[i].path, "T1211N", "V1.000")))
                     continue;
-                if ((r == &CVSPRO[0] || r == &CVSPRO[1]) && (fl[i].inst >= 0 || !dc_disc(fl[i].path, "T1247M", "")))
+                if (g->r == CVSPRO && is_image(name) && !strcmp(r->dest, "disc") &&
+                    (install_cvs_disc(fl[i].path) < 0 ||
+                     (is_sheet(name) && (fl[i].inst >= 0 || tracks_taken(p, fl[i].path, parent, ddir)))))
                     continue;
                 if (g->r == CVS2 && !strcmp(r->dest, "disc") && cvs1_disc(fl[i].path))
                     continue;
@@ -1605,7 +1774,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             }
             satisfied[k] = 1;
             if (!r->sub && fl[i].inst < 0 && is_sheet(name))
-                sheet_tracks(p, fl[i].path, parent, inst, ddir);    /* the files it names, from beside it */
+                sheet_tracks(p, fl[i].path, parent, ddir);    /* the files it names, from beside it */
             if (access(dst, F_OK) == 0)
                 continue;
             int had = p->nfiles;
@@ -1624,7 +1793,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 if (!fnmatch(r->pattern, e->d_name, FNM_CASEFOLD)) {
                     char sheet[PATHLEN + 300];
                     snprintf(sheet, sizeof sheet, "%s/%s", ddir, e->d_name);
-                    sheet_tracks(p, sheet, NULL, inst, ddir);
+                    sheet_tracks(p, sheet, NULL, ddir);
                 }
             if (d)
                 closedir(d);
@@ -1677,13 +1846,13 @@ static const struct {
 } CDS[] = {
     { "openlara", "game.dat", "game.gog", "", NULL, "DATA,FMV", "DATA/LEVEL1.PHD" },
     { "quake", "game.cue", "game.gog", "id1/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder again, or game.gog "
+      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or game.gog "
       "and game.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
     { "armagon", "gamea.cue", "gamea.gog", "hipnotic/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder again, or gamea.gog "
+      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or gamea.gog "
       "and gamea.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
     { "dissolution", "gamed.cue", "gamed.gog", "rogue/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder again, or gamed.gog "
+      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or gamed.gog "
       "and gamed.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
 #ifdef PND_OVERLAY
 #include "overlay/install_cds.inc"
@@ -1746,6 +1915,93 @@ const char *install_music_way(const char *game_id)
 
 static int rm_tree(const char *p, const struct stat *st, int flag, struct FTW *f);
 
+/* A folder at a USB drive's top that holds no game to install: MiSTer's own, and the consoles' and computers'
+ * folders, which MiSTer takes at a drive's top as well as in games/. One of those drives held 83,000 files, 17 s to
+ * read. Beside the names here every folder of the card's games/ is one, but for a folder of a game of ours */
+static int usb_skip(const char *root, const char *name)
+{
+    static const char *const no[] = {
+        "games", "config", "saves", "savestates", "screenshots", "wallpapers", "docs", "Scripts", "linux", "cifs",
+        "cheats", "font", "Filters", "Filters_Audio", "Gamma", "Presets", "Shadow_Masks", "logos",
+        "System Volume Information", "lost+found", "FOUND.000",
+        "3DO", "Amiga", "Amiga500", "AmigaCD32", "Amstrad", "AO486", "Apple-II", "Arcadia", "Astrocade", "Atari2600",
+        "Atari5200", "Atari7800", "Atari800", "AtariLynx", "AtariST", "C128", "C16", "C64", "CDi", "ColecoVision",
+        "Coleco", "Dreamcast", "FDS", "GameBoy", "GameBoy2P", "GameGear", "GAMEBOY", "GB", "GBA", "GBA2P", "GBC", "Genesis",
+        "hbmame", "Intellivision", "Jaguar", "MacPlus", "mame", "MegaCD", "MegaDrive", "MSX", "MSX1", "N64", "NeoGeo",
+        "NeoGeo-CD", "NES", "NGP", "PC8801", "PCXT", "PokemonMini", "PSX", "S32X", "SAM", "Saturn", "SGB", "SMS",
+        "SNES", "Spectrum", "SuperGrafx", "SuperVision", "TGFX16", "TGFX16-CD", "TI-99_4A", "TRS-80", "VC4000",
+        "VECTREX", "VIC20", "WonderSwan", "WonderSwanColor", "X68000", "ZX81", "ZXNext",
+    };
+    if (strchr("._$", *name))
+        return 1;
+    for (size_t i = 0; i < sizeof no / sizeof no[0]; i++)
+        if (!strcasecmp(name, no[i]))
+            return 1;
+    if (find(name))
+        return 0;
+    char p[PATHLEN + 300];
+    struct stat st;
+    snprintf(p, sizeof p, "%s/../games/%s", root, name);
+    return !stat(p, &st) && S_ISDIR(st.st_mode);
+}
+
+/* What the USB drives hold, kept for a moment: Pinedra Collection asks for every game in a row (install_state), and a
+ * drive's folders are read once for all of them. A folder with more than USB_FOLDER files is no game's, and is
+ * left out whole */
+#define USB_FOLDER 4000
+#define USB_KEEP 3.0            /* seconds */
+static struct usb_file { char *path; struct stat st; size_t top; } *ul;
+static int nul, capul, ul_first;
+static size_t ul_top;
+static double mono(void);
+
+static int usb_file(const char *p, const struct stat *st, int flag, struct FTW *f)
+{
+    (void)f;
+    if (flag != FTW_F)
+        return 0;
+    if (nul - ul_first >= USB_FOLDER)
+        return 1;
+    if (nul == capul)
+        ul = realloc(ul, (size_t)(capul = capul ? capul * 2 : 256) * sizeof *ul);
+    ul[nul].path = strdup(p), ul[nul].st = *st, ul[nul++].top = ul_top;
+    return 0;
+}
+
+static void usb_collect(const char *root)
+{
+    static double read_at = -1;
+    usb_find(root);
+    if (read_at < 0 || mono() - read_at > USB_KEEP) {
+        while (nul)
+            free(ul[--nul].path);
+        for (int i = 0; i < nusb; i++) {
+            ul_top = strlen(usb[i].path);
+            DIR *d = opendir(usb[i].path);
+            struct dirent *e;
+            while (d && (e = readdir(d))) {
+                char p[PATHLEN];
+                struct stat st;
+                if (snprintf(p, sizeof p, "%s/%s", usb[i].path, e->d_name) >= (int)sizeof p || lstat(p, &st))
+                    continue;
+                ul_first = nul;
+                if (S_ISREG(st.st_mode))
+                    usb_file(p, &st, FTW_F, NULL);
+                else if (S_ISDIR(st.st_mode) && !usb_skip(root, e->d_name) && nftw(p, usb_file, 16, FTW_PHYS))
+                    while (nul > ul_first)
+                        free(ul[--nul].path);
+            }
+            if (d)
+                closedir(d);
+        }
+        read_at = mono();
+    }
+    for (int i = 0; i < nul; i++) {
+        cur_top = ul[i].top;
+        collect(ul[i].path, &ul[i].st, FTW_F, NULL);
+    }
+}
+
 static void collect_all(const char *root)
 {
     char inst[PATHLEN];
@@ -1761,7 +2017,9 @@ static void collect_all(const char *root)
     for (int i = 0; i < nvl; i++)
         free(vl[i].path);
     nvl = 0;
+    cur_top = strlen(inst);
     nftw(inst, collect, 16, FTW_PHYS);
+    usb_collect(root);
     collect_setups();
 }
 
@@ -1881,6 +2139,8 @@ static void scan_tr1psx_dir(const char *folder, inst_plan *p)
             continue;
         if (!(chd ? tr1_chd_probe(path, &st) : st.st_size <= 128 * 1024 && tr1psx_is_cue(path)))
             continue;
+        if (!strncmp(e->d_name, "._", 2))
+            continue;
         if (*p->ps1_image) {
             p->ps1_multiple = 1;
             break;
@@ -1900,6 +2160,13 @@ static void scan_tr1psx(const char *root, inst_plan *p)
     if (!p->ps1_multiple) {
         snprintf(folder, sizeof folder, "%s/install/openlara-ps1", root);
         scan_tr1psx_dir(folder, p);
+    }
+    /* a USB drive's, when the card has none */
+    for (int i = 0; i < nusb && !*p->ps1_image; i++) {
+        scan_tr1psx_dir(usb[i].path, p);
+        snprintf(folder, sizeof folder, "%s/openlara-ps1", usb[i].path);
+        if (!p->ps1_multiple)
+            scan_tr1psx_dir(folder, p);
     }
 }
 
@@ -2056,6 +2323,8 @@ static int copy(const char *src, const char *dst, int counted)
         if (counted)
             atomic_fetch_add(&iprog.done, (long long)n);
     }
+    if (ferror(in))                     /* (a USB drive pulled out: not the file's end) */
+        ok = 0;
     fclose(in);
     ok = fclose(out) == 0 && ok;
     if (!ok)
@@ -2306,6 +2575,22 @@ static const demo_src DEMOS[] = {
       "noiz2sa-pinedra-0.1.3.zip",
       "github.com", "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b", "pinedra/noiz2sa/data", 12851425,
       { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 12661758, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
+    /* TUMIKI Fighters (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
+     * author's stages, toys, bullet patterns, music and sounds whole. The program is built here (ports/tumiki), so
+     * the zip's stays out */
+    { "tumiki", "https://github.com/sukoshi1507/tumiki-pinedra/releases/download/v0.1.2/"
+      "tumiki-pinedra-0.1.2.zip",
+      "github.com", "b8dfc216acf690ddc30e9f62a0706473971e25771992b04cb50ddb208001d003", "pinedra/tumiki/data", 5298346,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4713510, 1, NULL,
+      { { NULL, NULL, NULL, 0 } }, NULL },
+    /* PARSEC47 (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
+     * author's picture, music, sounds and bullet patterns whole. The program is built here (ports/parsec47), so the
+     * zip's stays out */
+    { "parsec47", "https://github.com/sukoshi1507/parsec47-pinedra/releases/download/v0.1.2/"
+      "parsec47-pinedra-0.1.2.zip",
+      "github.com", "70f47c1a134a8eae6839267dd7e5a6d803e90d69a90c89625f4562238748801d", "pinedra/parsec47/data", 4789675,
+      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4309020, 1, NULL,
       { { NULL, NULL, NULL, 0 } }, NULL },
     /* Torus Trooper (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
      * author's picture, music, sounds and bullet patterns whole. The program is built here (ports/torustrooper), so
@@ -3158,7 +3443,7 @@ static void report_tr1psx(const char *name)
 static int stage_tr1psx(const char *stage, tr1psx_files *files)
 {
     if (job->ps1_multiple)
-        return ps1_error("Leave just one verified Tomb Raider PlayStation disc image in the install folder");
+        return ps1_error("Leave just one verified Tomb Raider PlayStation disc image in the install folder or on the USB drive");
     char path[PATHLEN], cue[PATHLEN], out[PATHLEN], tool[PATHLEN];
     int chd = !strcasecmp(strrchr(job->ps1_image, '.'), ".chd");
     atomic_store(&iprog.phase, 5);
@@ -3270,7 +3555,7 @@ static void *worker(void *arg)
         }
         mkdirs(f->dst);
         if (f->keep && f->inst == -1) {
-            /* a file other games take too (the NAOMI's BIOS set): copied, the install folder's stays */
+            /* a file other games take too (the NAOMI's BIOS set), or a USB drive's: copied, the source stays */
             if (!copy(src, f->dst, 1)) {
                 fail("Couldn't copy %s: %s", iprog.current);
                 goto out;
@@ -3301,10 +3586,12 @@ static void *worker(void *arg)
         if (nftw(job->openlara_dest, installed_count, 16, FTW_PHYS | FTW_MOUNT))
             iprog.installed_files = -1;
     }
-    if (*job->ps1_image)
+    if (*job->ps1_image && !install_on_usb(job->ps1_image))
         spent_tr1psx(&ps1_files);
     /* the setup files and their parts are spent */
     for (int k = 0; k < job->ninst; k++) {
+        if (install_on_usb(job->inst[k]))
+            continue;                   /* (a USB drive's stays) */
         unlink(job->inst[k]);
         if (setups_arch(job->inst[k]))
             continue;                   /* (a 7-Zip archive: no parts) */
@@ -3336,6 +3623,51 @@ out:
     return NULL;
 }
 
+/* the file system PATH will be on (its nearest directory that is there): 1 with it */
+static int fs_of(const char *path, struct stat *st, struct statvfs *vf)
+{
+    char p[PATHLEN];
+    snprintf(p, sizeof p, "%s", path);
+    for (char *e; (e = strrchr(p, '/')) && e != p;) {
+        *e = 0;
+        if (!stat(p, st))
+            return !statvfs(p, vf);
+    }
+    return 0;
+}
+
+/* Room for the files copied from a USB drive (a moved file needs none): on the drive of the game's data folder, and
+ * on the card for a CD image that is staged there. 0 with the text when it is short */
+static int copies_fit(const inst_plan *p, const char *inst)
+{
+    long long need[2] = { 0, 0 };       /* the staging folder's, the data folder's */
+    const char *at[2] = { NULL, NULL };
+    size_t n = strlen(inst);
+    for (int i = 0; i < p->nfiles; i++) {
+        const inst_file *f = &p->files[i];
+        if (f->inst != -1 || !install_on_usb(f->src))
+            continue;
+        int b = strncmp(f->dst, inst, n) || f->dst[n] != '/';
+        need[b] += f->size, at[b] = f->dst;
+    }
+    struct stat st[2];
+    struct statvfs vf[2];
+    for (int b = 0; b < 2; b++)
+        if (at[b] && !fs_of(at[b], &st[b], &vf[b]))
+            at[b] = NULL;
+    if (at[0] && at[1] && st[0].st_dev == st[1].st_dev)
+        need[1] += need[0];
+    for (int b = 1; b >= 0; b--) {
+        long long room = at[b] ? (long long)vf[b].f_bavail * (long long)vf[b].f_frsize : 0;
+        if (at[b] && room < need[b] + (32ll << 20)) {
+            snprintf(iprog.error, sizeof iprog.error, "Not enough space: %.0f MB needed to copy the files from the USB "
+                     "drive, %.0f MB free", (need[b] + (32ll << 20)) / 1e6, room / 1e6);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static void start(inst_plan *p, const char *root, double now, const demo_src *demo)
 {
     job = p;
@@ -3357,6 +3689,10 @@ static void start(inst_plan *p, const char *root, double now, const demo_src *de
         snprintf(iprog.error, sizeof iprog.error, "Not enough space on the card: %.0f MB needed to unpack, %.0f MB "
             "free",
                  (p->unpack + (32ll << 20)) / 1e6, (double)vf.f_bavail * vf.f_frsize / 1e6);
+        atomic_store(&iprog.state, 3);
+        return;
+    }
+    if (p->usb && !copies_fit(p, inst)) {
         atomic_store(&iprog.state, 3);
         return;
     }

@@ -15,6 +15,8 @@ for f in "$D"/*.iso "$D"/*.cso; do [ -f "$f" ] && { disc=$f; break; }; done
 [ -n "$disc" ] || { echo "run.sh: no disc image of Lumines II (ULUS10183), .iso or .cso, in $D"; exit 1; }
 # Show FPS: the driver's counter, the game has none
 [ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
+# a stick presses the d-pad too: the driver hides those presses otherwise, and Lumines reads only the d-pad
+export PND_STICK_DPAD="${PND_STICK_DPAD-1}"
 cd "$D" || exit 1
-# the picture is 4:3, the largest that fits into the size chosen
+# the picture has the PSP's shape, 16:9, the largest that fits into the size chosen
 exec "$PKG/port/lumines2" "$disc" --size "${pnd_w:-640}x${pnd_h:-480}" --save "$D/save" "$@"

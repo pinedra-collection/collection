@@ -19,6 +19,9 @@ typedef struct {
  * 2352-byte sectors or 2048), an .iso of that track, or the disc's files themselves (1ST_READ.BIN);
  * NULL for none or a .chd alone (compressed: not read here) */
 gd *gd_open(const char *dir);
+/* a folder that holds several games' discs (Capcom vs. SNK Pro's): FN says whether gd_open may take the image at PATH
+ * (install_disc_own); without one the first there is taken */
+void gd_choose(int (*fn)(const char *path));
 /* the folder DIR as a disc's files, whatever it holds (an arcade GD-ROM's files have no 1ST_READ.BIN); NULL
  * when it is no folder */
 gd *gd_files(const char *dir);
