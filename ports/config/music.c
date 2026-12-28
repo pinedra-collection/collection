@@ -1271,6 +1271,7 @@ static const struct { const char *id, *src; } SRC[] = {
     { "th07", "th7 thbgm.dat+th07.dat" },
     /* Cave Story: the songs nxextract takes out of the game at its first start */
     { "cavestory", "org data/org" },
+    { "cannonball", "d cannonball" },   /* track1.wav to track4.wav, which the player may have put in the ROM set's zip */
     /* Super Geometry Dust: its songs lie beside its sounds, which the titles' table leaves out (MN_ONLY) */
     { "super-geometry-dust", "d ." },
     /* Gunroar: its four pieces, Ogg Vorbis, in a folder without the sound effects */
