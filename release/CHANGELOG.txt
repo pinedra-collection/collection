@@ -3,6 +3,28 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-28
+Eighteen new games
+
+- Free games, downloaded with Get the game: Bar Hop, Hypnotic Owl's rhythm game inspired by Frogger, ported by gmcnaught. Sunstreak, sukoshi1507's own racing game. Noiz2sa, rRootage, PARSEC47, TUMIKI Fighters, Torus Trooper and Gunroar, six shooters by Kenta Cho, ported by sukoshi1507.
+- Undertale, Toby Fox's role-playing game, ported by gmcnaught. You need your own copy from Steam or GOG.
+- Plants vs. Zombies, ported by gmcnaught. You need main.pak from your own Game of the Year Edition.
+- Donut Dodo and Cash Cow DX, two arcade platformers, ported by gmcnaught. Donut Dodo needs the RetroPie Edition from itch.io, version 1.39. Cash Cow DX needs your own copy from GOG or Steam.
+- Cursed Castilla, the extended version of Maldita Castilla, ported by gmcnaught. You need data.win from Steam, of one particular build. The game's page says how to get it.
+- Lumines and Lumines II, the puzzle games for the PSP, ported by Tourniquet. You need the images of your own US discs. The picture is 16:9, as on the PSP.
+- Capcom vs. SNK Pro, Capcom's fighting game of 2001, ported by gibletto. You need MAME's gdl-0004.chd and cvsgd.zip, or your own Japanese Dreamcast disc. It also plays the first Capcom vs. SNK, with MAME's capsnk.zip or your own Japanese, US or European Dreamcast disc. You pick the version on the game's page.
+- Virtua Fighter 4 - Final Tuned, Sega's fighting game for the NAOMI 2 board, ported by Tourniquet, based on djanice1980's decompilation. You need MAME's gds-0036f.chd and vf4tuned.zip.
+- MechWarrior 2, Activision's game of 1995, ported by gmcnaught, based on BatMahn's MW2-Port. You need the image of your own DOS CD, a .cue with its .bin files, and MW2.PRJ and skygnd.par from the game's PowerVR edition. The menus need a mouse, and you type the pilot's name on a keyboard.
+- Pilotwings 64 has a new setting, Texture filter: Three-point filters the textures as the Nintendo 64 does. By Turbochop.
+- Abuse now runs on the ES2 core. Holding Fire keeps your aim while you move, and the speed suit has new climbing frames. Your saves and settings stay. By Turbochop.
+- Dark Forces has a second look for its laser shots. You find it in the game under Graphics, Lasers, with Pinedra 3D selected. By Andrea Bogazzi.
+- Install game files now takes a game's files from a USB drive too. Put them, or the folder they are in, at the top of the drive and connect it. They get copied and stay on the drive. The install folder on the card works as before.
+- If your network needs a proxy for downloads, Pinedra now uses the http_proxy line in downloader.ini, as update_all does.
+- Games you can download for free now say FREE in the grid instead of NO DATA, and games with a free demo say FREE DEMO.
+- The Music Player has the music of the new games Bar Hop, Gunroar, Torus Trooper, Cursed Castilla, Donut Dodo and Cash Cow DX.
+- SPEC VR2 core 0.3.0: fixes a freeze that came up in games still in development. None of the released games were affected. Thanks to Tourniquet for the report, and to gibletto for testing the fix.
+- Keyboards and controllers now work at the first start after the MiSTer is switched on. Sometimes a game or Pinedra Collection didn't react to them at first. Thanks to kimchiman52 for the fix.
+
 2026-12-26
 A new core: games name their buttons, and the OSD turns with your screen
 
