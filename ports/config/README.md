@@ -15,8 +15,8 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   there, and on a MiSTer that cannot download it. A game that cannot start yet
   shows its state (NO DATA, DEMO, INSTALL, NEEDS GAME, MISSING). A game's page has Launch (or Install
   game files, Get the demo, Get the game), its settings, a description, its data, size and drive.
-- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` in any
-  layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
+- **Install game files** from the player's own copy, put into `/media/fat/pinedra/install/` or at the
+  top of a USB drive (copied from there, `usb_collect`), in any layout: a folder copied from a GOG or Steam installation, the game's folders alone, a CD's files, a
   GOG setup file (listed and unpacked with innoextract), a `.7z` archive (7-Zip's `7zr`), a CD image
   (its audio tracks encoded to Ogg Vorbis by `cdrip`). Rules per game find the files by name and place;
   they are moved (a rename on the same drive), never written over a file that is there.
@@ -380,6 +380,8 @@ The host tests build with a plain C compiler and include the source they test:
 | `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
 | `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
 | `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `usb_install.sh` | Game files at the top of a USB drive: they are copied and stay, the consoles' folders are not read, an archive there is unpacked on the card, one drive mounted twice counts once |
+| `proxy.sh` | The proxy the daemon finds for the downloads (`proxy_env`), and that no password reaches the log |
 | `gog_language.sh` | The languages of a GOG setup file that holds a file once per language: both of innoextract's calls name the language, the plan lists the languages and takes English, the one asked for, or the first there is (a stand-in innoextract) |
 | `addontest.c`, `addons_test.sh` | Which `addons/` entries each Doom-engine game is offered, and the arguments the Doom and Hexen ports' `run.sh` give their engines (`doom-gog-setup.list`; `ADDON_WADS=DIR` adds real add-ons) |
 | `artfmt.c` | The picture containers and formats on files made by the test |

@@ -1,6 +1,6 @@
 /* install.h - Pinedra Collection's "Install game files": finds a game's files in the install folder
  * (/media/fat/pinedra/install, any layout below it, or inside a GOG setup file there), by rules
- * per game (install.c), and puts them into the game's directory in a thread of its own, never
+ * per game (install.c), at the top of a USB drive too (0.57.0), and puts them into the game's directory in a thread of its own, never
  * over a file that is there. */
 #ifndef INSTALL_H
 #define INSTALL_H
@@ -33,6 +33,7 @@ typedef struct {
     int complete;               /* every needed file found (or there already) */
     int ninst;
     char inst[INST_MAX][INST_PATH]; /* the setup files the plan unpacks */
+    int usb;                    /* files of the plan that come from a USB drive: copied */
     int unreadable;             /* setup files innoextract could not read */
     char missing[256];          /* the needed files not found */
     int rerelease;              /* files of the plan lie below a folder "rerelease" (Quake's 2021
@@ -73,6 +74,8 @@ extern inst_progress iprog;
 /* where a game's files go: FN(DIR) the game's data folder (Pinedra Collection's, settings/paths.cfg; the
  * install folder stays root/install); without one root/DIR */
 void install_dest(const char *(*fn)(const char *dir));
+/* whether the file lies on a USB drive (it is copied and stays there) */
+int install_on_usb(const char *path);
 /* the directory of the innoextract binary (Config's own) */
 void install_tools(const char *dir);
 

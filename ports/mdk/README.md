@@ -9,7 +9,7 @@ Pinedra draws the scene. The Collection launcher uses the shared runtime.
 ## Install and play
 
 Put your GOG offline installer (`setup_mdk_1.0_hotfix_(56405).exe`) in
-Collection's install folder. You can also use the installed game's `TRAVERSE`,
+Collection's install folder or at the top of a USB drive. You can also use the installed game's `TRAVERSE`,
 `FALL3D`, `STREAM` and `MISC` folders. Select MDK and install.
 The installer checks all six missions and includes slides and films when
 present. The catalogue picture comes from
