@@ -8,7 +8,7 @@ Fixed and Classic Float are also available. F10 cycles the three during play.
 ## Installation
 
 Copy your installed PC game's four archives and the complete LFD directory into
-Collection's install folder. Select **Dark Forces** and install. The installer
+Collection's install folder or to the top of a USB drive. Select **Dark Forces** and install. The installer
 recognises mixed-case filenames and nested folders. It checks for DARK.GOB,
 SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB, LFD/AGENTMNU.LFD and LFD/MENU.LFD.
 Keep the other LFD files with them for briefings, menus and films.
