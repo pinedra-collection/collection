@@ -1,0 +1,16 @@
+# Crisp Games
+
+An unofficial fan port (portage de fan) by sukoshi1507 for Pinedra Collection.
+The 16 games and C library by ABA Games are from [crisp-game-lib-portable at 7c318dc](https://github.com/abagames/crisp-game-lib-portable/tree/7c318dc87f1f6fb8cc03449613d8fdba73b380e9) under the MIT licence in LICENSE.txt.
+
+Run `bash ports/crisp/build.sh WORKDIR` with the Collection runtime and pinedra-arm image. The build normalizes trailing whitespace and line endings before applying crisp.patch. WORKDIR/crisp-mister contains the executable and launcher. All games are built in. SDL2 handles video, controls and scheduled audio.
+
+## Controls
+
+- Use the stick, D-pad or arrows to navigate. B or X on the keyboard moves down. Use A, Z or Enter to select.
+- Follow the instructions on each title screen. A and B correspond to Z and X.
+- Start or P pauses play and audio. Select or Esc returns to the game list and exits from the list.
+
+The menu scrolls to the sixteenth game, Fracave. The launcher defaults to 640 × 480 with vertical sync enabled. The view keeps each game's original aspect ratio.
+
+Records are saved at game over, on return to the menu and on normal exit. The game closes scores.dat.tmp before replacing scores.dat in the data folder (default `/media/fat/games/pinedra/crisp/`). Failed writes are retried on the next save. Title demos do not earn records. Keep the 16 entries in menuGameList.c in the same order to preserve these scores.
