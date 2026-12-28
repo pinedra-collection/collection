@@ -14,7 +14,7 @@ developers = ["ABA Games"]
 publishers = []
 year = ""
 blurb = """
-Sixteen short arcade games by ABA Games, from Paku Paku to Fracave.
+Twenty short arcade games by ABA Games, from Paku Paku to Light Dark.
 Move with the D-pad or left stick and press A to choose. Start pauses, Select returns to the list.
 All games are included. Fan port by sukoshi1507 for Pinedra Collection.
 https://github.com/pinedra-collection/collection/tree/main/ports/crisp
@@ -22,7 +22,7 @@ https://github.com/pinedra-collection/collection/tree/main/ports/crisp
 
 [game.data]
 built-in = true
-editions = [{ edition = "16 built-in games" }]
+editions = [{ edition = "20 built-in games" }]
 missing-msg = "the included game package"
 
 [game.settings]
@@ -39,16 +39,16 @@ guide-entry = """
 - Crisp Games (ABA Games)
 """
 guide = """
-Crisp Games includes 16 games by ABA Games. No separate download is needed.
+Crisp Games includes 20 games by ABA Games. No separate download is needed.
 Choose a game with the D-pad or left stick and A. Follow its title screen for the actions on A and B.
 Start pauses or resumes. Select returns to the list and exits from the list.
-The 16 high scores are saved in `games/pinedra/crisp/scores.dat` by default.
+The 20 high scores are saved in `games/pinedra/crisp/scores.dat` by default.
 Fan port by sukoshi1507 for Pinedra Collection.
 """
 
 [[documents.notice]]
 table = "engine"
 for = "Crisp Games"
-work = "ABA Games' crisp-game-lib-portable and 16 games with sukoshi1507's SDL2 port"
+work = "ABA Games' crisp-game-lib-portable and four additional crisp-game-lib-games adaptations with sukoshi1507's SDL2 port"
 from = "github.com/abagames/crisp-game-lib-portable"
-licence = "MIT. See `ports/crisp/LICENSE.txt`."
+licence = "MIT. See `ports/crisp/LICENSE.txt` and `ports/crisp/LICENSE-games.txt`."

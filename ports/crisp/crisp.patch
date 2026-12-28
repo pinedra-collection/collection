@@ -383,20 +383,23 @@
    for (int i = 0; i < count; i++) {
      hash = hash * 37 + values[i];
    }
-@@ -609,7 +610,24 @@
+@@ -609,7 +610,27 @@
  static ScoreBoard scoreBoards[MAX_SCORE_BOARD_COUNT];
  static int scoreBoardsIndex;
 
 -static void initScore() { score = prevScore = hiScore = 0; }
 +// IDs follow menuGameList.c. Append new games to preserve the file mapping.
 +static int selected;
-+static int records[16];
++static int records[20];
 +static bool dirty;
 +
 +static void loadRecords(void) {
 +  FILE *fp = fopen("scores.dat", "rb");
 +  if (!fp) return;
-+  if (fread(records, sizeof records, 1, fp) != 1)
++  // The original 16 entries keep their indices. Ignore partial records.
++  size_t n = fread(records, 1, sizeof records, fp);
++  if ((n != 16 * sizeof records[0] && n != sizeof records) ||
++      fgetc(fp) != EOF || ferror(fp))
 +    memset(records, 0, sizeof records);
 +  fclose(fp);
 +}
@@ -494,7 +497,7 @@
  #include "cglp.h"
 
 -#define MAX_GAME_COUNT 16
-+#define MAX_GAME_COUNT 17
++#define MAX_GAME_COUNT 21
  #define KEY_REPEAT_DURATION 30
  int gameCount = 0;
  static Game games[MAX_GAME_COUNT];
@@ -520,20 +523,28 @@
        text(">", 3, y + 3);
 --- a/lib/menuGameList.c
 +++ b/lib/menuGameList.c
-@@ -14,6 +14,8 @@
+@@ -14,6 +14,12 @@
  void addGameInTow();
  void addGameTimberTest();
 
 +void addGameFracave();
++void addGameCywall(void);
++void addGameGrowth(void);
++void addGameLland(void);
++void addGameLightDark(void);
 +
  void addGames() {
    addGamePakuPaku();
    addGameThunder();
-@@ -30,4 +32,5 @@
+@@ -30,4 +36,9 @@
    addGameGrapplingH();
    addGameInTow();
    addGameTimberTest();
 +  addGameFracave();
++  addGameCywall();
++  addGameGrowth();
++  addGameLland();
++  addGameLightDark();
  }
 --- a/lib/sound.c
 +++ b/lib/sound.c
