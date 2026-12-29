@@ -99,6 +99,8 @@ typedef struct {
                              * apart needs */
     int shared;             /* a file more than one game takes (RC): copied, so that the install folder's
                              * stays for the next of them */
+    int edition;            /* the edition it belongs to, of those that lie side by side, from 1; 0 the game has none */
+    int alone;              /* this file is the whole edition */
 } rule;
 
 typedef struct {
@@ -347,6 +349,13 @@ static const game_rules GAMES[] = {
 #endif
 };
 #define NG ((int)(sizeof GAMES / sizeof GAMES[0]))
+
+/* setup files without a folder that the rules name: one with the folder HOLDS at its top is read as if all of it
+ * lay in the folder PLACE (setup-folders in ports/NAME/port.toml) */
+static const struct { const char *game, *holds, *place; } SETUP_FOLDERS[] = {
+#include "gen/install_setup_folders.inc"
+    { NULL, NULL, NULL }
+};
 
 static const game_rules *find(const char *id)
 {
@@ -692,7 +701,7 @@ static int src_has(const char *dir, const char *name)
 /* the found files' directories that hold a file of that name (any case): a tree rule's bases,
  * looked up once per rule (searching every file at each level above every file took seconds on
  * the MiSTer with a setup file's 1590 files) */
-static int marker_dirs(const rule *r, char ***out)
+static int marker_dirs(const rule *r, const char *const *place, char ***out)
 {
     const char *name = r->beside;
     int n = 0;
@@ -711,6 +720,8 @@ static int marker_dirs(const rule *r, char ***out)
                 db--;
             char dn[256];
             snprintf(dn, sizeof dn, "%.*s", (int)(b - db), db);
+            if (fl[i].inst >= 0 && place[fl[i].inst] && !strchr(fl[i].inner, '/'))
+                snprintf(dn, sizeof dn, "%s", place[fl[i].inst]);
             if (!name_is(dpat, dn))
                 continue;
         }
@@ -750,6 +761,65 @@ static int dst_has(const char *dir, const char *name)
         r = !fnmatch(name, e->d_name, FNM_CASEFOLD);
     closedir(d);
     return r;
+}
+
+/* the name a rule's file is installed under */
+static void installed_name(const rule *r, const char *name, char *nm, size_t n)
+{
+    snprintf(nm, n, "%s", r->as ? r->as : name);
+    if (!r->as && r->lower)
+        for (char *c = nm; *c; c++)
+            *c = (char)(r->lower == 2 ? toupper((unsigned char)*c) : tolower((unsigned char)*c));
+}
+
+/* whether a file of the rule's is in its place: a regular file, of a size the rule takes */
+static int in_place(const char *gdir, const rule *r)
+{
+    char dir[PATHLEN], p[PATHLEN + 300], nm[256];
+    struct stat st;
+    snprintf(dir, sizeof dir, "%s%s%s", gdir, *r->dest ? "/" : "", r->dest);
+    int some = !r->as && strpbrk(r->pattern, "*?[") != NULL, found = 0;
+    DIR *d = some ? opendir(dir) : NULL;
+    installed_name(r, r->pattern, nm, sizeof nm);
+    while (!found && (!some || d)) {
+        struct dirent *e = some ? readdir(d) : NULL;
+        if (some && !e)
+            break;
+        if (some && fnmatch(r->pattern, e->d_name, FNM_CASEFOLD | FNM_PERIOD))
+            continue;
+        snprintf(p, sizeof p, "%s/%s", dir, some ? e->d_name : nm);
+        found = !stat(p, &st) && S_ISREG(st.st_mode);
+        const long long *z = r->sizes;
+        while (found && z && *z && *z != st.st_size)
+            z++;
+        found = found && (!z || *z);
+        if (!some)
+            break;
+    }
+    if (d)
+        closedir(d);
+    return found;
+}
+
+int install_editions(const char *game_id, const char *gdir, unsigned *there)
+{
+    const game_rules *g = find(game_id);
+    int n = 0;
+    unsigned alone = 0, lacks = 0;
+    for (int k = 0; g && k < g->n; k++) {
+        const rule *r = &g->r[k];
+        if (!r->edition)
+            return 0;
+        unsigned bit = 1u << (r->edition - 1);
+        if (r->edition > n)
+            n = r->edition;
+        if (r->alone)
+            alone |= in_place(gdir, r) ? bit : 0;
+        else if (r->need && !((alone | lacks) & bit) && !in_place(gdir, r))
+            lacks |= bit;
+    }
+    *there = ((1u << n) - 1) & (alone | ~lacks);
+    return n;
 }
 
 /* whether the directory path ends in the anchor's components (any case) */
@@ -1041,15 +1111,24 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
     game_path(gdir, sizeof gdir, root, dir);
     int satisfied[g->n + 1];
     memset(satisfied, 0, sizeof satisfied);
+    int several = g->n && g->r[0].edition;      /* editions side by side */
+    unsigned brought = 0, alone = 0;            /* those the plan has files of, those one file is enough for */
+    const char *place[MAXSETUP] = { NULL };     /* the folder a setup file is read as (SETUP_FOLDERS) */
+    for (int s = 0; SETUP_FOLDERS[s].game; s++)
+        for (int i = 0; i < nfl && !strcmp(SETUP_FOLDERS[s].game, g->game); i++) {
+            size_t n = strlen(SETUP_FOLDERS[s].holds);
+            if (fl[i].inst >= 0 && !strncasecmp(fl[i].inner, SETUP_FOLDERS[s].holds, n) && fl[i].inner[n] == '/')
+                place[fl[i].inst] = SETUP_FOLDERS[s].place;
+        }
     for (int k = 0; k < g->n; k++) {
         const rule *r = &g->r[k];
         char ddir[PATHLEN];
         snprintf(ddir, sizeof ddir, "%s%s%s", gdir, *r->dest ? "/" : "", r->dest);
-        if (r->pattern && r->need && dst_has(ddir, r->pattern))
+        if (several ? (r->need || r->alone) && in_place(gdir, r) : r->pattern && r->need && dst_has(ddir, r->pattern))
             satisfied[k] = 1;
         char **bases = NULL;
         int nb = 0;
-        if (r->sub && !(nb = marker_dirs(r, &bases)))
+        if (r->sub && !(nb = marker_dirs(r, place, &bases)))
             continue;
         /* twice through the files: what lies below a folder "rerelease" last, so that of two
          * files for one place the original's is taken (add() keeps the first) */
@@ -1088,7 +1167,15 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             } else {
                 if (fnmatch(r->pattern, name, FNM_CASEFOLD))
                     continue;
-                int placed = ends_with_ci(parent, r->anchor) && (!r->beside || beside_ok(parent, r->beside)) &&
+                char as_in[2 * PATHLEN];        /* its folder as the rules see it */
+                const char *folder = parent;
+                if (fl[i].inst >= 0 && place[fl[i].inst]) {
+                    const char *e = strrchr(fl[i].inner, '/');
+                    snprintf(as_in, sizeof as_in, "/%s%s%.*s", place[fl[i].inst], e ? "/" : "",
+                             e ? (int)(e - fl[i].inner) : 0, fl[i].inner);
+                    folder = as_in;
+                }
+                int placed = ends_with_ci(folder, r->anchor) && (!r->beside || beside_ok(parent, r->beside)) &&
                              (r->pak == PAK_ANY ||
                               (fl[i].inst >= 0 ? setups[fl[i].inst].kind : pak_kind(fl[i].path)) == r->pak);
                 if (r->sizes) {         /* a file of the name and another size is not the rule's at all */
@@ -1104,12 +1191,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 if (!placed && !(r->holds && fl[i].inst < 0 && pak_holds(fl[i].path, r->holds)))
                     continue;
                 char nm[256];
-                snprintf(nm, sizeof nm, "%s", name);
-                if (r->as)
-                    snprintf(nm, sizeof nm, "%s", r->as);
-                else if (r->lower)
-                    for (char *c = nm; *c; c++)
-                        *c = (char)(r->lower == 2 ? toupper((unsigned char)*c) : tolower((unsigned char)*c));
+                installed_name(r, name, nm, sizeof nm);
                 snprintf(dst, sizeof dst, "%s/%s%s", ddir, r->prefix ? r->prefix : "", nm);
             }
             satisfied[k] = 1;
@@ -1119,6 +1201,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
+            if (several && p->nfiles > had)
+                brought |= 1u << (r->edition - 1);
             if (r->shared && p->nfiles > had && fl[i].inst < 0)
                 p->files[had].keep = 1;
             if (pass && p->nfiles > had)
@@ -1144,6 +1228,25 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
     }
     if (keep)
         return;
+    if (several) {
+        /* complete with one edition or more, each that it brings files of whole: one that an install before left
+         * unfinished is in no other's way */
+        for (int k = 0; k < g->n; k++)
+            if (g->r[k].alone && satisfied[k])
+                alone |= 1u << (g->r[k].edition - 1);
+        p->complete = brought != 0;
+        for (int k = 0; k < g->n; k++) {
+            const rule *r = &g->r[k];
+            size_t n = strlen(p->missing);
+            if (!r->need || satisfied[k] || !(brought & ~alone & 1u << (r->edition - 1)))
+                continue;
+            p->complete = 0;
+            if (n + strlen(r->dest) + strlen(r->pattern) + 4 <= sizeof p->missing)
+                snprintf(p->missing + n, sizeof p->missing - n, "%s%s%s%s", n ? ", " : "", r->dest,
+                         *r->dest ? "/" : "", r->pattern);
+        }
+        return;
+    }
     p->complete = 1;
     int needs = 0, any = 0;
     for (int k = 0; k < g->n; k++) {

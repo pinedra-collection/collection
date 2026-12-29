@@ -19,7 +19,10 @@ developers = []
 publishers = []
 year = ""
 blurb = ""'
-game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; }
+game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; [ -n "${bare:-}" ] || echo "$art"; }
+art='[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "a.png"'
 get='[[game.download]]
 kind = "game"
 [[game.download.step]]
@@ -131,6 +134,45 @@ do = \"skip\"
 bytes = 1"; refused '"skip" is out of order'
 beta '' '[game.settings]
 row = "beta-row"'; refused '"beta-row" is no setting'
+beta '' '[game.settings]
+fixed-sizes = true'; refused 'fixed-sizes without sizes'
+beta '' '[game.settings.window-size]
+files = ["f"]
+format = "yaml"
+height = "h"'; refused 'a height alone needs modes'
+install='[game.install]
+source = "pc"
+prerequisites = "p"
+prerequisites-short = "p"
+[[game.install.step]]
+do = "place-files"
+[[game.install.file]]
+match = ["a", "b"]'
+beta '' "$install"; make || no "$(cat "$T/err")"
+beta '' "$install
+edition = \"x\""; refused 'edition and complete go with side-by-side'
+beta '' "$install
+target = \"c\""; refused 'target is for one file'
+beta '' "$install"
+sed -i 's/^editions = .*/side-by-side = true\neditions = [{ id = "x", edition = "X" }]/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^match = .*/match = "a"\nrequired = true/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^required = true/&\nedition = "x"/' "$D/beta/port.toml"; make || no "$(cat "$T/err")"
+sed -i 's/^required = true/&\ncomplete = true/' "$D/beta/port.toml"; refused 'required and complete exclude each other'
+pcm() { beta '' "[game.music]
+sources = [{ $1 }]"; }
+pcm 'format = "pcm", at = "m", rate = 44100'; make || no "$(cat "$T/err")"
+grep -qF '{ "beta", "pcm:44100 m" }' "$T/ports/config/gen/music_sources.inc" || no "the rate of a pcm source"
+pcm 'format = "pcm", at = "m"'; refused 'no rate'
+pcm 'format = "pcm", at = "m", rate = 96000'; refused 'rate = 96000 is not from'
+pcm 'format = "folder", at = "m", rate = 48000'; refused 'rate is no key here'
+bare=1
+beta; refused 'no picture for its tile'
+beta '' "$get
+[game.artwork]"; refused 'artwork is empty'
+beta '' "$get
+[game.artwork.thumbnail]
+url = \"https://www.example.org/a.png\""; make || no "$(cat "$T/err")"
+bare=
 beta 'size-mb = "x"'; refused 'size-mb is not a whole number'
 title beta '' '' < <(game two Beta '' ''); refused 'the game id "two" is in'
 title beta '' '' < /dev/null; refused 'no [[game]]'
