@@ -184,6 +184,9 @@ static int vr2_game(int g)
     const char *c = core_file_of(g);
     return c && !strcmp(c, VR2_CORE) && !main_game(g);
 }
+/* a game whose prepare.sh runs again once its files are installed again, with its program there already: those on
+ * that core, and Celeste (its sound, its text and its textures made over) */
+static int prep_game(int g) { return vr2_game(g) || !strcmp(GAMES[g].id, "celeste"); }
 /* ... and hust's Ikaruga and Under Defeat: that core, with their own MiSTer main */
 static int main_vr2(int g)
 {
@@ -413,6 +416,7 @@ static int in_release(int g)
 }
 
 static unsigned gmask[NGAMES];          /* gibletto's ports: the versions whose data is there (main_versions) */
+static int geds[NGAMES];                /* the editions a game has side by side (gmask: those there), 0 none */
 /* ... and a two-version game's on the SPEC VR2 core (VR2_VERS): bit k, the Version row's value k */
 static unsigned vr2_versions(int g)
 {
@@ -460,8 +464,11 @@ static void games_scan(void)
         snprintf(gdata[i], sizeof gdata[i], "%s", data_path(GAMES[i].dir));
         ggone[i] = data_offline(GAMES[i].dir, gdata[i]);
         gs[i].data = -1;
+        unsigned there = 0;
+        if ((geds[i] = install_editions(GAMES[i].id, gdata[i], &there)))
+            gmask[i] = there;
         for (int k = 0; k < 3 && GAMES[i].data[k]; k++)
-            if (data_exists(i, GAMES[i].data[k])) {
+            if (geds[i] ? (there >> k & 1) != 0 : data_exists(i, GAMES[i].data[k])) {
                 gs[i].data = k;
                 break;
             }
@@ -510,8 +517,7 @@ static int data_free(int g)
 #ifdef PND_OVERLAY
 #include "overlay/config_data_free.inc"
 #endif
-    (void)g;
-    return 0;
+    return !strcmp(GAMES[g].id, "neverball");
 }
 
 /* a mission pack's game, -1 none: the pack plays only with that game's full data (its first
@@ -2024,6 +2030,8 @@ static int del_spawn(int go)
  * shareware episode or Quake II's demo) */
 static int data_in_folder(int h)
 {
+    if (geds[h])
+        return gmask[h] != 0;
     char p[1100];
     for (int k = 0; k < 3 && GAMES[h].data[k]; k++) {
         snprintf(p, sizeof p, "%.511s/%s", gdata[h], GAMES[h].data[k]);
@@ -3699,9 +3707,10 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
-/* what holds for some titles alone (low-resolution, paced in ports/NAME/port.toml) */
+/* what holds for some titles alone (low-resolution, paced, fixed-sizes in ports/NAME/port.toml) */
 enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
-       GF_PACED = 2 };                  /* its logic takes one step a picture (paced_game) */
+       GF_PACED = 2,                    /* its logic takes one step a picture (paced_game) */
+       GF_FIXED = 4 };                  /* its engine takes its sizes alone, none made smaller for the visible area */
 static int game_flag(int g, int flag)
 {
     static const struct { const char *id; int flags; } FLAGS[] = {
@@ -4555,8 +4564,8 @@ static int size_set(int g, int n, int p240)
     char d[1024];
     game_dir(g, d, sizeof d);
     int rw = w, rh = h;
-    /* MDK and Dark Forces offer fixed modes. Let the driver scale its full 640 x 480 window into the visible area. */
-    if (strcmp(GAMES[g].id, "mdk") && strcmp(GAMES[g].id, "darkforces"))
+    /* fixed sizes: the driver scales the full 640 x 480 window into the visible area */
+    if (!game_flag(g, GF_FIXED))
         pnd_area_window(&rw, &rh, area_pct());
     int r = z->game ? gamecfg_write(d, GAMES[g].id, gs[g].data, rw, rh) : 0;
     if (r < 0)
@@ -4576,7 +4585,7 @@ static void area_games(void)
 {
     for (int g = 0; g < NGAMES; g++) {
         gsize *z = &gsz[g];
-        if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
+        if (game_flag(g, GF_FIXED))
             continue;
         int rw = z->w, rh = z->h;
         pnd_area_window(&rw, &rh, area_pct());
@@ -5495,6 +5504,8 @@ static void report_start(void)
     }
 }
 
+/* editions side by side: one not there yet */
+static int ed_more(int g) { return geds[g] && gmask[g] != (1u << geds[g]) - 1; }
 /* gibletto's ports: a version's data not there yet (the install row offers it) */
 static int main_more(int g)
 {
@@ -5591,7 +5602,8 @@ static void install_state(void)
         /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
          * alone, no install folder */
         can_inst[g] = (install_known(GAMES[g].id) || install_demo(GAMES[g].id, NULL) || ext_game(g)) && engine_ok(g) &&
-                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g));
+                      (gs[g].data < 0 || partial(g) || music_missing(g) || main_more(g) || vr2_more(g) ||
+                       ed_more(g));
         found_inst[g] = found_usb[g] = 0;
         addon_inst[g] = 0;
         if (can_inst[g] && install_known(GAMES[g].id)) {
@@ -6289,7 +6301,7 @@ static void eng_start(int g, int next)
     }
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
-    eng_prep = vr2_game(g) && gs[g].installed;
+    eng_prep = prep_game(g) && gs[g].installed;
     eng_ini = ini_yes[g];
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
@@ -9424,14 +9436,16 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     ui_text(ef, x, y + (ui_line_height(F_BODY) - ui_line_height(ef)) * 0.6f, fit(ef, line, iw), C(P_TEXT, 0.62f * a), 0);
     float lstep = ui_line_height(F_BODY) * 1.38f;
     y += lstep * 1.05f;
-    /* what its data is; gibletto's ports: the versions there */
+    /* what its data is; gibletto's ports and editions side by side: those there */
     char kinds[128];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
     if (vr2_two(g) >= 0 && gmask[g] == 3u)
         kd = "Arcade (NAOMI) and Dreamcast";
-    if (main_game(g) && gs[g].data >= 0) {
+    if ((main_game(g) || geds[g]) && gs[g].data >= 0) {
         const char *labels[MAX_VERS], *paths[MAX_VERS];
-        int n = main_list(GAMES[g].id, labels, paths), c = 0;
+        int n = geds[g] ? geds[g] : main_list(GAMES[g].id, labels, paths), c = 0;
+        for (int k = 0; k < geds[g]; k++)
+            labels[k] = GAMES[g].kind[k];
         kinds[0] = 0;
         for (int k = 0; k < n; k++)
             if (gmask[g] & (1u << k))
@@ -9453,6 +9467,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     else if (gs[g].data < 0 && can_inst[g])
         snprintf(line, sizeof line, "Data: %s", !found_inst[g] ? "missing" : found_usb[g] ? "on a USB drive, ready to install"
                  : "in the install folder, ready to install");
+    else if (gs[g].data < 0 && data_free(g))
+        snprintf(line, sizeof line, "Data: none needed, the game comes whole with its package");
     else if (gs[g].data < 0)
         snprintf(line, sizeof line, "Data missing: put %s into %s", GAMES[g].needs, gdata[g]);
     else if (!base_ok(g))
@@ -10058,7 +10074,7 @@ static void error_screen(void)
  * program reads (eng_start), in the same window with the same ring. Whether that follows the files of game G */
 static int eng_follows(int g)
 {
-    return !dlg_addons && gs[g].avail && (!gs[g].installed || vr2_game(g));
+    return !dlg_addons && gs[g].avail && (!gs[g].installed || prep_game(g));
 }
 
 /* what a game's prepare.sh does with the player's files, for the install window: a heading, and under it from
@@ -10076,6 +10092,7 @@ static const char *prep_text(int g, int from)
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
         { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
+        { "celeste", "Converting the game's sound", "Done once, about an hour: the game runs faster with it" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
         { "cannonball", "Checking the game's ROMs", "Each ROM in your outrun.zip is read and compared" },
     };
@@ -10094,7 +10111,7 @@ static float eng_part(int g, float w)
     static float of = -1;
     if (of != t_eng)
         of = t_eng, most = w;
-    int ph = atomic_load(&eng_phase), more = vr2_game(g) || main_game(g) || ext_game(g);
+    int ph = atomic_load(&eng_phase), more = prep_game(g) || main_game(g) || ext_game(g);
     long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
     float k = tot > 0 ? fminf(1, (float)((double)dn / (double)tot)) : 0, lo = 0, hi = 1;
     if (ph == 5)                        /* a step of its own: the ring starts again */
@@ -13713,10 +13730,10 @@ static void draw(float t, float dt)
         install_state();
         sizes_start();
         sys_scan();
-        /* the files are there: the game's program now, when it is not yet; for a game on the SPEC VR2 core always,
-         * so that what its program reads is made here and not at its first start, behind a black screen (0.44.1) */
+        /* the files are there: the game's program now, when it is not yet; for one whose files are made over (prep_game)
+         * always, so that what its program reads is made here and not at its first start, behind a black screen (0.44.1) */
         if (atomic_load(&iprog.state) == 2 && gs[dlg].data >= 0 && gs[dlg].avail &&
-            (!gs[dlg].installed || vr2_game(dlg)))
+            (!gs[dlg].installed || prep_game(dlg)))
             eng_start(dlg, ENG_NONE);
     }
     static int rep_seen;

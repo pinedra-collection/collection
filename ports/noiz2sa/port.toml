@@ -51,6 +51,11 @@ size = 12661758
 [game.settings]
 sizes = ["640x480"]
 
+# the left one of the two pictures side by side in the port's repository
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/sukoshi1507/noiz2sa-pinedra/0167842cb9518ec0f11f7eadee895ffcc5dbc2f8/screenshot.png"
+crop = [0.0, 0.0, 0.5, 1.0]
+
 [game.catalogue]
 linked = true
 description = """

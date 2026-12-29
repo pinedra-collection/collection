@@ -29,6 +29,11 @@ choose Quit to Pinedra Collection. Port by Tourniquet: https://gitlab.com/Decomp
 size-mb = 300
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Virtua_Tennis_2"
+note = "The arcade game"
+
 [game.data]
 missing-msg = "gds-0015a.chd and vtennis2.zip, as MAME names them"
 editions = [

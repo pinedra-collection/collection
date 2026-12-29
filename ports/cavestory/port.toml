@@ -23,6 +23,11 @@ frames a second, so set Frame rate to 50 fps for smooth scrolling.
 """
 size-mb = 6
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Cave_Story"
+note = "The 2004 freeware"
+
 [game.data]
 missing-msg = "Doukutsu.exe and data/ (the freeware's folder CaveStory)"
 editions = [{ edition = "Freeware game", file = "Doukutsu.exe" }]

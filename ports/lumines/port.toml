@@ -25,6 +25,11 @@ puzzles and characters. Port by Tourniquet: https://gitlab.com/DecompRecomp/lumi
 """
 size-mb = 210
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Lumines:_Puzzle_Fusion"
+note = "PSP: Japan, elsewhere"
+
 [game.data]
 missing-msg = "Your PSP disc's image (ULUS10002), .iso or .cso"
 editions = [

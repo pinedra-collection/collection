@@ -1,0 +1,100 @@
+#:schema ../config/ports/port.schema.json
+id = "a7xpg"
+programs = ["a7xpg"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/a7xpg"]
+installed-file = "a7xpg"
+
+# Credits and release history in the original readme_e.txt and https://www.asahi-net.or.jp/~cs8k-cyu/windows/a7xpg_e.html
+[[game]]
+title = "A7Xpg"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2003
+size-mb = 4
+blurb = """
+Kenta Cho's 2003 arcade game (ABA Games). Collect gold to become invincible, then chase enemies. A or Y starts. Any face button boosts. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses, then Select returns to the title.
+Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
+https://github.com/pinedra-collection/collection/tree/main/ports/a7xpg
+"""
+
+[[game.source]]
+reference = ["developer"]
+url = "https://github.com/M-HT/a7xpg"
+note = "Author credit"
+
+[[game.source]]
+reference = ["year"]
+url = "https://github.com/M-HT/a7xpg/blob/df72844f69fe519f9edc5d864ab7abffede11a89/readme_e.txt"
+note = "First release in the version history"
+
+[game.data]
+missing-msg = "the images and sounds from Get the game"
+editions = [{ edition = "Free download", file = "sounds/bgm1.ogg" }]
+
+[[game.download]]
+kind = "game"
+note = "Original images, audio, readmes and BSD licence from M-HT/a7xpg at df72844f."
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/aba-games-data/releases/download/a7xpg-df72844f-v1/a7xpg-data-df72844f-v1.zip"
+size = 3609022
+sha256 = "aa9e83a24600bcde8f12a735a508b320afcb502c6aa51af59b89b83beea349e6"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "data"
+size = 3606726
+
+[game.settings]
+sizes = ["480x360", "640x360", "640x480", "720x540", "960x540"]
+row = "none"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "images/title.bmp"
+fit = "contain"
+
+[game.music]
+sources = [{ format = "folder", at = "sounds" }]
+# Use the original file stems. Effects share this folder.
+tracks-only = true
+tracks = [
+  { file = "bgm1", title = "BGM 1" },
+  { file = "bgm2", title = "BGM 2" },
+  { file = "bgm3", title = "BGM 3" },
+]
+
+[game.catalogue]
+linked = true
+description = "[M-HT/a7xpg](https://github.com/M-HT/a7xpg) at `df72844f` with sukoshi1507's patch"
+prerequisites = "free download via Get the game"
+
+[documents]
+guide-entry = """
+- A7Xpg (Kenta Cho, 2003)
+"""
+guide = """
+A7Xpg is a free PC game by Kenta Cho (ABA Games). Get the game downloads
+`a7xpg-data-df72844f-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/a7xpg/`.
+Collect gold to become invincible, then chase enemies. A or Y starts. Any face button boosts. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `a7xpg.prf` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+"""
+notice-data = """
+- **A7Xpg** images and audio by Kenta Cho, BSD 2-Clause. The download includes the licence.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "A7Xpg"
+work = "Kenta Cho's A7Xpg, M-HT's D 2 and SDL2 version with sukoshi1507's patch"
+from = "github.com/M-HT/a7xpg"
+licence = "BSD 2-Clause (game and patch). See `ports/a7xpg/LICENSES-libraries.txt` for dependencies."

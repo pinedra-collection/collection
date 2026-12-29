@@ -28,6 +28,11 @@ https://github.com/gmcnaught/donut.dodo-mister
 size-mb = 35
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://store.steampowered.com/app/1779560/"
+note = "Flynn's Arcade published the Switch version"
+
 [game.data]
 missing-msg = "DonutDodo.pck from your copy of the RetroPie Edition"
 editions = [{ edition = "RetroPie Edition", file = "DonutDodo.pck" }]

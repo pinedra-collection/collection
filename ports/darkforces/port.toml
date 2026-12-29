@@ -27,6 +27,10 @@ F10 to switch renderers. https://github.com/asturur/TheForceEngine/tree/pinedra-
 """
 size-mb = 70
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_Dark_Forces"
+
 [game.data]
 missing-msg = "Four GOB files and the LFD folder from Dark Forces"
 editions = [{ edition = "Full game", file = "DARK.GOB" }]
@@ -82,6 +86,7 @@ do = "place-files"
 # no Textures row
 [game.settings]
 sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+fixed-sizes = true
 vsync = "game"
 row = "none"
 

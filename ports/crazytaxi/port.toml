@@ -41,6 +41,10 @@ https://gitlab.com/catallo/crazy-taxi-naomi-port and https://gitlab.com/catallo/
 size-mb = 1320
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Crazy_Taxi_(video_game)"
+
 [game.data]
 missing-msg = "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image"
 editions = [

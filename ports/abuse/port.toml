@@ -21,6 +21,15 @@ the game downloads the files from the Abuse 1.0.9 release. Adjust the effects in
 size-mb = 170
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Abuse_(video_game)"
+note = "DOS: North America, Europe"
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/Abuse_(video_game)"
+
 [game.data]
 missing-msg = "abuse.lsp and the rest of the 1.0.9 game files"
 editions = [

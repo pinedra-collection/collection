@@ -29,6 +29,11 @@ github.com/gmcnaught/gmloader-next
 size-mb = 120
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://locomalito.com/games/maldita-castilla"
+note = "Released on the author's own site"
+
 [game.data]
 missing-msg = "game.droid and mygame.apk (Get the game downloads them)"
 editions = [{ edition = "Freeware game", file = "game.droid" }]

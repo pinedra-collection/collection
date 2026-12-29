@@ -27,6 +27,11 @@ seconds to quit. The game's picture here and its music in the Music Player come 
 """
 cores = [{ name = "CVS2 Pinedra" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Capcom_vs._SNK_2"
+note = "Sega: the arcade game in North America"
+
 [game.data]
 missing-msg = "gdl-0007a.chd with cvs2gd.zip, or your Japanese disc's image"
 editions = [{ edition = "Arcade or Dreamcast" }]

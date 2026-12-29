@@ -1,0 +1,436 @@
+diff --git a/a2k_src/src/gctrl.d b/a2k_src/src/gctrl.d
+index c1d8ad4..38780f5 100644
+--- a/a2k_src/src/gctrl.d
++++ b/a2k_src/src/gctrl.d
+@@ -73,2 +73,79 @@ private	float rank_min;
+
++// A replay stores the seed, difficulty, bonus timer phase and both input
++// masks per simulation tick. The original loop can execute several ticks
++// with the same trigger mask, so button edges cannot be inferred later.
++private enum replayFile = "replay/last.rpl";
++private enum magic = 0x314B3241u;
++private enum maxTicks = 60 * 60 * 60; // One hour, twice the longest time limit.
++private uint[] recording;
++private size_t cursor;
++bool playback, runActive;
++int runPads, runTrgs;
++
++bool loadReplay()
++{
++	import std.file : read;
++	try {
++		auto bytes = read(replayFile, (maxTicks + 4) * uint.sizeof + 1);
++		if(bytes.length % uint.sizeof != 0) return false;
++		auto data = cast(uint[])bytes;
++		if(data.length <= 4 || data[0] != magic || data[2] >= GLEVEL_MAX || data[3] >= 30)
++			return false;
++		foreach(input; data[4..$]){
++			if(input & ~0x3f3fu) return false;
++		}
++		recording = data;
++		game_level = data[2];
++		playback = true;
++		return true;
++	} catch(Exception) {
++		return false;
++	}
++}
++
++private void beginRun()
++{
++	import std.random : unpredictableSeed;
++	if(!playback)
++		recording = [magic, unpredictableSeed, cast(uint)game_level, cast(uint)(turn % 30)];
++	resetRandom(recording[1]);
++	turn = recording[3];
++	cursor = 4;
++	runPads = runTrgs = 0;
++	runActive = true;
++}
++
++private bool nextInput()
++{
++	if(playback){
++		if(cursor >= recording.length) return false;
++		uint input = recording[cursor++];
++		runPads = input & 63;
++		runTrgs = input >> 8;
++	}else{
++		runPads = pads & 63;
++		runTrgs = trgs & 63;
++		if(recording.length < maxTicks + 4)
++			recording ~= cast(uint)(runPads | (runTrgs << 8));
++	}
++	return true;
++}
++
++void finishRun()
++{
++	if(!playback){
++		import std.algorithm : max;
++		switch(game_level){
++			case GLEVEL_EASY: high_easy = max(high_easy, score); break;
++			case GLEVEL_NORMAL: high_normal = max(high_normal, score); break;
++			case GLEVEL_HARD: high_hard = max(high_hard, score); break;
++			default: break;
++		}
++		configSAVE();
++		if(recording.length > 4) saveData(replayFile, recording);
++	}
++	playback = runActive = false;
++	recording = null;
++}
++
+ void    TSKgctrl(int id)
+@@ -114,2 +191,3 @@ void	TSKgctrl(int id)
+         case    4:
++			beginRun();
+             bomb = BOMB_ONE;
+@@ -162,18 +240,4 @@ void	TSKgctrl(int id)
+             }
+-			//if((pause == 1 && (pads & PAD_BUTTON4) && (trgs & PAD_BUTTON6)) || g_step == GSTEP_CLEAR){
+-			if(g_step == GSTEP_CLEAR){
+-				switch(game_level){
+-					case	GLEVEL_EASY:
+-						if(high_easy < score) high_easy = score;
+-						break;
+-					case	GLEVEL_NORMAL:
+-						if(high_normal < score) high_normal = score;
+-						break;
+-					case	GLEVEL_HARD:
+-						if(high_hard < score) high_hard = score;
+-						break;
+-					default:
+-						break;
+-				}
+-				configSAVE();
++			if(g_step == GSTEP_CLEAR || !nextInput()){
++				finishRun();
+                 stopSNDall();
+diff --git a/a2k_src/src/init.d b/a2k_src/src/init.d
+index a18b65e..8f6fe50 100644
+--- a/a2k_src/src/init.d
++++ b/a2k_src/src/init.d
+@@ -93,11 +93,15 @@ void	bulletINIT()
+
+-private	void	writeScore()
++// Replace only closed files. A read-only or full card must not end the game.
++void saveData(string path, const(void)[] bytes)
+ {
+-	scope File fd;
++	import std.file : write, rename, remove, mkdirRecurse, isFile;
++	import std.path : dirName;
++	string tmp = path ~ ".tmp";
+     try {
+-		fd.open("score.dat", "wb");
+-		int[3] write_data = [high_easy, high_normal, high_hard];
+-		fd.rawWrite(write_data);
+-	} finally {
+-		fd.close();
++		mkdirRecurse(dirName(path));
++		write(tmp, bytes);
++		rename(tmp, path);
++	} catch(Exception e) {
++		try { if(isFile(tmp)) remove(tmp); } catch(Exception) {}
++		stderr.writeln("AREA2048: ", e.msg);
+     }
+@@ -105,11 +109,9 @@ private	void	writeScore()
+
+-private	void	writeConfig()
++private bool readData(string path, out int[3] data)
+ {
+-	scope File fd;
+     try {
+-		fd.open("config.dat", "wb");
+-		int[3] write_data = [pad_type, vol_se, vol_music];
+-		fd.rawWrite(write_data);
+-	} finally {
+-		fd.close();
++		auto fd = File(path, "rb");
++		return fd.size == data.sizeof && fd.rawRead(data[]).length == data.length;
++	} catch(Exception) {
++		return false;
+     }
+@@ -117,49 +119,17 @@ private	void	writeConfig()
+
+-private	void	readScore()
++void configINIT()
+ {
+-	scope File fd;
+-	try {
+-		fd.open("score.dat");
+-		if (fd.size != 12) {
+-			fd.close();
+-			writeScore();
+-			return;
+-		}
+-		int[3] read_data;
+-		fd.rawRead(read_data);
+-		high_easy = read_data[0];
+-		high_normal = read_data[1];
+-		high_hard = read_data[2];
+-	} catch (Exception e) {
+-		writeScore();
+-	} finally {
+-		fd.close();
++	int[3] data;
++	if(readData("score.dat", data) && data[0] >= 0 && data[1] >= 0 && data[2] >= 0){
++		high_easy = data[0];
++		high_normal = data[1];
++		high_hard = data[2];
+     }
+-}
+-
+-private	void	readConfig()
+-{
+-	scope File fd;
+-	try {
+-		fd.open("config.dat");
+-		if (fd.size != 12) {
+-			fd.close();
+-			writeConfig();
+-			return;
+-		}
+-		int[3] read_data;
+-		fd.rawRead(read_data);
+-		version (PANDORA_OR_PYRA) {
+-			pad_type = 0;
+-		} else {
+-			pad_type = read_data[0];
+-		}
+-		vol_se = read_data[1];
+-		vol_music = read_data[2];
++	if(readData("config.dat", data) && cast(uint)data[0] < 4 &&
++			cast(uint)data[1] <= 100 && cast(uint)data[2] <= 100){
++		pad_type = data[0];
++		vol_se = data[1];
++		vol_music = data[2];
+         volumeSNDse(vol_se);
+         volumeSNDmusic(vol_music);
+-	} catch (Exception e) {
+-		writeConfig();
+-	} finally {
+-		fd.close();
+     }
+@@ -167,16 +137,8 @@ private	void	readConfig()
+
+-void	configINIT()
++void configSAVE()
+ {
+-	high_easy = 0;
+-	high_normal = 0;
+-	high_hard = 0;
+-
+-	readScore();
+-	readConfig();
+-}
+-
+-void	configSAVE()
+-{
+-	writeScore();
+-	writeConfig();
++	int[3] scores = [high_easy, high_normal, high_hard];
++	int[3] config = [pad_type, vol_se, vol_music];
++	saveData("score.dat", scores[]);
++	saveData("config.dat", config[]);
+ }
+diff --git a/a2k_src/src/luminous.d b/a2k_src/src/luminous.d
+index 8f34355..1a6fad8 100644
+--- a/a2k_src/src/luminous.d
++++ b/a2k_src/src/luminous.d
+@@ -40,2 +40,3 @@ void	TSKluminous(int id)
+             TskBuf[id].fp_draw = &TSKluminousDraw;
++			TskBuf[id].fp_exit = &releaseTexture;
+             TskBuf[id].step++;
+@@ -45,3 +46,2 @@ void	TSKluminous(int id)
+         default:
+-			close();
+             clrTSK(id);
+@@ -81,3 +81,3 @@ static	void	makeLuminousTexture()
+
+-static	void	close()
++private void releaseTexture(int id)
+ {
+diff --git a/a2k_src/src/main.d b/a2k_src/src/main.d
+index b88028c..28363f4 100644
+--- a/a2k_src/src/main.d
++++ b/a2k_src/src/main.d
+@@ -42,2 +42,19 @@ static Random rndgen;
+
++void resetRandom(uint seed)
++{
++	rndgen = Random(seed);
++}
++
++void setPause(bool paused)
++{
++	pause = paused;
++	if(paused){
++		Mix_Pause(-1);
++		Mix_PauseMusic();
++	}else{
++		Mix_Resume(-1);
++		Mix_ResumeMusic();
++	}
++}
++
+ version(Windows) {
+@@ -99,3 +116,3 @@ int		boot()
+         printf("SDL initialize failed.\n");
+-		return	0;
++		return	1;
+     }
+@@ -104,3 +121,3 @@ int		boot()
+         closeSDL();
+-		return	0;
++		return	1;
+     }
+@@ -110,3 +127,3 @@ int		boot()
+         closeSDL();
+-		return	0;
++		return	1;
+     }
+@@ -133,2 +150,3 @@ int		boot()
+         }
++		if(!game_exec) break;
+         nowTick = SDL_GetTicks();
+@@ -150,17 +168,10 @@ int		boot()
+
+-		if(pause_flag == 1 && (trgs & PAD_BUTTON3)){
+-			if(!pause) pause = 1;
+-			else	   pause = 0;
++		if((pause || (playback && runActive)) && (trgs & PAD_BUTTON4)){
++			if(pause) setPause(false);
++			g_step = GSTEP_CLEAR;
++		}else if(pause_flag && (trgs & PAD_BUTTON3)){
++			setPause(!pause);
+         }
+
+-		debug{
+-			if(pause && (reps & PAD_BUTTON8)){
+-				frame = 1;
+-				skip = 1;
+-			}else{
+-				skip = 0;
+-			}
+-		}
+-
+-		for(i = 0; i < frame; i++){
++		for(i = 0; !pause && i < frame; i++){
+             execTSK();
+@@ -172,2 +183,9 @@ int		boot()
+         drawTSK();
++		if(pause || playback){
++			glColor3f(1, 1, 1);
++			glBegin(GL_QUADS);
++			if(pause) drawASCII("PAUSE", -40, 10, 1.0f);
++			else drawASCII("REPLAY", -24, 232, 0.5f);
++			glEnd();
++		}
+         flipSDL();
+@@ -175,5 +193,7 @@ int		boot()
+
+-	releaseBulletcommandParser();
++	if(runActive) finishRun();
++	else if(!playback) configSAVE();
+
+     clrTSKall();
++	releaseBulletcommandParser();
+     closeSND();
+@@ -182,3 +202,3 @@ int		boot()
+
+-	return	1;
++	return	0;
+ }
+diff --git a/a2k_src/src/ship.d b/a2k_src/src/ship.d
+index eda3a9f..12ac854 100644
+--- a/a2k_src/src/ship.d
++++ b/a2k_src/src/ship.d
+@@ -135,2 +135,4 @@ void	TSKship(int id)
+             ship_id = id;
++			ship_pad = ship_pbk = ship_cnt = ship_lock = 0;
++			BombOFF();
+             TskBuf[id].tskid |= TSKID_MUTEKI;
+@@ -1056,3 +1058,3 @@ int	getAttractPadData(int id)
+ {
+-	if(g_step != GSTEP_DEMO) return	pads;
++	if(g_step != GSTEP_DEMO) return	runPads;
+
+@@ -1103,3 +1105,3 @@ int	getAttractTrgData(int id, int pad, int old_pad)
+ {
+-	if(g_step != GSTEP_DEMO) return	trgs;
++	if(g_step != GSTEP_DEMO) return	runTrgs;
+     return  pad & ~old_pad;
+diff --git a/a2k_src/src/system.d b/a2k_src/src/system.d
+index d417424..9aa129b 100644
+--- a/a2k_src/src/system.d
++++ b/a2k_src/src/system.d
+@@ -696,3 +696,3 @@ void	TSKgameover(int id)
+                 TskBuf[id].wait--;
+-				if(TskBuf[id].wait < 180 && (trgs & PAD_BUTTON1)){
++				if(TskBuf[id].wait < 180 && (runTrgs & PAD_BUTTON1)){
+                     TskBuf[id].step = -1;
+diff --git a/a2k_src/src/title.d b/a2k_src/src/title.d
+index 9734719..5c0ebec 100644
+--- a/a2k_src/src/title.d
++++ b/a2k_src/src/title.d
+@@ -65,3 +65,6 @@ void	TSKtitle(int id)
+             }
+-			if((trgs & PAD_BUTTON1)){
++			if((trgs & PAD_BUTTON2) && loadReplay()){
++				g_step = GSTEP_GAME;
++				TskBuf[id].step = -1;
++			}else if((trgs & PAD_BUTTON1)){
+                 playSNDse(SND_SE_CORRECT);
+@@ -184,2 +187,3 @@ version (PANDORA) {
+         case    1:
++			drawASCII("WIDE SHOT FOR REPLAY", -getWidthASCII("WIDE SHOT FOR REPLAY", 0.5f) / 2, -88, 0.5f);
+             if(!(TskBuf[id].cnt & 0x20)){
+diff --git a/a2k_src/src/util_pad.d b/a2k_src/src/util_pad.d
+index 397f5e4..a423220 100644
+--- a/a2k_src/src/util_pad.d
++++ b/a2k_src/src/util_pad.d
+@@ -99,2 +99,4 @@ int		getPAD()
+     keys = SDL_GetKeyboardState(null);
++	if(joys && !SDL_JoystickGetAttached(joys)) closePAD();
++	if(!joys && SDL_NumJoysticks() > 0) joys = SDL_JoystickOpen(0);
+
+@@ -104,2 +106,9 @@ int		getPAD()
+         y = SDL_JoystickGetAxis(joys, 1);
++		if(SDL_JoystickNumHats(joys) > 0){
++			int hat = SDL_JoystickGetHat(joys, 0);
++			if(hat & SDL_HAT_UP) pad |= PAD_UP;
++			if(hat & SDL_HAT_DOWN) pad |= PAD_DOWN;
++			if(hat & SDL_HAT_LEFT) pad |= PAD_LEFT;
++			if(hat & SDL_HAT_RIGHT) pad |= PAD_RIGHT;
++		}
+     }
+@@ -134,3 +143,3 @@ int		getPAD()
+
+-	int	btn1 = 0, btn2 = 0, btn3 = 0, btn4 = 0, btn5 = 0, btn6 = 0, btn7 = 0, btn8 = 0;
++	int	btn1 = 0, btn2 = 0, btn3 = 0;
+
+@@ -142,8 +151,6 @@ int		getPAD()
+             btn2 = SDL_JoystickGetButton(joys, 1);
+-			btn3 = SDL_JoystickGetButton(joys, 2);
+-			btn4 = SDL_JoystickGetButton(joys, 3);
+-			btn5 = SDL_JoystickGetButton(joys, 4);
+-			btn6 = SDL_JoystickGetButton(joys, 5);
+-			btn7 = SDL_JoystickGetButton(joys, 6);
+-			btn8 = SDL_JoystickGetButton(joys, 7);
++			btn1 |= SDL_JoystickGetButton(joys, 3);
++			btn2 |= SDL_JoystickGetButton(joys, 2);
++			btn3 = SDL_JoystickGetButton(joys, 7);
++			if(SDL_JoystickGetButton(joys, 6)) pad |= PAD_BUTTON4;
+         }
+diff --git a/a2k_src/src/util_sdl.d b/a2k_src/src/util_sdl.d
+index 36d0cee..7bdccb1 100644
+--- a/a2k_src/src/util_sdl.d
++++ b/a2k_src/src/util_sdl.d
+@@ -82,2 +82,6 @@ int		initSDL()
+
++	import core.stdc.stdlib : getenv;
++	const(char)* sync = getenv("PND_VSYNC");
++	SDL_GL_SetSwapInterval(sync && *sync == '0' ? 0 : 1);
++
+     offscreen.length = SURFACE_MAX;

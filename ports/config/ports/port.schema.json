@@ -137,6 +137,15 @@
             "type": "string",
             "pattern": "^[1-9][0-9]*x[1-9][0-9]*$"
           }
+        },
+        "groups": {
+          "description": "Where the engine numbers them anew in each group, such as one for each aspect ratio: how many sizes each group has.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
         }
       }
     },
@@ -151,7 +160,8 @@
         "year",
         "blurb",
         "data",
-        "catalogue"
+        "catalogue",
+        "artwork"
       ],
       "additionalProperties": false,
       "properties": {
@@ -203,6 +213,56 @@
               "const": ""
             }
           ]
+        },
+        "source": {
+          "description": "Where the credits that were looked up are from.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A page, and the credits it gives.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference"
+            ],
+            "properties": {
+              "reference": {
+                "description": "The credits: \"developer\", \"publisher\", \"year\".",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "developer",
+                    "publisher",
+                    "year"
+                  ]
+                }
+              },
+              "url": {
+                "description": "The page's address. Without one, note says where the credit is from.",
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "note": {
+                "description": "Which release or region it is about, or what other pages say.",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "url"
+                ]
+              },
+              {
+                "required": [
+                  "note"
+                ]
+              }
+            ]
+          }
         },
         "blurb": {
           "description": "The description on the game's page: what it is, who ported it, the controls a player has to know, the port's address. \"\" for none.",
@@ -292,8 +352,13 @@
           "type": "string",
           "pattern": "^[^/\\\\]"
         },
+        "side-by-side": {
+          "description": "The editions lie beside each other, each with files of its own (edition in [[game.install.file]]). One is enough, and Install game files stays until all are there.",
+          "type": "boolean",
+          "default": false
+        },
         "editions": {
-          "description": "The editions of the data. The first whose file is found counts.",
+          "description": "The editions of the data. The first that is found counts.",
           "type": "array",
           "minItems": 1,
           "maxItems": 3,
@@ -305,13 +370,18 @@
             ],
             "additionalProperties": false,
             "properties": {
+              "id": {
+                "description": "With side-by-side: the name its files go by.",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
               "edition": {
                 "description": "As the page shows it: \"Full game\", \"Shareware episode\".",
                 "type": "string",
                 "minLength": 1
               },
               "file": {
-                "description": "A file or folder that this edition has. Left out only for a port with its own main, which looks for itself.",
+                "description": "A file or folder that this edition has. Left out with side-by-side, and for a port with its own main, which looks for itself.",
                 "type": "string",
                 "pattern": "^[^/\\\\]"
               }
@@ -355,6 +425,32 @@
           "description": "Instructions: the files to copy. It completes \"Copy ... into the install folder\", so it has no full stop.",
           "type": "string",
           "minLength": 1
+        },
+        "setup-folders": {
+          "description": "With gog-setup: a setup file without the folder that the files' in names.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A setup file.",
+            "type": "object",
+            "required": [
+              "holds",
+              "in"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "holds": {
+                "description": "The folder at its top that it is known by.",
+                "type": "string",
+                "pattern": "^[^/\\\\]+$"
+              },
+              "in": {
+                "description": "It is read as if all of it were in this folder.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              }
+            }
+          }
         },
         "c-name": {
           "description": "The C array's name for the files, only where other code refers to it.",
@@ -500,9 +596,26 @@
       "additionalProperties": false,
       "properties": {
         "match": {
-          "description": "The file's name in any case, with * ? and [..].",
+          "description": "The file's name in any case, with * ? and [..]. Or a list of names for which the other keys are the same. \"SUB/NAME\": in a folder SUB below in, and the same below target-folder.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ]
+        },
+        "edition": {
+          "description": "With side-by-side: the id of the edition it belongs to.",
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
         "in": {
           "description": "The end of the path of the folder it must be in. Without it, any folder.",
@@ -528,6 +641,11 @@
         },
         "required": {
           "description": "The game is complete only with it. Where no file is required, any one of them is enough.",
+          "type": "boolean",
+          "default": false
+        },
+        "complete": {
+          "description": "With side-by-side: this file alone is the whole edition.",
           "type": "boolean",
           "default": false
         },
@@ -637,6 +755,21 @@
       "properties": {
         "folder-with": {
           "description": "The file that marks the folder, with * ? and [..]. \"F*/X\": X in a folder F*.",
+          "type": "string",
+          "minLength": 1
+        },
+        "folder": {
+          "description": "Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "edition": {
+          "description": "With side-by-side: the id of the edition it belongs to.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "required": {
+          "description": "The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side.",
           "type": "string",
           "minLength": 1
         },
@@ -938,6 +1071,11 @@
           "type": "boolean",
           "default": false
         },
+        "fixed-sizes": {
+          "description": "Its engine takes those sizes and no other, so the window is not made smaller for a TV's visible area: the driver scales the picture.",
+          "type": "boolean",
+          "default": false
+        },
         "paced": {
           "description": "Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row.",
           "type": "boolean",
@@ -1057,10 +1195,11 @@
           }
         },
         "format": {
-          "description": "The file's lines.\n- cvar: name \"value\", as the Quakes write it\n- ini: name=value",
+          "description": "The file's lines.\n- cvar: name \"value\", as the Quakes write it\n- ini: name=value\n- yaml: name: value. \"block.name\" is the name below \"block:\". Only a value that is there is changed",
           "enum": [
             "cvar",
-            "ini"
+            "ini",
+            "yaml"
           ]
         },
         "command": {
@@ -1076,12 +1215,17 @@
           "minLength": 1
         },
         "height": {
-          "description": "The height's key.",
+          "description": "The height's key. Without width: the width is that of the mode with this height.",
           "type": "string",
           "minLength": 1
         },
         "mode": {
           "description": "The key that holds a number of the modes.",
+          "type": "string",
+          "minLength": 1
+        },
+        "mode-group": {
+          "description": "With groups in the window-modes: the key that holds the group's number.",
           "type": "string",
           "minLength": 1
         },
@@ -1093,7 +1237,7 @@
       }
     },
     "artwork": {
-      "description": "The game's tile, 4:3.",
+      "description": "The game's tile, 4:3: at least one of the two.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1157,7 +1301,8 @@
             }
           }
         }
-      }
+      },
+      "minProperties": 1
     },
     "picture": {
       "description": "One way to make the tile.",
@@ -1289,7 +1434,7 @@
             "additionalProperties": false,
             "properties": {
               "format": {
-                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
+                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
                 "enum": [
                   "folder",
                   "zip-folder",
@@ -1304,6 +1449,7 @@
                   "godot",
                   "organya",
                   "mdk",
+                  "pcm",
                   "touhou7",
                   "tyrian",
                   "homeworld",
@@ -1314,6 +1460,12 @@
                 "description": "The folder or file. \"A+B\": A's music, with what is missing taken from B.",
                 "type": "string",
                 "pattern": "^[^/\\\\]"
+              },
+              "rate": {
+                "description": "With pcm, and needed there: the sample rate in Hz.",
+                "type": "integer",
+                "minimum": 8000,
+                "maximum": 48000
               }
             }
           }

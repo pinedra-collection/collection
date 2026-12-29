@@ -32,6 +32,11 @@ https://github.com/kimchiman52/powerstone2-mister
 size-mb = 1550
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Power_Stone_2"
+note = "Eidos: Europe"
+
 [game.data]
 missing-msg = "your USA Dreamcast disc's image (T-1211N, version 1.000)"
 editions = [

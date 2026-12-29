@@ -27,6 +27,11 @@ choose Quit to Pinedra Collection. The port: https://github.com/zoharxero/cannon
 """
 size-mb = 560
 
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://en.wikipedia.org/wiki/Out_Run"
+note = "Of OutRun, the arcade game"
+
 [game.data]
 missing-msg = "Your OutRun Revision B ROM set (.zip), and optionally its music"
 editions = [{ edition = "Arcade (Rev B)", file = "outrun.zip" }]

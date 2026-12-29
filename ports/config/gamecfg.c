@@ -12,6 +12,7 @@
 enum {
     CVAR,                       /* [set |seta ]name "value" (the Quakes) */
     INI,                        /* name=value */
+    YAML,                       /* name: value, and as block.name the one below "block:" */
     PERSIST,                    /* persistent extern INDEX name=(INDEX)value; */
 };
 
@@ -30,6 +31,9 @@ typedef struct {
     const short (*modes)[2];
     int nmodes;
     int aspect;                 /* AspectX and AspectY too (AspectY:AspectX is width:height) */
+    const char *group;          /* the modes are numbered anew in each group: the key of the group's number */
+    const short *first;         /* each group's first mode, and the end */
+    int ngroups;
 } gcfg;
 
 /* Abuse has a fixed output size. Leave its separate gameplay framebuffer and
@@ -85,12 +89,29 @@ static char *load(const char *path, size_t *len)
 /* the value of key in buf's lines: its span [*s, *e), 0 not there */
 static int find(const char *buf, const gcfg *c, const char *key, size_t *s, size_t *e)
 {
+    const char *dot = c->fmt == YAML ? strchr(key, '.') : NULL, *block = key;
+    long bl = dot ? dot - key : 0, indent = -1;     /* the block's lines are as far in as its first */
+    int in = !dot;
+    if (dot)
+        key = dot + 1;
     size_t kl = strlen(key);
     for (const char *l = buf; *l;) {
         const char *end = l + strcspn(l, "\r\n"), *p = l, *v = NULL, *ve = NULL;
         while (p < end && (*p == ' ' || *p == '\t'))
             p++;
-        if (c->fmt == CVAR) {
+        if (c->fmt == YAML) {
+            if (p < end && *p != '#') {
+                if (p == l && dot)
+                    in = end - p > bl && !strncmp(p, block, bl) && p[bl] == ':', indent = -1;
+                else if (in && indent < 0)
+                    indent = p - l;
+                if (in && p - l == (dot ? indent : 0) && end - p > (long)kl && !strncmp(p, key, kl) && p[kl] == ':') {
+                    for (v = p + kl + 1; v < end && (*v == ' ' || *v == '\t'); v++)
+                        ;
+                    ve = v + strcspn(v, " \t#\r\n");
+                }
+            }
+        } else if (c->fmt == CVAR) {
             if (!strncmp(p, "set", 3) && (p[3] == ' ' || (p[3] && strchr("asu", p[3]) && p[4] == ' ')))
                 for (p += 3; p < end && *p != ' '; p++)
                     ;
@@ -156,10 +177,32 @@ static int size_in(const char *buf, const gcfg *c, int *w, int *h)
             return 0;
         return sscanf(buf + s, "%5dx%5d%n", w, h, &n) == 2 && s + n == e && *w > 0 && *h > 0 ? 1 : -1;
     }
+    /* the height alone: the width is its mode's */
+    if (c->h && !c->w) {
+        size_t s, e;
+        int n = 0;
+        if (!find(buf, c, c->h, &s, &e))
+            return 0;
+        if (sscanf(buf + s, "%5d%n", h, &n) != 1 || s + n != e)
+            return -1;
+        for (int i = 0; i < c->nmodes; i++)
+            if (c->modes[i][1] == *h) {
+                *w = c->modes[i][0];
+                return 1;
+            }
+        return -1;
+    }
     int m = -1;
     if (c->mode) {
         if (!num(buf, c, c->mode, &m))
             return 0;
+        if (c->group && m >= 0) {
+            int k = 0;
+            num(buf, c, c->group, &k);
+            if (k < 0 || k >= c->ngroups || m >= c->first[k + 1] - c->first[k])
+                return -1;
+            m += c->first[k];
+        }
         if (m >= 0) {
             if (m >= c->nmodes)
                 return -1;
@@ -204,6 +247,10 @@ static char *put(char *buf, size_t *len, const gcfg *c, const char *key, int v, 
         snprintf(value, sizeof value, "%d", v);
     if (!find(buf, c, key, &s, &e)) {
         const char *sep = *len && buf[*len - 1] != '\n' ? nl : "";
+        if (c->fmt == YAML) {           /* (its block may be anywhere: only what is there is changed) */
+            free(buf);
+            return NULL;
+        }
         if (c->fmt == CVAR)
             snprintf(line, sizeof line, "%s%s%s \"%s\"%s", sep, c->prefix, key, value, nl);
         else if (c->fmt == INI)
@@ -242,7 +289,7 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
         return 0;
     }
     const char *nl = strstr(buf, "\r\n") ? "\r\n" : "\n";
-    if (c->mode) {
+    if (c->mode || !c->w) {
         int mode = -1;
         if (!c->w) {
             for (int i = 0; i < c->nmodes; i++)
@@ -253,7 +300,15 @@ int gamecfg_write(const char *dir, const char *id, int data, int w, int h)
                 return -1;
             }
         }
-        buf = put(buf, &len, c, c->mode, mode, 0, nl);
+        if (c->group) {
+            int k = 0;
+            while (mode >= c->first[k + 1])
+                k++;
+            mode -= c->first[k];
+            buf = put(buf, &len, c, c->group, k, 0, nl);
+        }
+        if (buf && c->mode)
+            buf = put(buf, &len, c, c->mode, mode, 0, nl);
     }
     if (buf && c->w)
         buf = put(buf, &len, c, c->w, w, c->h ? 0 : h, nl);
