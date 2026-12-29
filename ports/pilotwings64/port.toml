@@ -21,6 +21,10 @@ look. Choose Enhanced for higher resolutions or 16:9. https://github.com/Turboch
 """
 size-mb = 20
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Pilotwings_64"
+
 [game.data]
 missing-msg = "Your USA cartridge dump (.z64, .v64 or .n64)"
 editions = [{ edition = "USA", file = "pilotwings64.rom" }]

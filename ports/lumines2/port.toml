@@ -21,6 +21,11 @@ Start in the game's main menu. Port by Tourniquet: https://gitlab.com/DecompReco
 """
 size-mb = 1140
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Lumines_II"
+note = "North America and Europe, Japan"
+
 [game.data]
 missing-msg = "Your PSP disc's image (ULUS10183), .iso or .cso"
 editions = [

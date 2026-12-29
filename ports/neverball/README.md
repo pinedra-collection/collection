@@ -46,6 +46,8 @@ The gamepad, by the names on a Super Nintendo pad: the left stick or the D-pad t
 and R turn the camera, X changes the camera's view, B confirms, A goes back, Start pauses. The first start asks for a
 player's name.
 
+Its tile in Pinedra Collection is `title.png`, its title screen as the core drew it (640 x 480, 2026-12-29).
+
 Measured on a DE10-Nano on 2026-12-29 with the ES2 core 1.1.0 (`es2-20261229`) and its driver, 640 x 480, vertical
 sync on: level 1 of Neverball Easy, 11 s of play, 59.9 pictures a second (99 % of them within 17.9 ms). The title
 screen's fly-by goes at 46 to 51 a second; on core 1.0.0 it was 28 to 38.

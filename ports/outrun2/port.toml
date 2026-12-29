@@ -32,6 +32,15 @@ https://github.com/albconde/ORC2CDC
 size-mb = 3100
 cores = [{ name = "p_OutRun 2", gpu = "vr2" }]
 
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://en.wikipedia.org/wiki/OutRun_2006:_Coast_2_Coast"
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/OutRun_2006:_Coast_2_Coast"
+note = "PlayStation 2, Europe: 31 March 2006"
+
 [game.data]
 missing-msg = "the disc that ArkRetro's converter made from your European PS2 disc, SLES-53998 (disc.gdi with its three tracks)"
 editions = [

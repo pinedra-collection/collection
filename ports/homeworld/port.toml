@@ -27,6 +27,10 @@ folder.
 """
 size-mb = 320
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Homeworld"
+
 [game.data]
 missing-msg = "Homeworld.big, HW_Comp.vce and HW_Music.wxd (and Movies/ for the cutscenes)"
 editions = [{ edition = "Full game", file = "Homeworld.big" }]

@@ -28,6 +28,11 @@ Collection, or hold Start and Select for two seconds. The port: https://archive.
 size-mb = 420
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Border_Down"
+note = "Sega Retro lists Sega too"
+
 [game.data]
 missing-msg = "gdl-0023a.chd and bdrdown.zip, as MAME names them"
 editions = [

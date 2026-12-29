@@ -25,6 +25,11 @@ and choose Quit to Pinedra Collection. Port by Tourniquet: https://gitlab.com/De
 size-mb = 150
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Zero_Gunner_2"
+note = "The arcade game"
+
 [game.data]
 missing-msg = "zerogu2.zip, as MAME names it"
 editions = [{ edition = "Arcade (NAOMI)", file = "zerogu2.zip" }]
