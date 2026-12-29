@@ -315,11 +315,12 @@
                 "minLength": 1
               },
               "gpu": {
-                "description": "The FPGA core that draws.\n- gl: Pinedra GPU, which most games share\n- es2: Pinedra GPU with the OpenGL ES 2 profile\n- vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs",
+                "description": "The FPGA core that draws.\n- gl: Pinedra GPU, which most games share\n- es2: Pinedra GPU with the OpenGL ES 2 profile\n- vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs\n- hornet: Pinedra Hornet, for the games of Konami's Hornet board",
                 "enum": [
                   "gl",
                   "es2",
-                  "vr2"
+                  "vr2",
+                  "hornet"
                 ],
                 "default": "gl"
               }

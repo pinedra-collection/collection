@@ -78,10 +78,11 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 The table's rows are the titles' own (`catalogue` in `ports/NAME/port.toml`), put in here for a release by
 `tools/titles.py docs`: a new title brings its row, and this file stays as it is.
 
-The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). Three folders hold what several titles
+The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). Five folders hold what several titles
 share: [`vr2core`](vr2core/), the Pinedra SPEC VR2 core, its release pinned by SHA-256; [`es2core`](es2core/), Pinedra
-GPU with the OpenGL ES 2 profile and its driver, pinned the same way; and [`gmloader`](gmloader/), gmloader-next
-(commit `c1ea1c1`) with GameMaker's Android runner from PortMaster's port of Cursed Castilla. Which titles use one is
+GPU with the OpenGL ES 2 profile and its driver, pinned the same way; [`gmloader`](gmloader/), gmloader-next
+(commit `c1ea1c1`) with GameMaker's Android runner from PortMaster's port of Cursed Castilla; [`hornetcore`](hornetcore/),
+the Pinedra Hornet core, pinned as the others; and [`hornet`](hornet/), the program of that core's games. Which titles use one is
 in their `port.toml`.
 
 A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pinedra Collection handles the

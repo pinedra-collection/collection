@@ -1,0 +1,13 @@
+# Thrill Drive's buttons: Pinedra's button, then the game's name for it (ports/README.md, "The buttons' names")
+A       Accelerator
+B       Brake
+X       -
+Y       Pause
+L       Gear Down
+R       Gear Up
+Select  Coin
+Start   Start
+L2      -
+R2      -
+L3      -
+R3      -

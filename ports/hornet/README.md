@@ -1,0 +1,48 @@
+# The Hornet board's program
+
+The program of the games of Konami's Hornet board, [Gradius IV](../gradius4/), [NBA Play By Play](../nbapbp/),
+[Teraburst](../teraburst/) and [Thrill Drive](../thrilldrive/): one folder that they share (`ports/launcher/shared.txt`),
+`/media/fat/pinedra/hornet/` on the MiSTer. It runs the arcade game's own program, the board's processors, sound and
+memory on the ARM, and the [Pinedra Hornet core](../hornetcore/) draws. A game's own folder has its start scripts and
+its buttons' names.
+
+- The port: <https://github.com/ppriest/konamihornet-pinedra>, compiled by `build.sh` at the commit pinned there. It
+  needs no game data to build.
+- It draws the start animation itself, reads the pads and the keyboard from the core, and shows a performance overlay.
+
+| File | What |
+|---|---|
+| `build.sh` | Compiles the program and lays this folder into `WORKDIR/hornet-mister/` |
+| `start.sh` | Starts the program for one game, by MAME's name of its set |
+| `prepare.sh`, `roms.py` | Make what the program reads from the player's ROM set, once |
+| `roms_test.sh` | `roms.py`'s test, on made-up ROMs |
+
+## The start
+
+`start.sh` finds the game's data folder (`settings.sh`), makes the images where they are missing and sets the processor's
+clock to the player's choice, which it puts back at the end. The game's thread gets CPU 0 to itself in a cpuset
+partition, `/tmp/g4cg`. The port's own launcher uses the same one, so the two never run a game side by side.
+
+| Pinedra Collection's setting | Here |
+|---|---|
+| Processor clock | Set by `start.sh` |
+| Performance overlay | On with Compact and with Detailed, the same overlay for both. F9 switches it |
+| Start animation | The program plays it, once after a core load. Off with the setting |
+| Quit to Pinedra Collection | The program ends by itself. `start.sh` waits for the daemon to load Pinedra Collection |
+| Display settings, Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page has no rows |
+
+It ends with 75 when another core was loaded.
+
+## The images
+
+`roms.py SET FOLDER` finds each ROM by its CRC-32 in the zips of the data folder, so a merged, a split and a full set all
+work, and says which one is missing. The names and checksums are those of MAME 0.289's `konami/hornet.cpp`. Every image
+is written under another name and then renamed, `prgrom.bin` last. Images that are there are left alone.
+
+`nvram.bin` is the set's dump of the board's battery-backed memory. The program writes `nvram.sav` beside it with the
+settings and scores.
+
+## Limits
+
+- NBA Play By Play has two of the cabinet's four players.
+- Teraburst's guns are moved with the pads.

@@ -76,6 +76,9 @@ The Pinedra SPEC VR2 core, which some of the titles run on (`ports/CORES.md`), c
 as its own repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256
 in `ports/vr2core`), under that repository's terms.
 
+The Pinedra Hornet core comes the same way (github.com/pinedra-collection/pinedra-gpu-hornet, `ports/hornetcore`), under
+GPL 3, with its licences beside it.
+
 Pinedra GPU's core with the OpenGL ES 2 profile, which some others run on, comes with its driver as a release of its
 own (pinned by SHA-256 in `ports/es2core`): the core under GPL 3, the driver under LGPL 3, Mesa 21.3.9 around it mostly
 under MIT. Source: github.com/catallo/pinedra-gpu.
