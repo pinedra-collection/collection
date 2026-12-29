@@ -1377,7 +1377,7 @@
             "additionalProperties": false,
             "properties": {
               "format": {
-                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm-48khz: a folder's .pcm files: sound without a header, 16-bit stereo at 48000 Hz\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
+                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
                 "enum": [
                   "folder",
                   "zip-folder",
@@ -1392,7 +1392,7 @@
                   "godot",
                   "organya",
                   "mdk",
-                  "pcm-48khz",
+                  "pcm",
                   "touhou7",
                   "tyrian",
                   "homeworld",
@@ -1403,6 +1403,12 @@
                 "description": "The folder or file. \"A+B\": A's music, with what is missing taken from B.",
                 "type": "string",
                 "pattern": "^[^/\\\\]"
+              },
+              "rate": {
+                "description": "With pcm, and needed there: the sample rate in Hz.",
+                "type": "integer",
+                "minimum": 8000,
+                "maximum": 48000
               }
             }
           }

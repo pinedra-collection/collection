@@ -54,7 +54,7 @@ METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
 FITS = {'stretch': 'FIT_STRETCH', 'cover': 'FIT_COVER', 'contain': 'FIT_CONTAIN', 'tile': 'FIT_TILE'}
 MUSIC = {'folder': 'd', 'zip-folder': 'z', 'adx': 'a', 'afs': 'afs', 'doom-wad': 'wd', 'heretic-wad': 'wh',
          'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'gamemaker': 'gm', 'godot': 'pck',
-         'organya': 'org', 'mdk': 'sni', 'pcm-48khz': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
+         'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
 
 
 class Mistake(Exception):
@@ -701,11 +701,21 @@ class Package:
                 c(key + '@thumb'), c(key + '.png'), self.placement(n)))
             n.done()
 
+    @staticmethod
+    def music_format(n):
+        kind = n.pick('format', MUSIC)
+        if kind != 'pcm':
+            return kind
+        rate = n.need('rate', int)
+        if not 8000 <= rate <= 48000:
+            n.fail('rate = %d is not from 8000 to 48000' % rate)
+        return 'pcm:%d' % rate
+
     def music(self, out, key, node):
         sources = node.tables('sources')
         if sources:
             out.row('music_sources', '    { %s, %s },' % (
-                c(key), c(';'.join('%s %s' % (n.pick('format', MUSIC), n.need('at')) for n in sources))))
+                c(key), c(';'.join('%s %s' % (self.music_format(n), n.need('at')) for n in sources))))
         tracks = node.tables('tracks')
         if tracks:
             rows = ['    { %s, %s },' % (c(t.need('file')), c(t.need('title'))) for t in tracks]

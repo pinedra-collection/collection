@@ -1202,9 +1202,9 @@ static void pck_found(const gdp_piece *p, void *ctx)
     it->t.off = p->off, it->t.len = p->len;
 }
 
-static void scan_pcm(const char *path, ilist *L)
+static void scan_pcm(const char *path, unsigned rate, ilist *L)
 {
-    DIR *d = opendir(path);
+    DIR *d = rate ? opendir(path) : NULL;
     if (!d)
         return;
     int first = L->n;
@@ -1215,7 +1215,7 @@ static void scan_pcm(const char *path, ilist *L)
         struct stat sb;
         snprintf(p, sizeof p, "%s/%s", path, e->d_name);
         if (e->d_name[0] == '.' || !dot || strcasecmp(dot, ".pcm") || stat(p, &sb) != 0 || !S_ISREG(sb.st_mode) ||
-            sb.st_size < 48000 * 4 || sb.st_size > 48000LL * 4 * 3600 || (sb.st_size & 3))
+            sb.st_size < rate * 4LL || sb.st_size > rate * 4LL * 3600 || (sb.st_size & 3))
             continue;
         item *it = push(L);
         if (!it)
@@ -1225,7 +1225,7 @@ static void scan_pcm(const char *path, ilist *L)
         own_name(e->d_name, it->nm, sizeof it->nm);
         file_label(e->d_name, it->t.label, sizeof it->t.label);
         it->t.kind = MT_RANGE;
-        it->t.pcm = 48000;
+        it->t.pcm = (unsigned short)rate;
         it->t.fmt = MF_WAV;
         it->t.len = it->t.ulen = (unsigned)sb.st_size;
     }
@@ -1257,7 +1257,7 @@ static void scan_pck(const char *path, ilist *L)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
  *   org Cave Story's folder of Organya songs
- *   pcm a folder's .pcm files, sound without a header: 16-bit stereo at 48000 Hz
+ *   pcm:RATE a folder's .pcm files, sound without a header: 16-bit stereo at RATE Hz
  *   pck a Godot game's .pck (godotpck.h)
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
@@ -1325,7 +1325,8 @@ int music_known(const char *id)
 }
 
 /* the tracks of one source: kind's scan of the place p (base: Hexen's second WAD, Touhou 7's archive) */
-static void scan_source(const char *kind, const char *p, const char *base, const char *id, int midi_ok, ilist *L)
+static void scan_source(const char *kind, unsigned rate, const char *p, const char *base, const char *id, int midi_ok,
+                        ilist *L)
 {
     int first = L->n;
     if (!strcmp(kind, "d"))
@@ -1363,7 +1364,7 @@ static void scan_source(const char *kind, const char *p, const char *base, const
     else if (!strcmp(kind, "pck"))
         scan_pck(p, L);
     else if (!strcmp(kind, "pcm"))
-        scan_pcm(p, L);
+        scan_pcm(p, rate, L);
     /* Heretic's and Hexen's music as their engine plays it: its OPL player (0.20.0) */
     if ((!strcmp(kind, "wh") || !strcmp(kind, "wx")) && opl_exe[0])
         for (int i = first; i < L->n; i++)
@@ -1384,9 +1385,13 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
     snprintf(spec, sizeof spec, "%s", src);
     char *s1 = NULL;
     for (char *s = strtok_r(spec, ";", &s1); s; s = strtok_r(NULL, ";", &s1)) {
-        char kind[4] = "", place[200] = "";
-        if (sscanf(s, "%3s %199s", kind, place) != 2)
+        char kind[12] = "", place[200] = "";
+        if (sscanf(s, "%11s %199s", kind, place) != 2)
             continue;
+        char *colon = strchr(kind, ':');
+        unsigned rate = colon ? (unsigned)atoi(colon + 1) : 0;
+        if (colon)
+            *colon = 0;
         char base[200] = "", *plus = strchr(place, '+');
         if (plus) {
             snprintf(base, sizeof base, "%s", plus + 1);
@@ -1400,7 +1405,7 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
         int first = L.n;
         for (char *alt = strtok_r(place, "|", &s2); alt && L.n == first; alt = strtok_r(NULL, "|", &s2))
             if (ci_path(dir, alt, p, sizeof p))
-                scan_source(kind, p, base[0] ? bp : NULL, id, midi_ok, &L);
+                scan_source(kind, rate, p, base[0] ? bp : NULL, id, midi_ok, &L);
     }
     music_names(id, &L);
     if (!L.n) {

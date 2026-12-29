@@ -155,6 +155,13 @@ sed -i 's/^editions = .*/side-by-side = true\neditions = [{ id = "x", edition = 
 sed -i 's/^match = .*/match = "a"\nrequired = true/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
 sed -i 's/^required = true/&\nedition = "x"/' "$D/beta/port.toml"; make || no "$(cat "$T/err")"
 sed -i 's/^required = true/&\ncomplete = true/' "$D/beta/port.toml"; refused 'required and complete exclude each other'
+pcm() { beta '' "[game.music]
+sources = [{ $1 }]"; }
+pcm 'format = "pcm", at = "m", rate = 44100'; make || no "$(cat "$T/err")"
+grep -qF '{ "beta", "pcm:44100 m" }' "$T/ports/config/gen/music_sources.inc" || no "the rate of a pcm source"
+pcm 'format = "pcm", at = "m"'; refused 'no rate'
+pcm 'format = "pcm", at = "m", rate = 96000'; refused 'rate = 96000 is not from'
+pcm 'format = "folder", at = "m", rate = 48000'; refused 'rate is no key here'
 beta 'size-mb = "x"'; refused 'size-mb is not a whole number'
 title beta '' '' < <(game two Beta '' ''); refused 'the game id "two" is in'
 title beta '' '' < /dev/null; refused 'no [[game]]'
