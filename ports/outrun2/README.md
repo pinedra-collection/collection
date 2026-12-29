@@ -41,11 +41,12 @@ All of it is the player's own, from the European PlayStation 2 disc (SLES-53998,
 
 With the converted disc alone the game plays in that disc's language. With the PS2 disc's image it is the Multilingual version, and
 the game's Options have a row for the texts and one for the voices. Making those files takes about three minutes on the MiSTer.
-If that was cut short, the game's next start makes them, with a black screen meanwhile.
+If that was cut short, the game's next start makes them, with a black screen meanwhile. If they can't be made, for example with
+no room on the card, the game starts as the Dreamcast version and tries again at the next start.
 
 **Why `install_code.inc`.** The converter's other game, RetroCars, has the same product number and version in its header, so
 `dreamcast-disc` takes both. Only the header's title tells them apart. The PS2 disc's image has no name that players agree on, so
-it is known by its volume's name.
+it is known by its volume's name and by the program on it, `SLES_539.98`, which only the European disc has.
 
 **The PS2 disc's image later.** Pinedra Collection offers "Install game files" only while a game has no files, so the image has to be
 there at the first install. The game's page and the guide say so.

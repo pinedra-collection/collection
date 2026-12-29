@@ -16,7 +16,10 @@ disc() {                                # disc FOLDER TITLE
     touch "$T/install/$1/track01.iso" "$T/install/$1/track02.raw"
     printf '%-64s%-64s%-128s' "SEGA SEGAKATANA" "ORC2CDC   V1.000" "$2" > "$T/install/$1/track03.iso"
 }
-image() { { head -c 32768 /dev/zero; printf '\1CD001\1\0%-32s%-32s' PLAYSTATION "$2"; } > "$T/install/$1"; }
+image() {                               # image FILE VOLUME PROGRAM
+    { head -c 32768 /dev/zero; printf '\1CD001\1\0%-32s%-32s' PLAYSTATION "$2"; head -c 86 /dev/zero; printf '\21\0\0\0'
+      head -c 1886 /dev/zero; printf '%-2048s' "$3;1"; } > "$T/install/$1"
+}
 # the converter's other game has the same product number: it stays
 disc OutRun_RetroCars "OUTRUN RETROCARS REV 2.15.43"
 plan
@@ -42,19 +45,21 @@ for first in "OUTRUN RETROCARS REV 2.15.43" "OUTRUN DC REV 3.9.25"; do
     grep -q "^plan: 4 files, .*complete 1" "$T/plan" && [ -f "$T/outrun2/disc/OutRun 2.gdi" ] || fail "the disc among others"
     [ "$(find "$T/install" -name disc.gdi | wc -l)" = 2 ] || fail "another game's disc left the install folder"
 done
-# the PS2 disc's image beside it, under any name; another PS2 disc stays, and so does one named like the game that is not
+# the PS2 disc's image beside it, under any name; another PS2 disc stays, and so do the game's American disc and a file named
+# like the game that is not
 again
 disc OutRun2006_DC "OUTRUN DC REV 3.9.25"
-image mine.iso OUTRUNC2C
-image other.iso OTHERGAME
+image mine.iso OUTRUNC2C SLES_539.98
+image other.iso OTHERGAME SLES_539.98
+image american.iso OUTRUNC2C SLUS_213.18
 touch "$T/install/OutRun 2006.iso"
 plan install
 grep -q "^plan: 5 files, .*complete 1" "$T/plan" || fail "the PS2 disc's image"
 [ -f "$T/outrun2/ps2/mine.iso" ] || fail "no ps2/mine.iso"
-[ -f "$T/install/other.iso" ] && [ -f "$T/install/OutRun 2006.iso" ] || fail "another image left the install folder"
+[ -f "$T/install/other.iso" ] && [ -f "$T/install/american.iso" ] && [ -f "$T/install/OutRun 2006.iso" ] || fail "another image left the install folder"
 # the PS2 disc's image alone is not enough
 again
-image mine.iso OUTRUNC2C
+image mine.iso OUTRUNC2C SLES_539.98
 plan
 grep -q "complete 0, missing '\*.gdi'" "$T/plan" || fail "the PS2 disc alone"
 echo "outrun2_install: OK"
