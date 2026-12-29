@@ -160,7 +160,8 @@
         "year",
         "blurb",
         "data",
-        "catalogue"
+        "catalogue",
+        "artwork"
       ],
       "additionalProperties": false,
       "properties": {
@@ -1181,7 +1182,7 @@
       }
     },
     "artwork": {
-      "description": "The game's tile, 4:3.",
+      "description": "The game's tile, 4:3: at least one of the two.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1245,7 +1246,8 @@
             }
           }
         }
-      }
+      },
+      "minProperties": 1
     },
     "picture": {
       "description": "One way to make the tile.",

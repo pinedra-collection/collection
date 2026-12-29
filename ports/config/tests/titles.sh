@@ -19,7 +19,10 @@ developers = []
 publishers = []
 year = ""
 blurb = ""'
-game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; }
+game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; [ -n "${bare:-}" ] || echo "$art"; }
+art='[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "a.png"'
 get='[[game.download]]
 kind = "game"
 [[game.download.step]]
@@ -162,6 +165,14 @@ grep -qF '{ "beta", "pcm:44100 m" }' "$T/ports/config/gen/music_sources.inc" || 
 pcm 'format = "pcm", at = "m"'; refused 'no rate'
 pcm 'format = "pcm", at = "m", rate = 96000'; refused 'rate = 96000 is not from'
 pcm 'format = "folder", at = "m", rate = 48000'; refused 'rate is no key here'
+bare=1
+beta; refused 'no picture for its tile'
+beta '' "$get
+[game.artwork]"; refused 'artwork is empty'
+beta '' "$get
+[game.artwork.thumbnail]
+url = \"https://www.example.org/a.png\""; make || no "$(cat "$T/err")"
+bare=
 beta 'size-mb = "x"'; refused 'size-mb is not a whole number'
 title beta '' '' < <(game two Beta '' ''); refused 'the game id "two" is in'
 title beta '' '' < /dev/null; refused 'no [[game]]'

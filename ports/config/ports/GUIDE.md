@@ -381,8 +381,8 @@ modes = "mygame"
 
 ## 7. The picture
 
-The tile is 4:3. It comes from the game's own files if one of them has a picture that can be read. No picture goes into
-Git.
+Every game needs one. The tile is 4:3. It comes from the game's own files if one of them has a picture that can be read. No
+picture goes into Git.
 
 ```toml
 [[game.artwork.picture]]
@@ -399,7 +399,7 @@ fit = "contain"
   a logo over a darkened scene (`super-geometry-dust`).
 
 Where the files have none, take one that is downloaded, usually from libretro-thumbnails, with the spaces in its address
-as `%20`:
+as `%20`. `crop` takes a part of it, as `noiz2sa` does with its port's screenshot:
 
 ```toml
 # animalcrossing
@@ -575,7 +575,7 @@ A game: one tile in Pinedra Collection.
 | `install` | table | Install game files: the player puts their own copy into the install folder. What the window tells them, which files are taken and what is done with them. |
 | `download` | tables | A second one is fetched in the same job. install.c's DEMO_WITH names the pair. |
 | `settings` | table | The rows of the game's settings page beyond the ones every game has, and what holds for its picture. |
-| `artwork` | table | The game's tile, 4:3. |
+| **`artwork`** | table | The game's tile, 4:3: at least one of the two. |
 | `music` | table | What the Music Player plays from the installed files. |
 | **`catalogue`** | table | The game's row in ports/README.md. Its id and folder are filled in. |
 
@@ -857,7 +857,7 @@ The engine's configuration file that keeps the window's size, and its keys there
 
 ### `[game.artwork]`
 
-The game's tile, 4:3.
+The game's tile, 4:3: at least one of the two.
 
 | Key | Value | What |
 |---|---|---|

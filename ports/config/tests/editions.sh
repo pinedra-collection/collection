@@ -25,6 +25,9 @@ prerequisites = "p"
 [game.settings]
 sizes = ["640x480"]
 fixed-sizes = true
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "a.png"
 END
 }
 { cat <<'END'

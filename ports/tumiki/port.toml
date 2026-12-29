@@ -52,6 +52,11 @@ size = 4713510
 [game.settings]
 row = "none"
 
+# the right one of the two pictures side by side in the port's repository
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/sukoshi1507/tumiki-pinedra/110e5fc4ec00652b63c56cdf674a723d1873ef90/screenshot.png"
+crop = [0.5, 0.0, 1.0, 1.0]
+
 [game.catalogue]
 linked = true
 description = """

@@ -319,9 +319,10 @@ class Package:
             self.settings(out, key, settings)
             settings.done()
         artwork = g.table('artwork', False)
-        if artwork:
-            self.artwork(out, key, artwork)
-            artwork.done()
+        if not artwork:
+            g.fail('no picture for its tile: [[game.artwork.picture]] or [game.artwork.thumbnail]')
+        self.artwork(out, key, artwork)
+        artwork.done()
         if music:
             self.music(out, key, music)
             music.done()
