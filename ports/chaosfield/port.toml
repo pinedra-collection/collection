@@ -1,0 +1,133 @@
+#:schema ../config/ports/port.schema.json
+id = "chaosfield"
+programs = ["chaosfield-vr2", "chaosfield-naomi-vr2", "chaosfield-test-vr2"]
+
+[port]
+authors = ["hust"]
+repo = ["https://archive.org/details/chaosfield-mister"]
+installed-file = "chaosfield-vr2"
+delivery = "download"
+
+# MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the package's
+# folder holds the start script and the pin of the port's release on its archive.org item (source.txt, "URL SHA256
+# SIZE unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's dump of the GD-ROM goes
+# into the data folder as it is (install.c) and the folder's prepare.sh makes what the program reads from it (data/).
+# No setup of the port's, no main of its own, no MiSTer.ini section. One version: no Version row. The data's
+# alternatives: the files once made (the GD-ROM is not needed after that), else the GD-ROM
+[[game]]
+title = "Chaos Field"
+platform = ["Arcade (NAOMI)"]
+developers = ["MileStone"]
+publishers = ["Able Corporation"]
+year = 2004
+blurb = """
+MileStone's 2004 arcade shooter for the NAOMI board: nothing but boss fights, in two fields you switch between,
+the calm Order Field and the Chaos Field, where the enemy fires far more and your own shots hit harder. This is
+the arcade game itself. Its program was turned back into C and built to run natively on the MiSTer (hust's
+port), and the Pinedra SPEC VR2 core draws for it as the arcade board's graphics chip did. It needs your own
+dump of the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd and cfield.zip. The install prepares the
+game's files, in about two minutes. A is the shot, B the sword and X the field change. Select puts in a coin,
+then press Start. F2 on a keyboard is the cabinet's Test button and opens the test menu. To leave, open the OSD
+and choose Quit to Pinedra Collection, or hold Start and Select for two seconds. The port:
+https://archive.org/details/chaosfield-mister
+"""
+size-mb = 530
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "gdl-0025.chd and cfield.zip, as MAME names them"
+editions = [
+  { edition = "Arcade (NAOMI)", file = "data/main.bin" },
+  { edition = "Arcade (NAOMI)", file = "gdl-0025.chd" },
+]
+
+# Chaos Field (ports/chaosfield, hust's port for the SPEC VR2 core): MAME's cfield set, gdl-0025.chd with cfield.zip
+# (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are. The folder's
+# prepare.sh makes what the program reads from them
+[game.install]
+source = "copy-only"
+prerequisites = """
+Chaos Field needs the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd and cfield.zip, both. naomi.zip
+is needed only for starting through the NAOMI's BIOS, and only where your cfield.zip doesn't have the BIOS.
+"""
+prerequisites-short = "gdl-0025.chd and cfield.zip"
+
+[[game.install.file]]
+match = "gdl-0025.chd"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "cfield.zip"
+required = true
+case = "lower"
+
+# the BIOS for NAOMI BIOS On, where cfield.zip has none
+[[game.install.file]]
+match = "naomi.zip"
+case = "lower"
+shared = true
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+vr2-rows = ["bios"]
+
+# Chaos Field (hust's port for the SPEC VR2 core): its title screen, whole, as Crazy Taxi's
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Chaos%20Field%20%28Japan%29%20%28GDL-0025%29.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "afs", at = "data/romfs/CHAOSSONG.AFS" }]
+# Chaos Field: CHAOSSONG.AFS's songs by their place in the archive, which is the order of the GameCube version's file
+# names (they say where each plays), with the titles of the soundtrack album (STRV-001), in the game's order
+tracks-ordered = true
+tracks = [
+  { file = "2", title = "Opening: in to the machine" },
+  { file = "9", title = "Select: 25mg" },
+  { file = "19", title = "Tutorial: change the phase" },
+  { file = "10", title = "Phase 1: not back to time" },
+  { file = "11", title = "Phase 2: coccus" },
+  { file = "13", title = "Phase 3: human's figure" },
+  { file = "1", title = "Boss: spray" },
+  { file = "15", title = "Phase 4: spinout" },
+  { file = "17", title = "Phase 5: back in to the machine" },
+  { file = "5", title = "Last boss: despair" },
+  { file = "3", title = "Ending" },
+]
+
+[game.catalogue]
+linked = true
+description = "hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `cfield` set)"
+
+[documents]
+guide-entry = """
+- Chaos Field (hust's port: the arcade game's own program, drawn by the
+  Pinedra SPEC VR2 core)
+"""
+guide = """
+Chaos Field is hust's port of MileStone's arcade game, on the Pinedra SPEC VR2
+core. It needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd`
+and `cfield.zip`, both. Its program is downloaded when you install the game,
+so the MiSTer has to be online then. Right after that the install prepares the
+game's files, which takes about two minutes. A is the shot, B the sword and X
+the field change; Select puts in a coin. F2 on a keyboard opens the arcade's
+test menu. NAOMI BIOS on the game's Settings starts it through the arcade
+board's own start screens; it needs the BIOS, which is in MAME's cfield.zip or
+in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
+hust's port: https://archive.org/details/chaosfield-mister
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Chaos Field"
+work = "hust's port for the SPEC VR2 core"
+from = "archive.org/details/chaosfield-mister"
+licence = "AGPL 3"

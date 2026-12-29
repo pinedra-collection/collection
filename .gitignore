@@ -5,3 +5,7 @@ pinedra-runtime-dev-*.tar.gz
 # private additions of a downstream build (never in this repository)
 ports/config/overlay/
 ports/launcher/overlay/
+# made from the titles' folders (tools/titles.py)
+/ports/config/gen/
+/ports/launcher/cores.txt
+/ports/launcher/shared.txt

@@ -1,0 +1,88 @@
+#:schema ../config/ports/port.schema.json
+id = "tumiki"
+programs = ["tumiki"]
+
+[port]
+engine = "sukoshi1507's port 0.1.2"
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/tumiki-pinedra"]
+installed-file = "tumiki"
+
+# Kenta Cho's TUMIKI Fighters (2004), free with its source, in sukoshi1507's port (ports/tumiki): Get the game takes
+# the author's stages, toys, bullet patterns, music and sounds out of the port's release
+[[game]]
+title = "TUMIKI Fighters"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2004
+blurb = """
+Kenta Cho's sideways shooter of 2004 (ABA Games): shoot toys made of building blocks and catch
+the pieces, which stick to your plane and shoot with it. Only bullets destroy the plane. A or
+Y shoots, B or X slows down and pulls the pieces in, Start pauses, then Select goes back to
+the title. Get the game downloads its files from the port's GitHub:
+https://github.com/sukoshi1507/tumiki-pinedra
+"""
+
+[game.data]
+missing-msg = "the folders with its stages, toys, bullet patterns, music and sounds (Get the game downloads them)"
+editions = [{ edition = "Free download", file = "sounds/we_are_tumiki_fighters.ogg" }]
+
+# TUMIKI Fighters (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
+# author's stages, toys, bullet patterns, music and sounds whole. The program is built here (ports/tumiki), so the
+# zip's stays out
+[[game.download]]
+kind = "game"
+note = """
+Its stages, toys, bullet patterns, music and sounds are Kenta Cho's own, free to pass on, from the port's release:
+not part of the Pinedra package. The download is checked to be the release the program was made for.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/tumiki-pinedra/releases/download/v0.1.2/tumiki-pinedra-0.1.2.zip"
+size = 5298346
+sha256 = "b8dfc216acf690ddc30e9f62a0706473971e25771992b04cb50ddb208001d003"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "pinedra/tumiki/data"
+size = 4713510
+
+[game.settings]
+row = "none"
+
+[game.catalogue]
+linked = true
+description = """
+[M-HT/tumiki_fighters](https://github.com/M-HT/tumiki_fighters) (commit `e05fc53f`) with a patch from [sukoshi1507's
+port](https://github.com/sukoshi1507/tumiki-pinedra)
+"""
+prerequisites = "free: Get the game downloads its files from the port's release"
+
+[documents]
+guide-entry = """
+- TUMIKI Fighters (Kenta Cho's shooter of 2004, sukoshi1507's port)
+"""
+guide = """
+TUMIKI Fighters is Kenta Cho's (ABA Games) free shooter of 2004, in
+sukoshi1507's fan port. "Get the game" downloads its files from the port's
+release 0.1.2 (5 MB), so the MiSTer has to be online for it. You need no files
+of your own. The D-pad or the left stick moves, A or Y shoots, B or X slows
+down and pulls the caught pieces in, Start pauses, and Select then goes back to
+the title. In play it runs at 60 pictures a second at every size up to 1440 x
+1080 and at 56 at 1920 x 1080, with the processor at 800 MHz. The scores
+(tf.prf) are in `games/pinedra/tumiki/`. The port:
+https://github.com/sukoshi1507/tumiki-pinedra
+"""
+notice-data = """
+- **TUMIKI Fighters' files** (its stages, toys, bullet patterns, music and sounds, Kenta Cho's, BSD 2-Clause), from
+  the port's release on GitHub, checked by SHA-256.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "TUMIKI Fighters"
+work = "Kenta Cho's TUMIKI Fighters in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML"
+from = "github.com/M-HT/tumiki_fighters, github.com/ledyba/noiz2sa (libBulletML)"
+licence = "BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/tumiki/LICENSES-libraries.txt`)"

@@ -1,0 +1,103 @@
+#:schema ../config/ports/port.schema.json
+id = "cannonball"
+programs = ["lr_pnd"]
+
+[port]
+engine = "OutRun engine"
+authors = ["zoharxero"]
+repo = ["https://github.com/zoharxero/cannonball-pinedra"]
+installed-file = "port/lr_pnd"
+delivery = "download"
+
+# Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986): a port to the Pinedra GPU, the program from the
+# pin of the port's release in source.txt, unpacked into port/ (pin_ok); the player's ROM set in the data folder, laid
+# out by the folder's prepare.sh
+[[game]]
+title = "Cannonball"
+platform = ["Arcade"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 1986
+blurb = """
+Chris White's enhanced engine for Sega's 1986 arcade game OutRun, in widescreen at 60 fps. It needs your own copy of
+the arcade's Revision B ROM set as a .zip (MAME's outrun.zip), and, for the original music, track1.wav to track4.wav
+in it. The install lays the set out in about a minute. B accelerates, Y brakes, X and A shift gears, L changes the
+view, Select puts in a coin and Start starts. The game's own menu has its settings. To leave, open the OSD and
+choose Quit to Pinedra Collection. The port: https://github.com/zoharxero/cannonball-pinedra
+"""
+size-mb = 560
+
+[game.data]
+missing-msg = "Your OutRun Revision B ROM set (.zip), and optionally its music"
+editions = [{ edition = "Arcade (Rev B)", file = "outrun.zip" }]
+
+# The player's ROM set of the arcade game, a .zip named outrun*.zip (MAME's outrun.zip, or a Cannonball set). The port's
+# prepare.py finds each ROM in it by its CRC-32 and says which one is missing or of another revision, so no size is
+# checked here; the music (track1.wav to track4.wav) is read from the same zip when it holds it
+[game.install]
+source = "copy-only"
+prerequisites = """
+Cannonball needs the arcade game's Revision B ROM set (MAME's outrun.zip, or a Cannonball set), and optionally its
+music, in the same .zip.
+"""
+prerequisites-short = "outrun.zip"
+
+[[game.install.file]]
+match = "outrun*.zip"
+required = true
+target = "outrun.zip"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+# no Textures row: the frontend has no mipmapped texture
+[game.settings]
+row = "none"
+
+# The arcade game's title screen. The ROM set gives none that is read here
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Titles/Out%20Run%20%28sitdown_upright%2C%20Rev%20B%29.png"
+fit = "cover"
+
+# track1.wav to track4.wav, which the player may have put in the ROM set's zip
+[game.music]
+sources = [{ format = "folder", at = "cannonball" }]
+
+[game.catalogue]
+linked = true
+description = """
+the OutRun engine in [the Pinedra port](https://github.com/zoharxero/cannonball-pinedra), its release (`VERSION`,
+SHA-256 in `build.sh`)
+"""
+prerequisites = """
+your copy: the arcade's Revision B ROM set (MAME's `outrun.zip`), and optionally its music (`track1.wav` to
+`track4.wav`)
+"""
+
+[documents]
+guide-entry = """
+- Cannonball (the engine of Sega's arcade game OutRun)
+"""
+guide = """
+Cannonball is Chris White's enhanced engine for Sega's arcade game OutRun, in
+the Pinedra port. It needs your own copy of the arcade's Revision B ROM set as
+a .zip, MAME's `outrun.zip` or a Cannonball set such as `OutRun (CannonBall).zip`,
+and no BIOS. The music is optional: put `track1.wav` to `track4.wav` in the
+same zip. Its program is downloaded when you install the game, so the MiSTer
+has to be online then, and the install lays the ROM set out in about a minute;
+a missing file or one of another revision is named there. The picture is 4:3 in
+a 4:3 window and widescreen in a wider one. B accelerates, Y brakes, X and A
+shift gears, L changes the view, Select puts in a coin and Start starts. To
+leave, open the OSD and choose Quit to Pinedra Collection. The port:
+https://github.com/zoharxero/cannonball-pinedra
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Cannonball, the OutRun engine"
+work = "The Pinedra port: libretro/cannonball with two patches, and its own frontend (GPL 2, from rossops' BennuGD_MiSTer)"
+from = "github.com/zoharxero/cannonball-pinedra"
+licence = "Cannonball's licence: not for sale nor commercial use, the source of a modified build goes with it"

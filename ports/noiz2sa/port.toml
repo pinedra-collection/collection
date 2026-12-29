@@ -1,0 +1,86 @@
+#:schema ../config/ports/port.schema.json
+id = "noiz2sa"
+programs = ["noiz2sa"]
+
+[port]
+engine = "sukoshi1507's port 0.1.3"
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/noiz2sa-pinedra"]
+installed-file = "noiz2sa"
+
+# Kenta Cho's Noiz2sa (2002), free with its source, in sukoshi1507's port (ports/noiz2sa): Get the game takes the
+# author's pictures, music, sounds and bullet patterns out of the port's release
+[[game]]
+title = "Noiz2sa"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2002
+blurb = """
+Kenta Cho's abstract shooter of 2002 (ABA Games): plain shapes, dense curtains of bullets and
+green stars that are worth more when taken in a row. A or Y shoots and chooses, B or X slows
+the ship down, Start or Select pauses. Get the game downloads its files from the port's
+GitHub: https://github.com/sukoshi1507/noiz2sa-pinedra
+"""
+
+[game.data]
+missing-msg = "the folders with its pictures, music, sounds and bullet patterns (Get the game downloads them)"
+editions = [{ edition = "Free download", file = "sounds/stg0.ogg" }]
+
+# Noiz2sa (Kenta Cho, 2002; BSD 2-Clause), from the port's release v0.1.3 on GitHub: the folder with the author's
+# pictures, music, sounds and bullet patterns whole. The program is built here (ports/noiz2sa), so the zip's stays out
+[[game.download]]
+kind = "game"
+note = """
+Its pictures, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, from the port's release: not
+part of the Pinedra package. The download is checked to be the release the program was made for.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/noiz2sa-pinedra/releases/download/v0.1.3/noiz2sa-pinedra-0.1.3.zip"
+size = 12851425
+sha256 = "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "pinedra/noiz2sa/data"
+size = 12661758
+
+# Noiz2sa: the processor draws its picture at 640 x 480 whatever the setting
+[game.settings]
+sizes = ["640x480"]
+
+[game.catalogue]
+linked = true
+description = """
+[ledyba/noiz2sa](https://github.com/ledyba/noiz2sa) (commit `15a73922`) with a patch from [sukoshi1507's
+port](https://github.com/sukoshi1507/noiz2sa-pinedra)
+"""
+prerequisites = "free: Get the game downloads its files from the port's release"
+
+[documents]
+guide-entry = """
+- Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
+"""
+guide = """
+Noiz2sa is Kenta Cho's (ABA Games) free shooter of 2002, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.3 (13
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y shoots and chooses, B or X slows the
+ship down, and Start or Select pauses. Level 10 runs at 59 to 60
+pictures a second with the processor at 800 MHz and at 1000 MHz. The
+scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
+https://github.com/sukoshi1507/noiz2sa-pinedra
+"""
+notice-data = """
+- **Noiz2sa's files** (its pictures, music, sounds and bullet patterns, Kenta Cho's, BSD 2-Clause), from the port's
+  release on GitHub, checked by SHA-256.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Noiz2sa"
+work = "Kenta Cho's Noiz2sa in ledyba's SDL2 version, with sukoshi1507's port, and shinichiro.h's libBulletML"
+from = "github.com/ledyba/noiz2sa"
+licence = "BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML and Boost's smart_ptr: their own (`ports/noiz2sa/LICENSES-libraries.txt`)"

@@ -1,0 +1,102 @@
+#:schema ../config/ports/port.schema.json
+id = "pvz"
+programs = ["pvz"]
+
+[port]
+engine = "PvZ-Portable 0.2.7 (nullptr97j's fork)"
+authors = ["nullptr97j"]
+repo = ["https://github.com/nullptr97j/PvZ-PortMaster"]
+installed-file = "pvz"
+
+# Plants vs. Zombies, the Game of the Year Edition, through PvZ-Portable in nullptr97j's fork (ports/pvz), on
+# Pinedra GPU's core with the OpenGL ES 2 profile: the player's own main.pak
+[[game]]
+title = "Plants vs. Zombies"
+platform = ["PC"]
+developers = ["PopCap Games"]
+publishers = ["PopCap Games"]
+year = 2009
+blurb = """
+PopCap's tower defence game of 2009: plants in the front garden, on the pool and on the roof keep the zombies
+out of the house, through fifty levels, minigames, puzzles and the Zen Garden. The left stick or D-pad moves the
+cursor, B clicks and plants, A takes the shovel, L and R choose a seed packet, Y hits with the hammer and pulls
+the slot machine's lever, Start opens the menu, Select pauses. A mouse works too. It needs main.pak from your
+own copy of the Game of the Year Edition. Through PvZ-Portable, in nullptr97j's fork:
+https://github.com/nullptr97j/PvZ-PortMaster
+"""
+size-mb = 50
+# no dot in a core's name: MiSTer's files for it go by the name
+cores = [{ name = "p_Plants vs Zombies", gpu = "es2" }]
+
+[game.data]
+missing-msg = "main.pak from your copy of the Game of the Year Edition"
+editions = [{ edition = "Game of the Year", file = "main.pak" }]
+
+# Plants vs. Zombies (ports/pvz): main.pak of the Game of the Year Edition, known by what it holds (pvz_pak). The files
+# of the folder properties beside it are in it too. Inside an archive it can't be read before it is unpacked
+[game.install]
+source = "copy-only"
+prerequisites = """
+Plants vs. Zombies needs your own copy of the Game of the Year Edition, from Steam for example. The main.pak of the
+game's first edition or of another game is not taken and stays where it is.
+"""
+prerequisites-short = "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"
+
+[[game.install.file]]
+match = "main.pak"
+required = true
+target = "main.pak"
+check = "pvz_pak"
+
+[[game.install.step]]
+do = "place-files"
+
+# Plants vs. Zombies: a 4:3 picture made for 800 x 600; at 240 lines its small texts can't be read
+[game.settings]
+sizes = ["640x480", "800x600", "960x720"]
+
+# Plants vs. Zombies: the picture its title screen has behind the logo, whole. The logo is in two files, its colours
+# and its transparency, which are not put together here
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "main.pak"
+entry = "images/titlescreen.jpg"
+fit = "cover"
+
+[game.music]
+unreadable = "Plants vs. Zombies"
+
+[game.catalogue]
+linked = true
+description = """
+[PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's
+fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core
+"""
+prerequisites = "your copy of the Game of the Year Edition: `main.pak`"
+
+[documents]
+guide-entry = """
+- Plants vs. Zombies (PvZ-Portable in nullptr97j's fork, drawn by Pinedra
+  GPU's OpenGL ES 2 core)
+"""
+guide = """
+Plants vs. Zombies needs `main.pak` from your own copy of the Game of the Year
+Edition, for example Steam's: copy the file from the installed game's folder
+into the install folder or to the top of a USB drive. The game's first edition
+does not work. The left stick or the D-pad moves the cursor, from square to
+square on the lawn. B clicks and plants, A takes the shovel, L and R choose a
+seed packet, and Y hits with the hammer and pulls the slot machine's lever.
+Start opens the menu and Select pauses. A mouse works too. The game loads for
+some 20 seconds. The level is saved when you leave through the OSD's Quit to
+Pinedra Collection, and the game offers to continue it. 640 x 480 is the
+smallest size its texts can be read at. PvZ-Portable:
+https://github.com/wszqkzqk/PvZ-Portable, the fork:
+https://github.com/nullptr97j/PvZ-PortMaster
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Plants vs. Zombies"
+work = "PvZ-Portable 0.2.7 in nullptr97j's fork, with libopenmpt 0.7.13, fmt 11.2.0, miniz and stb_image"
+from = "github.com/wszqkzqk/PvZ-Portable, github.com/nullptr97j/PvZ-PortMaster, github.com/OpenMPT/openmpt, github.com/fmtlib/fmt"
+licence = "LGPL 3; its framework: PopCap Games Framework License 1.1. libopenmpt: BSD 3-Clause; fmt, miniz and stb_image: MIT. This product includes portions of the PopCap Games Framework, © 2005-2009 PopCap Games, Inc. All rights reserved. (http://popcapframework.sourceforge.net/)"

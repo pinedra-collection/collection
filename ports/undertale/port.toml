@@ -1,0 +1,131 @@
+#:schema ../config/ports/port.schema.json
+id = "undertale"
+programs = ["gmloader"]
+shares = ["gmloader"]
+
+[port]
+engine = "gmloader-next"
+authors = ["gmcnaught"]
+repo = ["https://github.com/gmcnaught/gmloader-next"]
+installed-file = "../gmloader/gmloader"
+
+# Undertale (Toby Fox, 2015, sold) through gmloader-next (ports/undertale), on Pinedra GPU's core with the OpenGL ES 2
+# profile, with the GameMaker runner of its own version (in its package): the player's own data of the Windows or the
+# Linux version, data.win or game.unx with the music files (*.ogg) beside it. Its run.sh names the data game.droid and
+# packs the music into the runner's file, undertale.apk, at the first start. The saves lie beside the data
+[[game]]
+title = "Undertale"
+platform = ["PC"]
+developers = ["Toby Fox"]
+publishers = ["Toby Fox"]
+year = 2015
+blurb = """
+Toby Fox's role-playing game of 2015: a child falls into the Underground, the land of the monsters, and looks
+for the way out. Every fight can end without a death: talk to the monsters, dodge their attacks, show mercy. The
+left stick or D-pad moves, the lower button confirms, the right one cancels, the upper or left one opens the
+game's menu, Start confirms too. It needs your own copy, from Steam or GOG, the Windows or the Linux version:
+data.win (game.unx) and the *.ogg files beside it. The first start packs the music, some 20 seconds. gmcnaught's
+port, through gmloader-next, after PortMaster's: github.com/gmcnaught/gmloader-next
+"""
+# the data and the music, 160 MB, and the music a second time while it is packed
+size-mb = 260
+cores = [{ gpu = "es2" }]
+
+[game.data]
+missing-msg = "data.win (the Linux version's game.unx) and the *.ogg files beside it, from your copy"
+editions = [
+  { edition = "Steam or GOG version", file = "game.droid" },
+  { edition = "Steam or GOG version", file = "data.win" },
+  { edition = "Steam or GOG version", file = "game.unx" },
+]
+
+# Undertale (ports/undertale): the player's own Windows version (data.win) or Linux version (game.unx, in its
+# assets folder) with the music beside it, some 210 *.ogg files, all known by one of them beside them (another
+# GameMaker game has a data.win too, and any game has *.ogg files). The port's run.sh names the data game.droid and
+# packs the music into undertale.apk at the first start: that pair, made already, is taken as it is, each by the
+# other beside it. Any of them is enough for the plan; run.sh says what is missing
+[game.install]
+source = "gog-installed"
+prerequisites = """
+Undertale needs your own copy, which is sold on Steam and GOG: the Windows or the Linux version, installed.
+"""
+prerequisites-short = """
+the installed game's folder (data.win and the *.ogg files beside it; the Linux version's assets folder, with
+game.unx)
+"""
+
+[[game.install.file]]
+match = "data.win"
+beside = "mus_zz_megalovania.ogg"
+
+[[game.install.file]]
+match = "game.unx"
+beside = "mus_zz_megalovania.ogg"
+
+[[game.install.file]]
+match = "*.ogg"
+beside = "mus_zz_megalovania.ogg"
+
+[[game.install.file]]
+match = "game.droid"
+beside = "undertale.apk"
+
+[[game.install.file]]
+match = "undertale.apk"
+beside = "game.droid"
+
+[[game.install.step]]
+do = "place-files"
+
+# Undertale: its picture is 640 x 480, drawn as it is. It takes 30 steps a second, one a picture: its run.sh sets
+# vertical sync and a frame rate of 30
+[game.settings]
+sizes = ["640x480"]
+paced = true
+row = "undertale-lines"
+
+# Undertale's own row: its run.sh hands gmloader the rooms drawn at 480 lines for it (ports/undertale)
+[[game.settings.setting]]
+id = "undertale-lines"
+key = "crt_switch"
+label = "15 kHz lines"
+help = """
+For a 15 kHz CRT: 240p and 480i is 240 steady lines, and all 480 in battles. Needs 640 x 480 here and Auto in
+Settings. HDMI may go black at a change.
+"""
+options = [
+  { value = "0", label = "As in Settings" },
+  { value = "1", label = "240p and 480i" },
+]
+
+# Undertale: the game's logo, the box of its PlayStation Vita version in libretro-thumbnails (art_thumb), its part
+# around the logo (512 x 683, the logo above the middle)
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Vita/master/Named_Boxarts/Undertale%20%28USA%29.png"
+crop = [0.0, 0.107, 1.0, 0.669]
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = """
+gmloader-next ([`gmloader`](gmloader/), shared) with the GameMaker runner of PortMaster's port of the game; on
+the ES2 profile's core
+"""
+prerequisites = "your copy (Steam or GOG, Windows or Linux): `data.win` or `game.unx` and the `*.ogg` files beside it"
+
+[documents]
+guide-entry = """
+- Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+"""
+guide = """
+Undertale is Toby Fox's role-playing game of 2015, which is sold on Steam and
+GOG. It needs the files of your own installed copy, the Windows or the Linux
+version: copy the game's folder (`data.win` and the `.ogg` files beside it; the
+Linux version's `assets` folder) into the install folder or to the top of a USB
+drive. The game's first start packs the music, which takes some 20 seconds. The
+left stick or the D-pad moves, the lower button confirms, the right one
+cancels, the upper or left one opens the game's menu, and Start confirms too.
+For a 15 kHz CRT the game's settings have 15 kHz lines, "240p and 480i": steady
+240 lines, and all 480 in battles. To leave, open the OSD and choose Quit to
+Pinedra Collection.
+"""

@@ -1,0 +1,136 @@
+#:schema ../config/ports/port.schema.json
+id = "virtuafighter4"
+programs = ["vf4", "vf4image", "vf4less"]
+
+[port]
+engine = "Tourniquet's re-spin of djanice1980's decompilation project for the SPEC VR2 core"
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/vf4ft-recomp"]
+installed-file = "port/vf4"
+delivery = "download"
+
+# Sega's Virtua Fighter 4: Final Tuned (NAOMI 2 GD-ROM, 2004), Tourniquet's port too, laid out as Virtua Tennis 2. The
+# folder's prepare.sh makes the game's image and, from it, the models with fewer triangles (Detail). Its package
+# brings a MiSTer main for the game's options on the OSD (osd_main). No colon in the name: it is a file's too
+[[game]]
+title = "Virtua Fighter 4 FT (Pinedra Edition)"
+platform = ["Arcade (NAOMI 2)"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 2004
+blurb = """
+Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for the NAOMI 2 board, the last
+version of Virtua Fighter 4. Originally decompiled by djanice1980
+(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised for the DE10-Nano and the
+Pinedra SPEC VR2 core. This was achieved by having a locked 30fps mode, carefully reducing the detail of the
+character models, scenes, lighting and deformation (snow, sand) to fit a strict polygon budget. See
+https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a few minutes. It needs the
+Processor clock at 1000 MHz (Settings, General).
+"""
+size-mb = 660
+# the title is longer than the name MiSTer keeps for a core
+cores = [{ name = "p_Virtua Fighter 4 FT", gpu = "vr2" }]
+
+[game.data]
+missing-msg = "gds-0036f.chd and vf4tuned.zip, as MAME names them"
+editions = [
+  { edition = "Arcade (NAOMI 2)", file = "vf41_s.dec" },
+  { edition = "Arcade (NAOMI 2)", file = "gds-0036f.chd" },
+]
+
+# Virtua Fighter 4 FT (ports/virtuafighter4, Tourniquet's port for the SPEC VR2 core), as Virtua Tennis 2: MAME's
+# vf4tuned set, gds-0036f.chd with vf4tuned.zip (the PIC), both needed
+[game.install]
+source = "copy-only"
+prerequisites = """
+Virtua Fighter 4 - Final Tuned (Pinedra Edition) needs the arcade's GD-ROM as MAME's vf4tuned set has it:
+gds-0036f.chd and vf4tuned.zip, both. No BIOS set.
+"""
+prerequisites-short = "gds-0036f.chd and vf4tuned.zip"
+
+[[game.install.file]]
+match = "gds-0036f.chd"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "vf4tuned.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+vr2-rows = ["detail", "vfnet"]
+
+# Virtua Fighter 4 FT's own: a line of Collection's file, which its run.sh reads
+[[game.settings.setting]]
+id = "detail"
+key = "full_detail"
+label = "Detail"
+help = """
+Reduced: fighters and stages with fewer triangles, a thinner crowd. Full: every model as originally, will not
+hit a solid 30fps.
+"""
+options = [
+  { value = "0", label = "Reduced" },
+  { value = "1", label = "Full" },
+]
+
+[[game.settings.setting]]
+id = "vfnet"
+key = "vfnet"
+label = "VF.NET"
+help = """
+On reports your cards' records and matches to vfnet.cloud-ip.cc, a player site anyone can see. It gets your
+internet address too. The OSD's card page has your login.
+"""
+options = [
+  { value = "0", label = "Off" },
+  { value = "1", label = "On" },
+]
+
+# Virtua Fighter 4 FT (Tourniquet's port for the SPEC VR2 core): the game's box, libretro has no title picture
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Boxarts/Virtua%20Fighter%204_%20Final%20Tuned%20%28Ver.%20B%29%20%28GDS-0036F%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Virtua Fighter 4 FT"
+
+[game.catalogue]
+name = "Virtua Fighter 4 - Final Tuned (Pinedra Edition)"
+linked = true
+description = """
+Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)
+"""
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `vf4tuned` set)"
+
+[documents]
+guide-entry = """
+- Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
+  port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
+the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
+by djanice1980
+(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
+for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
+locked 30fps mode, carefully reducing the detail of the character models,
+scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
+See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
+a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Virtua Fighter 4 - Final Tuned (Pinedra Edition)"
+work = "Tourniquet's port for the SPEC VR2 core"
+from = "gitlab.com/DecompRecomp/vf4ft-recomp"
+licence = "as stated there"

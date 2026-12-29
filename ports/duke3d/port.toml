@@ -1,0 +1,154 @@
+#:schema ../config/ports/port.schema.json
+id = "duke3d"
+programs = ["eduke32"]
+shares = ["timidity"]
+
+[port]
+engine = "EDuke32 2018-02-15"
+authors = []
+repo = ["https://voidpoint.io/terminx/eduke32"]
+installed-file = "eduke32"
+
+[[game]]
+title = "Duke Nukem 3D"
+platform = ["PC"]
+developers = ["3D Realms"]
+publishers = ["3D Realms"]
+year = 1996
+blurb = ""
+size-mb = 50
+
+[game.data]
+missing-msg = "DUKE3D.GRP"
+editions = [
+  { edition = "Full game", file = "DUKE3D.GRP" },
+  { edition = "Shareware episode", file = "shareware/DUKE3D.GRP" },
+]
+
+# Duke Nukem 3D: the one group file, in capitals as the engine looks for it (the Atomic Edition's, version 1.3D's or
+# the 20th Anniversary World Tour's: the engine tells them by their checksums), and the taunts' file beside it. GOG's
+# setup file (Atomic Edition 1.5) holds both at its top, beside DOSBox (DUKE3D.GRP 44,356,548 bytes)
+#
+# GOG's setup file as it was installed here: a newer version's number differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_duke_nukem_3d_1.5_(28044).exe"
+prerequisites = """
+Duke Nukem 3D is on GOG (Atomic Edition) and Steam (20th Anniversary World Tour). The Atomic Edition from a CD
+works too.
+"""
+prerequisites-short = "DUKE3D.GRP (and DUKE.RTS)"
+
+[[game.install.file]]
+match = "duke3d.grp"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "duke.rts"
+beside = "duke3d.grp"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+# 3D Realms' shareware Duke Nukem 3D 1.3D (the first episode) from the Internet Archive: 3dduke13.zip holds
+# DN3DSW13.SHR, a zip, with DUKE3D.GRP (the full game's file has the same name: the shareware's goes into shareware/,
+# run.sh plays it when the game's directory has none) and LICENSE.TXT, the terms, which go along
+[[game.download]]
+kind = "demo"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://archive.org/download/3dduke13/3dduke13.zip"
+size = 5924374
+sha256 = "c67efd179022bc6d9bde54f404c707cbcbdc15423c20be72e277bc2bdddf3d0e"
+
+[[game.download.step]]
+do = "unpack-inner"
+format = "zip"
+file = "DN3DSW13.SHR"
+
+[[game.download.step]]
+do = "place-files"
+files = [
+  { name = "DUKE3D.GRP", target = "shareware/DUKE3D.GRP", size = 11035779 },
+  { name = "DUKE.RTS", target = "shareware/DUKE.RTS", size = 188954 },
+  { name = "LICENSE.TXT", target = "shareware/LICENSE.TXT", size = 9108 },
+]
+
+# no mipmapped texture as it comes: Textures would do nothing
+[game.settings]
+row = "none"
+
+[[game.artwork.picture]]
+method = "duke3d"
+[[game.artwork.picture.layer]]
+archive = "DUKE3D.GRP|shareware/DUKE3D.GRP"
+
+[game.music]
+sources = [{ format = "duke3d-grp", at = "duke3d.grp|shareware/duke3d.grp" }]
+# Duke Nukem 3D (Lee Jackson and Bobby Prince): the MIDI files by the titles of the game's own song list
+tracks = [
+  { file = "233C", title = "233.778 Celsius" },
+  { file = "AHGEEZ", title = "Ah, Geez!" },
+  { file = "ALFREDH", title = "Alfred H. (My Family's Plot)" },
+  { file = "ALIENZ", title = "Aliens, Say Your Prayers!" },
+  { file = "BAKEDGDS", title = "Baked Goods" },
+  { file = "BRIEFING", title = "Briefing Room" },
+  { file = "CF", title = "Calypso Facto" },
+  { file = "DEPART", title = "Departure" },
+  { file = "DETHTOLL", title = "Taking the Death Toll" },
+  { file = "FATCMDR", title = "Going After the Fat Commander" },
+  { file = "FLOGHORN", title = "Floghorn" },
+  { file = "FUTURMIL", title = "Future Military Conquests" },
+  { file = "GLOOMY", title = "Gloomy" },
+  { file = "GOTHAM", title = "Gotham" },
+  { file = "GRABBAG", title = "Grabbag" },
+  { file = "GUTWRNCH", title = "Gut Wrencher" },
+  { file = "INHIDING", title = "In Hiding" },
+  { file = "INTENTS", title = "In Tents" },
+  { file = "INVADER", title = "Invader" },
+  { file = "LAYERS", title = "Layers of Dust" },
+  { file = "LEMCHILL", title = "Lemon Chilllllllllllllllll" },
+  { file = "LORDOFLA", title = "Lord of L.A." },
+  { file = "MISSIMP", title = "Missing? Impossible!" },
+  { file = "NAMES", title = "Taking Names" },
+  { file = "PIZZED", title = "Pissed!" },
+  { file = "POB", title = "Pissed Office Box" },
+  { file = "PREPD", title = "Preparation D" },
+  { file = "RESTRICT", title = "Restricted Area" },
+  { file = "ROBOCREP", title = "RoboCreeping" },
+  { file = "SNAKE1", title = "Sneaky Snake" },
+  { file = "SPOOK", title = "Spook" },
+  { file = "STALAG", title = "Stalag 3-D" },
+  { file = "STALKER", title = "Stalker" },
+  { file = "STORM", title = "Space Storm" },
+  { file = "STREETS", title = "The City Streets" },
+  { file = "SUBWAY", title = "Subway" },
+  { file = "THECALL", title = "The Call of Death" },
+  { file = "URBAN", title = "Urban Jungle" },
+  { file = "WAREHAUS", title = "Warehaus" },
+  { file = "WATRWLD1", title = "Water World" },
+  { file = "WHOMP", title = "Whomp" },
+  { file = "XPLASMA", title = "Plasma" },
+]
+
+[game.catalogue]
+description = "EDuke32 (commit `d4bf1af2`)"
+prerequisites = "your copy, or the shareware episode: Get the demo downloads it"
+
+[documents]
+guide-entry = """
+- Duke Nukem 3D (EDuke32)
+"""
+notice-data = """
+- **Duke Nukem 3D**: the shareware episode.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Duke Nukem 3D"
+work = "EDuke32"
+from = "voidpoint.io/terminx/eduke32"
+licence = "GPL 2, and the Build engine's licence (BUILDLIC.TXT, Ken Silverman: free copies only)"

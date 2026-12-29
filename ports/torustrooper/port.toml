@@ -1,0 +1,105 @@
+#:schema ../config/ports/port.schema.json
+id = "torustrooper"
+programs = ["torustrooper"]
+
+[port]
+engine = "sukoshi1507's port 0.1.2"
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/torustrooper-pinedra"]
+installed-file = "torustrooper"
+
+# Kenta Cho's Torus Trooper (2004), free with its source, in sukoshi1507's port (ports/torustrooper): Get the game
+# takes the author's picture, music, sounds and bullet patterns out of the port's release
+[[game]]
+title = "Torus Trooper"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2004
+blurb = """
+Kenta Cho's speeding shooter of 2004 (ABA Games): down a winding tunnel against the
+clock, where a hit costs fifteen seconds and points and bosses give time back. Up speeds
+up, A or Y shoots, B or X held and let go is the charge shot, Start pauses, then Select
+goes back to the title. Get the game downloads its files from the port's GitHub:
+https://github.com/sukoshi1507/torustrooper-pinedra
+"""
+
+[game.data]
+missing-msg = "the folders with its picture, music, sounds and bullet patterns (Get the game downloads them)"
+editions = [{ edition = "Free download", file = "sounds/musics/tt1.ogg" }]
+
+# Torus Trooper (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
+# author's picture, music, sounds and bullet patterns whole. The program is built here (ports/torustrooper), so the
+# zip's stays out
+[[game.download]]
+kind = "game"
+note = """
+Its picture, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, from the port's release: not
+part of the Pinedra package. The download is checked to be the release the program was made for.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/torustrooper-pinedra/releases/download/v0.1.2/torustrooper-pinedra-0.1.2.zip"
+size = 6325659
+sha256 = "529790121c75a9d8890afe579e33d209c4f286997703ac65680502b6331b33d3"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "pinedra/torustrooper/data"
+size = 5727222
+
+# Torus Trooper: up to 1280 x 720, 59 frames a second there. From 1280 x 1024 on it ran at 41 to 53
+[game.settings]
+sizes = [
+  "480x360", "640x360", "640x480", "720x540", "800x600", "960x540", "960x720", "1024x768", "1280x720",
+]
+row = "none"
+
+# Torus Trooper: its name as the title screen shows it, white on black
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "images/title.bmp"
+fit = "contain"
+
+# Its four pieces, Ogg Vorbis, in a folder without the sound effects
+[game.music]
+sources = [{ format = "folder", at = "sounds/musics" }]
+
+[game.catalogue]
+linked = true
+description = """
+[M-HT/torus_trooper](https://github.com/M-HT/torus_trooper) (commit `39269318`) with a patch from [sukoshi1507's
+port](https://github.com/sukoshi1507/torustrooper-pinedra)
+"""
+prerequisites = "free: Get the game downloads its files from the port's release"
+
+[documents]
+guide-entry = """
+- Torus Trooper (Kenta Cho's shooter of 2004, sukoshi1507's port)
+"""
+guide = """
+Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in sukoshi1507's
+fan port. "Get the game" downloads its files from the port's release 0.1.2 (6
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick steers and picks the grade and level, Up speeds up, A
+or Y shoots, B or X is the charge shot (hold it, let go), Start pauses, and
+Select then goes back to the title. In play with the processor at 800 MHz it
+runs at 56 to 60 pictures a second on average at every size offered. The course
+is made at random: one busy run averaged 46, and in the busiest parts it can
+fall below 40 for a moment; the game keeps its pace. Its Resolution goes up to
+1280 x 720. The scores (tt.prf) and the last replay (replay/) are in
+`games/pinedra/torustrooper/`. The port:
+https://github.com/sukoshi1507/torustrooper-pinedra
+"""
+notice-data = """
+- **Torus Trooper's files** (its picture, music, sounds and bullet patterns, Kenta Cho's, BSD 2-Clause), from the
+  port's release on GitHub, checked by SHA-256.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Torus Trooper"
+work = "Kenta Cho's Torus Trooper in M-HT's version for D 2 and SDL2, with sukoshi1507's port, and shinichiro.h's libBulletML"
+from = "github.com/M-HT/torus_trooper, github.com/ledyba/noiz2sa (libBulletML)"
+licence = "BSD 2-Clause (the game and the patch); libBulletML: BSD 3-Clause; TinyXML, Boost's smart_ptr and the Mersenne Twister: their own (`ports/torustrooper/LICENSES-libraries.txt`)"

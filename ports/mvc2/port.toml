@@ -1,0 +1,178 @@
+#:schema ../config/ports/port.schema.json
+id = "mvc2"
+
+[port]
+authors = ["gibletto"]
+repo = ["https://github.com/gibletto/mvc2-naomi-dc"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+# gibletto's ports of two NAOMI games, byte-matching decompilations (0.21.0, with his permission), carried as he
+# releases them (his packages as they are), downloaded from his GitHub when the game is installed, so that his
+# downloads count them: the package's DIR holds only his release's address and SHA-256 (source.txt), his setup
+# installs it (MiSTer.ini's section with it, the player asked first: main_setup), his own MiSTer main starting the
+# game (script "main": the daemon starts none). Their data where his launchers look for it, games/DIR (main_versions),
+# several versions each (the Version row)
+[[game]]
+title = "Marvel vs. Capcom 2"
+platform = ["Arcade (NAOMI)", "Dreamcast"]
+developers = ["Capcom"]
+publishers = ["Capcom"]
+year = 2000
+# gibletto's ports (0.21.0)
+blurb = """
+Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and Capcom's games,
+three a side, with assists. gibletto's byte-matching decompilation, ported to the MiSTer and drawn by Pinedra
+GPU. It plays the arcade's ROM set or your own USA Dreamcast disc, two players with two pads. Set the buttons
+once in the OSD, as for any core. Hold Start and Coin for two seconds to quit. The game's picture here and its
+music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or .iso image or its files (not a .chd).
+gibletto's port: https://github.com/gibletto/mvc2-naomi-dc
+"""
+# gibletto's ports: his shortcuts' setname, the name his MiSTer.ini section and main go by
+cores = [{ name = "MVC2 Pinedra" }]
+
+[game.data]
+missing-msg = "mvsc2.zip or your USA disc's image"
+editions = [{ edition = "Arcade or Dreamcast" }]
+
+# gibletto's ports of two NAOMI games (Collection 0.21.0, with his permission): their data goes where his launchers
+# look for it, games/mvc2 and games/cvs2 (install_dest gives the folder), never into the package. Marvel vs. Capcom 2:
+# the arcade's ROM set as MAME has it, mvsc2.zip, or its files unzipped (the folder with epr-23085a.ic11, whole), or
+# the image his first start unpacks it into (mvsc2.bin), into roms/mvsc2; the Dreamcast version: the player's own USA
+# disc, an image (.chd, .gdi with its tracks, .cue with its .bins, .iso), into disc/. A disc image's name is all that
+# tells the games apart (both are a GD-ROM of the same kind): the files whose names say "marvel", as the dumps are
+# named, and the folder of a .gdi of that name whole (its tracks may be named track01.bin), or the folder of that name
+# holding a .gdi or .cue of another (disc.gdi); an image's kinds only (a .7z of that name is a folder of its own, its
+# image inside: 7zr)
+[game.install]
+source = "copy-only"
+prerequisites = """
+Marvel vs. Capcom 2 needs the arcade's ROM set (MAME's mvsc2.zip) or your own USA Dreamcast disc. Either one is
+enough.
+"""
+prerequisites-short = """
+mvsc2.zip, or the disc's image (.chd, .gdi with its tracks, .cue with its .bins, .iso) with Marvel in its name
+"""
+
+[[game.install.file]]
+match = "mvsc2.zip"
+target-folder = "roms/mvsc2"
+case = "lower"
+
+[[game.install.file]]
+match = "mvsc2.bin"
+target-folder = "roms/mvsc2"
+case = "lower"
+
+[[game.install.file]]
+folder-with = "epr-23085a.ic11"
+target-folder = "roms/mvsc2"
+
+[[game.install.file]]
+match = "*marvel*.chd"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*marvel*.gdi"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*marvel*.cue"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*marvel*.iso"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*marvel*.bin"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*marvel*.raw"
+target-folder = "disc"
+
+[[game.install.file]]
+folder-with = "*marvel*.gdi"
+target-folder = "disc"
+
+[[game.install.file]]
+folder-with = "*marvel*/*.gdi"
+target-folder = "disc"
+
+[[game.install.file]]
+folder-with = "*marvel*/*.cue"
+target-folder = "disc"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Marvel vs. Capcom 2 (gibletto's port, 0.21.0): from its Dreamcast disc, the game's logo of its web pages over its
+# wallpaper's tile (the texture's lower left quarter), repeated and darkened
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPTEX/WALLPAPER.PVR"
+crop = [0, 0.5, 0.5, 1]
+fit = "tile"
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPWWW/TITLE.GIF"
+place = [0.08, 0.15, 0.92, 0.85]
+fit = "contain"
+
+# the title screens libretro-thumbnails has (0.35.0: art_thumb), for a game whose own files give no picture: ID@thumb,
+# made from the file downloaded into the pictures' folder (config.c, art_thumb_get) as the others are. Marvel vs.
+# Capcom 2's and Capcom vs. SNK 2's are the picture's size; Ikaruga's stands (480 x 640): the band of its own
+# recipe's. Voodoo Lights' is this repository's own (its textures are .3df files, which the pictures do not read): its
+# title screen on the Pinedra GPU, 800 x 600
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Marvel%20Vs.%20Capcom%202_%20New%20Age%20of%20Heroes%20%28Export%2C%20Korea%2C%20Rev%20A%29.png"
+fit = "cover"
+
+[game.music]
+# gibletto's ports (0.21.0): the Dreamcast disc's ADX files, in games/mvc2/disc
+sources = [{ format = "adx", at = "disc" }]
+
+[game.catalogue]
+description = "gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's ROM set or the USA Dreamcast disc"
+
+[documents]
+guide-entry = """
+- Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
+  Collection installs from his GitHub)
+"""
+guide = """
+Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which Pinedra
+Collection downloads from his GitHub when you install a game's files: the
+arcade's ROM set or GD-ROM, or an image of your own Dreamcast disc. They run
+through his own MiSTer main program: the first time, Pinedra Collection asks
+before it adds the game's section to `MiSTer.ini`, and keeps a copy of the
+file beside it. Their music in the Music Player and their pictures in Pinedra
+Collection come from the Dreamcast disc, as a .gdi, .cue or .iso image or its
+files (not a .chd). With the arcade game alone there is no music, and the
+picture is the game's title screen from libretro-thumbnails, downloaded once.
+gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
+https://github.com/gibletto/cvs2-naomi-dc
+
+While Pinedra Collection runs, it asks for new releases of the ports it
+installs from their authors' GitHub with a MiSTer main program of their own
+(Marvel vs. Capcom 2, Capcom vs. SNK 2, Touhou 6, Touhou 7 and Animal
+Crossing). A newer one puts UPDATE on the game's picture and an Update button
+beside Launch. Settings, General, Check for updates turns this off: nothing is
+asked, no UPDATE shows and no title pictures are downloaded until you turn it
+on again. New versions of Capcom vs. SNK Pro, Ikaruga and Under Defeat come
+with an update of Pinedra instead.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Marvel vs. Capcom 2"
+work = "gibletto's"
+from = "github.com/gibletto/mvc2-naomi-dc"
+licence = "AGPL 3"

@@ -6,7 +6,8 @@
 #     git diff --name-only BASE HEAD | tools/ci_plan.sh
 #     tools/ci_plan.sh --all          every title and Pinedra Collection (pushes to main, tags)
 #
-#   ports/config/...                  Pinedra Collection
+#   ports/config/..., ports/<title>/ port.toml, *.inc, *_test.sh
+#                                     Pinedra Collection
 #   ports/<title>/...                 that title
 #   *.md, release/CHANGELOG.txt, LICENSE, NOTICE.md, assets/..., ports/launcher/...
 #                                     nothing (no build reads them)
@@ -23,7 +24,7 @@ while IFS= read -r p; do
     [ -n "$p" ] || continue
     case $p in
     *.md | release/CHANGELOG.txt | LICENSE | NOTICE.md | assets/* | ports/launcher/*) continue ;;
-    ports/config/*) want+=$'none\n' ;;
+    ports/config/* | ports/*/port.toml | ports/*/*.inc | ports/*/*_test.sh) want+=$'none\n' ;;
     ports/*/*)
         t=${p#ports/}; t=${t%%/*}
         if [ -f "ports/$t/build.sh" ]; then want+="$t"$'\n'; else all; exit 0; fi ;;

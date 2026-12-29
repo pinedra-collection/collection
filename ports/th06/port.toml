@@ -1,0 +1,135 @@
+#:schema ../config/ports/port.schema.json
+id = "th06"
+
+[port]
+authors = ["kimchiman52"]
+repo = ["https://github.com/kimchiman52/th06-mister"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+# kimchiman52's ports
+[[game]]
+title = "Touhou 6"
+platform = ["PC"]
+developers = ["Team Shanghai Alice"]
+publishers = ["Team Shanghai Alice"]
+year = 2002
+blurb = """
+Team Shanghai Alice's 2002 vertical bullet-hell shooter for Windows, the Embodiment of Scarlet Devil: Reimu or
+Marisa against a mist that covers Gensokyo. kimchiman52's port of GensokyoClub's decompilation runs the game
+natively on the MiSTer, drawn by Pinedra GPU, from your own copy of version 1.02h: its six .DAT files and its
+bgm folder (the Steam edition's files do not work). The OSD has the game's Orientation for a monitor on its
+side, Hitbox and Language (Japanese, or Touhou Patch Center's English, Korean, Chinese, French and Spanish), and
+Restart. kimchiman52's port: https://github.com/kimchiman52/th06-mister
+"""
+# kimchiman52's ports: their shortcuts' setname, as their setups' MiSTer.ini sections name them
+cores = [{ name = "TH06" }]
+
+[game.data]
+missing-msg = "the six .DAT files and the bgm folder of Touhou 6 v1.02h"
+editions = [{ edition = "PC" }]
+
+# kimchiman52's Touhou 6: version 1.02h's six archives, all needed, and its bgm folder. Their names start with the
+# game's Japanese one, Koumakyou
+[game.install]
+source = "copy-only"
+prerequisites = """
+Touhou 6 needs the files of your own copy of the game at version 1.02h: its six .DAT files, and its bgm folder
+for the music. The Steam edition's files do not work.
+"""
+prerequisites-short = "the six .DAT files (their Japanese names as they are) and the bgm folder from the game's folder"
+
+[[game.install.file]]
+match = "紅魔郷CM.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "紅魔郷ED.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "紅魔郷IN.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "紅魔郷MD.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "紅魔郷ST.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "紅魔郷TL.DAT"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "th06_*"
+in = "bgm"
+target-folder = "bgm"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Touhou 6 and 7 (kimchiman52's ports): title.jpg, which the port's package installs beside the game
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "title.jpg"
+fit = "cover"
+
+[game.music]
+# kimchiman52's ports: Touhou 6's music as the WAV files its setup puts in bgm/, Touhou 7's in the game's own
+# thbgm.dat
+sources = [{ format = "folder", at = "bgm" }]
+# Touhou 6, the Embodiment of Scarlet Devil (ZUN): the music room's titles in the English of the Touhou Wiki
+tracks = [
+  { file = "th06_01", title = "A Dream More Scarlet than Red" },
+  { file = "th06_02", title = "A Soul as Scarlet as a Ground Cherry" },
+  { file = "th06_03", title = "Apparitions Stalk the Night" },
+  { file = "th06_04", title = "Lunate Elf" },
+  { file = "th06_05", title = "Tomboyish Girl in Love" },
+  { file = "th06_06", title = "Shanghai Scarlet Teahouse ~ Chinese Tea" },
+  { file = "th06_07", title = "Shanghai Alice of Meiji 17" },
+  { file = "th06_08", title = "Voile, the Magic Library" },
+  { file = "th06_09", title = "Locked Girl ~ The Girl's Sealed Room" },
+  { file = "th06_10", title = "The Maid and the Pocket Watch of Blood" },
+  { file = "th06_11", title = "Lunar Clock ~ Luna Dial" },
+  { file = "th06_12", title = "The Young Descendant of Tepes" },
+  { file = "th06_13", title = "Septette for a Dead Princess" },
+  { file = "th06_14", title = "The Centennial Festival for Magical Girls" },
+  { file = "th06_15", title = "U.N. Owen Was Her?" },
+  { file = "th06_16", title = "An Eternity More Transient than Scarlet" },
+  { file = "th06_17", title = "Scarlet Chamber ~ Eastern Dream..." },
+]
+
+[game.catalogue]
+description = "kimchiman52's port, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the Windows game, version 1.02h"
+
+[documents]
+guide-entry = """
+- Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
+  Pinedra Collection installs from their GitHub)
+"""
+guide = """
+Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which Pinedra
+Collection installs from their GitHub and starts through their own MiSTer main
+programs (as Marvel vs. Capcom 2, with their sections in `MiSTer.ini`). Touhou
+6 needs the files of your own copy of the game at version 1.02h: its six .DAT
+files and its bgm folder (the Steam edition's files do not work). Touhou 7
+needs version 1.00b's th07.dat and thbgm.dat. Animal Crossing needs the image
+of your own USA disc (GAFE01, revision 0) as a .iso or .gcm. Their options are
+in their OSD. kimchiman52's ports: https://github.com/kimchiman52/th06-mister,
+https://github.com/kimchiman52/th07-mister and
+https://github.com/kimchiman52/animal-crossing-mister
+"""

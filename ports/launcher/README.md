@@ -16,8 +16,8 @@ update_all, install the games' engines on demand, and collect bug reports and sc
 | `pinedra_osd.py` | `/media/fat/pinedra/pinedra_osd.py` | A title's own lines in MiSTer's OSD: the Pinedra SDK's tool (`standalone/pinedra_osd.py` there), copied as it is |
 | `cacert.pem` | `/media/fat/pinedra/cacert.pem` | The certificate list for HTTPS when update_all's (`Scripts/.config/downloader/cacert.pem`) is not there: the MiSTer's Linux has none of its own. Mozilla's list as the curl project extracts it (https://curl.se/ca/cacert.pem, checked against its `.sha256`), MPL 2.0; renewed with a release |
 | `loading.bgra.gz` | `/media/fat/pinedra/loading.bgra.gz` | The picture a core shows while its program starts (640 x 480, 0xAARRGGBB words, gzip): `assets/branding/png/pinedra-banner.png` trimmed, 400 wide, centred on black (ImageMagick: `convert -size 640x480 xc:black \( pinedra-banner.png -trim +repage -resize 400x \) -gravity center -composite -alpha off -depth 8 bgra:loading.bgra`, then `gzip -9`) |
-| `cores.txt` | `/media/fat/pinedra/cores.txt` | Which core name starts which script |
-| `shared.txt` | (packing) | Folders below `/media/fat/pinedra` that several games share |
+| `cores.txt` | `/media/fat/pinedra/cores.txt` | Which core name starts which script (made by `tools/titles.py` from `cores.in.txt` and the titles' `port.toml`) |
+| `shared.txt` | (packing) | Folders below `/media/fat/pinedra` that several games share (made the same way, from `shared.in.txt`) |
 
 ## pinedrad.sh: the daemon
 
@@ -237,6 +237,10 @@ cores is loaded.
 
 ## cores.txt
 
+Made by `tools/titles.py`, not in Git: a title's lines are the `cores` of the games in its `port.toml`
+(`ports/NAME/`), the head and the lines that are no title's are in `cores.in.txt`. A line `#program NAME` gives
+the file name of a title's program (`programs`).
+
 One line per core name, `#` starts a comment:
 
 ```
@@ -261,6 +265,8 @@ MVC2 Pinedra|mvc2|main
   given those bits.
 
 ## shared.txt
+
+Made by `tools/titles.py`, not in Git, from the titles' `cores` and `shares`.
 
 `FOLDER GAME ...`: folders below `/media/fat/pinedra` that some games share, and those games (folders as
 in `cores.txt`). The release's update_all database tags such a folder's files with its games, and

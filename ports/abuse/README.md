@@ -77,7 +77,7 @@ SDL2 and audio, controller input, menus and editor navigation, gameplay and pres
 and lighting, atmosphere, shadows, surface effects, held-fire aiming, speed suit art,
 effect pitch, amber light occlusion and ES2 rendering. The single engine links against
 the GLES library from the pinned `es2core` recipe. Output goes to `WORKDIR/abuse-mister/`.
-Run `bash ports/config/tests/abuse_es2.sh` to check upgrades, both game data layouts
+Run `bash ports/abuse/run_test.sh` to check upgrades, both game data layouts
 and the music cache helper with synthetic files.
 The helper uses the same static Vorbis and Ogg libraries as the Collection CD audio encoder.
 

@@ -118,251 +118,8 @@ typedef struct {
 #define RS(sizes, ...) { __VA_ARGS__, NULL, NULL, sizes, NULL }   /* of these sizes only */
 #define RA(as, ...) { __VA_ARGS__, NULL, NULL, NULL, as }   /* installed under this name */
 #define RC(...) { __VA_ARGS__, NULL, NULL, NULL, NULL, 1 } /* shared with other games: copied */
-/* Quake's paks are known by a map each holds as well (a player's lay in the install folder
- * without their folder id1, and nothing was found): the first episode's first map in
- * pak0.pak, the second's in pak1.pak (the registered game's), the packs' first maps in theirs */
-static const rule Q1[] = {
-    { "id1", "pak0.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e1m1.bsp", NULL, NULL },
-    { "id1", "pak1.pak", "id1", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/e2m1.bsp", NULL, NULL },
-};
-static const rule ARMAGON[] = { { "hipnotic", "pak0.pak", "hipnotic", 1, 1, PAK_ANY, NULL, NULL, NULL, "maps/hip1m1.bsp", NULL, NULL } };
-static const rule DISSOLUTION[] = { { "rogue", "pak0.pak", "rogue", 1, 1, PAK_Q1, NULL, NULL, NULL, "maps/r1m1.bsp", NULL, NULL } };
-/* Quake II's music (Yamagi's doc/020_installation.md): GOG's music/Track02.ogg to Track21.ogg (the
- * packs' tracks too) and the 2023 release's track02.ogg and up, both in a music/ beside baseq2/
- * (Quake's music/ lies in id1/: not taken), or in the install folder itself; a CD's tracks ripped
- * as 02.ogg and up in baseq2/music/, xatrix/music/, rogue/music/ (Quake's are trackNN.ogg). Their
- * names as they are: Yamagi looks for TrackNN.ogg and trackNN.ogg by case */
-static const rule Q2[] = {
-    R("baseq2", "pak0.pak", "baseq2", 1, 1, PAK_ANY, NULL, NULL),
-    R("baseq2", "pak[12].pak", "baseq2", 0, 1, PAK_ANY, NULL, NULL),
-    R("baseq2/video", "*.cin", "baseq2/video", 0, 1, PAK_ANY, NULL, NULL),
-    R("music", "track[0-9][0-9].ogg", "music", 0, 0, PAK_ANY, "../baseq2/pak0.pak", NULL),
-    R("install/music", "track[0-9][0-9].ogg", "music", 0, 0, PAK_ANY, NULL, NULL),
-    R("baseq2/music", "[0-9][0-9].ogg", "baseq2/music", 0, 0, PAK_ANY, NULL, NULL),
-};
-static const rule RECKONING[] = {
-    R("xatrix", "pak0.pak", "xatrix", 1, 1, PAK_ANY, NULL, NULL),
-    R("xatrix/video", "*.cin", "xatrix/video", 0, 1, PAK_ANY, NULL, NULL),
-    R("xatrix/music", "[0-9][0-9].ogg", "xatrix/music", 0, 0, PAK_ANY, NULL, NULL),
-};
-static const rule GROUNDZERO[] = {
-    R("rogue", "pak0.pak", "rogue", 1, 1, PAK_Q2, NULL, NULL),
-    R("rogue/video", "*.cin", "rogue/video", 0, 1, PAK_ANY, NULL, NULL),
-    R("rogue/music", "[0-9][0-9].ogg", "rogue/music", 0, 0, PAK_ANY, NULL, NULL),
-};
-static const rule Q3[] = {
-    R("baseq3", "pak0.pk3", "baseq3", 1, 1, PAK_ANY, NULL, NULL),
-    R("baseq3", "pak[1-8].pk3", "baseq3", 0, 1, PAK_ANY, NULL, NULL),
-};
-static const rule TA[] = {
-    R("missionpack", "pak0.pk3", "missionpack", 1, 1, PAK_ANY, NULL, NULL),
-    R("missionpack", "pak[1-3].pk3", "missionpack", 0, 1, PAK_ANY, NULL, NULL),
-};
-/* Tomb Raider (1996): the CD's DATA/ (the levels, LEVEL1.PHD among them, and the title pictures)
- * and FMV/ (the films), their names in capitals as OpenLara opens them; the music in audio/1/.
- * OpenLara asks for a track by its own number, the PlayStation's (track_NN: a full pack of the 60),
- * and else by the PC CD's, which has the title theme, the ambient loops and the cut scenes' music
- * as tracks 2 to 10 (NNN: 002.mp3; gameflow.h's remapTrack). GOG's game has the two folders in a
- * CD image (GAME.GOG, its cue sheet GAME.DAT: CDS below takes them out of it) and the CD's music as
- * 02.mp3 to 10.mp3 beside it, the CD's numbers: installed as 002.mp3 to 010.mp3. Until 0.20.0 as
- * track_02.mp3 and up, which OpenLara took for its own numbers: the right title theme, the other
- * pieces at the wrong places or not at all (ports/openlara/run.sh renames them). */
-static const rule TR[] = {
-    R("data", "level1.phd", "DATA", 1, 2, PAK_ANY, NULL, NULL),
-    R("data", "*.phd", "DATA", 0, 2, PAK_ANY, "level1.phd", NULL),
-    R("data", "*.pcx", "DATA", 0, 2, PAK_ANY, "level1.phd", NULL),
-    R("fmv", "*.rpl", "FMV", 0, 2, PAK_ANY, "../data/level1.phd", NULL),
-    /* Optional PlayStation presentation assets extracted from the player-owned disc. */
-    R("openlara-ps1/fmv", "*.fmv", "FMV", 0, 2, PAK_ANY, NULL, NULL),
-    R("openlara-ps1/deldata", "*.raw", "DELDATA", 0, 2, PAK_ANY, NULL, NULL),
-    /* The PC ambience stays in place; the USA disc's last audio track is silence. */
-    R("openlara-ps1/audio/1", "track_[0-4][0-9].wav", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    R("openlara-ps1/audio/1", "track_5[0-6].wav", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    R("audio/1", "track_[0-9][0-9]*.ogg", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    R("audio/1", "track_[0-9][0-9]*.mp3", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    R("audio/1", "[0-9][0-9][0-9].ogg", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    R("audio/1", "[0-9][0-9][0-9].mp3", "audio/1", 0, 1, PAK_ANY, NULL, NULL),
-    RP("", "[0-9][0-9].mp3", "audio/1", 0, 1, PAK_ANY, "game.gog", NULL, "0"),
-};
 /* (Cave Story, GLExcess and Voodoo Lights have no rules: Get the game downloads their data, and nothing
  * else installs it; 0.25.0: a game that can be downloaded needs no Install game files) */
-/* gibletto's ports of two NAOMI games (Collection 0.21.0, with his permission): their data goes
- * where his launchers look for it, games/mvc2 and games/cvs2 (install_dest gives the folder), never
- * into the package. Marvel vs. Capcom 2: the arcade's ROM set as MAME has it, mvsc2.zip, or its
- * files unzipped (the folder with epr-23085a.ic11, whole), or the image his first start unpacks it
- * into (mvsc2.bin), into roms/mvsc2; the Dreamcast version: the player's own USA disc, an image
- * (.chd, .gdi with its tracks, .cue with its .bins, .iso), into disc/. A disc image's name is all
- * that tells the games apart (both are a GD-ROM of the same kind): the files whose names say
- * "marvel", as the dumps are named, and the folder of a .gdi of that name whole (its tracks may be
- * named track01.bin), or the folder of that name holding a .gdi or .cue of another (disc.gdi); an
- * image's kinds only (a .7z of that name is a folder of its own, its image inside: 7zr) */
-static const rule MVC2[] = {
-    R("", "mvsc2.zip", "roms/mvsc2", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "mvsc2.bin", "roms/mvsc2", 0, 1, PAK_ANY, NULL, NULL),
-    R(NULL, NULL, "roms/mvsc2", 0, 0, PAK_ANY, "epr-23085a.ic11", ""),
-    R("", "*marvel*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*marvel*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*marvel*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*marvel*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*marvel*.bin", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*marvel*.raw", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*marvel*.gdi", ""),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*marvel*/*.gdi", ""),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*marvel*/*.cue", ""),
-};
-/* Capcom vs. SNK 2: the arcade's GD-ROM as MAME has it (gdl-0007a.chd, the Japanese disc of its
- * cvs2mf set, gdl-0008.chd the US one of its cvs2 set) with its PIC's zip (cvs2gd.zip or cvs2.zip),
- * or the images his first start decrypts them into (SNKGD_SL.BIN, SNKGD_SL_0008.BIN), into
- * roms/cvs2; the Dreamcast version: the player's own Japanese disc, named "Capcom vs. SNK 2" as
- * the dumps are, into disc/, and the English translation patch's .dcp beside it */
-#define CVS2_SHEET "*capcom*snk*.gdi"
-static const rule CVS2[] = {
-    R("", "gdl-0007a.chd", "roms/cvs2", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "gdl-0008.chd", "roms/cvs2", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "cvs2gd.zip", "roms/cvs2", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "cvs2.zip", "roms/cvs2", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "snkgd_sl.bin", "roms/cvs2", 0, 2, PAK_ANY, NULL, NULL),
-    R("", "snkgd_sl_0008.bin", "roms/cvs2", 0, 2, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.bin", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*.raw", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    /* the English translation patch's file (Derek Pascarella's, release 1.2:
-     * Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp), which his port 0.1 applies to the
-     * Japanese disc at its next Dreamcast start (Pinedra Collection 0.22.1) */
-    R("", "*capcom*snk*.dcp", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, CVS2_SHEET, ""),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*capcom*snk*/*.gdi", ""),
-    R(NULL, NULL, "disc", 0, 0, PAK_ANY, "*capcom*snk*/*.cue", ""),
-};
-/* Capcom vs. SNK Pro: the arcade's GD-ROM as MAME's cvsgd set has it (gdl-0004.chd) with its PIC's zip (cvsgd.zip), or
- * the decrypted image (SNKGD_SL.BIN), into roms/cvs; the Dreamcast version: the player's own Japanese disc (T-1247M)
- * into disc/, and the English translation patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port applies to
- * the disc at its next start. The first Capcom vs. SNK, which the port plays too (its 1.2.0): the arcade's cartridge as
- * MAME's capsnk set has it, and its Japanese, USA and European discs. Of the discs a .gdi or .cue of any name is told by
- * its header, with the tracks it names, a .chd or .iso by its name (scan_game: install_cvs_disc) */
-static const rule CVSPRO[] = {
-    R("", "*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "gdl-0004.chd", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "cvsgd.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "snkgd_sl.bin", "roms/cvs", 0, 2, PAK_ANY, NULL, NULL),
-    R("", "capsnk.zip", "roms/cvs", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "*capcom*snk*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*cvs*pro*.xdelta", "disc", 0, 0, PAK_ANY, NULL, NULL),
-};
-/* hust's Ikaruga (its setup modelled on gibletto's: its data in games/ikaruga, install_dest): the arcade's
- * GD-ROM as MAME's ikaruga set has it, gdl-0010.chd, with the set's zip, which holds the DIMM board's PIC
- * whose key decrypts the disc, into roms/ikaruga, where its start script looks; both needed (the GD-ROM
- * alone does not start). The PIC by itself (317-5081-jpn.pic), which the game takes too, goes along when
- * it is there. Its first start unpacks them into data/ beside roms/ */
-static const rule IKARUGA[] = {
-    R("", "gdl-0010.chd", "roms/ikaruga", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "ikaruga.zip", "roms/ikaruga", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "317-5081-jpn.pic", "roms/ikaruga", 0, 1, PAK_ANY, NULL, NULL),
-};
-/* Crazy Taxi (ports/crazytaxi, Pinedra's own ports of the arcade game and the Dreamcast game: one entry, either
- * version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken
- * only with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's
- * image, named "Crazy Taxi" as the dumps are, a .chd (the Dreamcast program reads one since its 0.1.1), a .gdi or
- * a .cue with its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names, whatever their names (sheet_tracks: track01.bin
- * and so on, which no rule could know as this game's). What a program reads is made from them after the install
- * (the ports' prepare.py) */
-/* Cannonball (ports/cannonball, the OutRun engine): the player's ROM set of the arcade game, a .zip named outrun*.zip (MAME's
- * outrun.zip, or a Cannonball set), into the data folder as outrun.zip. The port's prepare.py finds each ROM in it by its
- * CRC-32 and says which one is missing or of another revision, so no size is checked here; the music (track1.wav to
- * track4.wav) is read from the same zip when it holds it */
-static const rule CANNONBALL[] = {
-    RA("outrun.zip", "", "outrun*.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* Giga Wing 2 (ports/gigawing2, Tourniquet's port of the arcade game): its ROM set as MAME names it, into the
- * data folder as it is. No BIOS set. The port's prepare.py checks it after the install */
-static const rule GIGAWING2[] = {
-    R("", "gwing2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* Zero Gunner 2 (ports/zerogunner2, Tourniquet's port too): as Giga Wing 2 */
-static const rule ZEROGUNNER2[] = {
-    R("", "zerogu2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* KOF Neowave (ports/kofneowave, Tourniquet's port too): as Giga Wing 2 */
-static const rule KOFNEOWAVE[] = {
-    R("", "kofnw.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-static const rule CRAZYTAXI[] = {
-    R("", "crzytaxi.zip", "arcade", 0, 1, PAK_ANY, "naomi.zip", NULL),
-    RC("", "naomi.zip", "arcade", 0, 1, PAK_ANY, "crzytaxi.zip", NULL),
-    R("", "*crazy*taxi*.chd", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*crazy*taxi*.gdi", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*crazy*taxi*.cue", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*crazy*taxi*.bin", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*crazy*taxi*.raw", "dc/disc", 0, 0, PAK_ANY, NULL, NULL),
-    R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*.gdi", ""),
-    R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.gdi", ""),
-    R(NULL, NULL, "dc/disc", 0, 0, PAK_ANY, "*crazy*taxi*/*.cue", ""),
-};
-/* Chaos Field (ports/chaosfield, hust's port for the SPEC VR2 core): MAME's cfield set, gdl-0025.chd with cfield.zip
- * (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are. The folder's
- * prepare.sh makes what the program reads from them */
-static const rule CHAOSFIELD[] = {
-    R("", "gdl-0025.chd", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "cfield.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where cfield.zip has none */
-};
-/* Virtua Tennis 2 (ports/virtuatennis2, Tourniquet's port for the SPEC VR2 core): MAME's vtennis2 set, gds-0015a.chd
- * with vtennis2.zip (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are.
- * The folder's prepare.sh makes what the program reads from them */
-static const rule VIRTUATENNIS2[] = {
-    R("", "gds-0015a.chd", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "vtennis2.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* Virtua Fighter 4 FT (ports/virtuafighter4, Tourniquet's port for the SPEC VR2 core), as Virtua Tennis 2: MAME's
- * vf4tuned set, gds-0036f.chd with vf4tuned.zip (the PIC), both needed */
-static const rule VIRTUAFIGHTER4[] = {
-    R("", "gds-0036f.chd", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "vf4tuned.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* Border Down (ports/borderdown, hust's port for the SPEC VR2 core), as Chaos Field: MAME's bdrdown set,
- * gdl-0023a.chd with bdrdown.zip (the PIC), both needed */
-static const rule BORDERDOWN[] = {
-    R("", "gdl-0023a.chd", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "bdrdown.zip", "", 1, 1, PAK_ANY, NULL, NULL),
-    RC("", "naomi.zip", "", 0, 1, PAK_ANY, NULL, NULL),  /* the BIOS for NAOMI BIOS On, where bdrdown.zip has none */
-};
-/* hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's
- * BIOS and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
- * (317-5117-jpn.pic) along when it is there */
-static const rule UNDERDEFEAT[] = {
-    R("", "gdl-0035.chd", "roms/undefeat", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "undefeat.zip", "roms/undefeat", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "317-5117-jpn.pic", "roms/undefeat", 0, 1, PAK_ANY, NULL, NULL),
-};
-/* kimchiman52's Touhou 6: version 1.02h's six archives, all needed, and its bgm folder */
-#define KOUMAKYOU "\xe7\xb4\x85\xe9\xad\x94\xe9\x83\xb7"   /* Touhou 6's Japanese name, Koumakyou, in UTF-8 */
-static const rule TH06[] = {
-    R("", KOUMAKYOU "CM.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", KOUMAKYOU "ED.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", KOUMAKYOU "IN.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", KOUMAKYOU "MD.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", KOUMAKYOU "ST.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", KOUMAKYOU "TL.DAT", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("bgm", "th06_*", "bgm", 0, 0, PAK_ANY, NULL, NULL),
-};
-/* kimchiman52's Touhou 7: version 1.00b's th07.dat and thbgm.dat, both needed */
-static const rule TH07[] = {
-    R("", "th07.dat", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "thbgm.dat", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-/* Verify the US cartridge before Collection moves it out of the install folder.
- * Match the three dump byte orders by content, independent of the player's filename. */
-static const long long PW64_SIZE[] = { 8388608, 0 };
-static const rule PW64[] = {
-    { "", "*.[zvn]64", "", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, PW64_SIZE, "pilotwings64.rom" },
-};
-
 /* a file's SHA-256 as sha256sum prints it, into SUM (80 bytes); 0 when it can't be read */
 static int file_sha256(const char *path, char *sum)
 {
@@ -404,65 +161,6 @@ static int sha256_is(const char *path, const char *want)
     return !strncmp(last.sum, want, 64);
 }
 
-/* whether a file is the main.pak of Plants vs. Zombies' Game of the Year Edition, whichever language's or shop's: other
- * games of its maker have a main.pak too, and the game's first edition has none of the pictures for achievements and
- * the Zombatar. Every byte of it is XORed with F7h: C0 4A C0 BA, the version 0, then an entry a file: its flags (80h: the
- * end), its name's length, the name, its size (4 bytes) and its date (8) */
-static int pvz_pak(const char *path)
-{
-    static const uint8_t head[8] = { 0xc0, 0x4a, 0xc0, 0xba, 0, 0, 0, 0 };
-    FILE *f = fopen(path, "rb");
-    int lawn = 0, goty = 0, c;
-    if (!f)
-        return 0;
-    for (int i = 0; i < 8; i++)
-        if (getc(f) != (head[i] ^ 0xf7)) {
-            fclose(f);
-            return 0;
-        }
-    while (!(lawn && goty) && (c = getc(f)) != EOF && !((c ^ 0xf7) & 0x80)) {
-        char nm[256];
-        int n = getc(f);
-        if (n == EOF || (n ^= 0xf7, fread(nm, 1, (size_t)n, f) != (size_t)n) || fseek(f, 12, SEEK_CUR))
-            break;
-        for (int i = 0; i < n; i++)
-            nm[i] = (char)tolower((uint8_t)nm[i] ^ 0xf7);
-        nm[n] = 0;
-        lawn |= !strcmp(nm, "properties\\lawnstrings.txt");
-        goty |= strstr(nm, "zombatar") || strstr(nm, "achievement");
-    }
-    fclose(f);
-    return lawn && goty;
-}
-
-static int pw64_cart(const char *path)
-{
-    char sum[80] = "";
-    return file_sha256(path, sum) &&
-                 (!strncmp(sum, "32e3056e854bda2e1d79ce5d050548ffcdef51003aacb0a0fd0328c70eff31b2", 64) ||
-                  !strncmp(sum, "ce2aec86fab0f082a20775082b894d8c3bfe3984efb33521f56096c1dd70ac70", 64) ||
-                  !strncmp(sum, "5c4326a536d896c0e51521989e6a5c463c2b899198660ba8565bf76f52a6c739", 64));
-}
-
-/* kimchiman52's Animal Crossing: one whole GameCube image (.iso or .gcm) named Animal Crossing or GAFE01 */
-static const long long GC_DISC[] = { 1459978240LL, 0 };
-static const rule ANIMALCROSSING[] = {
-    { "", "*animal*crossing*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
-    { "", "*animal*crossing*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
-    { "", "gafe01*.iso", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
-    { "", "gafe01*.gcm", "disc", 0, 0, PAK_ANY, NULL, NULL, NULL, NULL, GC_DISC, "Animal Crossing.iso" },
-};
-/* Lumines and Lumines II (ports/lumines, ports/lumines2): the image of the player's own PSP disc whatever its name, taken
- * only when the disc says that it is the US release (psp_disc): another game's image stays in the install folder */
-static const rule LUMINES[] = {
-    RA("lumines.iso", "", "*.iso", "", 0, 0, PAK_ANY, NULL, NULL),
-    RA("lumines.cso", "", "*.cso", "", 0, 0, PAK_ANY, NULL, NULL),
-};
-static const rule LUMINES2[] = {
-    RA("lumines2.iso", "", "*.iso", "", 0, 0, PAK_ANY, NULL, NULL),
-    RA("lumines2.cso", "", "*.cso", "", 0, 0, PAK_ANY, NULL, NULL),
-};
-
 /* Whether an image is of the PSP disc ID ("ULUS-10002"): its volume descriptor (sector 16) names it at 0x373. A .cso
  * holds the sectors deflated, each found by a list of offsets: python3's zlib reads both. */
 static int psp_disc(const char *path, const char *id)
@@ -493,16 +191,6 @@ static int psp_disc(const char *path, const char *id)
     close(fd);
     return ok;
 }
-/* kimchiman52's Power Stone 2: the image of the player's own USA Dreamcast disc (T-1211N, version 1.000) into disc/.
- * A .gdi or a .cue whatever its name, taken only when the disc says that it is that release (ps2_disc, below), with
- * the track files it names (sheet_tracks): another release stays in the install folder. A .chd with Power Stone 2
- * in its name: it is packed and not read here, so the port's prepare.py checks it after the install (1ST_READ.BIN's
- * SHA-1) and says which release is needed where it is another */
-static const rule POWERSTONE2[] = {
-    R("", "*.gdi", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*.cue", "disc", 0, 0, PAK_ANY, NULL, NULL),
-    R("", "*power*stone*2*.chd", "disc", 0, 0, PAK_ANY, NULL, NULL),
-};
 
 /* Whether the disc a .gdi or .cue sheet describes is the Dreamcast disc of that product number and version ("" any;
  * Power Stone 2, USA: "T1211N", "V1.000"): the first bytes of its high-density area's data track (LBA 45000; the
@@ -645,361 +333,15 @@ int install_disc_own(const char *path)
     return k == CVS_PRO || (k < 0 && dot && !strcasecmp(dot, ".iso"));
 }
 
-/* a disc of the first Capcom vs. SNK or of Pro, which Capcom vs. SNK 2's rules leave alone ("Capcom vs. SNK" is in all
- * three names): by its name, a sheet by its header too (Capcom vs. SNK 2's own, T-1249M, is its whatever its name) */
-static int cvs1_disc(const char *path)
-{
-    const char *name = strrchr(path, '/'), *dot = strrchr(path, '.');
-    if (dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue")) && dc_disc(path, "T1249M", ""))
-        return 0;
-    return cvs_named(name ? name + 1 : path) >= 0 || install_cvs_disc(path) >= 0;
-}
-
-/* Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as
- * run.sh looks for it (the shareware's doom1.wad is Get the demo's). The add-ons the 2024 edition
- * (GOG's and Steam's DOOM + DOOM II) has beside the games go into addons/ of the data folder,
- * Pinedra Collection's Add-on row (0.19.0, addons.h): John Romero's Sigil and Sigil II with Doom's,
- * No Rest for the Living and the Master Levels with Doom II's. Not needed; not Legacy of Rust
- * (id1.wad), which wants what PrBoom+ does not have (ports/doom/README.md) */
-static const rule DOOM[] = {
-    R("", "doom.wad", "", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "sigil.wad", "addons", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "sigil2.wad", "addons", 0, 1, PAK_ANY, NULL, NULL),
-};
-static const rule DOOM2[] = {
-    R("", "doom2.wad", "doom2", 1, 1, PAK_ANY, NULL, NULL),
-    R("", "nerve.wad", "addons", 0, 1, PAK_ANY, NULL, NULL),
-    R("", "masterlevels.wad", "addons", 0, 1, PAK_ANY, NULL, NULL),
-};
-static const rule PLUTONIA[] = { R("", "plutonia.wad", "plutonia", 1, 1, PAK_ANY, NULL, NULL) };
-static const rule TNT[] = { R("", "tnt.wad", "tnt", 1, 1, PAK_ANY, NULL, NULL) };
-/* Hexen, its expansion Deathkings of the Dark Citadel and Heretic: the DOS games' own data files
- * (Hexen's and the expansion's at version 1.1, Heretic's at 1.3, Shadow of the Serpent Riders).
- * GOG's and Steam's package of 2025 (Heretic + Hexen) holds two files of each name: the 2025
- * edition's, changed and larger, which the engine is not known to play, at its top, and the DOS
- * games' in folders of their own (dos/base/hexen, hexendk, heretic). The DOS game's is told by its
- * size, wherever it lies and whatever lies beside it: a player's HEXEN.WAD alone is taken as
- * Doom's file is. (A first version asked for a program of the DOS game beside it and refused the
- * file alone.) The edition's sizes change with its updates; these do not. */
-static const long long HEXEN_WAD[] = { 20083672, 0 }, HEXDD_WAD[] = { 4440584, 0 }, HERETIC_WAD[] = { 14189976, 0 };
-static const rule HEXEN[] = { RS(HEXEN_WAD, "", "hexen.wad", "", 1, 1, PAK_ANY, NULL, NULL) };
-static const rule DEATHKINGS[] = { RS(HEXDD_WAD, "", "hexdd.wad", "deathkings", 1, 1, PAK_ANY, NULL, NULL) };
-static const rule HERETIC[] = { RS(HERETIC_WAD, "", "heretic.wad", "heretic", 1, 1, PAK_ANY, NULL, NULL) };
-/* Duke Nukem 3D: the one group file, in capitals as the engine looks for it (the Atomic Edition's,
- * version 1.3D's or the 20th Anniversary World Tour's: the engine tells them by their checksums),
- * and the taunts' file beside it. GOG's setup file (Atomic Edition 1.5) holds both at its top,
- * beside DOSBox (DUKE3D.GRP 44,356,548 bytes) */
-static const rule DUKE[] = {
-    R("", "duke3d.grp", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", "duke.rts", "", 0, 2, PAK_ANY, "duke3d.grp", NULL),
-};
-/* Homeworld (Gardens of Kadesh): the English game's files as they are in its installed folder, of the
- * Homeworld Remastered Collection's classic game (GOG, Steam: Homeworld1Classic/Data) or of the CD's
- * setup patched to 1.05. The engine starts with three of them, Homeworld.big, the speech and the
- * music, and stops where one is missing ("Unable to open file"): all three needed, the speech and the
- * music only from beside Homeworld.big. Update.big, the 1.05 patch's data, is the CD version's: the
- * Remastered Collection has none, and the engine goes without it. The two archives go in under the
- * names the engine opens them by: the Remastered Collection's is homeworld.big, and the engine finds
- * the speech and the music in any case but opens the archive by its one spelling, which a drive that
- * tells the cases apart (ext4) does not find under another. The cutscenes: the Movies folder (the
- * CD's MOVIES: 17 animatics between the missions and the two intros. The Remastered Collection's:
- * the 17), Bink videos, not needed, into Movies/ in lower case, as the engine opens them by path
- * through FFmpeg */
-static const rule HOMEWORLD[] = {
-    RA("Homeworld.big", "", "homeworld.big", "", 1, 0, PAK_ANY, NULL, NULL),
-    RA("Update.big", "", "update.big", "", 0, 0, PAK_ANY, "homeworld.big", NULL),
-    R("", "hw_comp.vce", "", 1, 0, PAK_ANY, "homeworld.big", NULL),
-    R("", "hw_music.wxd", "", 1, 0, PAK_ANY, "homeworld.big", NULL),
-    R("movies", "*.bik", "Movies", 0, 1, PAK_ANY, NULL, NULL),
-};
-/* Tyrian: the folder that holds tyrian1.lvl, whole: the freeware's tyrian21 or Tyrian 2000's */
-static const rule TY[] = {
-    R("", "tyrian1.lvl", "", 1, 0, PAK_ANY, NULL, NULL),
-    R(NULL, NULL, "", 0, 0, PAK_ANY, "tyrian1.lvl", ""),
-};
-
-/* Maldita Castilla: the game's Android build and its data, of the release Get the game takes them from (their sizes:
- * another version's are not taken) */
-static const long long MALDITA_APK[] = { 2219310, 0 }, MALDITA_DROID[] = { 49439338, 0 };
-static const rule MALDITA[] = {
-    RS(MALDITA_APK, "", "mygame.apk", "", 1, 1, PAK_ANY, NULL, NULL),
-    RS(MALDITA_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
-};
-
-/* Bar Hop (ports/barhop): the game's data and GameMaker's Android runner (its 32-bit ARM libraries), out of PortMaster's
- * port. Its 64-bit ones have the same names in another folder, so the folder and the size tell them apart */
-static const long long BARHOP_DROID[] = { 5270619, 0 }, BARHOP_YOYO[] = { 7419460, 0 }, BARHOP_OBOE[] = { 181928, 0 },
-                       BARHOP_CXX[] = { 600840, 0 };
-static const rule BARHOP[] = {
-    RS(BARHOP_DROID, "", "game.droid", "", 1, 1, PAK_ANY, NULL, NULL),
-    RS(BARHOP_YOYO, "armeabi-v7a", "libyoyo.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
-    RS(BARHOP_OBOE, "armeabi-v7a", "liboboe.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
-    RS(BARHOP_CXX, "armeabi-v7a", "libc++_shared.so", "lib/armeabi-v7a", 1, 1, PAK_ANY, NULL, NULL),
-};
-
-/* Donut Dodo (ports/donutdodo): DonutDodo.pck of the RetroPie Edition, version 1.39, which the port was made for, known
- * by its size and its SHA-256. Another version's stays in the install folder, and so does one inside an archive, where
- * it can't be read before it is unpacked. The tests give a sum of their own */
-#ifndef DONUTDODO_SHA256
-#define DONUTDODO_SHA256 "b5b9cc58ef3d767d70cc3290924b5b34ef58caa8ef033b617db6e4530ee2b78d"
-#endif
-static const long long DONUTDODO_PCK[] = { 32821568, 0 };
-static const rule DONUTDODO[] = {
-    { "", "donutdodo.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, DONUTDODO_PCK, "DonutDodo.pck" },
-};
-
-/* Cash Cow DX (ports/cashcowdx): CashCowDX.pck of the GOG release or of Steam's, of the one version the port was made
- * for, each known by its size and its SHA-256. Another version's stays in the install folder, and so does one inside
- * an archive, where it can't be read before it is unpacked. Steam's file is the same game with Steam's own part,
- * which does not load here (ports/cashcowdx/README.md). The tests give sums of their own */
-#ifndef CASHCOWDX_SHA256
-#define CASHCOWDX_SHA256 "4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c"
-#endif
-#ifndef CASHCOWDX_STEAM_SHA256
-#define CASHCOWDX_STEAM_SHA256 "42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e"
-#endif
-#define CASHCOWDX_STEAM_SIZE 24861552
-static const long long CASHCOWDX_PCK[] = { 24861488, CASHCOWDX_STEAM_SIZE, 0 };
-static const rule CASHCOWDX[] = {
-    { "", "cashcowdx.pck", "", 1, 0, PAK_ANY, NULL, NULL, NULL, NULL, CASHCOWDX_PCK, "CashCowDX.pck" },
-};
-
-/* Plants vs. Zombies (ports/pvz): main.pak of the Game of the Year Edition, known by what it holds (pvz_pak). The files
- * of the folder properties beside it are in it too. Inside an archive it can't be read before it is unpacked */
-static const rule PVZ[] = { RA("main.pak", "", "main.pak", "", 1, 0, PAK_ANY, NULL, NULL) };
-
-/* Cursed Castilla (ports/cursedcastilla): the Steam version's data.win of the one build the port takes, known by its
- * size and its header (cursed_win: another GameMaker game's file has the same name), with the rest of the folder
- * Steam's console downloaded or by itself. The port's run.sh makes game.droid from it at the first start and checks
- * then (xdelta3 takes that build's alone); or that game.droid, made already, by its size. Either is enough */
-static const long long CURSED_WIN[] = { 103818127, 0 }, CURSED_DROID[] = { 103818255, 0 };
-static const rule CURSEDCASTILLA[] = {
-    { "", "data.win", "", 0, 1, PAK_ANY, NULL, NULL, NULL, NULL, CURSED_WIN, NULL },
-    RS(CURSED_DROID, "", "game.droid", "", 0, 1, PAK_ANY, NULL, NULL),
-};
-/* whether a data.win is that build's. GameMaker's data starts with the chunk GEN8, which holds the game's number and
- * the time it was built: read from the file's first bytes, so the looks into the install folder cost nothing (the
- * SHA-256 of its 104 MB takes the MiSTer seven seconds) */
-static int cursed_win(const char *path)
-{
-    /* "FORM", its length, "GEN8", its length, the chunk: the game's number at 20, the time at 92 */
-    static const unsigned char GAME[4] = { 0x8b, 0xc3, 0x58, 0x2c }, BUILT[8] = { 0x36, 0x0e, 0x01, 0x58, 0, 0, 0, 0 };
-    unsigned char h[116];
-    FILE *f = fopen(path, "rb");
-    int ok = f && fread(h, 1, sizeof h, f) == sizeof h;
-    if (f)
-        fclose(f);
-    return ok && !memcmp(h, "FORM", 4) && !memcmp(h + 8, "GEN8", 4) && !memcmp(h + 36, GAME, 4) &&
-           !memcmp(h + 108, BUILT, 8);
-}
-
-/* MechWarrior 2 (ports/mw2): the player's image of the DOS CD, a .cue under a name that says the game (MECH2.CUE,
- * MechWarrior 2 ....cue), with the .bin files it names (sheet_tracks), into disc/: the folder's prepare.sh takes the game's
- * files out of it, and refuses a disc of another game of the series. And the PowerVR edition's two files into 3d/pvr. All
- * editions have an MW2.PRJ, so these are told by their sizes */
-static const long long MW2_PVR_PRJ[] = { 47688466, 0 }, MW2_PVR_SKY[] = { 5456, 0 };
-static const rule MW2[] = {
-    R("", "*mech*2*.cue", "disc", 1, 0, PAK_ANY, NULL, NULL),
-    RS(MW2_PVR_PRJ, "", "mw2.prj", "3d/pvr", 1, 2, PAK_ANY, NULL, NULL),
-    RS(MW2_PVR_SKY, "", "skygnd.par", "3d/pvr", 1, 1, PAK_ANY, NULL, NULL),
-};
-
-/* Undertale (ports/undertale): the player's own Windows version (data.win) or Linux version (game.unx, in its
- * assets folder) with the music beside it, some 210 *.ogg files, all known by one of them beside them (another
- * GameMaker game has a data.win too, and any game has *.ogg files). The port's run.sh names the data game.droid and
- * packs the music into undertale.apk at the first start: that pair, made already, is taken as it is, each by the
- * other beside it. Any of them is enough for the plan; run.sh says what is missing */
-static const rule UNDERTALE[] = {
-    R("", "data.win", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
-    R("", "game.unx", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
-    R("", "*.ogg", "", 0, 0, PAK_ANY, "mus_zz_megalovania.ogg", NULL),
-    R("", "game.droid", "", 0, 0, PAK_ANY, "undertale.apk", NULL),
-    R("", "undertale.apk", "", 0, 0, PAK_ANY, "game.droid", NULL),
-};
-
 #define G(id, rules, gog, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, gog, NULL }
 #define GS(id, rules, setup, sold, folder) { id, rules, (int)(sizeof rules / sizeof rules[0]), sold, folder, 1, setup }
-/* GOG's setup files as they were installed here (a newer version's number differs): Quake II: Quad
- * Damage holds both mission packs, Quake: The Offering both of Quake's, Quake III Arena Team Arena */
-#define GOG_Q1 "setup_quake_the_offering_2.0.0.6.exe"
-#define GOG_Q2 "setup_quake2_quad_damage_2.0.0.3.exe"
-#define GOG_Q3 "setup_quake3_2.0.0.2.exe"
-#define GOG_TR "setup_tomb_raider_1_20180105_(17652).exe"
-#define GOG_HH "setup_heretic_plus_hexen_4790-v2_(64bit)_(86300).exe"
-#define GOG_DUKE "setup_duke_nukem_3d_1.5_(28044).exe"
-/* Match the installed game's names individually so a missing late mission is caught before play.
- * Keep the same case on ext4 as the original data on the CD. */
-#define MDK_FILE(dir, file, need) R(dir, file, dir, need, 2, PAK_ANY, NULL, NULL)
-#define MDK_LEVEL(n) \
-    MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n ".CMI", 1), MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n ".DTI", 1), \
-    MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n "O.MTO", 1), MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n "O.SNI", 1), \
-    MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n "S.MTI", 1), MDK_FILE("TRAVERSE/LEVEL" n, "LEVEL" n "S.SNI", 1), \
-    MDK_FILE("MISC", "LOAD_" n ".LBB", 1)
-static const rule MDK[] = {
-    MDK_FILE("TRAVERSE", "TRAVSPRT.BNI", 1), MDK_FILE("TRAVERSE", "TRAVERSE.SNI", 1),
-    MDK_LEVEL("3"), MDK_LEVEL("4"), MDK_LEVEL("5"), MDK_LEVEL("6"), MDK_LEVEL("7"), MDK_LEVEL("8"),
-    MDK_FILE("FALL3D", "FALL3D.BNI", 1), MDK_FILE("FALL3D", "FALL3D.SNI", 1),
-    MDK_FILE("FALL3D", "FALL3D_1.MTI", 1), MDK_FILE("FALL3D", "FALL3D_2.MTI", 1),
-    MDK_FILE("FALL3D", "FALL3D_3.MTI", 1), MDK_FILE("FALL3D", "FALL3D_4.MTI", 1),
-    MDK_FILE("FALL3D", "FALL3D_5.MTI", 1), MDK_FILE("STREAM", "STREAM.BNI", 1),
-    MDK_FILE("STREAM", "STREAM.MTI", 1), MDK_FILE("MISC", "FINISH.BNI", 1),
-    MDK_FILE("MISC", "MDKFONT.FTI", 1), MDK_FILE("MISC", "MDKSOUND.SNI", 1),
-    MDK_FILE("MISC", "OPTIONS.BNI", 1), MDK_FILE("MISC", "STATS.BNI", 1), MDK_FILE("MISC", "STATS.MTI", 1),
-    MDK_FILE("MISC", "MDKS_00[1-8].GIF", 0), MDK_FILE("MISC", "MDK12.FLC", 0),
-    MDK_FILE("MISC/FLIC", "MDK12.FLC", 0), MDK_FILE("MISC/FLIC", "MDKBZK.MVE", 0),
-    MDK_FILE("MISC/FLIC", "MDKEND.FLC", 0),
-};
-#undef MDK_LEVEL
-#undef MDK_FILE
-
-static const rule DARKFORCES[] = {
-    R("", "DARK.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", "SOUNDS.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", "SPRITES.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("", "TEXTURES.GOB", "", 1, 2, PAK_ANY, NULL, NULL),
-    R("LFD", "AGENTMNU.LFD", "LFD", 1, 2, PAK_ANY, NULL, NULL),
-    R("LFD", "MENU.LFD", "LFD", 1, 2, PAK_ANY, NULL, NULL),
-    R("LFD", "*.LFD", "LFD", 0, 2, PAK_ANY, NULL, NULL),
-};
+/* the titles' rules (install in ports/NAME/port.toml), with what only they need */
+#include "gen/install_rules.inc"
 #ifdef PND_OVERLAY
 #include "overlay/install_rules.inc"
 #endif
 static const game_rules GAMES[] = {
-    GS("quake", Q1, GOG_Q1, "The full game is on GOG (Quake: The Offering) and Steam.",
-      "the id1 folder (PAK0.PAK and PAK1.PAK)"),
-    GS("armagon", ARMAGON, GOG_Q1, "Scourge of Armagon comes with Quake on GOG (Quake: The Offering) and Steam.",
-      "the hipnotic folder (PAK0.PAK)"),
-    GS("dissolution", DISSOLUTION, GOG_Q1, "Dissolution of Eternity comes with Quake on GOG (Quake: The Offering) and "
-      "Steam.", "the rogue folder (PAK0.PAK)"),
-    GS("q2", Q2, GOG_Q2, "Quake II is on GOG and Steam.",
-      "the baseq2 folder (pak0.pak to pak2.pak, and video/), plus GOG's music folder next to it for the soundtrack "
-      "(or ripped CD tracks named 02.ogg and up in baseq2/music)"),
-    GS("reckoning", RECKONING, GOG_Q2, "The Reckoning comes with Quake II on GOG and Steam.", "the xatrix folder"),
-    GS("groundzero", GROUNDZERO, GOG_Q2, "Ground Zero comes with Quake II on GOG and Steam.", "the rogue folder"),
-    GS("q3", Q3, GOG_Q3, "Quake III Arena is on GOG and Steam.", "the baseq3 folder (pak0.pk3 to pak8.pk3)"),
-    GS("teamarena", TA, GOG_Q3, "Team Arena, Quake III's expansion, comes with Quake III Arena on GOG, and Steam "
-      "sells it separately (Quake III: Team Arena). Needs Quake III Arena's full game.",
-      "the missionpack folder (pak0.pk3)"),
-    G("doom", DOOM, 0, "Doom is on Steam and GOG (DOOM + DOOM II). It needs DOOM.WAD, version 1.9 or The Ultimate "
-      "Doom.", "DOOM.WAD"),
-    G("doom2", DOOM2, 0, "Doom II is on Steam and GOG (DOOM + DOOM II).", "DOOM2.WAD"),
-    G("plutonia", PLUTONIA, 0, "Final Doom is on Steam and GOG (included in DOOM + DOOM II).", "PLUTONIA.WAD"),
-    G("tnt", TNT, 0, "Final Doom is on Steam and GOG (included in DOOM + DOOM II).", "TNT.WAD"),
-    GS("hexen", HEXEN, GOG_HH, "Hexen is on GOG and Steam (Heretic + Hexen). The package has the DOS version next to "
-      "the 2025 edition. The DOS version's HEXEN.WAD (v1.1) is the one you need.",
-      "the DOS version's HEXEN.WAD (20,083,672 bytes, in GOG's package under dos/base/hexen, not the bigger file of "
-      "the same name at the top)"),
-    GS("deathkings", DEATHKINGS, GOG_HH, "Deathkings of the Dark Citadel comes with Hexen on GOG and Steam (Heretic "
-      "+ Hexen). Needs Hexen's full game.",
-      "the DOS version's HEXDD.WAD (4,440,584 bytes, in GOG's package under dos/base/hexendk, not the bigger file of "
-      "the same name at the top)"),
-    GS("heretic", HERETIC, GOG_HH, "Heretic: Shadow of the Serpent Riders is on GOG and Steam (Heretic + Hexen). The "
-      "package has the DOS version next to the 2025 edition. The DOS version's HERETIC.WAD is the one you need.",
-      "the DOS version's HERETIC.WAD (14,189,976 bytes, in GOG's package under dos/base/heretic, not the bigger file "
-      "of the same name at the top)"),
-    GS("duke3d", DUKE, GOG_DUKE, "Duke Nukem 3D is on GOG (Atomic Edition) and Steam (20th Anniversary World Tour). "
-      "The Atomic Edition from a CD works too.", "DUKE3D.GRP (and DUKE.RTS)"),
-    G("mvc2", MVC2, -1, "Marvel vs. Capcom 2 needs the arcade's ROM set (MAME's mvsc2.zip) or your own USA Dreamcast "
-      "disc. Either one is enough.", "mvsc2.zip, or the disc's image (.chd, .gdi with its tracks, .cue with its "
-      ".bins, .iso) with Marvel in its name"),
-    /* the English patch as gibletto asks for it (he names this file for the player to use): its .dcp
-     * beside the unpatched disc */
-    G("cvs2", CVS2, -1, "Capcom vs. SNK 2 needs the arcade's GD-ROM (MAME's gdl-0007a.chd, or the US disc's "
-      "gdl-0008.chd, with cvs2gd.zip) or your own Japanese Dreamcast disc. One of them is enough. For the "
-      "Dreamcast version in English, add the .dcp file of Derek Pascarella's English translation patch, release "
-      "1.2, and keep the disc unpatched: the game applies the patch itself.",
-      "gdl-0007a.chd or gdl-0008.chd with cvs2gd.zip, or the disc's image (.chd, .gdi with its tracks, .cue "
-      "with its .bins, .iso) with Capcom vs. SNK in its name, and for English "
-      "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp"),
-    G("cvspro", CVSPRO, -1, "Capcom vs. SNK Pro needs the arcade's GD-ROM (MAME's gdl-0004.chd with cvsgd.zip) or your own "
-      "Japanese Dreamcast disc (T-1247M). It plays the first Capcom vs. SNK too: the arcade's (MAME's capsnk.zip) or your "
-      "own Japanese, USA or European disc. One of them is enough. For Pro's Dreamcast version in English, add the .xdelta "
-      "file of Justin Gibbins's English translation patch: the game applies the patch itself.",
-      "gdl-0004.chd with cvsgd.zip, capsnk.zip, or a disc's image (.gdi with its tracks or .cue with its .bins, or a .chd "
-      "or .iso named as dumps are: Capcom vs. SNK (USA)), and for English the patch's cvsproE.xdelta"),
-    G("ikaruga", IKARUGA, -1, "Ikaruga needs the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and "
-      "ikaruga.zip, both.", "gdl-0010.chd and ikaruga.zip"),
-    G("underdefeat", UNDERDEFEAT, -1, "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: "
-      "gdl-0035.chd and undefeat.zip, both.", "gdl-0035.chd and undefeat.zip"),
-    G("th06", TH06, -1, "Touhou 6 needs the files of your own copy of the game at version 1.02h: its six .DAT "
-      "files, and its bgm folder for the music. The Steam edition's files do not work.",
-      "the six .DAT files (their Japanese names as they are) and the bgm folder from the game's folder"),
-    G("th07", TH07, -1, "Touhou 7 needs the files of your own copy of the game at version 1.00b: th07.dat and "
-      "thbgm.dat, both.", "th07.dat and thbgm.dat from the game's folder"),
-    G("pilotwings64", PW64, -1, "Pilotwings 64 needs an unmodified dump of your own USA Nintendo 64 cartridge.",
-      "the USA cartridge dump, uncompressed (8 MiB, .z64, .v64 or .n64)"),
-    G("lumines", LUMINES, -1, "Lumines needs the image of your own PSP disc, the US release of Lumines: Puzzle Fusion "
-      "(ULUS10002).", "the disc's image (.iso or .cso)"),
-    G("lumines2", LUMINES2, -1, "Lumines II needs the image of your own PSP disc, the US release (ULUS10183).",
-      "the disc's image (.iso or .cso)"),
-    G("animalcrossing", ANIMALCROSSING, -1, "Animal Crossing needs the image of your own USA GameCube disc (GAFE01, "
-      "revision 0) as a plain .iso or .gcm. Other formats (RVZ, CISO, NKit) are converted to ISO in Dolphin first.",
-      "the disc's whole image (.iso or .gcm) with Animal Crossing or GAFE01 in its name"),
-    G("chaosfield", CHAOSFIELD, -1, "Chaos Field needs the arcade's GD-ROM as MAME's cfield set has it: gdl-0025.chd "
-      "and cfield.zip, both. naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your "
-      "cfield.zip doesn't have the BIOS.", "gdl-0025.chd and cfield.zip"),
-    G("borderdown", BORDERDOWN, -1, "Border Down needs the arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd "
-      "and bdrdown.zip, both. naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your "
-      "bdrdown.zip doesn't have the BIOS.", "gdl-0023a.chd and bdrdown.zip"),
-    G("powerstone2", POWERSTONE2, -1, "Power Stone 2 needs the image of your own USA Dreamcast disc (T-1211N, "
-      "version 1.000): a .gdi or a .cue with its track files, or a .chd. Other releases don't work.",
-      "the disc's image (.gdi or .cue with its tracks, or a .chd with Power Stone 2 in its name)"),
-    G("crazytaxi", CRAZYTAXI, -1, "Crazy Taxi needs the arcade game's ROM set with the NAOMI BIOS set as MAME names "
-      "them (crzytaxi.zip and naomi.zip, both), or the image of your own European Dreamcast disc. Either one is "
-      "enough.", "crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its "
-      ".bins) with Crazy Taxi in its name"),
-    G("cannonball", CANNONBALL, -1, "Cannonball needs the arcade game's Revision B ROM set (MAME's outrun.zip, or a Cannonball "
-      "set), and optionally its music, in the same .zip.", "outrun.zip"),
-    G("gigawing2", GIGAWING2, -1, "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS "
-      "set.", "gwing2.zip"),
-    G("zerogunner2", ZEROGUNNER2, -1, "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No "
-      "BIOS set.", "zerogu2.zip"),
-    G("kofneowave", KOFNEOWAVE, -1, "KOF Neowave needs the arcade game's ROM set as MAME names it: kofnw.zip. No BIOS "
-      "set.", "kofnw.zip"),
-    G("virtuatennis2", VIRTUATENNIS2, -1, "Virtua Tennis 2 needs the arcade's GD-ROM as MAME's vtennis2 set has it: "
-      "gds-0015a.chd and vtennis2.zip, both. No BIOS set.", "gds-0015a.chd and vtennis2.zip"),
-    G("virtuafighter4", VIRTUAFIGHTER4, -1, "Virtua Fighter 4 - Final Tuned (Pinedra Edition) needs the arcade's GD-ROM "
-      "as MAME's vf4tuned set has it: gds-0036f.chd and vf4tuned.zip, both. No BIOS set.", "gds-0036f.chd and vf4tuned.zip"),
-    GS("openlara", TR, GOG_TR, "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I).",
-      "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"),
-    G("homeworld", HOMEWORLD, 2, "Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which "
-      "has the classic game beside the new one. An original CD works too (English, patched to version 1.05): "
-      "copy its Update.big as well.",
-      "Homeworld.big, HW_Comp.vce and HW_Music.wxd (and the Movies folder for the cutscenes) from the classic "
-      "game's folder Homeworld1Classic/Data"),
-    G("tyrian", TY, 0, "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too.",
-      "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"),
-    G("maldita", MALDITA, -1, "Maldita Castilla is freeware: Get the game downloads it.",
-      "mygame.apk and game.droid from the game's MiSTer release (v0.4.2, its folder games/gmloader)"),
-    G("cursedcastilla", CURSEDCASTILLA, -1, "Cursed Castilla (Maldita Castilla EX) needs your own copy, which is sold "
-      "on Steam, and of it one build: open Steam's console (steam://open/console) and enter download_depot 534290 "
-      "534291 8142126060031850682. The build Steam installs by itself does not work.",
-      "data.win (103,818,127 bytes) from the folder Steam's console downloaded, by itself or with the folder"),
-    G("undertale", UNDERTALE, 2, "Undertale needs your own copy, which is sold on Steam and GOG: the Windows or the "
-      "Linux version, installed.",
-      "the installed game's folder (data.win and the *.ogg files beside it; the Linux version's assets folder, with "
-      "game.unx)"),
-    G("barhop", BARHOP, -1, "Bar Hop is free: Get the game downloads it.",
-      "the folders assets and lib, unpacked from barhop.port (a zip) of PortMaster's port"),
-    G("donutdodo", DONUTDODO, -1, "Donut Dodo needs your own copy of Donut Dodo - RetroPie Edition, which Zapposh sells "
-      "at zapposh.itch.io/donut-dodo-retropie-edition. Only version 1.39 works, which this port was made for: the "
-      "file of another version or edition is not taken and stays where it is.",
-      "DonutDodo.pck (32,821,568 bytes, unpacked from the download, where it is in DonutDodo/gamedata)"),
-    G("cashcowdx", CASHCOWDX, -1, "Cash Cow DX needs your own copy, from GOG or from Steam. Only the version this port was "
-      "made for works: the file of another version is not taken and stays where it is.",
-      "CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. "
-      "Steam: 24,861,552 bytes, from the installed game's folder)"),
-    G("mw2", MW2, -1, "MechWarrior 2 needs the image of your own DOS CD (1995), a .cue with its .bin files, and two files "
-      "of the game's PowerVR edition: MW2.PRJ (47,688,466 bytes) and skygnd.par.",
-      "the CD's image (.cue with its .bin files) with Mech and 2 in its name, and MW2.PRJ and skygnd.par from the "
-      "PowerVR edition"),
-    G("pvz", PVZ, -1, "Plants vs. Zombies needs your own copy of the Game of the Year Edition, from Steam for example. "
-      "The main.pak of the game's first edition or of another game is not taken and stays where it is.",
-      "main.pak from the installed game's folder (Steam: 45,453,180 bytes), by itself or with the folder"),
-    GS("mdk", MDK, "setup_mdk_1.0_hotfix_(56405).exe", "The original MDK is on GOG.",
-      "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"),
-    G("darkforces", DARKFORCES, 0, "Use your installed copy of the original PC release of Star Wars: Dark Forces.",
-      "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"),
+#include "gen/install_games.inc"
 #ifdef PND_OVERLAY
 #include "overlay/install_games.inc"
 #endif
@@ -1350,8 +692,9 @@ static int src_has(const char *dir, const char *name)
 /* the found files' directories that hold a file of that name (any case): a tree rule's bases,
  * looked up once per rule (searching every file at each level above every file took seconds on
  * the MiSTer with a setup file's 1590 files) */
-static int marker_dirs(const char *name, char ***out)
+static int marker_dirs(const rule *r, char ***out)
 {
+    const char *name = r->beside;
     int n = 0;
     *out = NULL;
     /* "FOLDER/FILE": a file matching FILE in a folder whose name matches FOLDER (a disc's .gdi named
@@ -1371,7 +714,9 @@ static int marker_dirs(const char *name, char ***out)
             if (!name_is(dpat, dn))
                 continue;
         }
-        if (b && b > fl[i].path && name_is(fpat, b + 1) && (strcmp(name, CVS2_SHEET) || !cvs1_disc(fl[i].path))) {
+        if (b && b > fl[i].path && name_is(fpat, b + 1)) {
+            /* a title's own look at the marker (check) */
+#include "gen/install_folder_checks.inc"
             *out = realloc(*out, (size_t)(n + 1) * sizeof **out);
             (*out)[n++] = strndup(fl[i].path, (size_t)(b - fl[i].path));
         }
@@ -1534,13 +879,6 @@ static int is_sheet(const char *name)
 {
     const char *dot = name ? strrchr(name, '.') : NULL;
     return dot && (!strcasecmp(dot, ".gdi") || !strcasecmp(dot, ".cue"));
-}
-
-/* a disc's image: a sheet, a .chd or an .iso */
-static int is_image(const char *name)
-{
-    const char *dot = name ? strrchr(name, '.') : NULL;
-    return is_sheet(name) || (dot && (!strcasecmp(dot, ".chd") || !strcasecmp(dot, ".iso")));
 }
 
 static void add(inst_plan *p, const found *f, const char *dst)
@@ -1711,7 +1049,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             satisfied[k] = 1;
         char **bases = NULL;
         int nb = 0;
-        if (r->sub && !(nb = marker_dirs(r->beside, &bases)))
+        if (r->sub && !(nb = marker_dirs(r, &bases)))
             continue;
         /* twice through the files: what lies below a folder "rerelease" last, so that of two
          * files for one place the original's is taken (add() keeps the first) */
@@ -1760,30 +1098,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     if (!*z)
                         continue;
                 }
-                if (r == PW64 && (fl[i].inst >= 0 || !pw64_cart(fl[i].path)))
-                    continue;
-                if (r == DONUTDODO && (fl[i].inst >= 0 || !sha256_is(fl[i].path, DONUTDODO_SHA256)))
-                    continue;
-                if (r == CASHCOWDX &&
-                    (fl[i].inst >= 0 || !sha256_is(fl[i].path, fl[i].size == CASHCOWDX_STEAM_SIZE ? CASHCOWDX_STEAM_SHA256
-                                                                                                 : CASHCOWDX_SHA256)))
-                    continue;
-                if (r == PVZ && (fl[i].inst >= 0 || !pvz_pak(fl[i].path)))
-                    continue;
-                if (r == &CURSEDCASTILLA[0] && (fl[i].inst >= 0 || !cursed_win(fl[i].path)))
-                    continue;
-                if ((r == &LUMINES[0] || r == &LUMINES[1]) && (fl[i].inst >= 0 || !psp_disc(fl[i].path, "ULUS-10002")))
-                    continue;
-                if ((r == &LUMINES2[0] || r == &LUMINES2[1]) && (fl[i].inst >= 0 || !psp_disc(fl[i].path, "ULUS-10183")))
-                    continue;
-                if ((r == &POWERSTONE2[0] || r == &POWERSTONE2[1]) && (fl[i].inst >= 0 || !dc_disc(fl[i].path, "T1211N", "V1.000")))
-                    continue;
-                if (g->r == CVSPRO && is_image(name) && !strcmp(r->dest, "disc") &&
-                    (install_cvs_disc(fl[i].path) < 0 ||
-                     (is_sheet(name) && (fl[i].inst >= 0 || tracks_taken(p, fl[i].path, parent, ddir)))))
-                    continue;
-                if (g->r == CVS2 && !strcmp(r->dest, "disc") && cvs1_disc(fl[i].path))
-                    continue;
+                /* a title's own look at the file (releases, psp-disc, dreamcast-disc, check) */
+#include "gen/install_checks.inc"
                 /* or by what it holds, wherever it lies */
                 if (!placed && !(r->holds && fl[i].inst < 0 && pak_holds(fl[i].path, r->holds)))
                     continue;
@@ -1868,16 +1184,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
 static const struct {
     const char *game, *cue, *bin, *dir, *way, *folders, *have;
 } CDS[] = {
-    { "openlara", "game.dat", "game.gog", "", NULL, "DATA,FMV", "DATA/LEVEL1.PHD" },
-    { "quake", "game.cue", "game.gog", "id1/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or game.gog "
-      "and game.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
-    { "armagon", "gamea.cue", "gamea.gog", "hipnotic/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or gamea.gog "
-      "and gamea.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
-    { "dissolution", "gamed.cue", "gamed.gog", "rogue/music",
-      "The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again, or gamed.gog "
-      "and gamed.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).", NULL, NULL },
+#include "gen/install_cds.inc"
 #ifdef PND_OVERLAY
 #include "overlay/install_cds.inc"
 #endif
@@ -2437,193 +1744,7 @@ typedef struct {
 } demo_src;
 
 static const demo_src DEMOS[] = {
-    /* id's shareware Quake 1.06 (the first episode) from the GWDG's mirror of id's FTP: quake106.zip
-     * holds resource.1, an LHA archive (a DOS self-extractor), with id1/pak0.pak, the full game's
-     * pak0.pak too; slicnse.txt holds the terms (which ask that it go along), licinfo.txt the rest */
-    { "quake", "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/quake/quake106.zip", "ftp.gwdg.de",
-      "ec6c9d34b1ae0252ac0066045b6611a7919c2a0d78a3a66d9387a8f597553239", "", 9094045,
-      { { "id1/pak0.pak", NULL, 18689235 }, { "slicnse.txt", "id1/slicnse.txt", 10036 },
-        { "licinfo.txt", "id1/licinfo.txt", 9311 }, { NULL, NULL, 0 } }, "resource.1", 0, NULL, NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* id's Quake III Arena demo 1.11 for Linux from the same mirror: a shell installer, a .tar.gz after
-     * its 5,468 bytes, with demoq3/pak0.pk3 (the port runs its own game code, not the demo's 1999
-     * QVMs) and the demo's EULA, which goes along */
-    { "q3", "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/quake3/linux/linuxq3ademo-1.11-6.x86.gz.sh",
-      "ftp.gwdg.de", "64dee3f69b6e792d1da4fe0ac98fedc7eb1e37ea1027fb609a9fadd06150a4ec", "", 49289300,
-      { { "demoq3/pak0.pk3", NULL, 46853694 }, { "Help/Q3A_EULA.txt", "demoq3/Q3A_EULA.txt", 9958 },
-        { NULL, NULL, 0 } }, NULL, 5468, NULL, NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* 3D Realms' shareware Duke Nukem 3D 1.3D (the first episode) from the Internet Archive:
-     * 3dduke13.zip holds DN3DSW13.SHR, a zip, with DUKE3D.GRP (the full game's file has the same
-     * name: the shareware's goes into shareware/, run.sh plays it when the game's directory has
-     * none) and LICENSE.TXT, the terms, which go along */
-    { "duke3d", "https://archive.org/download/3dduke13/3dduke13.zip", "archive.org",
-      "c67efd179022bc6d9bde54f404c707cbcbdc15423c20be72e277bc2bdddf3d0e", "", 5924374,
-      { { "DUKE3D.GRP", "shareware/DUKE3D.GRP", 11035779 }, { "DUKE.RTS", "shareware/DUKE.RTS", 188954 },
-        { "LICENSE.TXT", "shareware/LICENSE.TXT", 9108 }, { NULL, NULL, 0 } }, NULL, 0, "DN3DSW13.SHR", NULL, 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* id's shareware Doom 1.9 (the first episode) from the mirror Quake's comes from: doom19s.zip
-     * holds the installer's two files, DOOMS_19.1 and DOOMS_19.2, which put one behind the other are
-     * a zip that unpacks itself (a DOS program in front; the MiSTer's unzip reads it as it is), with
-     * DOOM1.WAD, and README.TXT and ORDER.FRM, the shareware's terms and order form, which go along */
-    { "doom", "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/doom/doom19s.zip", "ftp.gwdg.de",
-      "cacf0142b31ca1af00796b4a0339e07992ac5f21bc3f81e7532fe1b5e1b486e6", "", 2450688,
-      { { "DOOM1.WAD", "shareware/doom1.wad", 4196020 }, { "README.TXT", "shareware/README.TXT", 21631 },
-        { "ORDER.FRM", "shareware/ORDER.FRM", 4617 }, { NULL, NULL, 0 } }, NULL, 0, "DOOMS_19.1", "DOOMS_19.2", 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Raven's shareware Heretic 1.2 (the first episode) from the same mirror: htic_v12.zip holds the
-     * installer's two files, which put one behind the other are a zip as Doom's, with HERETIC1.WAD,
-     * and LICENSE.DOC and VENDOR.DOC, the shareware's terms, which go along */
-    { "heretic", "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/heretic/htic_v12.zip", "ftp.gwdg.de",
-      "5ffbb47e4a5750fef144c312973ee5782266b4a63474b77478103b6c1aaed39d", "", 2898794,
-      { { "HERETIC1.WAD", "heretic/shareware/heretic1.wad", 5120920 },
-        { "LICENSE.DOC", "heretic/shareware/LICENSE.DOC", 7685 }, { "VENDOR.DOC", "heretic/shareware/VENDOR.DOC", 556 },
-        { NULL, NULL, 0 } }, NULL, 0, "HTIC_V12.1", "HTIC_V12.2", 0, 0, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Studio Pixel's Cave Story (2004), freeware, in Aeon Genesis' English translation, from the Cave
-     * Story Tribute Site: the archive NXEngine-evo's own install takes (its flatpak's source,
-     * sarcasticat.com, served the same bytes at about 4 KB a second; cavestory.org in a second). Its
-     * folder CaveStory whole, 442 files: the program Doukutsu.exe (run.sh takes the music, the sounds
-     * and the stages out of it at the first start), data/, the manual, Readme.txt */
-    { "cavestory", "https://www.cavestory.org/downloads/cavestoryen.zip", "cavestory.org",
-      "aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f", "CaveStory", 1136575,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4517009, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Locomalito's Maldita Castilla (2012), freeware under CC BY-NC-ND 4.0, from its MiSTer release on GitHub
-     * (maldita.castilla-mister v0.4.2): of the release's zip only the game's own files, as they are, and the
-     * licence and the author's readme, which go along. The runner reads game.droid from its save folder, the
-     * data folder (ports/maldita/run.sh) */
-    { "maldita", "https://github.com/gmcnaught/maldita.castilla-mister/releases/download/v0.4.2/MalditaCastilla-MiSTer-v0.4.2.zip",
-      "github.com", "a1f4eb5c9d7700af964bc0f2fc711707224b2eaf2280321f0a1e6b63ef4a40a0", "games/gmloader", 64445081,
-      { { "mygame.apk", NULL, 2219310 }, { "saves/game.droid", "game.droid", 49439338 },
-        { "LICENSE.malditacastilla.txt", NULL, 19126 }, { "maldita-castilla-readme.txt", NULL, 743 }, { NULL, NULL, 0 } },
-      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Hypnotic Owl's Bar Hop (2022), free, from PortMaster's port of it, which has the author's permission to pass the
-     * game on: barhop.port, a zip whatever its name, at a commit of PortMaster-New. Of it the game's data and the
-     * 32-bit runner, to where the port looks for them (ports/barhop/run.sh) */
-    { "barhop", "https://raw.githubusercontent.com/PortsMaster/PortMaster-New/90e4d2ac4fccad5a5762355803c3a5f9eb23d35f/"
-      "ports/barhop/barhop/barhop.port", "github.com",
-      "0847856dc397b001211510b69b5cf7b9f38cdc5228315f2751d46ad0e8c31928", "", 17494204,
-      { { "assets/game.droid", "game.droid", 5270619 }, { "lib/armeabi-v7a/libyoyo.so", NULL, 7419460 },
-        { "lib/armeabi-v7a/liboboe.so", NULL, 181928 }, { "lib/armeabi-v7a/libc++_shared.so", NULL, 600840 },
-        { NULL, NULL, 0 } },
-      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
-    /* GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own
-     * site (GPL 2: the folder data/ of glexcess.tar.gz, the build's same file), and its original
-     * soundtrack, the seven full tracks of the site's music page (his own music, which no package
-     * holds), into music/, where the port plays them */
-    { "glexcess", "https://www.glexcess.com/files/glexcess.tar.gz", "glexcess.com",
-      "4110e721ca394aa28bc09fe398153bc6a42167d1089d7e910131299bd2da05fa", "glexcess", 10073724,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 34757874 + 15271860, 1, "glexcess/data",
-      { { "https://www.glexcess.com/songs/intro.mp3",
-          "1fdd7500d5728284214c776c8302c11545122a6d29ed62e20aff8b79cc88cec1", "music/intro.mp3", 3475204 },
-        { "https://www.glexcess.com/songs/ingame.mp3",
-          "539b730daccb89e87bf9cae3f2a68a75545534e9e39aee0d90cb2aff3cbbf129", "music/ingame.mp3", 2732480 },
-        { "https://www.glexcess.com/songs/trpintsp.mp3",
-          "f6b2fd96da48702c3d5847fc3fa8f6580346571f5211d778c0b73f58e7a4b490", "music/trpintsp.mp3", 2134721 },
-        { "https://www.glexcess.com/songs/fall.mp3",
-          "a0765aa3c044cdbae892156fcd67ce9019beabf5285df0c4f16a1a1d59f58689", "music/fall.mp3", 1050468 },
-        { "https://www.glexcess.com/songs/lasersho.mp3",
-          "f41979400014ecc05c86dbfb6876e85c573904eaa88bf7e1d323c6b23c31bbd0", "music/lasersho.mp3", 990009 },
-        { "https://www.glexcess.com/songs/endcred.mp3",
-          "a2115c834f492a5c2860015ce290d6ebadad99165f922bb3c695ad32c1690c03", "music/endcred.mp3", 4098016 },
-        { "https://www.glexcess.com/songs/outro.mp3",
-          "80719b26138588e35798f30267b2d0b462871ec33c905192b00ee47bef991d01", "music/outro.mp3", 790962 },
-        { NULL, NULL, NULL, 0 } }, NULL },
-    /* Fetch the upstream Linux release. Only the game's data tree goes on the card. */
-    { "abuse", "https://github.com/metinc/abuse/releases/download/v1.0.9/Abuse-1.0.9-Linux.tar.gz", "github.com",
-      "0dbd72d8bbc2dff61e6cd28ee5bad12646fb9edf5958b388e0c27a6add18982b", "Abuse-1.0.9-Linux/share/abuse", 67271819,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 88468626, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Eclipse Software's Tyrian 2.1 (1995, freeware since 2004), from the host OpenTyrian's own
-     * instructions name (camanis.net). Its folder tyrian21 whole, 106 files: the levels, pictures,
-     * music and sounds the engine plays, the DOS programs, the manual and license.doc */
-    { "tyrian", "https://camanis.net/tyrian/tyrian21.zip", "camanis.net",
-      "7790d09a2a3addcd33c66ef063d5900eb81cc9c342f4807eb8356364dd1d9277", "tyrian21", 4754048,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 11483700, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Voodoo Lights (Sergio Duarte's 3dfx screensaver of 1997 its five textures, the original's .3df files, which the program reads as
-     * they are, from the screensaver's folder on the CD "The Best of Down Under Games" (1997) as
-     * discmaster.textfiles.com serves its files, one by one (no archive holds them): the first as the
-     * download, the other four beside it, into textures/. flare2.3df and glow.3df are the same bytes */
-    { "voodoo-lights", "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
-      "3dfx%20Screen%20Savers/VoodooLights/Textures/flare1.3df", "discmaster.textfiles.com",
-      "06478a3e71dcd7ee456601abc03a89b88b639366670bb652ea49157737c15747", "VoodooLights", 174813,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4 * 174813 + 87428, 1, NULL,
-      { { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
-          "3dfx%20Screen%20Savers/VoodooLights/Textures/flare2.3df",
-          "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d", "textures/flare2.3df", 174813 },
-        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
-          "3dfx%20Screen%20Savers/VoodooLights/Textures/flare3.3df",
-          "55d2a8b8e4fad1b67b45e109d5c43afc22c618b17e14259d4bf77e4353513363", "textures/flare3.3df", 87428 },
-        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
-          "3dfx%20Screen%20Savers/VoodooLights/Textures/glow.3df",
-          "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d", "textures/glow.3df", 174813 },
-        { "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/"
-          "3dfx%20Screen%20Savers/VoodooLights/Textures/title.3df",
-          "3b1fe8099eff13b68083b1c7d6fa139f4923d4d311420ff0cc3d039a12f562e5", "textures/title.3df", 174813 },
-        { NULL, NULL, NULL, 0 } }, "textures/flare1.3df" },
-    /* Sunstreak (2026), free, from its author's release v1.0.1 on GitHub: of each edition's zip only the game's own
-     * files, into a folder of its own. The programs that read them are built here (ports/sunstreak), so the zips'
-     * programs and start scripts stay out. The files belong to those programs: a new version changes both. One
-     * game, one Get the game: the second entry is the first one's second download (DEMO_WITH), no game of its own */
-    { "sunstreak", "https://github.com/sukoshi1507/sunstreak-pinedra/releases/download/v1.0.1/"
-      "SUNSTREAK-1.0.1-MiSTer-SD.zip", "github.com",
-      "949660ea70cc0730e8778cbb7f087191a7f3b8d280c0f978be07865ad261e63a", "pinedra/sunstreak/data", 5627360,
-      { { "game.js", "sd/game.js", 508091 }, { "game.dat.gz", "sd/game.dat.gz", 2475480 },
-        { "audio.dat.gz", "sd/audio.dat.gz", 900769 }, { "sizes.dat.gz", "sd/sizes.dat.gz", 1875759 }, { NULL, NULL, 0 } },
-      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
-    { "sunstreak-hd", "https://github.com/sukoshi1507/sunstreak-pinedra/releases/download/v1.0.1/"
-      "SUNSTREAK-1.0.1-MiSTer-HD.zip", "github.com",
-      "f891737b5c21fee8b44d1c654a66e140b44f078a5c363917170fdc0f1ee2e5e0", "pinedra/sunstreak-hd/data", 7989084,
-      { { "game.js", "hd/game.js", 894127 }, { "game.dat.gz", "hd/game.dat.gz", 4849912 },
-        { "audio.dat.gz", "hd/audio.dat.gz", 900769 }, { "sizes.dat.gz", "hd/sizes.dat.gz", 1885871 }, { NULL, NULL, 0 } },
-      NULL, 0, NULL, NULL, 0, 1, NULL, { { NULL, NULL, NULL, 0 } }, NULL },
-    /* rRootage (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.4 on GitHub: the folder with the author's
-     * pictures, sounds and bullet patterns whole. The program is built here (ports/rrootage), so the zip's stays out */
-    { "rrootage", "https://github.com/sukoshi1507/rrootage-pinedra/releases/download/v0.1.4/rrootage-pinedra-0.1.4.zip",
-      "github.com", "9abd6273251b75f13c27ee13f6d68c52686d1e8768c89dd278fa4bf9ce35c649", "pinedra/rrootage/data", 4085612,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 3943538, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Gunroar (Kenta Cho, 2005; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the author's
-     * picture, music and sounds whole. The program is built here (ports/gunroar), so the zip's stays out */
-    { "gunroar", "https://github.com/sukoshi1507/gunroar-pinedra/releases/download/v0.1.2/"
-      "gunroar-pinedra-0.1.2.zip",
-      "github.com", "a3ab04351578566acb3ba8282e14a2c57fdb8d0834f65f36ee235c404d4a00a4", "pinedra/gunroar/data", 5405781,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4971940, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Noiz2sa (Kenta Cho, 2002; BSD 2-Clause), from the port's release v0.1.3 on GitHub: the folder with the author's
-     * pictures, music, sounds and bullet patterns whole. The program is built here (ports/noiz2sa), so the zip's
-     * stays out */
-    { "noiz2sa", "https://github.com/sukoshi1507/noiz2sa-pinedra/releases/download/v0.1.3/"
-      "noiz2sa-pinedra-0.1.3.zip",
-      "github.com", "799db301593354dbb8cf50425a410193673e6aabcaae22984577c6a97f0b729b", "pinedra/noiz2sa/data", 12851425,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 12661758, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* TUMIKI Fighters (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
-     * author's stages, toys, bullet patterns, music and sounds whole. The program is built here (ports/tumiki), so
-     * the zip's stays out */
-    { "tumiki", "https://github.com/sukoshi1507/tumiki-pinedra/releases/download/v0.1.2/"
-      "tumiki-pinedra-0.1.2.zip",
-      "github.com", "b8dfc216acf690ddc30e9f62a0706473971e25771992b04cb50ddb208001d003", "pinedra/tumiki/data", 5298346,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4713510, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* PARSEC47 (Kenta Cho, 2003; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
-     * author's picture, music, sounds and bullet patterns whole. The program is built here (ports/parsec47), so the
-     * zip's stays out */
-    { "parsec47", "https://github.com/sukoshi1507/parsec47-pinedra/releases/download/v0.1.2/"
-      "parsec47-pinedra-0.1.2.zip",
-      "github.com", "70f47c1a134a8eae6839267dd7e5a6d803e90d69a90c89625f4562238748801d", "pinedra/parsec47/data", 4789675,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 4309020, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
-    /* Torus Trooper (Kenta Cho, 2004; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the
-     * author's picture, music, sounds and bullet patterns whole. The program is built here (ports/torustrooper), so
-     * the zip's stays out */
-    { "torustrooper", "https://github.com/sukoshi1507/torustrooper-pinedra/releases/download/v0.1.2/"
-      "torustrooper-pinedra-0.1.2.zip",
-      "github.com", "529790121c75a9d8890afe579e33d209c4f286997703ac65680502b6331b33d3", "pinedra/torustrooper/data", 6325659,
-      { { NULL, NULL, 0 } }, NULL, 0, NULL, NULL, 5727222, 1, NULL,
-      { { NULL, NULL, NULL, 0 } }, NULL },
+#include "gen/install_downloads.inc"
 #ifdef PND_OVERLAY
 #include "overlay/install_demos.inc"
 #endif
@@ -2691,26 +1812,7 @@ long long install_demo_space(const char *game_id, long long *final)
 int install_size_mb(const char *game_id)
 {
     static const struct { const char *id; int mb; } S[] = {
-        { "quake", 100 }, { "armagon", 60 }, { "dissolution", 60 }, { "q2", 520 }, { "reckoning", 180 },
-        { "groundzero", 220 }, { "q3", 480 }, { "teamarena", 340 }, { "openlara", INST_OPENLARA_PC_MB },
-        { "duke3d", 50 }, { "doom", 20 }, { "doom2", 20 }, { "plutonia", 25 },
-        { "tnt", 25 }, { "hexen", 25 }, { "deathkings", 10 }, { "heretic", 20 }, { "cavestory", 6 }, { "tyrian", 12 },
-        { "abuse", 170 }, { "homeworld", 320 },
-        { "mdk", 155 },
-        { "darkforces", 70 }, { "pilotwings64", 20 }, { "cannonball", 560 }, { "lumines", 210 }, { "lumines2", 1140 },
-        { "crazytaxi", 1320 }, { "gigawing2", 150 }, { "zerogunner2", 150 }, { "chaosfield", 530 }, { "maldita", 120 },
-        { "cursedcastilla", 210 },    /* data.win and the game.droid made from it, for the time of the first start */
-        { "barhop", 14 },
-        { "donutdodo", 35 },
-        { "cashcowdx", 25 },
-        { "undertale", 260 },    /* the data and the music, 160 MB, and the music a second time while it is packed */
-        { "pvz", 50 },
-        { "kofneowave", 230 },    /* a set with other file names is written out a second time */
-        { "virtuatennis2", 300 },
-        { "virtuafighter4", 660 },
-        { "borderdown", 420 },
-        { "powerstone2", 1550 },
-        { "mw2", 1010 },
+#include "gen/install_sizes.inc"
 #ifdef PND_OVERLAY
 #include "overlay/install_sizes.inc"
 #endif

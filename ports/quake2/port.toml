@@ -1,0 +1,338 @@
+#:schema ../config/ports/port.schema.json
+id = "q2"
+programs = ["quake2"]
+
+[port]
+engine = "Yamagi Quake II 8.60"
+authors = []
+repo = ["https://github.com/yquake2"]
+installed-file = "quake2"
+
+# r_mode's sizes: Yamagi Quake II's (src/client/vid/vid.c)
+[[window-modes]]
+id = "q2"
+sizes = [
+  "320x240", "400x300", "512x384", "640x400", "640x480", "800x500", "800x600", "960x720", "1024x480", "1024x640",
+  "1024x768", "1152x768", "1152x864", "1280x800", "1280x720", "1280x960", "1280x1024", "1366x768", "1440x900",
+  "1600x1200", "1680x1050", "1920x1080", "1920x1200", "2048x1536", "2560x1080", "2560x1440", "2560x1600",
+  "3440x1440", "3840x1600", "3840x2160", "4096x2160", "5120x2880", "1600x900",
+]
+
+[[game]]
+title = "Quake II"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["Activision"]
+year = 1997
+blurb = """
+id Software's 1997 shooter: a lone marine against the Strogg on their home planet, through hubs of connected
+levels with missions to complete. The demo comes with Pinedra (three levels), and your own copy from GOG or
+Steam brings the full game.
+"""
+size-mb = 520
+
+[game.data]
+missing-msg = "baseq2/pak0.pak"
+size-of = "baseq2"
+editions = [
+  { edition = "Full game", file = "baseq2/pak0.pak" },
+  { edition = "Demo", file = "q2demo/pak0.pak" },
+]
+
+# Quake II's music (Yamagi's doc/020_installation.md): GOG's music/Track02.ogg to Track21.ogg (the packs' tracks too)
+# and the 2023 release's track02.ogg and up, both in a music/ beside baseq2/ (Quake's music/ lies in id1/: not taken),
+# or in the install folder itself; a CD's tracks ripped as 02.ogg and up in baseq2/music/, xatrix/music/, rogue/music/
+# (Quake's are trackNN.ogg). Their names as they are: Yamagi looks for TrackNN.ogg and trackNN.ogg by case
+#
+# GOG's setup file as it was installed here (Quad Damage: both mission packs are in it): a newer version's number
+# differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake2_quad_damage_2.0.0.3.exe"
+prerequisites = "Quake II is on GOG and Steam."
+prerequisites-short = """
+the baseq2 folder (pak0.pak to pak2.pak, and video/), plus GOG's music folder next to it for the soundtrack (or
+ripped CD tracks named 02.ogg and up in baseq2/music)
+"""
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "baseq2"
+required = true
+target-folder = "baseq2"
+case = "lower"
+
+[[game.install.file]]
+match = "pak[12].pak"
+in = "baseq2"
+target-folder = "baseq2"
+case = "lower"
+
+[[game.install.file]]
+match = "*.cin"
+in = "baseq2/video"
+target-folder = "baseq2/video"
+case = "lower"
+
+[[game.install.file]]
+match = "track[0-9][0-9].ogg"
+in = "music"
+beside = "../baseq2/pak0.pak"
+target-folder = "music"
+
+[[game.install.file]]
+match = "track[0-9][0-9].ogg"
+in = "install/music"
+target-folder = "music"
+
+[[game.install.file]]
+match = "[0-9][0-9].ogg"
+in = "baseq2/music"
+target-folder = "baseq2/music"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# the demo's own (q2demo/: run.sh plays it with +set game q2demo when baseq2 has no data)
+[game.settings.window-size]
+files = ["baseq2/config.cfg", "q2demo/config.cfg"]
+format = "cvar"
+command = "set"
+width = "r_customwidth"
+height = "r_customheight"
+mode = "r_mode"
+modes = "q2"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "baseq2/pak0.pak|q2demo/pak0.pak"
+entry = "pics/conback.pcx"
+
+[game.music]
+folders = ["music", "baseq2/music"]
+sources = [
+  { format = "folder", at = "music" },
+  { format = "folder", at = "baseq2/music" },
+]
+# Quake II (Sonic Mayhem; Climb is Jer Sypult's): the CD's tracks 2 to 11, and GOG's 12 to 21, which are Ground Zero's
+# CD in its order, by the titles of the soundtrack's 2024 release
+tracks = [
+  { file = "track02", title = "Operation Overlord" },
+  { file = "track03", title = "Rage" },
+  { file = "track04", title = "Kill Ratio" },
+  { file = "track05", title = "March of the Stroggs" },
+  { file = "track06", title = "The Underworld" },
+  { file = "track07", title = "Quad Machine" },
+  { file = "track08", title = "Big Gun" },
+  { file = "track09", title = "Descent Into Cerberon" },
+  { file = "track10", title = "Climb" },
+  { file = "track11", title = "Showdown" },
+  { file = "track12", title = "ETF" },
+  { file = "track13", title = "Gravity Well" },
+  { file = "track14", title = "Counter Attack" },
+  { file = "track15", title = "Crashed Up Again" },
+  { file = "track16", title = "Stealth Frag" },
+  { file = "track17", title = "Complex 13" },
+  { file = "track18", title = "Adrenaline Junkie" },
+  { file = "track19", title = "Pressure Point I" },
+  { file = "track20", title = "Pressure Point II" },
+  { file = "track21", title = "Ground Zero" },
+]
+
+[game.catalogue]
+description = "Yamagi Quake II 8.60 (`QUAKE2_8_60`)"
+prerequisites = "your copy, or the demo that comes with Pinedra GPU"
+
+[[game]]
+id = "reckoning"
+title = "Q2 Reckoning"
+platform = ["PC"]
+developers = ["Xatrix Entertainment"]
+publishers = ["Activision"]
+year = 1998
+blurb = """
+Quake II's first mission pack, made by Xatrix Entertainment in 1998: a new campaign behind enemy lines, with the
+ion ripper, the phalanx particle cannon and the trap. Needs Quake II's full game.
+"""
+expands = "q2"
+size-mb = 180
+
+[game.data]
+missing-msg = "xatrix/pak0.pak"
+size-of = "xatrix"
+editions = [{ edition = "Mission pack", file = "xatrix/pak0.pak" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake2_quad_damage_2.0.0.3.exe"
+prerequisites = "The Reckoning comes with Quake II on GOG and Steam."
+prerequisites-short = "the xatrix folder"
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "xatrix"
+required = true
+target-folder = "xatrix"
+case = "lower"
+
+[[game.install.file]]
+match = "*.cin"
+in = "xatrix/video"
+target-folder = "xatrix/video"
+case = "lower"
+
+[[game.install.file]]
+match = "[0-9][0-9].ogg"
+in = "xatrix/music"
+target-folder = "xatrix/music"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+[game.settings.window-size]
+files = ["xatrix/config.cfg"]
+format = "cvar"
+command = "set"
+width = "r_customwidth"
+height = "r_customheight"
+mode = "r_mode"
+modes = "q2"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "xatrix/pak0.pak"
+entry = "pics/conback.pcx"
+
+[game.music]
+sources = [{ format = "folder", at = "xatrix/music" }]
+# The Reckoning's CD: pieces of the game's and of Ground Zero's, in an order of its own (Yamagi Quake II's ogg.c has
+# it track for track)
+tracks = [
+  { file = "track02", title = "Descent Into Cerberon" },
+  { file = "track03", title = "Gravity Well" },
+  { file = "track04", title = "Counter Attack" },
+  { file = "track05", title = "Quad Machine" },
+  { file = "track06", title = "Stealth Frag" },
+  { file = "track07", title = "Operation Overlord" },
+  { file = "track08", title = "Crashed Up Again" },
+  { file = "track09", title = "Rage" },
+  { file = "track10", title = "Kill Ratio" },
+  { file = "track11", title = "Adrenaline Junkie" },
+]
+
+[game.catalogue]
+description = "the same, xatrix `XATRIX_2_17`"
+prerequisites = "your copy (comes with Quake II)"
+
+[[game]]
+id = "groundzero"
+title = "Q2 Ground Zero"
+platform = ["PC"]
+developers = ["Rogue Entertainment"]
+publishers = ["Activision"]
+year = 1998
+blurb = """
+Quake II's second mission pack, made by Rogue Entertainment in 1998: a new campaign with new enemies and
+weapons, among them the chainfist, the ETF rifle, the plasma beam and the tesla mine. Needs Quake II's full
+game.
+"""
+expands = "q2"
+size-mb = 220
+
+[game.data]
+missing-msg = "rogue/pak0.pak"
+size-of = "rogue"
+editions = [{ edition = "Mission pack", file = "rogue/pak0.pak" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake2_quad_damage_2.0.0.3.exe"
+prerequisites = "Ground Zero comes with Quake II on GOG and Steam."
+prerequisites-short = "the rogue folder"
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "rogue"
+pak = "quake2"
+required = true
+target-folder = "rogue"
+case = "lower"
+
+[[game.install.file]]
+match = "*.cin"
+in = "rogue/video"
+target-folder = "rogue/video"
+case = "lower"
+
+[[game.install.file]]
+match = "[0-9][0-9].ogg"
+in = "rogue/music"
+target-folder = "rogue/music"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+[game.settings.window-size]
+files = ["rogue/config.cfg"]
+format = "cvar"
+command = "set"
+width = "r_customwidth"
+height = "r_customheight"
+mode = "r_mode"
+modes = "q2"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "rogue/pak0.pak"
+entry = "pics/conback.pcx"
+
+[game.music]
+sources = [{ format = "folder", at = "rogue/music" }]
+# Ground Zero's CD
+tracks = [
+  { file = "track02", title = "ETF" },
+  { file = "track03", title = "Gravity Well" },
+  { file = "track04", title = "Counter Attack" },
+  { file = "track05", title = "Crashed Up Again" },
+  { file = "track06", title = "Stealth Frag" },
+  { file = "track07", title = "Complex 13" },
+  { file = "track08", title = "Adrenaline Junkie" },
+  { file = "track09", title = "Pressure Point I" },
+  { file = "track10", title = "Pressure Point II" },
+  { file = "track11", title = "Ground Zero" },
+]
+
+[game.catalogue]
+description = "the same, rogue `ROGUE_2_16`"
+prerequisites = "your copy (comes with Quake II)"
+
+[documents]
+guide-entry = """
+- Quake II (Yamagi Quake II) with The Reckoning, Ground Zero and the
+  Quake II demo
+"""
+guide = """
+The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
+installs it, and it plays the demo's three levels until you add the full game
+(with update_all it's there right away).
+"""
+notice-data = """
+- **Quake II's demo** comes with Pinedra GPU's package (id Software's demo licence: free copies with
+  its licence beside them).
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Quake II and its mission packs"
+work = "Yamagi Quake II 8.60"
+from = "github.com/yquake2"
+licence = "GPL 2"

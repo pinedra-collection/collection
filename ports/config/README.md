@@ -201,7 +201,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   game installed with it, and the next one found none: Chaos Field or Border Down first, and Crazy Taxi's arcade
   version had nothing to install. A rule can now say that its file is shared (`RC` in `install.c`, `inst_file`'s
   `keep`): the file is copied and the install folder's stays. Crazy Taxi's, Chaos Field's and Border Down's
-  `naomi.zip` rules say so (`tests/crazytaxi_install.sh`).
+  `naomi.zip` rules say so (`ports/crazytaxi/install_test.sh`).
 - **Homeworld's music** (0.51.0). The game's `HW_Music.wxd` holds its music in a format of the engine's own, so
   its port's `homeworld-music` plays it (`ports/homeworld/homeworld-music.c`: the engine's decoder, built with the
   engine's sources, Homeworld 0.1.2), as Tyrian's `tyrian-music` plays Tyrian's: its list by `-l`, a piece as
@@ -257,15 +257,18 @@ all games and the installed ones.
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
 | `ghrel.h` | GitHub's answer for a latest release: its tag, its notes, and of one file the SHA-256, size and address |
 | `build.sh`, `run.sh`, `VERSION` | The build, the start on the MiSTer, Collection's own version (SemVer) |
+| `ports/` | The schema and the guide for the titles' `port.toml` |
+| `gen/` | The tables' rows made by `tools/titles.py` (not in Git) |
 | `tests/` | The host tests |
 
 ## The per-title tables
 
 Each title has entries in tables across the sources: `config.c` (`GAMES`: id, name, folders, start
-script, engine, data files; the core names, descriptions and settings defaults), `install.c` (the
-install rules, the downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c`
-(the configuration file and its size lines) and `music.c` (where the music lies). `CONTRIBUTING.md`
-lists what a new title needs.
+script, engine, data files; the core names, descriptions and settings), `install.c` (the install rules, the
+downloads, the CD music, the sizes), `art.c` (the picture recipes), `gamecfg.c` (the configuration file and its size
+lines) and `music.c` (where the music lies). The rows are not in the sources: `tools/titles.py` makes them
+out of each title's `ports/NAME/port.toml` into `gen/`, which the tables include (`ports/README.md` here).
+`build.sh` and `tests/run.sh` run it; for a compiler by hand, run it first.
 
 Each table ends with a hook:
 
@@ -379,8 +382,9 @@ The host tests build with a plain C compiler and include the source they test:
 |---|---|
 | `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
 | `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
-| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it |
-| `hh_install.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
+| `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it. The titles' `install_test.sh` use it |
+| `titles.sh` | What `tools/titles.py` makes out of the titles' files, the mistakes in them that it refuses, and the files against `port.schema.json` |
+| `../hexen/install_test.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
 | `usb_install.sh` | Game files at the top of a USB drive: they are copied and stay, the consoles' folders are not read, an archive there is unpacked on the card, one drive mounted twice counts once |
 | `proxy.sh` | The proxy the daemon finds for the downloads (`proxy_env`), and that no password reaches the log |
 | `gog_language.sh` | The languages of a GOG setup file that holds a file once per language: both of innoextract's calls name the language, the plan lists the languages and takes English, the one asked for, or the first there is (a stand-in innoextract) |

@@ -1,0 +1,82 @@
+#:schema ../config/ports/port.schema.json
+id = "zerogunner2"
+programs = ["zg2"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/zerogunner2-recomp"]
+installed-file = "port/zg2"
+delivery = "download"
+
+# Psikyo's Zero Gunner 2 (NAOMI, 2001), Tourniquet's port too, laid out as Giga Wing 2
+[[game]]
+title = "Zero Gunner 2"
+platform = ["Arcade (NAOMI)"]
+developers = ["Psikyo"]
+publishers = ["Psikyo"]
+year = 2001
+blurb = """
+Psikyo's helicopter shooter of 2001 for Sega's NAOMI board. The Turn Marker lets the helicopter swing round and
+shoot in any direction. This is the game itself. Its program was turned back into C and built to run natively on
+the MiSTer, and the Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs your own copy
+of MAME's zerogu2.zip, and no BIOS set. The install checks the ROM set in a few seconds. To leave, open the OSD
+and choose Quit to Pinedra Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/zerogunner2-recomp
+"""
+size-mb = 150
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "zerogu2.zip, as MAME names it"
+editions = [{ edition = "Arcade (NAOMI)", file = "zerogu2.zip" }]
+
+# Zero Gunner 2 (ports/zerogunner2, Tourniquet's port too): as Giga Wing 2
+[game.install]
+source = "copy-only"
+prerequisites = "Zero Gunner 2 needs the arcade game's ROM set as MAME names it: zerogu2.zip. No BIOS set."
+prerequisites-short = "zerogu2.zip"
+
+[[game.install.file]]
+match = "zerogu2.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# Zero Gunner 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Zero%20Gunner%202.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Zero Gunner 2"
+
+[game.catalogue]
+linked = true
+description = "Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's ROM set (MAME's `zerogu2.zip`)"
+
+[documents]
+guide-entry = """
+- Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
+"""
+guide = """
+Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the Pinedra
+SPEC VR2 core. It needs MAME's `zerogu2.zip` and no BIOS set, and installs as
+Giga Wing 2 does. Tourniquet's port:
+https://gitlab.com/DecompRecomp/zerogunner2-recomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Zero Gunner 2"
+work = "Tourniquet's port for the SPEC VR2 core"
+from = "gitlab.com/DecompRecomp/zerogunner2-recomp"
+licence = "as stated there"

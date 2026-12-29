@@ -23,82 +23,92 @@ its scripts) are open source.
 
 This release has:
 
-- Quake II (Yamagi Quake II) with The Reckoning, Ground Zero and the
-  Quake II demo
-- Quake (QuakeSpasm) with Scourge of Armagon and Dissolution of Eternity
-- Quake III Arena (ioquake3) with Team Arena
-- Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
-  TNT: Evilution)
-- Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
-- Tomb Raider (OpenLara)
-- Duke Nukem 3D (EDuke32)
-- Homeworld (Gardens of Kadesh, ported by jschulbach)
-- Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
-  decompiled)
-- Cannonball (the engine of Sega's arcade game OutRun)
-- MDK (MDK SDL, ported by Andrea Bogazzi)
-- Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
-- Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
-  games' own programs, drawn by the Pinedra SPEC VR2 core)
-- Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
-  the Pinedra SPEC VR2 core)
-- Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
-  the Pinedra SPEC VR2 core)
-- KOF Neowave, The King of Fighters Neowave (Tourniquet's port: the arcade
-  game's own program, drawn by the Pinedra SPEC VR2 core)
-- Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
-  by the Pinedra SPEC VR2 core)
-- Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
-  port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
-- Chaos Field (hust's port: the arcade game's own program, drawn by the
-  Pinedra SPEC VR2 core)
+<!-- titles: guide_list -->
+- Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Bar Hop (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Border Down (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
-- MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
-- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
-  their GitHub)
-- Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Cash Cow DX (gmcnaught's port through Godot 4.3)
 - Cave Story (NXEngine-evo)
-- Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Chaos Field (hust's port: the arcade game's own program, drawn by the
+  Pinedra SPEC VR2 core)
+- Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
+  games' own programs, drawn by the Pinedra SPEC VR2 core)
 - Cursed Castilla, which is Maldita Castilla EX (gmloader-next, drawn by
   Pinedra GPU's OpenGL ES 2 core)
-- Bar Hop (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Capcom vs. SNK Pro (gibletto's port, which Pinedra Collection installs from
+  his GitHub)
+- Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Donut Dodo (gmcnaught's port through Godot 3.5.2, drawn by Pinedra GPU's
   OpenGL ES 2 core)
-- Cash Cow DX (gmcnaught's port through Godot 4.3)
-- Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
-- Plants vs. Zombies (PvZ-Portable in nullptr97j's fork, drawn by Pinedra
-  GPU's OpenGL ES 2 core)
-- Tyrian (OpenTyrian)
-- Sunstreak (sukoshi1507's own racing game, in their port)
-- rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
+- Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
+  TNT: Evilution)
+- Duke Nukem 3D (EDuke32)
+- Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
+- GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
+  3dfx's Voodoo from 1997
 - Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
-- Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
-- TUMIKI Fighters (Kenta Cho's shooter of 2004, sukoshi1507's port)
-- PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
-- Torus Trooper (Kenta Cho's shooter of 2004, sukoshi1507's port)
-- Marvel vs. Capcom 2, Capcom vs. SNK 2 and Capcom vs. SNK Pro (gibletto's
-  ports, which Pinedra Collection installs from his GitHub)
+- Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
+- Homeworld (Gardens of Kadesh, ported by jschulbach)
 - Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
   which Pinedra Collection installs from archive.org)
+- KOF Neowave, The King of Fighters Neowave (Tourniquet's port: the arcade
+  game's own program, drawn by the Pinedra SPEC VR2 core)
+- Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
+  decompiled)
+- Maldita Castilla (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- MDK (MDK SDL, ported by Andrea Bogazzi)
+- Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
+  Collection installs from his GitHub)
+- MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
+- Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
+- Tomb Raider (OpenLara)
+- PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
+- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+  their GitHub)
+- Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
+  by the Pinedra SPEC VR2 core)
+- Plants vs. Zombies (PvZ-Portable in nullptr97j's fork, drawn by Pinedra
+  GPU's OpenGL ES 2 core)
+- Quake II (Yamagi Quake II) with The Reckoning, Ground Zero and the
+  Quake II demo
+- Quake III Arena (ioquake3) with Team Arena
+- Quake (QuakeSpasm) with Scourge of Armagon and Dissolution of Eternity
+- rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
+- Sunstreak (sukoshi1507's own racing game, in their port)
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
 - Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
   Pinedra Collection installs from their GitHub)
-- Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
+- Torus Trooper (Kenta Cho's shooter of 2004, sukoshi1507's port)
+- TUMIKI Fighters (Kenta Cho's shooter of 2004, sukoshi1507's port)
+- Tyrian (OpenTyrian)
+- Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
+  port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
+- Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
-- GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
-  3dfx's Voodoo from 1997
+- Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
+<!-- /titles -->
 
-Pinedra Collection downloads the Quake, Doom, Heretic and Duke Nukem 3D
-shareware episodes and the Quake III Arena demo for you ("Get the demo"), and
-Cave Story, Tyrian and Maldita Castilla, which are freeware, whole ("Get the
-game"). "Get the game" also downloads Abuse, Bar Hop, GLExcess, Voodoo Lights, Sunstreak, rRootage,
-Gunroar, Noiz2sa, TUMIKI Fighters, PARSEC47, Torus Trooper and
-Super Geometry Dust. For Super Geometry Dust, **Move** in the game's Settings takes the high scores
-and in-game settings with the game. **Delete** removes them too. To keep them, use the
-[standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
-from the port's release instead.
+Pinedra Collection downloads the demo or the shareware episode of these games
+for you ("Get the demo"):
+
+<!-- titles: names get_demo -->
+Doom, Duke Nukem 3D, Heretic, Quake III Arena and Quake.
+<!-- /titles -->
+
+"Get the game" downloads a whole game that its makers give away, or the files
+it needs beside its port:
+
+<!-- titles: names get_game -->
+Abuse, Bar Hop, Cave Story, GLExcess, Gunroar, Maldita Castilla, Noiz2sa,
+PARSEC47, rRootage, Sunstreak, Super Geometry Dust, Torus Trooper, TUMIKI
+Fighters, Tyrian and Voodoo Lights.
+<!-- /titles -->
+
 More games are coming in later releases.
 
 **Abuse** now uses the ES2 core from both Collection and the MiSTer menu.
@@ -113,17 +123,11 @@ wrong"). News and new versions: https://www.patreon.com/pinedragpu
 
 - A MiSTer (DE10-Nano) with an up-to-date setup (MiSTer main and Linux as
   installed by `update_all` or the downloader).
-- For the full games and mission packs: the files from your own copy (GOG or
-  Steam). The demos and the titles "Get the game" downloads need nothing
-  else. For Marvel vs. Capcom 2, Capcom vs. SNK 2 and Capcom vs. SNK Pro: the
-  arcade's ROM set or GD-ROM, or an image of your own Dreamcast disc. For Ikaruga and Under
-  Defeat: the arcade's GD-ROM. For Touhou 6 and 7: the files of your own copy
-  of the Windows game. For Animal Crossing: an image of your own USA
-  GameCube disc. For Power Stone 2: an image of your own USA Dreamcast disc.
-  For Donut Dodo: the RetroPie Edition from itch.io. For Cursed Castilla: one
-  build of your Steam copy. For Undertale: your
-  installed copy from Steam or GOG. For Plants vs. Zombies: the Game of the Year
-  Edition.
+- For the full games and mission packs: the files from your own copy, from GOG,
+  Steam or another shop, from your own disc or cartridge, or the arcade's ROM
+  set. A game's page lists them (Install game files), and "Adding a game's
+  files" below says for many games which versions work. The demos and the
+  titles "Get the game" downloads need nothing else.
 - Keyboard and mouse, or a controller.
 - Any display the MiSTer can drive: HDMI, or analog video including 15 kHz
   CRTs. Games start at 640 × 480, which works everywhere.
@@ -188,15 +192,8 @@ a game's files and the next update_all removes its engine data. Copy the
 files back by hand and Launch reads "Install". So the card only
 holds and updates the games you actually have.
 
-The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
-installs it, and it plays the demo's three levels until you add the full game
-(with update_all it's there right away). Other demos can't ship with Pinedra,
-so Pinedra Collection downloads them on the MiSTer ("Get the demo" on the
-game's page): the Quake, Doom, Heretic and Duke Nukem 3D shareware episodes and
-the Quake III Arena demo. Cave Story is freeware: "Get the game" downloads all
-of it, with Aeon Genesis' English translation. So is Tyrian 2.1, which "Get the
-game" downloads too. Tyrian 2000 (GOG) works as well: put its folder into the
-install folder or at the top of a USB drive and use "Install game files".
+Demos can't ship with Pinedra, but for Quake II's, so Pinedra Collection
+downloads them on the MiSTer ("Get the demo" on the game's page).
 
 You can also install from a USB drive. Put the game's files, or the folder
 they are in, at the top of the drive, connect it, and use "Install game
@@ -204,85 +201,6 @@ files" as usual. The files get copied and stay on the drive, while files in
 the card's install folder get moved. A GOG setup file or a `.7z` archive on
 the drive is unpacked on the card. MiSTer's own folders on the drive, such as
 `games` or `PSX`, are not searched.
-
-Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which
-Pinedra Collection downloads from his GitHub when you install a game's files.
-They run through his own MiSTer main program: the first time, Pinedra
-Collection asks before it adds the game's section to `MiSTer.ini`, and keeps
-a copy of the file beside it. Their music in the Music Player and their
-pictures in Pinedra Collection come from the Dreamcast disc, as a .gdi, .cue
-or .iso image or its files (not a .chd). With the arcade game alone there is
-no music, and the picture is the game's title screen from libretro-thumbnails,
-downloaded once. gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
-https://github.com/gibletto/cvs2-naomi-dc
-
-Capcom vs. SNK Pro is gibletto's port too, installed and started the same way.
-It needs the arcade's GD-ROM as MAME's cvsgd set has it, gdl-0004.chd and
-cvsgd.zip, or an image of your own Japanese Dreamcast disc (T-1247M): a .gdi or
-.cue with its track files, whatever its name, or a .chd or .iso with "Capcom
-vs. SNK" and "Pro" in its name. It plays the first Capcom vs. SNK too: the
-arcade's, MAME's capsnk.zip, and your own Japanese, USA or European disc
-(T-1217M, T-1218N, T-7017D), a .chd or .iso of it named as dumps are ("Capcom
-vs. SNK (USA)"). Any one of the six is enough, and Version on its page picks
-the one to start. Two .gdi images whose tracks have the same names don't fit
-into its folder together, and the install then leaves the second where it is:
-use a .chd for it. For Pro's Dreamcast version in
-English, put the .xdelta file of Justin Gibbins's English translation patch
-into the install folder or onto the USB drive too: the game applies it to your
-disc's files at its next start, which takes a few seconds once. The rest of its
-options (region, volume, custom colours, netplay) are in its OSD. gibletto's
-port: https://github.com/gibletto/cvs-naomi-dc
-
-Ikaruga is hust's port, which Pinedra Collection installs the same way, from
-hust's archive.org item, and starts through its own MiSTer main program. It needs the
-arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip.
-Its first start unpacks the GD-ROM, which takes under a minute. Until then its
-picture in Pinedra Collection is the title screen from libretro-thumbnails,
-after that one made from the game's own files. The Pinedra SPEC VR2 core draws
-for it. Its options (Rotate and Flip for a screen that lies flat or a monitor
-on its side, HDMI integer scale, NAOMI BIOS) are on its Settings in Pinedra
-Collection, where a change counts from the next launch, and in its OSD, where
-a change takes effect after Reset game. NAOMI BIOS starts the game as the
-arcade board does, through the board's own start screens and with its system
-menu; the BIOS is in MAME's ikaruga.zip or naomi.zip. If you installed Ikaruga
-before it ran on this core, Pinedra Collection offers the update. hust's port:
-https://archive.org/details/ikaruga-mister
-
-Under Defeat is hust's port too, installed and started the same way. It needs
-the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and
-undefeat.zip. Its first start unpacks the GD-ROM, which takes a minute or two.
-The Pinedra SPEC VR2 core draws for it too, and it has the NAOMI BIOS option as
-Ikaruga has. Its other options are in its OSD. hust's port:
-https://archive.org/details/underdefeat-mister
-
-Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which
-Pinedra Collection installs the same way, from their GitHub, and starts through
-their own MiSTer main programs. Touhou 6 needs the files of your own copy of
-the game at version 1.02h: its six .DAT files and its bgm folder (the Steam
-edition's files do not work). Touhou 7 needs version 1.00b's th07.dat and
-thbgm.dat. Animal Crossing needs the image of your own USA disc (GAFE01,
-revision 0) as a .iso or .gcm. Their options are in their OSD. kimchiman52's
-ports: https://github.com/kimchiman52/th06-mister,
-https://github.com/kimchiman52/th07-mister and
-https://github.com/kimchiman52/animal-crossing-mister
-
-While Pinedra Collection runs, it asks for new releases of these ports. A
-newer one puts UPDATE on the game's picture and an Update button beside
-Launch. Settings, General, Check for updates turns this off: nothing is asked,
-no UPDATE shows and no title pictures are downloaded until you turn it on
-again.
-New versions of Capcom vs. SNK Pro, Ikaruga and Under Defeat come with an update
-of Pinedra instead.
-
-Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
-SPEC VR2 core. It needs the image of your own USA disc (T-1211N, version 1.000)
-as a `.gdi` or `.cue` with its track files, or a `.chd`; other releases don't
-work, and the install leaves them where they are. Its program is downloaded
-when you install the game, so the MiSTer has to be online then. Right after
-that the install takes the game's files out of the image, in a minute or two.
-Pads work as Dreamcast pads; set the buttons once in the OSD. To leave, open
-the OSD and choose Quit to Pinedra Collection. kimchiman52's port:
-https://github.com/kimchiman52/powerstone2-mister
 
 Start Pinedra Collection from the "Pinedra Collection" menu folder. The Games
 page shows every game as a picture, made on the MiSTer from the game's own
@@ -327,147 +245,68 @@ drive as they are: Pinedra Collection unpacks the archive while it installs.
 
 Mission packs need the full version of their game.
 
-Homeworld needs three files from your own copy: `Homeworld.big`,
-`HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
-`Homeworld1Classic/Data` of the Homeworld Remastered Collection (GOG or
-Steam). An original CD version works too, in English and patched to 1.05:
-from its folder copy `Update.big` as well, which holds the patch's data.
-Add the `Movies` folder if you want the cutscenes.
+What each game needs, and what to know about it:
 
-Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
-TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+<!-- titles: guide -->
+Bar Hop is Hypnotic Owl's free rhythm game of 2022 after Frogger: hop to the
+bar and back home on seven days, in time with the music. "Get the game"
+downloads it from PortMaster's port (17 MB), so the MiSTer has to be online for
+it. The D-pad or the left stick hops, and A, B or Start confirms. Select goes
+from a game back to the title, and from the title out of the game. The game's
+site: https://hypnoticowl.itch.io/bar-hop
 
-Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
-unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
-`.n64`. The European and Japanese versions don't work. Its program is
-downloaded when you install the game, so the MiSTer has to be online then. The
-left stick steers, the right stick looks around. Normal uses 640 x 480 with
-MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
-30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
-as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
-keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
-detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
-https://github.com/Turbochop/pilotwings64-pinedra
+Border Down is hust's port of G.rev's arcade game, on the Pinedra SPEC VR2
+core. It needs the arcade's GD-ROM as MAME's bdrdown set has it (Rev A):
+`gdl-0023a.chd` and `bdrdown.zip`, both. It installs as Chaos Field does: its
+program is downloaded, so the MiSTer has to be online, and then the game's
+files are prepared, which takes a few minutes. A is the shot (hold it to keep
+firing, tap it for homing shots), B the laser and X the ship's speed; Select
+puts in a coin. NAOMI BIOS on the game's Settings starts it through the arcade
+board's own start screens; it needs the BIOS, which is in MAME's bdrdown.zip
+or in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
+hust's port: https://archive.org/details/borderdown-mister
 
-Cannonball is Chris White's enhanced engine for Sega's arcade game OutRun, in
-the Pinedra port. It needs your own copy of the arcade's Revision B ROM set as
-a .zip, MAME's `outrun.zip` or a Cannonball set such as `OutRun (CannonBall).zip`,
-and no BIOS. The music is optional: put `track1.wav` to `track4.wav` in the
-same zip. Its program is downloaded when you install the game, so the MiSTer
-has to be online then, and the install lays the ROM set out in about a minute;
-a missing file or one of another revision is named there. The picture is 4:3 in
-a 4:3 window and widescreen in a wider one. B accelerates, Y brakes, X and A
-shift gears, L changes the view, Select puts in a coin and Start starts. To
-leave, open the OSD and choose Quit to Pinedra Collection. The port:
-https://github.com/zoharxero/cannonball-pinedra
+Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
+In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
+bytes): unpack the installer on a PC with `unzip` and copy the file into the
+install folder or to the top of a USB drive. Pinedra Collection does not look
+into the installer itself. With Steam, copy the file from the installed game's
+folder (24,861,552 bytes. In Steam: Manage, Browse local files). Only the
+version this port was made for works. The SHA-256 of GOG's file is
+`4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c`, of Steam's
+`42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e`. The file of
+another version stays where it is. Steam's achievements and online scores are
+not there on the MiSTer. The D-pad or the left stick moves, B jumps and
+confirms, A goes back and Start pauses. To leave, open the OSD and choose Quit
+to Pinedra Collection. gmcnaught's port:
+https://github.com/gmcnaught/cash.cow.dx-mister
 
-Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
-Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
-the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
-(ULUS10183). Other releases do not work and stay where they are. The programs
-are downloaded when you install a game, so the MiSTer has to be online for it.
-The OSD has a page, Unlocks, that gives all skins, stages and characters, and
-another, Lock everything again, that takes them back. In Lumines II save with
-Start in the game's main menu to keep them. To leave, open the OSD and choose
-Quit to Pinedra Collection. https://gitlab.com/DecompRecomp/lumines-recomp
+Cave Story is freeware: "Get the game" downloads all of it, with Aeon Genesis'
+English translation.
 
-MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
-from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
-installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
-several languages: the install window has a Language row for them, set to
-English.
-
-Crazy Taxi is the arcade game and the Dreamcast game in one entry. The arcade
-game needs MAME's `crzytaxi.zip` and `naomi.zip`, both. `naomi.zip` is copied and
-stays in the install folder, so one file serves Chaos Field and Border Down too,
-whichever you install first. The Dreamcast game
-needs the image of your own European disc, as a `.chd`, or as a `.gdi` or a
-`.cue` with its track files, with Crazy Taxi in its name. Either one is enough. With both
-installed, Version on the game's page chooses which one starts. The programs
-are downloaded when you install the game, so the MiSTer has to be online
-then. Right after that the install prepares the game's files, which takes a
-minute or two. They run at full speed with the Processor clock at 1000 MHz
-(Settings, General). To leave, open the OSD and choose Quit to Pinedra
-Collection.
-
-Giga Wing 2 is Tourniquet's port of Takumi's arcade game, on the same core.
-It needs MAME's `gwing2.zip` and no BIOS set. Its program is downloaded when
-you install the game, so the MiSTer has to be online then, and the install
-checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to
-Pinedra Collection. Tourniquet's port:
-https://gitlab.com/DecompRecomp/gigawing2-recomp
-
-Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the same core.
-It needs MAME's `zerogu2.zip` and no BIOS set, and installs as Giga Wing 2
-does. Tourniquet's port: https://gitlab.com/DecompRecomp/zerogunner2-recomp
-
-KOF Neowave is Tourniquet's port of The King of Fighters Neowave, Sammy's and
-SNK Playmore's arcade game for the Atomiswave, on the same core. It needs
-MAME's `kofnw.zip` and no BIOS set, and installs as Giga Wing 2 does. The
-Japanese version's set alone (`kofnwj.zip`) does not work. A is the light kick,
-B the strong kick, X the light punch, Y the strong punch and R the fifth
-button; Select puts in a coin. Tourniquet's port:
-https://gitlab.com/DecompRecomp/kofnw-recomp
-
-Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the same core.
-It needs the arcade's GD-ROM as MAME's vtennis2 set has it: `gds-0015a.chd`
-and `vtennis2.zip`, both, and no BIOS set. Its program is downloaded when you
-install the game, so the MiSTer has to be online then. Right after that the
-install makes the game's file from the disc image. A match needs the
-Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To
-leave, open the OSD and choose Quit to Pinedra Collection. Tourniquet's port:
-https://gitlab.com/DecompRecomp/vtennis2-recomp
-
-Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
-the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
-by djanice1980
-(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
-for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
-locked 30fps mode, carefully reducing the detail of the character models,
-scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
-See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
-a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
-
-Chaos Field is hust's port of MileStone's arcade game, on the same core. It
-needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd` and
-`cfield.zip`, both. Its program is downloaded when you install the game, so
-the MiSTer has to be online then. Right after that the install prepares the
+Chaos Field is hust's port of MileStone's arcade game, on the Pinedra SPEC VR2
+core. It needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd`
+and `cfield.zip`, both. Its program is downloaded when you install the game,
+so the MiSTer has to be online then. Right after that the install prepares the
 game's files, which takes about two minutes. A is the shot, B the sword and X
 the field change; Select puts in a coin. F2 on a keyboard opens the arcade's
 test menu. NAOMI BIOS on the game's Settings starts it through the arcade
 board's own start screens; it needs the BIOS, which is in MAME's cfield.zip or
-in naomi.zip. To leave, open the OSD and choose
-Quit to Pinedra Collection. hust's port:
-https://archive.org/details/chaosfield-mister
+in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
+hust's port: https://archive.org/details/chaosfield-mister
 
-Border Down is hust's port of G.rev's arcade game, on the same core. It needs
-the arcade's GD-ROM as MAME's bdrdown set has it (Rev A): `gdl-0023a.chd` and
-`bdrdown.zip`, both. It installs as Chaos Field does: its program is
-downloaded, so the MiSTer has to be online, and then the game's files are
-prepared, which takes a few minutes. A is the shot (hold it to keep firing,
-tap it for homing shots), B the laser and X the ship's speed; Select puts in a
-coin. NAOMI BIOS on the game's Settings starts it through the arcade board's own start screens;
-it needs the BIOS, which is in MAME's bdrdown.zip or in naomi.zip. To leave,
-open the OSD and choose Quit to Pinedra Collection. hust's port:
-https://archive.org/details/borderdown-mister
-
-MechWarrior 2 is Activision's game of 1995 (31st Century Combat), played by
-BatMahn's MW2-Port and drawn by the Pinedra SPEC VR2 core with the look of the
-game's PowerVR edition. It needs the image of your own DOS CD, a `.cue` with
-its `.bin` files and with Mech and 2 in its name (`MECH2.CUE`), and two files
-of the PowerVR edition: `MW2.PRJ` (47,688,466 bytes) and `skygnd.par`. Every
-edition has an `MW2.PRJ`, and the DOS CD's own is not the one. Right after the
-install the game's files are taken out of the image, which takes about three
-minutes. The image stays, because the CD's music is played from it. The menus
-need a mouse, and a keyboard for the pilot's name. In a mission Ctrl+Q goes
-back to the menus. To leave, open the OSD and choose Quit to Pinedra
-Collection. The engine: https://github.com/BatMahn/MW2-Port
-
-Maldita Castilla is Locomalito's freeware game of 2012, with music by
-Gryzor87: "Get the game" downloads it (64 MB). The left stick or the D-pad
-moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
-OSD and choose Quit to Pinedra Collection. The game's site:
-https://www.locomalito.com
+Crazy Taxi is the arcade game and the Dreamcast game in one entry, on the
+Pinedra SPEC VR2 core. The arcade game needs MAME's `crzytaxi.zip` and
+`naomi.zip`, both. `naomi.zip` is copied and stays in the install folder, so
+one file serves Chaos Field and Border Down too, whichever you install first.
+The Dreamcast game needs the image of your own European disc, as a `.chd`, or
+as a `.gdi` or a `.cue` with its track files, with Crazy Taxi in its name.
+Either one is enough. With both installed, Version on the game's page chooses
+which one starts. The programs are downloaded when you install the game, so
+the MiSTer has to be online then. Right after that the install prepares the
+game's files, which takes a minute or two. They run at full speed with the
+Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and
+choose Quit to Pinedra Collection.
 
 Cursed Castilla is Maldita Castilla EX, Locomalito's and Abylight's extended
 version of 2016, which is sold on Steam. It needs `data.win` from your own
@@ -479,84 +318,25 @@ own file from `data.win`. The left stick or the D-pad moves, A attacks, B
 jumps, and Start opens the game's menu. To leave, open the OSD and choose Quit
 to Pinedra Collection.
 
-Bar Hop is Hypnotic Owl's free rhythm game of 2022 after Frogger: hop to the
-bar and back home on seven days, in time with the music. "Get the game"
-downloads it from PortMaster's port (17 MB), so the MiSTer has to be online for
-it. The D-pad or the left stick hops, and A, B or Start confirms. Select goes
-from a game back to the title, and from the title out of the game. The game's
-site: https://hypnoticowl.itch.io/bar-hop
+Capcom vs. SNK Pro is gibletto's port, installed and started as his Marvel vs.
+Capcom 2 and Capcom vs. SNK 2 are. It needs the arcade's GD-ROM as MAME's cvsgd
+set has it, gdl-0004.chd and cvsgd.zip, or an image of your own Japanese
+Dreamcast disc (T-1247M): a .gdi or .cue with its track files, whatever its
+name, or a .chd or .iso with "Capcom vs. SNK" and "Pro" in its name. It plays
+the first Capcom vs. SNK too: the arcade's, MAME's capsnk.zip, and your own
+Japanese, USA or European disc (T-1217M, T-1218N, T-7017D), a .chd or .iso of
+it named as dumps are ("Capcom vs. SNK (USA)"). Any one of the six is enough,
+and Version on its page picks the one to start. Two .gdi images whose tracks
+have the same names don't fit into its folder together, and the install then
+leaves the second where it is: use a .chd for it. For Pro's Dreamcast version
+in English, put the .xdelta file of Justin Gibbins's English translation patch
+into the install folder or onto the USB drive too: the game applies it to your
+disc's files at its next start, which takes a few seconds once. The rest of its
+options (region, volume, custom colours, netplay) are in its OSD. gibletto's
+port: https://github.com/gibletto/cvs-naomi-dc
 
-Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
-under one entry. The Resolution in its Settings picks one: 640 x 480 is the
-4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
-game" downloads both editions' files from the port's release 1.0.1 (14 MB),
-so the MiSTer has to be online for it. You need no files of your own, and
-other versions' files don't work. Both editions share their scores, records
-and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
-the brake, Start pauses and Select goes back. The port:
-https://github.com/sukoshi1507/sunstreak-pinedra
-
-rRootage is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
-port. "Get the game" downloads its files from the port's release 0.1.4 (4 MB),
-so the MiSTer has to be online for it. You need no files of your own. The
-D-pad or the left stick moves, A or Y fires the laser, B or X is the special
-of the mode you picked, and Start or Select pauses. In the menu, B or X picks
-the mode. The ship slows down while the laser fires. The scores are in
-`games/pinedra/rrootage/rr.prf`. The port:
-https://github.com/sukoshi1507/rrootage-pinedra
-
-Gunroar is Kenta Cho's (ABA Games) free shooter of 2005, in sukoshi1507's fan
-port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
-so the MiSTer has to be online for it. You need no files of your own. The
-D-pad or the left stick moves, A or Y fires (held, the boat keeps its
-direction), B or X is the lance, Start pauses, and Select then goes back to
-the title. Down in the title picks the mode: Twin Stick fires with the right
-stick, Double Play has a boat on each stick, Mouse needs a mouse. The scores
-(gr.prf) and the last replay (replay/) are in `games/pinedra/gunroar/`. The
-port: https://github.com/sukoshi1507/gunroar-pinedra
-
-Noiz2sa is Kenta Cho's (ABA Games) free shooter of 2002, in sukoshi1507's fan
-port. "Get the game" downloads its files from the port's release 0.1.3 (13
-MB), so the MiSTer has to be online for it. You need no files of your own. The
-D-pad or the left stick moves, A or Y shoots and chooses, B or X slows the
-ship down, and Start or Select pauses. Level 10 runs at 59 to 60
-pictures a second with the processor at 800 MHz and at 1000 MHz. The
-scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
-https://github.com/sukoshi1507/noiz2sa-pinedra
-
-TUMIKI Fighters is Kenta Cho's (ABA Games) free shooter of 2004, in
-sukoshi1507's fan port. "Get the game" downloads its files from the port's
-release 0.1.2 (5 MB), so the MiSTer has to be online for it. You need no files
-of your own. The D-pad or the left stick moves, A or Y shoots, B or X slows
-down and pulls the caught pieces in, Start pauses, and Select then goes back to
-the title. In play it runs at 60 pictures a second at every size up to 1440 x
-1080 and at 56 at 1920 x 1080, with the processor at 800 MHz. The scores
-(tf.prf) are in `games/pinedra/tumiki/`. The port:
-https://github.com/sukoshi1507/tumiki-pinedra
-
-PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
-port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
-so the MiSTer has to be online for it. You need no files of your own. The D-pad
-or the left stick moves and picks the difficulty, A or Y shoots, B or X slows
-down for the special and picks the mode (Roll or Lock) in the title, Start
-pauses, and Select then goes back to the title. In play it runs at 59 to 60
-pictures a second at every size offered, with the processor at 800 MHz. Its
-Resolution goes up to 1280 x 720. The scores (p47.prf) are in
-`games/pinedra/parsec47/`. The port:
-https://github.com/sukoshi1507/parsec47-pinedra
-
-Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in sukoshi1507's
-fan port. "Get the game" downloads its files from the port's release 0.1.2 (6
-MB), so the MiSTer has to be online for it. You need no files of your own. The
-D-pad or the left stick steers and picks the grade and level, Up speeds up, A
-or Y shoots, B or X is the charge shot (hold it, let go), Start pauses, and
-Select then goes back to the title. In play with the processor at 800 MHz it
-runs at 56 to 60 pictures a second on average at every size offered. The course
-is made at random: one busy run averaged 46, and in the busiest parts it can
-fall below 40 for a moment; the game keeps its pace. Its Resolution goes up to
-1280 x 720. The scores (tt.prf) and the last replay (replay/) are in
-`games/pinedra/torustrooper/`. The port:
-https://github.com/sukoshi1507/torustrooper-pinedra
+Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
+TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
@@ -574,6 +354,163 @@ up. To leave, press Select and Start together, or open the OSD and choose Quit
 to Pinedra Collection. gmcnaught's port:
 https://github.com/gmcnaught/donut.dodo-mister
 
+Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a `.deh`
+file of the same name if it comes with one), or a folder with one add-on's
+files, into `addons` in Doom's games folder (`games/pinedra/doom/addons`), then
+pick it in the game's settings under "Selected Add-on". Doom lists the add-ons
+with maps for Doom, while Doom II, Plutonia and TNT list those with maps for
+Doom II. Each add-on keeps its own saves. Installing from GOG's or Steam's DOOM
++ DOOM II also brings Sigil, Sigil II, No Rest for the Living and the Master
+Levels. If you installed Doom before, put the setup file (or the game's folder)
+into the install folder or at the top of a USB drive again: the game's settings
+then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
+mods made only for GZDoom don't.
+
+Giga Wing 2 is Tourniquet's port of Takumi's arcade game, on the Pinedra SPEC
+VR2 core. It needs MAME's `gwing2.zip` and no BIOS set. Its program is
+downloaded when you install the game, so the MiSTer has to be online then, and
+the install checks the ROM set in a few seconds. To leave, open the OSD and
+choose Quit to Pinedra Collection. Tourniquet's port:
+https://gitlab.com/DecompRecomp/gigawing2-recomp
+
+Gunroar is Kenta Cho's (ABA Games) free shooter of 2005, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y fires (held, the boat keeps its
+direction), B or X is the lance, Start pauses, and Select then goes back to
+the title. Down in the title picks the mode: Twin Stick fires with the right
+stick, Double Play has a boat on each stick, Mouse needs a mouse. The scores
+(gr.prf) and the last replay (replay/) are in `games/pinedra/gunroar/`. The
+port: https://github.com/sukoshi1507/gunroar-pinedra
+
+Homeworld needs three files from your own copy: `Homeworld.big`,
+`HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
+`Homeworld1Classic/Data` of the Homeworld Remastered Collection (GOG or
+Steam). An original CD version works too, in English and patched to 1.05:
+from its folder copy `Update.big` as well, which holds the patch's data.
+Add the `Movies` folder if you want the cutscenes.
+
+Ikaruga is hust's port, which Pinedra Collection installs from hust's
+archive.org item and starts through its own MiSTer main program (as Marvel vs.
+Capcom 2, with its section in `MiSTer.ini`). It needs the arcade's GD-ROM as
+MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip. Its first start
+unpacks the GD-ROM, which takes under a minute. Until then its picture in
+Pinedra Collection is the title screen from libretro-thumbnails, after that
+one made from the game's own files. The Pinedra SPEC VR2 core draws for it.
+Its options (Rotate and Flip for a screen that lies flat or a monitor on its
+side, HDMI integer scale, NAOMI BIOS) are on its Settings in Pinedra
+Collection, where a change counts from the next launch, and in its OSD, where
+a change takes effect after Reset game. NAOMI BIOS starts the game as the
+arcade board does, through the board's own start screens and with its system
+menu; the BIOS is in MAME's ikaruga.zip or naomi.zip. If you installed Ikaruga
+before it ran on this core, Pinedra Collection offers the update. hust's port:
+https://archive.org/details/ikaruga-mister
+
+KOF Neowave is Tourniquet's port of The King of Fighters Neowave, Sammy's and
+SNK Playmore's arcade game for the Atomiswave, on the Pinedra SPEC VR2 core.
+It needs MAME's `kofnw.zip` and no BIOS set, and installs as Giga Wing 2 does.
+The Japanese version's set alone (`kofnwj.zip`) does not work. A is the light
+kick, B the strong kick, X the light punch, Y the strong punch and R the fifth
+button; Select puts in a coin. Tourniquet's port:
+https://gitlab.com/DecompRecomp/kofnw-recomp
+
+Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
+Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
+the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
+(ULUS10183). Other releases do not work and stay where they are. The programs
+are downloaded when you install a game, so the MiSTer has to be online for it.
+The OSD has a page, Unlocks, that gives all skins, stages and characters, and
+another, Lock everything again, that takes them back. In Lumines II save with
+Start in the game's main menu to keep them. To leave, open the OSD and choose
+Quit to Pinedra Collection. https://gitlab.com/DecompRecomp/lumines-recomp
+
+Maldita Castilla is Locomalito's freeware game of 2012, with music by
+Gryzor87: "Get the game" downloads it (64 MB). The left stick or the D-pad
+moves, A attacks, B jumps, and Start opens the game's menu. To leave, open the
+OSD and choose Quit to Pinedra Collection. The game's site:
+https://www.locomalito.com
+
+MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
+from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
+installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
+several languages: the install window has a Language row for them, set to
+English.
+
+Marvel vs. Capcom 2 and Capcom vs. SNK 2 are gibletto's ports, which Pinedra
+Collection downloads from his GitHub when you install a game's files: the
+arcade's ROM set or GD-ROM, or an image of your own Dreamcast disc. They run
+through his own MiSTer main program: the first time, Pinedra Collection asks
+before it adds the game's section to `MiSTer.ini`, and keeps a copy of the
+file beside it. Their music in the Music Player and their pictures in Pinedra
+Collection come from the Dreamcast disc, as a .gdi, .cue or .iso image or its
+files (not a .chd). With the arcade game alone there is no music, and the
+picture is the game's title screen from libretro-thumbnails, downloaded once.
+gibletto's ports: https://github.com/gibletto/mvc2-naomi-dc and
+https://github.com/gibletto/cvs2-naomi-dc
+
+While Pinedra Collection runs, it asks for new releases of the ports it
+installs from their authors' GitHub with a MiSTer main program of their own
+(Marvel vs. Capcom 2, Capcom vs. SNK 2, Touhou 6, Touhou 7 and Animal
+Crossing). A newer one puts UPDATE on the game's picture and an Update button
+beside Launch. Settings, General, Check for updates turns this off: nothing is
+asked, no UPDATE shows and no title pictures are downloaded until you turn it
+on again. New versions of Capcom vs. SNK Pro, Ikaruga and Under Defeat come
+with an update of Pinedra instead.
+
+MechWarrior 2 is Activision's game of 1995 (31st Century Combat), played by
+BatMahn's MW2-Port and drawn by the Pinedra SPEC VR2 core with the look of the
+game's PowerVR edition. It needs the image of your own DOS CD, a `.cue` with
+its `.bin` files and with Mech and 2 in its name (`MECH2.CUE`), and two files
+of the PowerVR edition: `MW2.PRJ` (47,688,466 bytes) and `skygnd.par`. Every
+edition has an `MW2.PRJ`, and the DOS CD's own is not the one. Right after the
+install the game's files are taken out of the image, which takes about three
+minutes. The image stays, because the CD's music is played from it. The menus
+need a mouse, and a keyboard for the pilot's name. In a mission Ctrl+Q goes
+back to the menus. To leave, open the OSD and choose Quit to Pinedra
+Collection. The engine: https://github.com/BatMahn/MW2-Port
+
+Noiz2sa is Kenta Cho's (ABA Games) free shooter of 2002, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.3 (13
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y shoots and chooses, B or X slows the
+ship down, and Start or Select pauses. Level 10 runs at 59 to 60
+pictures a second with the processor at 800 MHz and at 1000 MHz. The
+scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
+https://github.com/sukoshi1507/noiz2sa-pinedra
+
+PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
+so the MiSTer has to be online for it. You need no files of your own. The D-pad
+or the left stick moves and picks the difficulty, A or Y shoots, B or X slows
+down for the special and picks the mode (Roll or Lock) in the title, Start
+pauses, and Select then goes back to the title. In play it runs at 59 to 60
+pictures a second at every size offered, with the processor at 800 MHz. Its
+Resolution goes up to 1280 x 720. The scores (p47.prf) are in
+`games/pinedra/parsec47/`. The port:
+https://github.com/sukoshi1507/parsec47-pinedra
+
+Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
+unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
+`.n64`. The European and Japanese versions don't work. Its program is
+downloaded when you install the game, so the MiSTer has to be online then. The
+left stick steers, the right stick looks around. Normal uses 640 x 480 with
+MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
+30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
+as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
+keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
+detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
+https://github.com/Turbochop/pilotwings64-pinedra
+
+Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
+SPEC VR2 core. It needs the image of your own USA disc (T-1211N, version 1.000)
+as a `.gdi` or `.cue` with its track files, or a `.chd`; other releases don't
+work, and the install leaves them where they are. Its program is downloaded
+when you install the game, so the MiSTer has to be online then. Right after
+that the install takes the game's files out of the image, in a minute or two.
+Pads work as Dreamcast pads; set the buttons once in the OSD. To leave, open
+the OSD and choose Quit to Pinedra Collection. kimchiman52's port:
+https://github.com/kimchiman52/powerstone2-mister
+
 Plants vs. Zombies needs `main.pak` from your own copy of the Game of the Year
 Edition, for example Steam's: copy the file from the installed game's folder
 into the install folder or to the top of a USB drive. The game's first edition
@@ -587,20 +524,79 @@ smallest size its texts can be read at. PvZ-Portable:
 https://github.com/wszqkzqk/PvZ-Portable, the fork:
 https://github.com/nullptr97j/PvZ-PortMaster
 
-Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
-In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
-bytes): unpack the installer on a PC with `unzip` and copy the file into the
-install folder or to the top of a USB drive. Pinedra Collection does not look
-into the installer itself. With Steam, copy the file from the installed game's
-folder (24,861,552 bytes. In Steam: Manage, Browse local files). Only the
-version this port was made for works. The SHA-256 of GOG's file is
-`4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c`, of Steam's
-`42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e`. The file of
-another version stays where it is. Steam's achievements and online scores are
-not there on the MiSTer. The D-pad or the left stick moves, B jumps and
-confirms, A goes back and Start pauses. To leave, open the OSD and choose Quit
-to Pinedra Collection. gmcnaught's port:
-https://github.com/gmcnaught/cash.cow.dx-mister
+The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
+installs it, and it plays the demo's three levels until you add the full game
+(with update_all it's there right away).
+
+rRootage is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.4 (4 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y fires the laser, B or X is the special
+of the mode you picked, and Start or Select pauses. In the menu, B or X picks
+the mode. The ship slows down while the laser fires. The scores are in
+`games/pinedra/rrootage/rr.prf`. The port:
+https://github.com/sukoshi1507/rrootage-pinedra
+
+Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
+under one entry. The Resolution in its Settings picks one: 640 x 480 is the
+4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
+game" downloads both editions' files from the port's release 1.0.1 (14 MB),
+so the MiSTer has to be online for it. You need no files of your own, and
+other versions' files don't work. Both editions share their scores, records
+and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
+the brake, Start pauses and Select goes back. The port:
+https://github.com/sukoshi1507/sunstreak-pinedra
+
+Super Geometry Dust is Turbochop's port, and "Get the game" installs it.
+**Move** in the game's Settings takes the high scores and in-game settings
+with the game. **Delete** removes them too. To keep them, use the
+[standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
+from the port's release instead.
+
+Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which Pinedra
+Collection installs from their GitHub and starts through their own MiSTer main
+programs (as Marvel vs. Capcom 2, with their sections in `MiSTer.ini`). Touhou
+6 needs the files of your own copy of the game at version 1.02h: its six .DAT
+files and its bgm folder (the Steam edition's files do not work). Touhou 7
+needs version 1.00b's th07.dat and thbgm.dat. Animal Crossing needs the image
+of your own USA disc (GAFE01, revision 0) as a .iso or .gcm. Their options are
+in their OSD. kimchiman52's ports: https://github.com/kimchiman52/th06-mister,
+https://github.com/kimchiman52/th07-mister and
+https://github.com/kimchiman52/animal-crossing-mister
+
+Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in sukoshi1507's
+fan port. "Get the game" downloads its files from the port's release 0.1.2 (6
+MB), so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick steers and picks the grade and level, Up speeds up, A
+or Y shoots, B or X is the charge shot (hold it, let go), Start pauses, and
+Select then goes back to the title. In play with the processor at 800 MHz it
+runs at 56 to 60 pictures a second on average at every size offered. The course
+is made at random: one busy run averaged 46, and in the busiest parts it can
+fall below 40 for a moment; the game keeps its pace. Its Resolution goes up to
+1280 x 720. The scores (tt.prf) and the last replay (replay/) are in
+`games/pinedra/torustrooper/`. The port:
+https://github.com/sukoshi1507/torustrooper-pinedra
+
+TUMIKI Fighters is Kenta Cho's (ABA Games) free shooter of 2004, in
+sukoshi1507's fan port. "Get the game" downloads its files from the port's
+release 0.1.2 (5 MB), so the MiSTer has to be online for it. You need no files
+of your own. The D-pad or the left stick moves, A or Y shoots, B or X slows
+down and pulls the caught pieces in, Start pauses, and Select then goes back to
+the title. In play it runs at 60 pictures a second at every size up to 1440 x
+1080 and at 56 at 1920 x 1080, with the processor at 800 MHz. The scores
+(tf.prf) are in `games/pinedra/tumiki/`. The port:
+https://github.com/sukoshi1507/tumiki-pinedra
+
+Tyrian 2.1 is freeware: "Get the game" downloads it. Tyrian 2000 (GOG) works
+as well: put its folder into the install folder or at the top of a USB drive
+and use "Install game files".
+
+Under Defeat is hust's port too, installed and started as Ikaruga is. It needs
+the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and
+undefeat.zip. Its first start unpacks the GD-ROM, which takes a minute or two.
+The Pinedra SPEC VR2 core draws for it too, and it has the NAOMI BIOS option
+as Ikaruga has. Its other options are in its OSD. hust's port:
+https://archive.org/details/underdefeat-mister
 
 Undertale is Toby Fox's role-playing game of 2015, which is sold on Steam and
 GOG. It needs the files of your own installed copy, the Windows or the Linux
@@ -613,17 +609,30 @@ For a 15 kHz CRT the game's settings have 15 kHz lines, "240p and 480i": steady
 240 lines, and all 480 in battles. To leave, open the OSD and choose Quit to
 Pinedra Collection.
 
-Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a `.deh`
-file of the same name if it comes with one), or a folder with one add-on's
-files, into `addons` in Doom's games folder (`games/pinedra/doom/addons`), then
-pick it in the game's settings under "Selected Add-on". Doom lists the add-ons
-with maps for Doom, while Doom II, Plutonia and TNT list those with maps for
-Doom II. Each add-on keeps its own saves. Installing from GOG's or Steam's DOOM
-+ DOOM II also brings Sigil, Sigil II, No Rest for the Living and the Master
-Levels. If you installed Doom before, put the setup file (or the game's folder)
-into the install folder or at the top of a USB drive again: the game's settings
-then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
-mods made only for GZDoom don't.
+Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
+the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
+by djanice1980
+(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
+for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
+locked 30fps mode, carefully reducing the detail of the character models,
+scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
+See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
+a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+
+Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the Pinedra
+SPEC VR2 core. It needs the arcade's GD-ROM as MAME's vtennis2 set has it:
+`gds-0015a.chd` and `vtennis2.zip`, both, and no BIOS set. Its program is
+downloaded when you install the game, so the MiSTer has to be online then.
+Right after that the install makes the game's file from the disc image. A
+match needs the Processor clock at 1000 MHz (Settings, General) for 60 frames
+a second. To leave, open the OSD and choose Quit to Pinedra Collection.
+Tourniquet's port: https://gitlab.com/DecompRecomp/vtennis2-recomp
+
+Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the Pinedra
+SPEC VR2 core. It needs MAME's `zerogu2.zip` and no BIOS set, and installs as
+Giga Wing 2 does. Tourniquet's port:
+https://gitlab.com/DecompRecomp/zerogunner2-recomp
+<!-- /titles -->
 
 ## Playing
 
@@ -662,11 +671,15 @@ needs Homeworld 0.1.2 or later) or AICA (the arcade's sound chip, for Ikaruga's
 music: it needs Ikaruga 0.2.2 or later). Ikaruga, Under Defeat and Cave Story
 unpack their files at the game's first start, so start the game once to see its
 music here. Crazy Taxi's music is the Dreamcast version's. Donut Dodo and Cash
-Cow DX list their levels' music, without the jingles. Some games keep their
-music in a form the Music Player cannot read: Pilotwings 64, Animal Crossing,
-Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT,
-Lumines, Lumines II, Cannonball, Plants vs. Zombies and the arcade version of
-Crazy Taxi.
+Cow DX list their levels' music, without the jingles.
+
+Some games keep their music in a form the Music Player cannot read:
+
+<!-- titles: names no_music -->
+Animal Crossing, the arcade version of Crazy Taxi, Giga Wing 2, KOF Neowave,
+Lumines, Lumines II, Pilotwings 64, Plants vs. Zombies, Virtua Fighter 4 FT,
+Virtua Tennis 2 and Zero Gunner 2.
+<!-- /titles -->
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
 MiSTer's processor runs while Pinedra's games run: 800 MHz as it comes, 1000

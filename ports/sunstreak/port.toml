@@ -1,0 +1,130 @@
+#:schema ../config/ports/port.schema.json
+id = "sunstreak"
+programs = ["sunstreak", "sunstreak-hd"]
+
+[port]
+engine = "sukoshi1507's port 1.0.1"
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/sunstreak-pinedra"]
+installed-file = "sunstreak"
+
+# sukoshi1507's Sunstreak (2026), their own racing game for the browser in their native port (ports/sunstreak). Its
+# picture's size is fixed when it is compiled: two programs of the same source, one entry. The Resolution row picks
+# the program (run.sh): a 16:9 size the one drawn at 640 x 360, any other the one drawn at 320 x 200 in 4:3, so the
+# picture fills the screen either way, and the row offers one size for each (res_ok). Get the game takes both
+# editions' files from the port's release (install.c's DEMOS), each into a folder of its own, sd/ and hd/; the scores
+# beside them are both editions'
+[[game]]
+title = "Sunstreak"
+platform = ["Browser"]
+developers = ["sukoshi1507"]
+publishers = []
+year = 2026
+blurb = """
+sukoshi1507's arcade racer of 2026 in the style of the eighties: eight worlds against the clock, a Grand Tour
+with eight routes, rival races, sprints against your own ghost and five bonus games. It comes in two editions
+with the same scores, records and ghosts, and the Resolution in its Settings picks one: 640 x 480 is the 4:3
+picture, drawn at 320 x 200 pixels, 640 x 360 the 16:9 one. A or R is the gas, B, X or L the brake, Start
+pauses, Select goes back. Get the game downloads its files from the port's GitHub:
+https://github.com/sukoshi1507/sunstreak-pinedra
+"""
+
+[game.data]
+missing-msg = "the folders sd/ and hd/ (Get the game downloads them)"
+editions = [{ edition = "Free download", file = "sd/game.dat.gz" }]
+
+# Sunstreak (2026), free, from its author's release v1.0.1 on GitHub: of each edition's zip only the game's own files,
+# into a folder of its own. The programs that read them are built here (ports/sunstreak), so the zips' programs and
+# start scripts stay out. The files belong to those programs: a new version changes both. One game, one Get the game:
+# the second entry is the first one's second download (DEMO_WITH), no game of its own
+[[game.download]]
+kind = "game"
+# its program is in the package, its files come from the release that program was made for
+note = """
+Its pictures, music and rules are the author's own, from the port's release: not part of the Pinedra package.
+The download is checked to be the release the program was made for.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/sunstreak-pinedra/releases/download/v1.0.1/SUNSTREAK-1.0.1-MiSTer-SD.zip"
+size = 5627360
+sha256 = "949660ea70cc0730e8778cbb7f087191a7f3b8d280c0f978be07865ad261e63a"
+
+[[game.download.step]]
+do = "place-files"
+folder = "pinedra/sunstreak/data"
+files = [
+  { name = "game.js", target = "sd/game.js", size = 508091 },
+  { name = "game.dat.gz", target = "sd/game.dat.gz", size = 2475480 },
+  { name = "audio.dat.gz", target = "sd/audio.dat.gz", size = 900769 },
+  { name = "sizes.dat.gz", target = "sd/sizes.dat.gz", size = 1875759 },
+]
+
+[[game.download]]
+kind = "game"
+id = "sunstreak-hd"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/sunstreak-pinedra/releases/download/v1.0.1/SUNSTREAK-1.0.1-MiSTer-HD.zip"
+size = 7989084
+sha256 = "f891737b5c21fee8b44d1c654a66e140b44f078a5c363917170fdc0f1ee2e5e0"
+
+[[game.download.step]]
+do = "place-files"
+folder = "pinedra/sunstreak-hd/data"
+files = [
+  { name = "game.js", target = "hd/game.js", size = 894127 },
+  { name = "game.dat.gz", target = "hd/game.dat.gz", size = 4849912 },
+  { name = "audio.dat.gz", target = "hd/audio.dat.gz", size = 900769 },
+  { name = "sizes.dat.gz", target = "hd/sizes.dat.gz", size = 1885871 },
+]
+
+# no Textures row
+#
+# Sunstreak: one size for each of its two programs, which the size's shape picks (its run.sh): 640 x 480 for the 4:3
+# picture drawn at 320 x 200, 640 x 360 for the 16:9 one drawn at that size. A larger size would show the same
+# picture, only enlarged before the core does it
+[game.settings]
+sizes = ["640x480", "640x360"]
+row = "none"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/sunstreak/title.png"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = """
+[sukoshi1507's port](https://github.com/sukoshi1507/sunstreak-pinedra) 1.0.1 (commit `80bbc017`), with
+quickjs-ng (commit `f7a7f074`): two programs, drawn at 320 x 200 and at 640 x 360
+"""
+prerequisites = "free: Get the game downloads both editions' files from the port's release"
+
+[documents]
+guide-entry = """
+- Sunstreak (sukoshi1507's own racing game, in their port)
+"""
+guide = """
+Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
+under one entry. The Resolution in its Settings picks one: 640 x 480 is the
+4:3 picture, drawn at 320 x 200 pixels, and 640 x 360 the 16:9 one. "Get the
+game" downloads both editions' files from the port's release 1.0.1 (14 MB),
+so the MiSTer has to be online for it. You need no files of your own, and
+other versions' files don't work. Both editions share their scores, records
+and ghosts. The left stick or the D-pad steers, A or R is the gas, B, X or L
+the brake, Start pauses and Select goes back. The port:
+https://github.com/sukoshi1507/sunstreak-pinedra
+"""
+notice-data = """
+- **Sunstreak's files** (its rules, pictures, music and sounds), from its author's release on GitHub, checked by
+  SHA-256. MIT, as the port.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Sunstreak"
+work = "sukoshi1507's port of their own game, with quickjs-ng"
+from = "github.com/sukoshi1507/sunstreak-pinedra, github.com/quickjs-ng/quickjs"
+licence = "MIT, both"

@@ -6,4 +6,5 @@
 ! ports/*/port.toml ports/*/*.inc ports/*/*_test.sh
 catallo *
 gmcnaught *
+ppriest *
 Turbochop ports/openlara/ ports/super-geometry-dust/

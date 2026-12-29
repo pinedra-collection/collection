@@ -1,0 +1,87 @@
+#:schema ../config/ports/port.schema.json
+id = "th07"
+
+[port]
+authors = ["kimchiman52"]
+repo = ["https://github.com/kimchiman52/th07-mister"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+[[game]]
+title = "Touhou 7"
+platform = ["PC"]
+developers = ["Team Shanghai Alice"]
+publishers = ["Team Shanghai Alice"]
+year = 2003
+blurb = """
+Team Shanghai Alice's 2003 vertical bullet-hell shooter for Windows, Perfect Cherry Blossom: spring will not
+come to Gensokyo. kimchiman52's port of some100's decompilation runs the game natively on the MiSTer, drawn by
+Pinedra GPU, from your own copy of version 1.00b: th07.dat and thbgm.dat. The OSD has the game's Orientation for
+a monitor on its side and Language (Japanese, or Touhou Patch Center's English, Korean, Chinese, French and
+Spanish), and Restart. kimchiman52's port: https://github.com/kimchiman52/th07-mister
+"""
+cores = [{ name = "TH07" }]
+
+[game.data]
+missing-msg = "th07.dat and thbgm.dat of Touhou 7 v1.00b"
+editions = [{ edition = "PC" }]
+
+# kimchiman52's Touhou 7: version 1.00b's th07.dat and thbgm.dat, both needed
+[game.install]
+source = "copy-only"
+prerequisites = "Touhou 7 needs the files of your own copy of the game at version 1.00b: th07.dat and thbgm.dat, both."
+prerequisites-short = "th07.dat and thbgm.dat from the game's folder"
+
+[[game.install.file]]
+match = "th07.dat"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "thbgm.dat"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "title.jpg"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "touhou7", at = "thbgm.dat+th07.dat" }]
+# Touhou 7, Perfect Cherry Blossom (ZUN): the same, in the music room's order, which is not the files' (th07.dat's
+# musiccmt.txt has it: the ending's two pieces are files 14 and 15)
+tracks-ordered = true
+tracks = [
+  { file = "th07_01", title = "Ghostly Dream ~ Snow or Cherry Petal" },
+  { file = "th07_02", title = "Paradise ~ Deep Mountain" },
+  { file = "th07_03", title = "Crystallized Silver" },
+  { file = "th07_04", title = "The Fantastic Tales from Tono" },
+  { file = "th07_05", title = "Diao Ye Zong (withered leaf)" },
+  { file = "th07_06", title = "The Doll Maker of Bucuresti" },
+  { file = "th07_07", title = "Doll Judgement ~ The Girl Who Played with People's Shapes" },
+  { file = "th07_08", title = "The Capital City of Flowers in the Sky" },
+  { file = "th07_09", title = "Phantom Band ~ Phantom Ensemble" },
+  { file = "th07_10", title = "Eastern Ghostly Dream ~ Ancient Temple" },
+  { file = "th07_11", title = "Hiroari Shoots a Strange Bird ~ Till When?" },
+  { file = "th07_12", title = "Ultimate Truth" },
+  { file = "th07_13", title = "Bloom Nobly, Ink-Black Cherry Blossom ~ Border of Life" },
+  { file = "th07_13b", title = "Border of Life" },
+  { file = "th07_16", title = "Spiritual Domination" },
+  { file = "th07_17", title = "A Maiden's Illusionary Funeral ~ Necro-Fantasy" },
+  { file = "th07_18", title = "Spiritual Domination ~ Who done it!" },
+  { file = "th07_19", title = "Necrofantasia" },
+  { file = "th07_14", title = "Dream of a Spring Breeze" },
+  { file = "th07_15", title = "Sakura, Sakura ~ Japanize Dream..." },
+]
+
+[game.catalogue]
+description = "kimchiman52's port, its release"
+prerequisites = "your copy: the Windows game, version 1.00b"

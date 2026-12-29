@@ -1,0 +1,1464 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A title of Pinedra Collection",
+  "description": "Everything Pinedra Collection and the documents say about one port and its games: ports/ID/port.toml. tools/titles.py makes the C tables, cores.txt, shared.txt and the documents' parts from it. README.md there has an overview and an example.\n- The core attributes are in every file, empty ([] or \"\") where they are not known: authors and repo of the port, title, platform, developers, publishers, year and blurb of a game.\n- Another key that is left out means the default given here.\n- \"A|B\" in a path is a list of alternatives: the first one found counts.\n- Paths have / and are relative to the game's data folder unless said otherwise.\n- Line breaks in a long text count as spaces, except in the Markdown texts of [documents].",
+  "type": "object",
+  "required": [
+    "id",
+    "port",
+    "game"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "The folder below /media/fat/pinedra. The folder this file is in has the same name (but q2 and q3 are in quake2 and quake3).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "programs": {
+      "description": "File names of the processes it runs. The daemon makes them executable; the installer sees by them that a game runs.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[^/\\\\]+$"
+      }
+    },
+    "shares": {
+      "description": "Folders below /media/fat/pinedra it shares with other packages, such as gmloader. A core's folder follows from its gpu and is not named here.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      }
+    },
+    "port": {
+      "$ref": "#/definitions/port"
+    },
+    "window-modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/window-modes"
+      }
+    },
+    "game": {
+      "description": "The games, in the order the grid shows them. The packages are sorted by id.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/game"
+      }
+    },
+    "documents": {
+      "$ref": "#/definitions/documents"
+    }
+  },
+  "definitions": {
+    "port": {
+      "description": "The program that plays the package's games: who made it, where to reach them, how it gets onto the MiSTer.",
+      "type": "object",
+      "required": [
+        "authors",
+        "repo",
+        "installed-file"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "description": "What plays the games, as their page shows it: \"QuakeSpasm 0.97.0\". Without it, \"AUTHOR's port\", which needs exactly one author.",
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "description": "Who made the MiSTer port, by the names they go by. [] where it is not known, and for an upstream engine built here.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "repo": {
+          "description": "The port's repository, or its release page where it has none. For an upstream engine built here, the upstream. [] where there is none.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        },
+        "installed-file": {
+          "description": "The file in the package's folder that shows the port is installed.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "delivery": {
+          "description": "How the program gets onto the MiSTer. Checked against ports/FOLDER/build.sh, which writes source.txt for the last two.\n- bundled: in Pinedra's own package\n- download: a pinned release, fetched and unpacked when a game is installed\n- setup: a pinned release whose own setup installs it",
+          "enum": [
+            "bundled",
+            "download",
+            "setup"
+          ],
+          "default": "bundled"
+        },
+        "own-main": {
+          "description": "The port brings its own MiSTer main, which starts the game. The daemon then starts nothing.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "window-modes": {
+      "description": "An engine's window sizes in the order of its mode number. A game's window-size refers to them by id.",
+      "type": "object",
+      "required": [
+        "id",
+        "sizes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Its name in this file.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "c-name": {
+          "description": "The C array's name, only where other code refers to it.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "sizes": {
+          "description": "[\"320x240\", \"400x300\", ...]",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*x[1-9][0-9]*$"
+          }
+        }
+      }
+    },
+    "game": {
+      "description": "A game: one tile in Pinedra Collection.",
+      "type": "object",
+      "required": [
+        "title",
+        "platform",
+        "developers",
+        "publishers",
+        "year",
+        "blurb",
+        "data",
+        "catalogue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Unique among all games. Left out for the package's main game, which has the package's id and is started by run.sh. Another one is started by ID.sh. Its settings are kept in settings/ID.cfg.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": {
+          "description": "The original game's title.",
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "description": "What the original game came out on: \"PC\", \"Arcade (NAOMI)\", \"GameCube\". Of several, those whose version the port plays. [] where it is not known.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "developers": {
+          "description": "Who made the original game. [] where it is not known.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "publishers": {
+          "description": "Who published the original game. [] where it is not known.",
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "year": {
+          "description": "The original's first release, not the port's. \"\" where it is not known.",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1970
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "blurb": {
+          "description": "The description on the game's page: what it is, who ported it, the controls a player has to know, the port's address. \"\" for none.",
+          "type": "string"
+        },
+        "expands": {
+          "description": "The id of the game whose full version this expansion needs.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "size-mb": {
+          "description": "The space it takes on the card once installed, in MB.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "cores": {
+          "description": "Its entries in MiSTer's menu. The first is the one Pinedra Collection starts. Without any: \"p_\" and the title, on the shared core.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "An entry.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, \"p_\" and the title.",
+                "type": "string",
+                "minLength": 1
+              },
+              "gpu": {
+                "description": "The FPGA core that draws.\n- gl: Pinedra GPU, which most games share\n- es2: Pinedra GPU with the OpenGL ES 2 profile\n- vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs",
+                "enum": [
+                  "gl",
+                  "es2",
+                  "vr2"
+                ],
+                "default": "gl"
+              }
+            }
+          }
+        },
+        "data": {
+          "$ref": "#/definitions/data"
+        },
+        "install": {
+          "$ref": "#/definitions/install"
+        },
+        "download": {
+          "description": "A second one is fetched in the same job. install.c's DEMO_WITH names the pair.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/definitions/download"
+          }
+        },
+        "settings": {
+          "$ref": "#/definitions/settings"
+        },
+        "artwork": {
+          "$ref": "#/definitions/artwork"
+        },
+        "music": {
+          "$ref": "#/definitions/music"
+        },
+        "catalogue": {
+          "$ref": "#/definitions/catalogue"
+        }
+      }
+    },
+    "data": {
+      "description": "What shows that the game's files are there.",
+      "type": "object",
+      "required": [
+        "missing-msg",
+        "editions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "missing-msg": {
+          "description": "What the page asks for when there is none.",
+          "type": "string",
+          "minLength": 1
+        },
+        "size-of": {
+          "description": "The subfolder that counts as the game's size. Without it, the whole folder.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "editions": {
+          "description": "The editions of the data. The first whose file is found counts.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "description": "An edition.",
+            "type": "object",
+            "required": [
+              "edition"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "edition": {
+                "description": "As the page shows it: \"Full game\", \"Shareware episode\".",
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "description": "A file or folder that this edition has. Left out only for a port with its own main, which looks for itself.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              }
+            }
+          }
+        }
+      }
+    },
+    "install": {
+      "description": "Install game files: the player puts their own copy into the install folder. What the window tells them, which files are taken and what is done with them.",
+      "type": "object",
+      "required": [
+        "source",
+        "prerequisites",
+        "prerequisites-short",
+        "file",
+        "step"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked",
+          "enum": [
+            "copy-only",
+            "pc",
+            "gog-setup",
+            "gog-installed"
+          ]
+        },
+        "setup-file": {
+          "description": "With gog-setup: the setup file's name in the version tested.",
+          "type": "string",
+          "pattern": "^[^/\\\\]+$"
+        },
+        "prerequisites": {
+          "description": "Instructions: which copy of the game is needed, where it is sold, which versions work.",
+          "type": "string",
+          "minLength": 1
+        },
+        "prerequisites-short": {
+          "description": "Instructions: the files to copy. It completes \"Copy ... into the install folder\", so it has no full stop.",
+          "type": "string",
+          "minLength": 1
+        },
+        "c-name": {
+          "description": "The C array's name for the files, only where other code refers to it.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "file": {
+          "description": "What is looked for in the install folder and where it goes. Tried in this order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/definitions/file"
+              },
+              {
+                "$ref": "#/definitions/folder"
+              }
+            ]
+          }
+        },
+        "step": {
+          "description": "What is done, in the order it runs: place-files, rip-cd-music, extract-cd-folders, prepare.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "description": "Looks for the files above, unpacks setup files and archives, checks each file and moves it into place. Every game has it.",
+                "type": "object",
+                "required": [
+                  "do"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "place-files"
+                  }
+                }
+              },
+              {
+                "description": "Cuts a CD image's audio tracks to trackNN.ogg.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "cue",
+                  "image",
+                  "target-folder",
+                  "hint"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "rip-cd-music"
+                  },
+                  "cue": {
+                    "description": "The cue sheet.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  },
+                  "image": {
+                    "description": "The image.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  },
+                  "hint": {
+                    "description": "What the page says while the music is missing.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target-folder": {
+                    "description": "The folder the tracks go into.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  }
+                }
+              },
+              {
+                "description": "Takes folders out of a CD image's data track.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "cue",
+                  "image",
+                  "folders",
+                  "until"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "extract-cd-folders"
+                  },
+                  "cue": {
+                    "description": "The cue sheet.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  },
+                  "image": {
+                    "description": "The image.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  },
+                  "folders": {
+                    "description": "Their names.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[^/\\\\]+$"
+                    }
+                  },
+                  "until": {
+                    "description": "The step is skipped once this file is in place.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  }
+                }
+              },
+              {
+                "description": "Runs the port's prepare.sh, which makes what the program reads. There exactly when ports/FOLDER/prepare.sh is.",
+                "type": "object",
+                "required": [
+                  "do"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "prepare"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "file": {
+      "description": "One file, or every file its pattern matches. Which file: match, in, beside, holds, pak. The right version: releases, psp-disc, dreamcast-disc, check. Where it goes: target-folder, target, prefix, case, multi-disc.",
+      "type": "object",
+      "required": [
+        "match"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "description": "The file's name in any case, with * ? and [..].",
+          "type": "string",
+          "minLength": 1
+        },
+        "in": {
+          "description": "The end of the path of the folder it must be in. Without it, any folder.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "beside": {
+          "description": "A file that must be in the same folder, with * ? and [..]. \"../X\": X beside the folder.",
+          "type": "string",
+          "minLength": 1
+        },
+        "holds": {
+          "description": "For a .pak: an entry that identifies it in whatever folder it is.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "pak": {
+          "description": "For a .pak: the engine it must be for. Quake's and Quake II's Rogue packs have the same name and folder.\n- quake: Quake\n- quake2: Quake II",
+          "enum": [
+            "quake",
+            "quake2"
+          ]
+        },
+        "required": {
+          "description": "The game is complete only with it. Where no file is required, any one of them is enough.",
+          "type": "boolean",
+          "default": false
+        },
+        "target-folder": {
+          "description": "The folder it goes into. Without it, the data folder itself.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        },
+        "target": {
+          "description": "The name it is installed under, where the engine opens only one spelling.",
+          "type": "string",
+          "pattern": "^[^/\\\\]+$"
+        },
+        "prefix": {
+          "description": "Put before its name: \"0\" makes 002.mp3 of 02.mp3.",
+          "type": "string",
+          "pattern": "^[^/\\\\]+$"
+        },
+        "case": {
+          "description": "The case its name is installed in.\n- keep: as it is\n- lower: lower case\n- upper: upper case",
+          "enum": [
+            "keep",
+            "lower",
+            "upper"
+          ],
+          "default": "keep"
+        },
+        "shared": {
+          "description": "Other games take it too, such as naomi.zip: it is copied and stays in the install folder.",
+          "type": "boolean",
+          "default": false
+        },
+        "releases": {
+          "description": "The versions that are accepted. A file that is none of them stays in the install folder.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A version.",
+            "type": "object",
+            "required": [
+              "size"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "Tells several apart: \"gog\", \"steam\".",
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+              },
+              "size": {
+                "description": "In bytes.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "sha256": {
+                "description": "Checked too when given, by all of a file's releases or by none. It costs time: 104 MB take the MiSTer seven seconds.",
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "psp-disc": {
+          "description": "The image must be of the PSP disc with this id.",
+          "type": "string",
+          "pattern": "^[A-Z]{4}-[0-9]{5}$"
+        },
+        "dreamcast-disc": {
+          "description": "A .gdi or .cue must be of this Dreamcast disc, by the header of its data track. Its tracks come along.",
+          "type": "object",
+          "required": [
+            "product"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "product": {
+              "description": "The product number as the header has it: \"T1211N\".",
+              "type": "string",
+              "pattern": "^[A-Z0-9-]+$"
+            },
+            "version": {
+              "description": "Only this version: \"V1.000\". Without it, any.",
+              "type": "string",
+              "pattern": "^V[0-9][.][0-9]{3}$"
+            }
+          }
+        },
+        "multi-disc": {
+          "description": "For a .gdi or .cue: the folder takes several discs. One whose tracks have the names of another disc's there stays in the install folder.",
+          "type": "boolean",
+          "default": false
+        },
+        "check": {
+          "description": "A look into the file that only code can do: static int NAME(const char *path) in install_code.inc beside this file. For a file inside an archive it gets a path that does not exist.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        }
+      }
+    },
+    "folder": {
+      "description": "Every file of a folder, in its own layout.",
+      "type": "object",
+      "required": [
+        "folder-with"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "folder-with": {
+          "description": "The file that marks the folder, with * ? and [..]. \"F*/X\": X in a folder F*.",
+          "type": "string",
+          "minLength": 1
+        },
+        "check": {
+          "description": "A look into that file: static int NAME(const char *path) in install_code.inc beside this file.",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "target-folder": {
+          "description": "The folder it goes into. Without it, the data folder itself.",
+          "type": "string",
+          "pattern": "^[^/\\\\]"
+        }
+      }
+    },
+    "download": {
+      "description": "Get the game or Get the demo: Pinedra Collection downloads files that are free to have.",
+      "type": "object",
+      "required": [
+        "kind",
+        "step"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "Which button it is. The guide lists the games of each.\n- game: Get the game\n- demo: Get the demo",
+          "enum": [
+            "game",
+            "demo"
+          ]
+        },
+        "id": {
+          "description": "For the second one only: its name in install.c. The first goes by the game's id.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "note": {
+          "description": "Its own sentence in the window on where the files come from.",
+          "type": "string",
+          "minLength": 1
+        },
+        "step": {
+          "description": "What is done, in the order it runs: fetch, skip, unpack-inner, place-files or place-folder, fetch-file. Or run-port-setup alone. The connection is not trusted: every download is checked by its SHA-256.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "description": "The game comes with the port (delivery = \"setup\"), whose setup installs it.",
+                "type": "object",
+                "required": [
+                  "do"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "run-port-setup"
+                  }
+                }
+              },
+              {
+                "description": "Downloads the archive, a .zip or .tar.gz. The window names the URL's host.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "url",
+                  "size",
+                  "sha256"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "fetch"
+                  },
+                  "url": {
+                    "description": "Its address.",
+                    "type": "string",
+                    "pattern": "^https?://"
+                  },
+                  "size": {
+                    "description": "In bytes.",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "description": "Its SHA-256.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "target": {
+                    "description": "It is no archive but a file alone, which goes here.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  }
+                }
+              },
+              {
+                "description": "The .tar.gz starts after this many bytes, behind an installer's script.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "bytes"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "skip"
+                  },
+                  "bytes": {
+                    "description": "How many.",
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "description": "The files are in a second archive inside the first.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "format",
+                  "file"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "unpack-inner"
+                  },
+                  "format": {
+                    "description": "Its format.",
+                    "enum": [
+                      "zip",
+                      "lha"
+                    ]
+                  },
+                  "file": {
+                    "description": "Its name.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  },
+                  "second-half": {
+                    "description": "For a zip in two files: the one put behind the first.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]+$"
+                  }
+                }
+              },
+              {
+                "description": "Takes these files out of the archive and nothing else.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "files"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "place-files"
+                  },
+                  "folder": {
+                    "description": "The folder in the archive they are in. Without it, its top.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  },
+                  "files": {
+                    "description": "The files.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                      "description": "A file.",
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "size"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "description": "Its path below the archive's folder.",
+                          "type": "string",
+                          "pattern": "^[^/\\\\]"
+                        },
+                        "target": {
+                          "description": "Its path in the data folder. Without it, the same.",
+                          "type": "string",
+                          "pattern": "^[^/\\\\]"
+                        },
+                        "size": {
+                          "description": "In bytes.",
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "description": "Takes a whole folder in its own layout.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "folder",
+                  "size"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "place-folder"
+                  },
+                  "folder": {
+                    "description": "The folder in the archive. For a file alone (fetch's target), the working folder's name.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  },
+                  "only": {
+                    "description": "In a .tar.gz: this part of it alone, the folder's name included.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  },
+                  "size": {
+                    "description": "Its files' bytes in all, without those of fetch-file.",
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "description": "Downloads one more file beside a folder's. Up to seven of them.",
+                "type": "object",
+                "required": [
+                  "do",
+                  "url",
+                  "size",
+                  "sha256",
+                  "target"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "do": {
+                    "const": "fetch-file"
+                  },
+                  "url": {
+                    "description": "Its address.",
+                    "type": "string",
+                    "pattern": "^https?://"
+                  },
+                  "size": {
+                    "description": "In bytes.",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "description": "Its SHA-256.",
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "target": {
+                    "description": "Its path in the data folder.",
+                    "type": "string",
+                    "pattern": "^[^/\\\\]"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "settings": {
+      "description": "The rows of the game's settings page beyond the ones every game has, and what holds for its picture.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sizes": {
+          "description": "The only resolutions it has, of those Pinedra Collection offers (config.c, RES). Without it, all.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "480x360",
+              "640x360",
+              "640x480",
+              "720x540",
+              "800x600",
+              "960x540",
+              "960x720",
+              "1024x768",
+              "1280x720",
+              "1280x1024",
+              "1440x1080",
+              "1920x1080"
+            ]
+          }
+        },
+        "low-resolution": {
+          "description": "The game's own picture has 240 lines or fewer, so nothing is lost at 640 x 240.",
+          "type": "boolean",
+          "default": false
+        },
+        "paced": {
+          "description": "Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row.",
+          "type": "boolean",
+          "default": false
+        },
+        "vsync": {
+          "description": "Vertical sync without a choice of the player's.\n- on: for every new title\n- game: the engine decides. Older titles only: launcher/settings.sh lists them too",
+          "enum": [
+            "on",
+            "game"
+          ],
+          "default": "on"
+        },
+        "row": {
+          "description": "The row after the common ones: the id of a setting below, or of a row of config.c: mips (Mipmaps), dl (Auto download), bios (NAOMI BIOS). Without it, Textures. \"none\" where no texture is mipmapped or converted.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "vr2-rows": {
+          "description": "The same on the vr2 core, two at most. Without it, none.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
+        },
+        "setting": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/setting"
+          }
+        },
+        "window-size": {
+          "$ref": "#/definitions/window-size"
+        }
+      }
+    },
+    "setting": {
+      "description": "A row that only this title has. run.sh or the port reads the chosen value.",
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "label",
+        "help"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Its name in config.c: \"donut-crt\" is SET_DONUT_CRT.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "key": {
+          "description": "Its key in the settings file.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "label": {
+          "description": "The row's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "help": {
+          "description": "What the page says about it.",
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "description": "The choices, the default first. A row without any is a button.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A choice.",
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "description": "As the settings file has it.",
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "description": "As the row shows it.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "window-size": {
+      "description": "The engine's configuration file that keeps the window's size, and its keys there: width and height, a mode number, or both.",
+      "type": "object",
+      "required": [
+        "files",
+        "format"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "description": "The file, and the same file of the data's second edition, such as the demo.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^[^/\\\\]"
+          }
+        },
+        "format": {
+          "description": "The file's lines.\n- cvar: name \"value\", as the Quakes write it\n- ini: name=value",
+          "enum": [
+            "cvar",
+            "ini"
+          ]
+        },
+        "command": {
+          "description": "With cvar: the word before a line that is added.",
+          "enum": [
+            "set",
+            "seta"
+          ]
+        },
+        "width": {
+          "description": "The width's key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "height": {
+          "description": "The height's key.",
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "description": "The key that holds a number of the modes.",
+          "type": "string",
+          "minLength": 1
+        },
+        "modes": {
+          "description": "The id of the package's window-modes.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        }
+      }
+    },
+    "artwork": {
+      "description": "The game's tile, 4:3.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "picture": {
+          "description": "Made from the game's own files. Several are tried in their order.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/picture"
+          }
+        },
+        "thumbnail": {
+          "description": "Downloaded once, for a game whose own files give no picture. Usually libretro-thumbnails' title screen.",
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "description": "Its address.",
+              "type": "string",
+              "pattern": "^https?://"
+            },
+            "crop": {
+              "description": "The part of the image that is used: left, top, right, bottom, each from 0 to 1. Without it, the whole.",
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "place": {
+              "description": "The part of the tile it goes into: left, top, right, bottom, each from 0 to 1. Without it, the whole.",
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "fit": {
+              "description": "How it fills its place.\n- stretch: to the place's shape\n- cover: fills the place, cut where it is too long\n- contain: whole, with borders\n- tile: repeated, two across, darkened",
+              "enum": [
+                "stretch",
+                "cover",
+                "contain",
+                "tile"
+              ],
+              "default": "stretch"
+            },
+            "dim": {
+              "description": "Darkened to half, as a backdrop.",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "picture": {
+      "description": "One way to make the tile.",
+      "type": "object",
+      "required": [
+        "layer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "description": "What the layers are.\n- overlay: drawn over each other\n- first-found: the first that can be read is the picture\n- duke3d: the one layer names Duke Nukem 3D's archive, whose tiles make the picture",
+          "enum": [
+            "overlay",
+            "first-found",
+            "duke3d"
+          ],
+          "default": "overlay"
+        },
+        "layer": {
+          "description": "Its images.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "description": "An image.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "archive": {
+                "description": "The archive or disc folder it is in. Without it, the entry is a file.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              },
+              "entry": {
+                "description": "The file or the archive's entry. Left out only with method = \"duke3d\".",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              },
+              "format": {
+                "description": "The image's format.\n- picture: told by its first bytes: PNG, JPEG, GIF, BMP, PCX, TGA, PVR, LMP and others\n- doom: a Doom picture\n- doom-logo: a Doom picture, see-through where it has no pixels\n- raw320: 320 x 200 bytes (Heretic, Hexen)\n- glexcess: GLExcess's .raw\n- abuse: Abuse's .spe\n- darkforces-wait: Dark Forces' WAIT.BM",
+                "enum": [
+                  "picture",
+                  "doom",
+                  "doom-logo",
+                  "raw320",
+                  "glexcess",
+                  "abuse",
+                  "darkforces-wait"
+                ],
+                "default": "picture"
+              },
+              "palette": {
+                "description": "The entry that holds its palette.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              },
+              "palette-archive": {
+                "description": "The palette's archive. Without it, the layer's.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              },
+              "crop": {
+                "description": "The part of the image that is used: left, top, right, bottom, each from 0 to 1. Without it, the whole.",
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "place": {
+                "description": "The part of the tile it goes into: left, top, right, bottom, each from 0 to 1. Without it, the whole.",
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "fit": {
+                "description": "How it fills its place.\n- stretch: to the place's shape\n- cover: fills the place, cut where it is too long\n- contain: whole, with borders\n- tile: repeated, two across, darkened",
+                "enum": [
+                  "stretch",
+                  "cover",
+                  "contain",
+                  "tile"
+                ],
+                "default": "stretch"
+              },
+              "dim": {
+                "description": "Darkened to half, as a backdrop.",
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "music": {
+      "description": "What the Music Player plays from the installed files.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "folders": {
+          "description": "Folders with the game's own music that the page offers.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[^/\\\\]"
+          }
+        },
+        "sources": {
+          "description": "Where the music is.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A place.",
+            "type": "object",
+            "required": [
+              "format",
+              "at"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
+                "enum": [
+                  "folder",
+                  "zip-folder",
+                  "adx",
+                  "afs",
+                  "doom-wad",
+                  "heretic-wad",
+                  "hexen-wad",
+                  "duke3d-grp",
+                  "darkforces-gob",
+                  "gamemaker",
+                  "godot",
+                  "organya",
+                  "mdk",
+                  "touhou7",
+                  "tyrian",
+                  "homeworld",
+                  "naomi-disc"
+                ]
+              },
+              "at": {
+                "description": "The folder or file. \"A+B\": A's music, with what is missing taken from B.",
+                "type": "string",
+                "pattern": "^[^/\\\\]"
+              }
+            }
+          }
+        },
+        "tracks-ordered": {
+          "description": "The tracks come first, in this order. Else the files' order stays.",
+          "type": "boolean",
+          "default": false
+        },
+        "tracks-only": {
+          "description": "Only the tracks are shown: the files hold sounds too.",
+          "type": "boolean",
+          "default": false
+        },
+        "tracks": {
+          "description": "Titles, for files that only have a number or a short name.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A piece.",
+            "type": "object",
+            "required": [
+              "file",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "description": "The file's, entry's or lump's name without its ending, in any case.",
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "description": "Its title.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "unreadable": {
+          "description": "The game's name in the guide's list of those whose music cannot be played, all of it or one version's.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "catalogue": {
+      "description": "The game's row in ports/README.md. Its id and folder are filled in.",
+      "type": "object",
+      "required": [
+        "description",
+        "prerequisites"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Without it, the title.",
+          "type": "string",
+          "minLength": 1
+        },
+        "linked": {
+          "description": "The name links to the port's folder.",
+          "type": "boolean",
+          "default": false
+        },
+        "description": {
+          "description": "The engine or port with its version. Markdown.",
+          "type": "string",
+          "minLength": 1
+        },
+        "prerequisites": {
+          "description": "Where the data comes from. Markdown.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "documents": {
+      "description": "The package's parts of release/README.md (the guide) and NOTICE.md. The Markdown texts keep their line breaks.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "guide-entry": {
+          "description": "Its item in the guide's list of games. Left out where another package's item names it too.",
+          "type": "string",
+          "minLength": 1
+        },
+        "guide": {
+          "description": "Its paragraph in the guide: the exact files a player needs, the versions that work and those that don't.",
+          "type": "string",
+          "minLength": 1
+        },
+        "notice-data": {
+          "description": "NOTICE.md's item on game data that is downloaded for the player.",
+          "type": "string",
+          "minLength": 1
+        },
+        "notice": {
+          "description": "Rows of NOTICE.md's tables.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "A row.",
+            "type": "object",
+            "required": [
+              "table",
+              "for",
+              "work",
+              "from",
+              "licence"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "table": {
+                "description": "Which table.\n- engine: software built in this repository\n- port: a port its author releases",
+                "enum": [
+                  "engine",
+                  "port"
+                ]
+              },
+              "for": {
+                "description": "The games it is about.",
+                "type": "string",
+                "minLength": 1
+              },
+              "work": {
+                "description": "The software, with its version.",
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "description": "Where it comes from.",
+                "type": "string",
+                "minLength": 1
+              },
+              "licence": {
+                "description": "Its licence.",
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

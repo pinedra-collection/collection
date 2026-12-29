@@ -1,0 +1,146 @@
+#:schema ../config/ports/port.schema.json
+id = "glexcess"
+programs = ["glexcess"]
+
+[port]
+engine = "GLExcess 1.0"
+authors = []
+repo = ["https://www.glexcess.com"]
+installed-file = "glexcess"
+
+# Paolo Martella's OpenGL demo of 2001, its twelve scenes in a loop (ports/glexcess; 0.25.0, treated like any other
+# title): Get the game downloads its textures and its soundtrack from its own site (install.c's DEMOS) into its data
+# folder
+[[game]]
+title = "GLExcess"
+platform = ["PC"]
+developers = ["Paolo Martella"]
+publishers = []
+year = 2001
+blurb = """
+Paolo Martella's OpenGL demo from 2001: twelve real-time scenes in a loop, made to show what the graphics cards
+of its day could do, with his own soundtrack. Get the game downloads both from glexcess.com. A (Space on a
+keyboard) skips to the next scene, Start quits.
+"""
+
+[game.data]
+missing-msg = "data/ (the demo's textures) from glexcess.com"
+editions = [{ edition = "Free download", file = "data/logoxs.raw" }]
+
+# GLExcess (Paolo Martella's demo of 2001; 0.25.0): its textures from the source release on its own site (GPL 2: the
+# folder data/ of glexcess.tar.gz, the build's same file), and its original soundtrack, the seven full tracks of the
+# site's music page (his own music, which no package holds), into music/, where the port plays them
+[[game.download]]
+kind = "game"
+# (0.25.0: its textures out of the source release, its author's soundtrack beside them)
+note = """
+Its textures come from the demo's source release (GPL), its soundtrack is Paolo Martella's own music: neither is
+part of the Pinedra package. Each file is checked to be the one the port was made with.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://www.glexcess.com/files/glexcess.tar.gz"
+size = 10073724
+sha256 = "4110e721ca394aa28bc09fe398153bc6a42167d1089d7e910131299bd2da05fa"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "glexcess"
+only = "glexcess/data"
+size = 34757874
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/intro.mp3"
+size = 3475204
+sha256 = "1fdd7500d5728284214c776c8302c11545122a6d29ed62e20aff8b79cc88cec1"
+target = "music/intro.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/ingame.mp3"
+size = 2732480
+sha256 = "539b730daccb89e87bf9cae3f2a68a75545534e9e39aee0d90cb2aff3cbbf129"
+target = "music/ingame.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/trpintsp.mp3"
+size = 2134721
+sha256 = "f6b2fd96da48702c3d5847fc3fa8f6580346571f5211d778c0b73f58e7a4b490"
+target = "music/trpintsp.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/fall.mp3"
+size = 1050468
+sha256 = "a0765aa3c044cdbae892156fcd67ce9019beabf5285df0c4f16a1a1d59f58689"
+target = "music/fall.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/lasersho.mp3"
+size = 990009
+sha256 = "f41979400014ecc05c86dbfb6876e85c573904eaa88bf7e1d323c6b23c31bbd0"
+target = "music/lasersho.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/endcred.mp3"
+size = 4098016
+sha256 = "a2115c834f492a5c2860015ce290d6ebadad99165f922bb3c695ad32c1690c03"
+target = "music/endcred.mp3"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://www.glexcess.com/songs/outro.mp3"
+size = 790962
+sha256 = "80719b26138588e35798f30267b2d0b462871ec33c905192b00ee47bef991d01"
+target = "music/outro.mp3"
+
+[game.settings]
+vsync = "game"
+
+# GLExcess (0.25.0): the demo's title, the blue face with its logo (data/logoxs.raw, 512 x 512)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "data/logoxs.raw"
+format = "glexcess"
+fit = "cover"
+
+[game.music]
+# GLExcess (0.25.0): its original soundtrack, the MP3s of glexcess.com's full tracks in the data folder's music/,
+# where the demo plays them (ports/glexcess)
+sources = [{ format = "folder", at = "music" }]
+# GLExcess's tracks by the titles glexcess.com gives them, in the demo's order
+tracks-ordered = true
+tracks = [
+  { file = "intro", title = "Intro" },
+  { file = "ingame", title = "Ingame" },
+  { file = "trpintsp", title = "Trip into space" },
+  { file = "fall", title = "Fall" },
+  { file = "lasersho", title = "Lasershow" },
+  { file = "endcred", title = "End credits" },
+  { file = "outro", title = "Outro" },
+]
+
+[game.catalogue]
+description = "GLExcess 1.0 (its source release)"
+prerequisites = "free: Get the game downloads its textures and soundtrack"
+
+[documents]
+guide-entry = """
+- GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
+  3dfx's Voodoo from 1997
+"""
+notice-data = """
+- **GLExcess**: its textures and soundtrack.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "GLExcess"
+work = "GLExcess 1.0, with freeglut 2.8.1's shapes"
+from = "glexcess.com"
+licence = "GPL 2; freeglut: X11 licence"

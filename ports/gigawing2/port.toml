@@ -1,0 +1,89 @@
+#:schema ../config/ports/port.schema.json
+id = "gigawing2"
+programs = ["gw2"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/gigawing2-recomp"]
+installed-file = "port/gw2"
+delivery = "download"
+
+# Takumi's Giga Wing 2 (Capcom, NAOMI, 2000), the arcade game's own program turned back into C and built to run on the
+# ARM, drawn by the Pinedra SPEC VR2 core (CORE_FILES). Tourniquet's port, laid out as Crazy Taxi's arcade game: the
+# pin of the port's release in source.txt, unpacked into port/ (pin_ok), the player's gwing2.zip in the data folder as
+# it is (install.c) and the folder's prepare.sh checks it. One version: no Version row
+[[game]]
+title = "Giga Wing 2"
+platform = ["Arcade (NAOMI)"]
+developers = ["Takumi"]
+publishers = ["Capcom"]
+year = 2000
+blurb = """
+Takumi's vertical shooter of 2000 for Sega's NAOMI board, published by Capcom. This is the game itself. Its
+program was turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for
+it as the board's graphics chip did. It needs your own copy of MAME's gwing2.zip, and no BIOS set. The install
+checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to Pinedra Collection. Port by
+Tourniquet: https://gitlab.com/DecompRecomp/gigawing2-recomp
+"""
+size-mb = 150
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "gwing2.zip, as MAME names it"
+editions = [{ edition = "Arcade (NAOMI)", file = "gwing2.zip" }]
+
+# Giga Wing 2 (ports/gigawing2, Tourniquet's port of the arcade game): its ROM set as MAME names it, into the data
+# folder as it is. No BIOS set. The port's prepare.py checks it after the install
+[game.install]
+source = "copy-only"
+prerequisites = "Giga Wing 2 needs the arcade game's ROM set as MAME names it: gwing2.zip. No BIOS set."
+prerequisites-short = "gwing2.zip"
+
+[[game.install.file]]
+match = "gwing2.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# Giga Wing 2 (Tourniquet's port for the SPEC VR2 core): its title screen, whole. The ROM set gives none that is read
+# here
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Giga%20Wing%202.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Giga Wing 2"
+
+[game.catalogue]
+linked = true
+description = "Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's ROM set (MAME's `gwing2.zip`)"
+
+[documents]
+guide-entry = """
+- Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
+  the Pinedra SPEC VR2 core)
+"""
+guide = """
+Giga Wing 2 is Tourniquet's port of Takumi's arcade game, on the Pinedra SPEC
+VR2 core. It needs MAME's `gwing2.zip` and no BIOS set. Its program is
+downloaded when you install the game, so the MiSTer has to be online then, and
+the install checks the ROM set in a few seconds. To leave, open the OSD and
+choose Quit to Pinedra Collection. Tourniquet's port:
+https://gitlab.com/DecompRecomp/gigawing2-recomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Giga Wing 2"
+work = "Tourniquet's port for the SPEC VR2 core"
+from = "gitlab.com/DecompRecomp/gigawing2-recomp"
+licence = "as stated there"

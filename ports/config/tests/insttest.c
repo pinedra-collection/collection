@@ -4,7 +4,7 @@
  *
  * ROOT stands for /media/fat/pinedra (its install/ the install folder, ROOT/DIR the game's
  * directory), TOOLS holds an innoextract (the real one, or a script that prints a setup file's
- * listing: tests/hh_install.sh). Prints the plan for GAME: its files, whether it is complete, what
+ * listing: ports/hexen/install_test.sh). Prints the plan for GAME: its files, whether it is complete, what
  * is missing; with `install` it then runs it as Config does and prints how it ended. INST_LANG in the
  * environment is the language to take where a setup file holds a file once per language; the plan's
  * languages are printed when there is a choice. */

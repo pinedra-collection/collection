@@ -129,275 +129,7 @@ typedef struct {
 } game;
 
 static const game GAMES[] = {
-    { "quake", "Quake", "quake", "run", "quakespasm", "QuakeSpasm 0.97.0",
-      { "id1/pak1.pak", "id1/pak0.pak" }, { "Full game", "Shareware episode" }, "id1",
-      "id1/pak0.pak and pak1.pak", NULL, "id1/music" },
-    { "armagon", "Quake Armagon", "quake", "armagon", "quakespasm", "QuakeSpasm 0.97.0",
-      { "hipnotic/pak0.pak" }, { "Mission pack" }, "hipnotic", "hipnotic/pak0.pak", "quake", "hipnotic/music" },
-    { "dissolution", "Quake Dissolution", "quake", "dissolution", "quakespasm", "QuakeSpasm 0.97.0",
-      { "rogue/pak0.pak" }, { "Mission pack" }, "rogue", "rogue/pak0.pak", "quake", "rogue/music" },
-    { "q2", "Quake II", "q2", "run", "quake2", "Yamagi Quake II 8.60",
-      { "baseq2/pak0.pak", "q2demo/pak0.pak" }, { "Full game", "Demo" }, "baseq2", "baseq2/pak0.pak", NULL,
-      "music,baseq2/music" },
-    { "reckoning", "Q2 Reckoning", "q2", "reckoning", "quake2", "Yamagi Quake II 8.60",
-      { "xatrix/pak0.pak" }, { "Mission pack" }, "xatrix", "xatrix/pak0.pak", "q2", NULL },
-    { "groundzero", "Q2 Ground Zero", "q2", "groundzero", "quake2", "Yamagi Quake II 8.60",
-      { "rogue/pak0.pak" }, { "Mission pack" }, "rogue", "rogue/pak0.pak", "q2", NULL },
-    { "q3", "Quake III Arena", "q3", "run", "ioquake3", "ioquake3",
-      { "baseq3/pak0.pk3", "demoq3/pak0.pk3" }, { "Full game", "Demo" }, "", "baseq3/pak0.pk3", NULL, NULL },
-    { "teamarena", "Q3 Team Arena", "q3", "teamarena", "ioquake3", "ioquake3",
-      { "missionpack/pak0.pk3" }, { "Expansion" }, "missionpack", "missionpack/pak0.pk3", "q3", NULL },
-    { "doom", "Doom", "doom", "run", "prboom-plus", "PrBoom+ 2.6.66",
-      { "doom.wad", "shareware/doom1.wad" }, { "Full game", "Shareware episode" }, "", "doom.wad", NULL, NULL },
-    /* Doom II and Final Doom's two games: games of their own on the same engine, each one's data in
-     * a folder of its own beside Doom's */
-    { "doom2", "Doom II", "doom", "doom2", "prboom-plus", "PrBoom+ 2.6.66",
-      { "doom2/doom2.wad" }, { "Full game" }, "doom2", "doom2/doom2.wad", NULL, NULL },
-    { "plutonia", "Doom Plutonia", "doom", "plutonia", "prboom-plus", "PrBoom+ 2.6.66",
-      { "plutonia/plutonia.wad" }, { "Full game" }, "plutonia", "plutonia/plutonia.wad", NULL, NULL },
-    { "tnt", "Doom TNT", "doom", "tnt", "prboom-plus", "PrBoom+ 2.6.66",
-      { "tnt/tnt.wad" }, { "Full game" }, "tnt", "tnt/tnt.wad", NULL, NULL },
-    /* Hexen, its expansion and Heretic: three games on one engine, as Doom's; the expansion's and
-     * Heretic's data in folders of their own beside Hexen's */
-    { "hexen", "Hexen", "hexen", "run", "dsda-doom", "dsda-doom 0.25.6",
-      { "hexen.wad" }, { "Full game" }, "", "hexen.wad", NULL, NULL },
-    { "deathkings", "Hexen Deathkings", "hexen", "deathkings", "dsda-doom", "dsda-doom 0.25.6",
-      { "deathkings/hexdd.wad" }, { "Expansion" }, "deathkings", "deathkings/hexdd.wad", "hexen", NULL },
-    { "heretic", "Heretic", "hexen", "heretic", "dsda-doom", "dsda-doom 0.25.6",
-      { "heretic/heretic.wad", "heretic/shareware/heretic1.wad" }, { "Full game", "Shareware episode" }, "heretic",
-      "heretic/heretic.wad", NULL, NULL },
-    { "duke3d", "Duke Nukem 3D", "duke3d", "run", "eduke32", "EDuke32 2018-02-15",
-      { "DUKE3D.GRP", "shareware/DUKE3D.GRP" }, { "Full game", "Shareware episode" }, "", "DUKE3D.GRP", NULL, NULL },
-    { "openlara", "Tomb Raider", "openlara", "run", "OpenLara", "OpenLara",
-      { "DATA/LEVEL1.PHD" }, { "Full game" }, "", "DATA/ and FMV/ (the CD's folders)", NULL, NULL },
-    /* Cave Story: freeware, Get the game downloads it (install.c's DEMOS); run.sh takes the
-     * music, sounds and stages out of its program at the first start */
-    { "cavestory", "Cave Story", "cavestory", "run", "nxengine-evo", "NXEngine-evo 2.6.5",
-      { "Doukutsu.exe" }, { "Freeware game" }, "", "Doukutsu.exe and data/ (the freeware's folder CaveStory)", NULL, NULL },
-    /* gibletto's ports of two NAOMI games, byte-matching decompilations (0.21.0, with his permission),
-     * carried as he releases them (his packages as they are), downloaded from his GitHub when the game is
-     * installed, so that his downloads count them: the package's DIR holds only his release's address and
-     * SHA-256 (source.txt), his setup installs it (MiSTer.ini's section with it, the player asked first:
-     * main_setup), his own MiSTer main starting the game (script "main": the daemon starts none). Their
-     * data where his launchers look for it, games/DIR (main_versions), several versions each (the Version
-     * row) */
-    { "mvc2", "Marvel vs. Capcom 2", "mvc2", "main", "source.txt", "gibletto's port",
-      { NULL }, { "Arcade or Dreamcast" }, "", "mvsc2.zip or your USA disc's image", NULL, NULL },
-    { "cvs2", "Capcom vs. SNK 2", "cvs2", "main", "source.txt", "gibletto's port",
-      { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0007a.chd with cvs2gd.zip, or your Japanese disc's image",
-      NULL, NULL },
-    { "cvspro", "Capcom vs. SNK Pro", "cvspro", "main", "source.txt", "gibletto's port",
-      { NULL }, { "Arcade or Dreamcast" }, "", "gdl-0004.chd with cvsgd.zip, capsnk.zip or your disc's image",
-      NULL, NULL },
-    /* hust's port of Treasure's NAOMI shooter, its C turned back from the game's machine code, carried as
-     * gibletto's are (its author's release, downloaded from its archive.org item at the install: source.txt; its
-     * own setup and MiSTer main). One version, the arcade game's: no Version row (main_set) */
-    { "ikaruga", "Ikaruga", "ikaruga", "main", "source.txt", "hust's port",
-      { NULL }, { "Arcade" }, "", "gdl-0010.chd with ikaruga.zip", NULL, NULL },
-    /* hust's port of G.Rev's NAOMI shooter, as his Ikaruga */
-    { "underdefeat", "Under Defeat", "underdefeat", "main", "source.txt", "hust's port",
-      { NULL }, { "Arcade" }, "", "gdl-0035.chd with undefeat.zip", NULL, NULL },
-    /* kimchiman52's ports */
-    { "th06", "Touhou 6", "th06", "main", "source.txt", "kimchiman52's port",
-      { NULL }, { "PC" }, "", "the six .DAT files and the bgm folder of Touhou 6 v1.02h", NULL, NULL },
-    { "th07", "Touhou 7", "th07", "main", "source.txt", "kimchiman52's port",
-      { NULL }, { "PC" }, "", "th07.dat and thbgm.dat of Touhou 7 v1.00b", NULL, NULL },
-    { "animalcrossing", "Animal Crossing", "animalcrossing", "main", "source.txt", "kimchiman52's port",
-      { NULL }, { "GameCube" }, "", "your USA disc's image (GAFE01), .iso or .gcm", NULL, NULL },
-    /* Paolo Martella's OpenGL demo of 2001, its twelve scenes in a loop (ports/glexcess; 0.25.0,
-     * treated like any other title): Get the game downloads its textures and its soundtrack from its
-     * own site (install.c's DEMOS) into its data folder */
-    { "glexcess", "GLExcess", "glexcess", "run", "glexcess", "GLExcess 1.0",
-      { "data/logoxs.raw" }, { "Free download" }, "", "data/ (the demo's textures) from glexcess.com", NULL, NULL },
-    /* wermy's Super Geometry Dust for the OpenPandora handheld, in Turbochop's port (0.29.0). His release
-     * as it is, as gibletto's games: the package names it (ports/super-geometry-dust, source.txt), Get the
-     * game downloads it from his GitHub and runs his setup (ext_setup), which installs the game into its
-     * data folder on the SD card; the package's run.sh starts his */
-    { "super-geometry-dust", "Super Geometry Dust", "super-geometry-dust", "run", "source.txt", "Turbochop's port",
-      { "SuperGeometryDust-pinedra" }, { "Free download" }, "", "Turbochop's release, from GitHub", NULL, NULL },
-    { "abuse", "Abuse", "abuse", "run", "abuse-es2", "Abuse 1.0.9",
-      { "abuse.lsp", "data/abuse.lsp" }, { "Full game", "Full game" }, "",
-      "abuse.lsp and the rest of the 1.0.9 game files", NULL, NULL },
-    /* Eclipse Software's Tyrian (1995), freeware since 2004 (2.1): Get the game downloads it (install.c's
-     * DEMOS), and Tyrian 2000's files work too. OpenTyrian plays it (ports/tyrian) */
-    { "tyrian", "Tyrian", "tyrian", "run", "opentyrian", "OpenTyrian",
-      { "tyrian1.lvl" }, { "Freeware game" }, "", "tyrian1.lvl and the rest of the freeware's folder tyrian21", NULL, NULL },
-    /* Sergio Duarte's 3dfx screensaver of 1997 (ports/voodoo-lights Get the game downloads its five textures, the original's .3df
-     * files, from discmaster.textfiles.com's copy of the CD it came on (install.c's DEMOS) into textures/ */
-    { "voodoo-lights", "Voodoo Lights", "voodoo-lights", "run", "voodoo-lights", "Voodoo Lights (1997)",
-      { "textures/title.3df" }, { "Free download" }, "", "textures/ (the original's .3df files) from discmaster.textfiles.com",
-      NULL, NULL },
-    /* Relic's Homeworld (1999) through Gardens of Kadesh, the HomeworldSDL fork (ports/homeworld): the
-     * English game's three files, the player's own (the Homeworld Remastered Collection's classic game,
-     * or a CD version at 1.05 with its Update.big), Homeworld.big under that name (install.c) */
-    { "homeworld", "Homeworld", "homeworld", "run", "homeworld", "Gardens of Kadesh",
-      { "Homeworld.big" }, { "Full game" }, "", "Homeworld.big, HW_Comp.vce and HW_Music.wxd (and Movies/ for the cutscenes)",
-      NULL, NULL },
-    { "mdk", "MDK", "mdk", "run", "mdk", "MDK SDL",
-      { "TRAVERSE/TRAVSPRT.BNI" }, { "Full game" }, "", "TRAVERSE, FALL3D, STREAM and MISC from MDK", NULL, NULL },
-    { "pilotwings64", "Pilotwings 64", "pilotwings64", "run", "pilotwings64", "Turbochop's native port",
-      { "pilotwings64.rom" }, { "USA" }, "", "Your USA cartridge dump (.z64, .v64 or .n64)", NULL, NULL },
-    /* Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986): a port to the Pinedra GPU, the program
-     * from the pin of the port's release in source.txt, unpacked into port/ (pin_ok); the player's ROM set (install.c's
-     * CANNONBALL) in the data folder, laid out by the folder's prepare.sh */
-    { "cannonball", "Cannonball", "cannonball", "run", "port/lr_pnd", "OutRun engine",
-      { "outrun.zip" }, { "Arcade (Rev B)" }, "", "Your OutRun Revision B ROM set (.zip), and optionally its music", NULL, NULL },
-    /* Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs, decompiled
-     * and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the ports' release
-     * (source.txt), unpacked into port/; the player's disc image goes into the data folder (install.c's LUMINES).
-     * The unlocks are the games' own lines in MiSTer's OSD (osd.txt) */
-    { "lumines", "Lumines", "lumines", "run", "port/lumines", "Tourniquet's port",
-      { "lumines.iso", "lumines.cso" }, { "USA", "USA" }, "", "Your PSP disc's image (ULUS10002), .iso or .cso", NULL, NULL },
-    { "lumines2", "Lumines II", "lumines2", "run", "port/lumines2", "Tourniquet's port",
-      { "lumines2.iso", "lumines2.cso" }, { "USA", "USA" }, "", "Your PSP disc's image (ULUS10183), .iso or .cso", NULL, NULL },
-    { "darkforces", "Dark Forces", "darkforces", "run", "darkforces-mister", "The Force Engine",
-      { "DARK.GOB" }, { "Full game" }, "", "Four GOB files and the LFD folder from Dark Forces", NULL, NULL },
-    /* Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the
-     * ARM and drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out
-     * as Pinedra's own titles are: the package's folder holds the start script and the pins of the ports' releases
-     * (source.txt, a line a package: "URL SHA256 SIZE unpack FOLDER"), pinedra_engine.py fetches the programs from the
-     * ports' repositories with the game's engine and unpacks them beside (pin_ok), the player's own files go into the
-     * data folder as they are (install.c) and the folder's prepare.sh makes what a program reads from them. No setup of a
-     * port's, no main of its own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a
-     * folder of its own in the data folder, arcade/ and dc/, and a Version row on its page (VR2_VERS) */
-    { "crazytaxi", "Crazy Taxi", "crazytaxi", "run", "arcade/crzytaxi", "Crazy Taxi for the SPEC VR2 core",
-      { "arcade/crzytaxi.zip", "dc/1ST_READ.BIN", "dc/disc" }, { "Arcade (NAOMI)", "Dreamcast", "Dreamcast" }, "",
-      "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image", NULL, NULL },
-    /* Takumi's Giga Wing 2 (Capcom, NAOMI, 2000), the arcade game's own program turned back into C and built to run on
-     * the ARM, drawn by the Pinedra SPEC VR2 core (CORE_FILES). Tourniquet's port, laid out as Crazy Taxi's arcade
-     * game: the pin of the port's release in source.txt, unpacked into port/ (pin_ok), the player's gwing2.zip in the
-     * data folder as it is (install.c) and the folder's prepare.sh checks it. One version: no Version row */
-    { "gigawing2", "Giga Wing 2", "gigawing2", "run", "port/gw2", "Tourniquet's port for the SPEC VR2 core",
-      { "gwing2.zip" }, { "Arcade (NAOMI)" }, "", "gwing2.zip, as MAME names it", NULL, NULL },
-    /* Psikyo's Zero Gunner 2 (NAOMI, 2001), Tourniquet's port too, laid out as Giga Wing 2 */
-    { "zerogunner2", "Zero Gunner 2", "zerogunner2", "run", "port/zg2", "Tourniquet's port for the SPEC VR2 core",
-      { "zerogu2.zip" }, { "Arcade (NAOMI)" }, "", "zerogu2.zip, as MAME names it", NULL, NULL },
-    /* Sammy's and SNK Playmore's The King of Fighters Neowave (Atomiswave, 2004), Tourniquet's port too, laid out as
-     * Giga Wing 2. Its package brings no libraries: it runs with Pinedra's */
-    { "kofneowave", "KOF Neowave", "kofneowave", "run", "port/kofnw", "Tourniquet's port for the SPEC VR2 core",
-      { "kofnw.zip" }, { "Arcade (Atomiswave)" }, "", "kofnw.zip, as MAME names it", NULL, NULL },
-    /* MileStone's Chaos Field (NAOMI, 2004), hust's port for the SPEC VR2 core, laid out as Crazy Taxi is: the
-     * package's folder holds the start script and the pin of the port's release on its archive.org item (source.txt,
-     * "URL SHA256 SIZE unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's dump of
-     * the GD-ROM goes into the data folder as it is (install.c) and the folder's prepare.sh makes what the program
-     * reads from it (data/). No setup of the port's, no main of its own, no MiSTer.ini section. One version: no
-     * Version row. The data's alternatives: the files once made (the GD-ROM is not needed after that), else the
-     * GD-ROM */
-    { "chaosfield", "Chaos Field", "chaosfield", "run", "chaosfield-vr2", "hust's port for the SPEC VR2 core",
-      { "data/main.bin", "gdl-0025.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
-      "gdl-0025.chd and cfield.zip, as MAME names them", NULL, NULL },
-    /* G.rev's Border Down (NAOMI, 2003), hust's port too, laid out as Chaos Field */
-    { "borderdown", "Border Down", "borderdown", "run", "borderdown-vr2", "hust's port for the SPEC VR2 core",
-      { "data/main.bin", "gdl-0023a.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
-      "gdl-0023a.chd and bdrdown.zip, as MAME names them", NULL, NULL },
-    /* Sega's Virtua Tennis 2 (NAOMI GD-ROM, 2001), Tourniquet's port too, laid out as Giga Wing 2: the pin of the
-     * port's release in source.txt, unpacked into port/. The player's dump of the GD-ROM goes into the data folder as
-     * it is (install.c), and the folder's prepare.sh has the program make what it reads from it (vt2.dec). One
-     * version: no Version row. The data's alternatives: the file once made (the GD-ROM is not needed after that), else
-     * the GD-ROM */
-    { "virtuatennis2", "Virtua Tennis 2", "virtuatennis2", "run", "port/vt2", "Tourniquet's port for the SPEC VR2 core",
-      { "vt2.dec", "gds-0015a.chd" }, { "Arcade (NAOMI)", "Arcade (NAOMI)" }, "",
-      "gds-0015a.chd and vtennis2.zip, as MAME names them", NULL, NULL },
-    /* Sega's Virtua Fighter 4: Final Tuned (NAOMI 2 GD-ROM, 2004), Tourniquet's port too, laid out as Virtua Tennis 2.
-     * The folder's prepare.sh makes the game's image and, from it, the models with fewer triangles (Detail). Its package
-     * brings a MiSTer main for the game's options on the OSD (osd_main). No colon in the name: it is a file's too */
-    { "virtuafighter4", "Virtua Fighter 4 FT (Pinedra Edition)", "virtuafighter4", "run", "port/vf4", "Tourniquet's re-spin of djanice1980's decompilation project for the SPEC VR2 core",
-      { "vf41_s.dec", "gds-0036f.chd" }, { "Arcade (NAOMI 2)", "Arcade (NAOMI 2)" }, "",
-      "gds-0036f.chd and vf4tuned.zip, as MAME names them", NULL, NULL },
-    /* Capcom's Power Stone 2 (Dreamcast, 2000), kimchiman52's port for the SPEC VR2 core, laid out as Chaos Field: the
-     * package's folder holds the start script and the pin of the port's release (source.txt, "URL SHA256 SIZE
-     * unpack"), pinedra_engine.py fetches the program and unpacks it beside, the player's disc image goes into disc/
-     * of the data folder (install.c) and the folder's prepare.sh takes the disc's files out of it (data/). No setup
-     * of the port's, no main of its own, no MiSTer.ini section. One version: no Version row. The data's
-     * alternatives: the disc's files once made (the image is not needed after that), else the image */
-    { "powerstone2", "Power Stone 2", "powerstone2", "run", "powerstone2", "kimchiman52's port for the SPEC VR2 core",
-      { "data/1ST_READ.BIN", "disc" }, { "Dreamcast", "Dreamcast" }, "",
-      "your USA Dreamcast disc's image (T-1211N, version 1.000)", NULL, NULL },
-    /* Locomalito's Maldita Castilla (2012, freeware) through gmloader-next (ports/maldita), on Pinedra GPU's core with
-     * the OpenGL ES 2 profile (CORE_FILES): game.droid, which Get the game takes from the game's MiSTer release
-     * (install.c) with mygame.apk, the game's Android build, for its picture (art.c); its saves beside them. The
-     * program and GameMaker's runner are in pinedra/gmloader, which Cursed Castilla shares (shared.txt) */
-    { "maldita", "Maldita Castilla", "maldita", "run", "../gmloader/gmloader", "gmloader-next",
-      { "game.droid" }, { "Freeware game" }, "", "game.droid and mygame.apk (Get the game downloads them)", NULL, NULL },
-    /* Cursed Castilla (Maldita Castilla EX; Locomalito and Abylight, 2016, sold) through gmloader-next
-     * (ports/cursedcastilla), on the same core: the player's own data of the Steam version, data.win of the one build
-     * the port knows, which its run.sh makes game.droid from at the first start, or game.droid made already
-     * (install.c). The saves lie beside the data */
-    { "cursedcastilla", "Cursed Castilla", "cursedcastilla", "run", "../gmloader/gmloader", "gmloader-next",
-      { "game.droid", "data.win" }, { "Steam version", "Steam version" }, "",
-      "data.win from your Steam copy (depot 534291, manifest 8142126060031850682)", NULL, NULL },
-    /* Hypnotic Owl's Bar Hop (2022, free) through gmloader-next (ports/barhop), on the same core: the game's data,
-     * game.droid, and GameMaker's runner beside it, which Get the game takes from PortMaster's port (install.c) */
-    { "barhop", "Bar Hop", "barhop", "run", "../gmloader/gmloader", "gmloader-next",
-      { "game.droid" }, { "Free game" }, "", "game.droid and the folder lib (Get the game downloads them)", NULL, NULL },
-    /* sukoshi1507's Sunstreak (2026), their own racing game for the browser in their native port (ports/sunstreak).
-     * Its picture's size is fixed when it is compiled: two programs of the same source, one entry. The Resolution
-     * row picks the program (run.sh): a 16:9 size the one drawn at 640 x 360, any other the one drawn at 320 x 200
-     * in 4:3, so the picture fills the screen either way, and the row offers one size for each (res_ok). Get the
-     * game takes both editions' files from the port's release (install.c's DEMOS), each into a folder of its own,
-     * sd/ and hd/; the scores beside them are both editions' */
-    { "sunstreak", "Sunstreak", "sunstreak", "run", "sunstreak", "sukoshi1507's port 1.0.1",
-      { "sd/game.dat.gz" }, { "Free download" }, "", "the folders sd/ and hd/ (Get the game downloads them)", NULL,
-      NULL },
-    /* Kenta Cho's rRootage (2003), free with its source, in sukoshi1507's port (ports/rrootage): Get the game takes the
-     * author's pictures, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
-    { "rrootage", "rRootage", "rrootage", "run", "rrootage", "sukoshi1507's port 0.1.4",
-      { "sounds/stg_a.ogg" }, { "Free download" }, "", "images/, sounds/ and the bullet patterns (Get the game downloads "
-      "them)", NULL, NULL },
-    /* Kenta Cho's Gunroar (2005), free with its source, in sukoshi1507's port (ports/gunroar): Get the game takes the
-     * author's picture, music and sounds out of the port's release (install.c's DEMOS) */
-    { "gunroar", "Gunroar", "gunroar", "run", "gunroar", "sukoshi1507's port 0.1.2",
-      { "sounds/musics/gr0.ogg" }, { "Free download" }, "", "the folders with its picture, music and sounds "
-      "(Get the game downloads them)", NULL, NULL },
-    /* Kenta Cho's Noiz2sa (2002), free with its source, in sukoshi1507's port (ports/noiz2sa): Get the game takes the
-     * author's pictures, music, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
-    { "noiz2sa", "Noiz2sa", "noiz2sa", "run", "noiz2sa", "sukoshi1507's port 0.1.3",
-      { "sounds/stg0.ogg" }, { "Free download" }, "", "the folders with its pictures, music, sounds and bullet patterns "
-      "(Get the game downloads them)", NULL, NULL },
-    /* Kenta Cho's TUMIKI Fighters (2004), free with its source, in sukoshi1507's port (ports/tumiki): Get the game
-     * takes the author's stages, toys, bullet patterns, music and sounds out of the port's release (install.c's
-     * DEMOS) */
-    { "tumiki", "TUMIKI Fighters", "tumiki", "run", "tumiki", "sukoshi1507's port 0.1.2",
-      { "sounds/we_are_tumiki_fighters.ogg" }, { "Free download" }, "", "the folders with its stages, toys, bullet patterns, music and sounds "
-      "(Get the game downloads them)", NULL, NULL },
-    /* Kenta Cho's PARSEC47 (2003), free with its source, in sukoshi1507's port (ports/parsec47): Get the game takes
-     * the author's picture, music, sounds and bullet patterns out of the port's release (install.c's DEMOS) */
-    { "parsec47", "PARSEC47", "parsec47", "run", "parsec47", "sukoshi1507's port 0.1.2",
-      { "sounds/ptn0.ogg" }, { "Free download" }, "", "the folders with its picture, music, sounds and bullet patterns "
-      "(Get the game downloads them)", NULL, NULL },
-    /* Kenta Cho's Torus Trooper (2004), free with its source, in sukoshi1507's port (ports/torustrooper): Get the
-     * game takes the author's picture, music, sounds and bullet patterns out of the port's release (install.c's
-     * DEMOS) */
-    { "torustrooper", "Torus Trooper", "torustrooper", "run", "torustrooper", "sukoshi1507's port 0.1.2",
-      { "sounds/musics/tt1.ogg" }, { "Free download" }, "", "the folders with its picture, music, sounds and bullet patterns "
-      "(Get the game downloads them)", NULL, NULL },
-    /* Zapposh's Donut Dodo, the RetroPie Edition, through Godot 3.5.2 with FRT (ports/donutdodo), on Pinedra GPU's core
-     * with the OpenGL ES 2 profile (CORE_FILES): the player's own DonutDodo.pck, of the one version the port knows
-     * (install.c) */
-    { "donutdodo", "Donut Dodo", "donutdodo", "run", "donutdodo", "gmcnaught's port (Godot 3.5.2)",
-      { "DonutDodo.pck" }, { "RetroPie Edition" }, "", "DonutDodo.pck from your copy of the RetroPie Edition", NULL, NULL },
-    /* Cash Cow DX through Godot 4.3 with the port's changes (ports/cashcowdx): the player's own CashCowDX.pck of the
-     * GOG release or of Steam's, of the one version the port knows (install.c) */
-    { "cashcowdx", "Cash Cow DX", "cashcowdx", "run", "cashcowdx", "gmcnaught's port (Godot 4.3)",
-      { "CashCowDX.pck" }, { "Full game" }, "", "CashCowDX.pck from your copy, GOG's or Steam's", NULL, NULL },
-    /* Activision's MechWarrior 2 (1995) through BatMahn's MW2-Port (ports/mw2), an engine as the others here, built with
-     * the package, which draws through the Pinedra SPEC VR2 core (CORE_FILES). The player's image of the DOS CD in disc/,
-     * out of which the folder's prepare.sh takes the game's files (cd/, install/), and the PowerVR edition's two files
-     * in 3d/pvr (install.c). The data's alternatives: the image, else a folder filled by hand without one */
-    { "mw2", "MechWarrior 2", "mw2", "run", "mw2", "MW2-Port",
-      { "disc", "cd" }, { "Full game", "Full game" }, "",
-      "the DOS CD's image (.cue with its .bin) and the PowerVR edition's MW2.PRJ and skygnd.par", NULL, NULL },
-    /* Undertale (Toby Fox, 2015, sold) through gmloader-next (ports/undertale), on the same core, with the GameMaker
-     * runner of its own version (in its package): the player's own data of the Windows or the Linux version,
-     * data.win or game.unx with the music files (*.ogg) beside it. Its run.sh names the data game.droid and packs
-     * the music into the runner's file, undertale.apk, at the first start (install.c). The saves lie beside the data */
-    { "undertale", "Undertale", "undertale", "run", "../gmloader/gmloader", "gmloader-next",
-      { "game.droid", "data.win", "game.unx" }, { "Steam or GOG version", "Steam or GOG version", "Steam or GOG version" },
-      "", "data.win (the Linux version's game.unx) and the *.ogg files beside it, from your copy", NULL, NULL },
-    /* Plants vs. Zombies, the Game of the Year Edition, through PvZ-Portable in nullptr97j's fork (ports/pvz), on
-     * Pinedra GPU's core with the OpenGL ES 2 profile (CORE_FILES): the player's own main.pak (install.c) */
-    { "pvz", "Plants vs. Zombies", "pvz", "run", "pvz", "PvZ-Portable 0.2.7 (nullptr97j's fork)",
-      { "main.pak" }, { "Game of the Year" }, "", "main.pak from your copy of the Game of the Year Edition", NULL, NULL },
+#include "gen/games.inc"
 #ifdef PND_OVERLAY
 #include "overlay/config_games.inc"
 #endif
@@ -407,19 +139,7 @@ static const game GAMES[] = {
  * game's name (0.10.0: other cores' names collided with the games', as Quake's did; the p_ is not
  * shown in Collection), but where this table names another */
 static const struct { const char *id, *core; } CORE_NAMES[] = {
-    /* gibletto's ports: his shortcuts' setname, the name his MiSTer.ini section and main go by */
-    { "mvc2", "MVC2 Pinedra" }, { "cvs2", "CVS2 Pinedra" }, { "cvspro", "CVSPRO Pinedra" },
-    /* hust's Ikaruga: the setname its setup's MiSTer.ini section has for its program on the SPEC VR2 core (from its
-     * 0.5; "Ikaruga Pinedra" is its program on Pinedra GPU, which its own entry under _Other still starts) */
-    { "ikaruga", "Ikaruga VR2" },
-    /* the title is longer than the name MiSTer keeps for a core */
-    { "virtuafighter4", "p_Virtua Fighter 4 FT" },
-    /* no dot in a core's name: MiSTer's files for it go by the name */
-    { "pvz", "p_Plants vs Zombies" },
-    /* hust's Under Defeat: the same, its setup's [Under Defeat VR2] (from its 0.4) */
-    { "underdefeat", "Under Defeat VR2" },
-    /* kimchiman52's ports: their shortcuts' setname, as their setups' MiSTer.ini sections name them */
-    { "th06", "TH06" }, { "th07", "TH07" }, { "animalcrossing", "ACGC" },
+#include "gen/core_names.inc"
 #ifdef PND_OVERLAY
 #include "overlay/config_core_names.inc"
 #endif
@@ -438,25 +158,7 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
 #define VR2_ADJUST_NAME "p_SPEC VR2 picture"    /* the name its adjust program is loaded under (cores.txt) */
 static const struct { const char *id, *core; } CORE_FILES[] = {
-    { "crazytaxi", VR2_CORE },
-    { "gigawing2", VR2_CORE },
-    { "zerogunner2", VR2_CORE },
-    { "kofneowave", VR2_CORE },
-    { "chaosfield", VR2_CORE },
-    { "borderdown", VR2_CORE },
-    { "mw2", VR2_CORE },
-    { "ikaruga", VR2_CORE },            /* (these two with their own MiSTer main: main_vr2) */
-    { "underdefeat", VR2_CORE },
-    { "powerstone2", VR2_CORE },
-    { "abuse", ES2_CORE },
-    { "maldita", ES2_CORE },
-    { "cursedcastilla", ES2_CORE },
-    { "barhop", ES2_CORE },
-    { "donutdodo", ES2_CORE },
-    { "undertale", ES2_CORE },
-    { "pvz", ES2_CORE },
-    { "virtuatennis2", VR2_CORE },
-    { "virtuafighter4", VR2_CORE },
+#include "gen/core_files.inc"
 #ifdef PND_OVERLAY
 #include "overlay/config_core_files.inc"
 #endif
@@ -3133,70 +2835,10 @@ static const setting SETTINGS[] = {
     { "Invert look", "invert_look", "Pushing the right stick up looks down, and down looks up. The mouse isn't "
       "affected. Set on every launch. In Doom, Heretic and Hexen the stick looks up and down only with mouse look "
       "(free look) on in the game's menu.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    /* Ikaruga's own options (0.35.0), its OSD's as well: hust's MiSTer main keeps them in games/ikaruga/options.txt,
-     * read and written here as it reads and writes them (ika_read, ika_write), never in Collection's file; its
-     * Resolution is SET_RES_MAIN's row */
-    { "3D textures", "ika_textures", "How the 3D textures look at 640 x 240 (360 x 480 with Rotate). Soft is lighter "
-      "on the GPU.", 2, 0,
-      { "Sharp", "Soft" }, { "0", "1" } },
-    { "Chain box", "ika_chain", "The chain counter's box. Large stays readable at 240 lines, Original is the "
-      "arcade's.", 2, 0, { "Large", "Original" }, { "0", "1" } },
-    { "Mipmaps", "ika_mipmaps", "On keeps the heavy stages at full speed. Off draws the textures as the arcade "
-      "does.", 2, 0, { "On", "Off" }, { "0", "1" } },
-    { "Rotate", "ika_rotate", "The game is made for a monitor on its side. On turns the picture upright for a screen "
-      "that lies flat. Leave it Off for a monitor on its side.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    { "Flip", "ika_flip", "Turns the picture upside down, for a monitor on its side the other way round. With "
-      "Rotate On, the picture turns the other way.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    { "HDMI integer scale", "ika_hdmi_scale", "On scales the HDMI picture by whole multiples of the game's lines. "
-      "Off leaves it to MiSTer.ini.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    /* Tyrian's own row: the port's patch (ports/tyrian) reads TYRIAN_INERTIA, which its run.sh sets from it */
-    { "Ship inertia", "inertia", "Original: the ship speeds up over a few frames and drifts on after you let go, as "
-      "in 1995. Off: full speed at once and a stop the moment you let go. The game's own demos keep the original.",
-      2, 0, { "Original", "Off" }, { "1", "0" } },
     /* hust's NAOMI ports (0.49.0): Chaos Field's and Border Down's from Collection's file, Ikaruga's and Under
      * Defeat's their OSD's line of the same name (bios_path) */
     { "NAOMI BIOS", "naomi_bios", "Starts through the arcade board's BIOS (from the game's zip or naomi.zip). Test "
       "during its logo opens the system menu.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    /* Virtua Fighter 4 FT's own: a line of Collection's file, which its run.sh reads */
-    { "Detail", "full_detail", "Reduced: fighters and stages with fewer triangles, a thinner crowd. Full: every model as "
-      "originally, will not hit a solid 30fps.", 2, 0, { "Reduced", "Full" }, { "0", "1" } },
-    { "VF.NET", "vfnet", "On reports your cards' records and matches to vfnet.cloud-ip.cc, a player site anyone can see. "
-      "It gets your internet address too. The OSD's card page has your login.", 2, 0, { "Off", "On" }, { "0", "1" } },
-    /* Donut Dodo's own row: its run.sh loads the port's layout.gd (ports/donutdodo) for it */
-    { "CRT layout", "crt_layout", "On moves the score bar down and the whole picture up a little, so that a CRT that hides "
-      "the picture's edges (overscan) shows the scores and a level's floor. Nothing is scaled. Leave it Off for HDMI.",
-      2, 0, { "Off", "On" }, { "0", "1" } },
-    /* Undertale's own row: its run.sh hands gmloader the rooms drawn at 480 lines for it (ports/undertale) */
-    { "15 kHz lines", "crt_switch", "For a 15 kHz CRT: 240p and 480i is 240 steady lines, and all 480 in battles. Needs "
-      "640 x 480 here and Auto in Settings. HDMI may go black at a change.",
-      2, 0, { "As in Settings", "240p and 480i" }, { "0", "1" } },
-    /* Bar Hop's own row: its run.sh hides the overlay's object (ports/barhop) */
-    { "CRT overlay", "crt_overlay", "The scanlines, dark edges and rounded corners that the game draws over its picture. Off "
-      "for a real CRT, which has its own. At 640 x 240 they are always off.",
-      2, 0, { "On", "Off" }, { "1", "0" } },
-    /* The native Pilotwings launcher understands these rows when display.sh is installed. */
-    { "Graphics", "pw_preset", "Enhanced gives you a sharper picture and more distant detail. Normal uses 640 x 480, "
-      "original detail distances and MSAA.", 2, 0, { "Normal", "Enhanced" }, { "normal", "enhanced" } },
-    { "Frame rate", "pw_rate", "Draw 60 or 30 frames per second. Flight controls, time and replays run at the same speed.",
-      2, 0, { "60 fps", "30 fps" }, { "60", "30" } },
-    { "Texture filter", "pw_filter", "Bilinear blends four texels. Three-point blends three, as on the Nintendo 64.",
-      2, 0, { "Bilinear", "Three-point" }, { "bilinear", "three" } },
-    { "Aspect ratio", "pw_aspect", "4:3 suits a CRT. 16:9 shows more to either side on HDMI. Both outputs share this view.",
-      2, 0, { "4:3", "16:9" }, { "4:3", "16:9" } },
-    { "Advanced", "pw_panel", "Open the Enhanced settings. Back closes this tab and keeps your choices.",
-      1, 0, { "" }, { "" } },
-    { "Resolution", "pw_size", "Choose the internal picture size. At 16:9, 640 x 480 is anamorphic for a wide HDMI display.",
-      2, 0, { "High", "640 x 480" }, { "auto", "480" } },
-    { "Level of detail", "pw_lod", "Extended keeps detailed models visible 25% farther away. Original uses the cartridge distances.",
-      2, 0, { "Extended", "Original" }, { "125", "100" } },
-    { "Mipmaps", "pw_mips", "Reduce shimmer on distant surfaces. Menus and instruments keep their original textures.",
-      2, 0, { "On", "Off" }, { "1", "0" } },
-    { "MSAA", "pw_msaa", "Smooth polygon edges. This costs more at high resolutions.",
-      2, 0, { "Off", "On" }, { "0", "1" } },
-    { "Analogue camera", "pw_camera", "Smooth camera movement with the right stick. Off keeps the original C-button camera.",
-      2, 0, { "On", "Off" }, { "1", "0" } },
-    { "Restore defaults", "pw_reset", "Restore the five Advanced choices. Keep the current aspect ratio and frame rate.",
-      1, 0, { "" }, { "" } },
     /* Capcom vs. SNK Pro's Version, with the first game's (his 1.2.0; named as his OSD's Change game names them), and
      * the first game's Unlock all (Pro has nothing to unlock) */
     { "Version", "version", "Which game Launch starts: Pro, or the first Capcom vs. SNK (CvS). Only those whose files "
@@ -3206,6 +2848,10 @@ static const setting SETTINGS[] = {
       { "arcade", "dc", "cvs-arcade", "cvs-japan", "cvs-usa", "cvs-europe" } },
     { "Unlock all", "unlock_cvs", "The first game's hidden fighters, EX forms and colours, and its discs' stages and "
       "options. The saves stay as they are.", 2, 0, { "Off", "On" }, { "0", "1" } },
+    /* the rows of one title each (setting in ports/NAME/port.toml): SETTING(its SET_ name, the row) */
+#define SETTING(id, ...) { __VA_ARGS__ },
+#include "gen/settings.inc"
+#undef SETTING
 #ifdef PND_OVERLAY
 #include "overlay/config_settings.inc"
 #endif
@@ -3231,24 +2877,16 @@ static const setting SETTINGS[] = {
 #define SET_SCAN 18                     /* every game's Analog video (0.28.0) */
 #define SET_REGION_MVC2 19              /* Marvel vs. Capcom 2's Region, its arcade game's (0.29.0) */
 #define SET_INVERT 20                   /* the shooters' Invert look (0.35.0) */
-#define SET_IKA_TEX 21                  /* Ikaruga's own options (0.35.0, its options.txt): 3D textures */
-#define SET_IKA_CHAIN 22                /* ... Chain box */
-#define SET_IKA_MIPS 23                 /* ... Mipmaps */
-#define SET_IKA_ROTATE 24               /* ... Rotate */
-#define SET_IKA_FLIP 25                 /* ... Flip */
-#define SET_IKA_SCALE 26                /* ... HDMI integer scale */
-#define SET_INERTIA 27                  /* Tyrian's Ship inertia */
-#define SET_BIOS 28                     /* hust's NAOMI ports' NAOMI BIOS */
-#define SET_DETAIL 29                   /* Virtua Fighter 4 FT's Detail */
-#define SET_VFNET 30                    /* ... its VF.NET */
-#define SET_DONUT_CRT 31                /* Donut Dodo's CRT layout */
-#define SET_UNDERTALE_LINES 32          /* Undertale's 15 kHz lines */
-#define SET_BARHOP_CRT 33               /* Bar Hop's CRT overlay */
-enum { SET_PW_PRESET = SET_BARHOP_CRT + 1, SET_PW_RATE, SET_PW_FILTER, SET_PW_ASPECT, SET_PW_PANEL, SET_PW_SIZE,
-       SET_PW_LOD, SET_PW_MIPS, SET_PW_MSAA, SET_PW_CAMERA, SET_PW_RESET,
-       SET_VER_CVSPRO,                  /* Capcom vs. SNK Pro's Version row */
-       SET_UNLOCK_CVSPRO };             /* ... its Unlock all (the first game's versions') */
-#define SET_LAST SET_UNLOCK_CVSPRO       /* the last public row */
+#define SET_BIOS 21                     /* hust's NAOMI ports' NAOMI BIOS */
+#define SET_VER_CVSPRO 22               /* Capcom vs. SNK Pro's Version row */
+#define SET_UNLOCK_CVSPRO 23            /* ... its Unlock all (the first game's versions') */
+/* ... then the titles' own, numbered in the order the table has them */
+enum { SET_BEFORE_TITLES = SET_UNLOCK_CVSPRO,
+#define SETTING(id, ...) id,
+#include "gen/settings.inc"
+#undef SETTING
+       SET_TITLES_END };
+#define SET_LAST (SET_TITLES_END - 1)   /* the last public row */
 #define MAX_ROWS 12                     /* rows a game's page shows at most */
 /* (rows after the last: the overlay's titles' own, numbered in overlay/config_set_defs.inc) */
 #ifdef PND_OVERLAY
@@ -3752,20 +3390,17 @@ static int fps_default(int g)
     return 0;
 }
 
-/* Doom's games sync to the display without a setting (640 x 480 with VSync their default), and so do
- * Tomb Raider, Duke Nukem 3D and the titles new in 0.29.0, Hexen's three and Super Geometry Dust (VSync
- * on by default for every new title); the others take the game's own choice; settings.sh has the same
- * list for a game Config never saved */
+/* Vertical sync is on by default for every title but these older ones, which take the game's own choice. A new title
+ * is not entered here. settings.sh has the same list for a game Config never saved (tests/title_lists.sh compares them) */
 static int vsync_default(int g)
 {
-    static const char *on[] = { "doom", "doom2", "plutonia", "tnt", "openlara", "duke3d", "hexen", "heretic",
-                                "deathkings", "super-geometry-dust", "voodoo-lights", "homeworld", "maldita", "sunstreak",
-                                "donutdodo", "cashcowdx", "cursedcastilla", "rrootage", "gunroar", "noiz2sa", "tumiki",
-                                "parsec47", "torustrooper", "undertale", "barhop", "pvz" };
-    for (size_t i = 0; i < sizeof on / sizeof on[0]; i++)
-        if (!strcmp(GAMES[g].id, on[i]))
-            return 2;                   /* "On" */
-    return 0;                           /* "Game's choice" */
+    static const char *game[] = {
+#include "gen/vsync_game.inc"
+    };
+    for (size_t i = 0; i < sizeof game / sizeof game[0]; i++)
+        if (!strcmp(GAMES[g].id, game[i]))
+            return 0;                   /* "Game's choice" */
+    return 2;                           /* "On" */
 }
 
 /* a line of a settings file that Config writes itself: its title, or a key of set */
@@ -4063,6 +3698,20 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
+/* what holds for some titles alone (low-resolution, paced in ports/NAME/port.toml) */
+enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
+       GF_PACED = 2 };                  /* its logic takes one step a picture (paced_game) */
+static int game_flag(int g, int flag)
+{
+    static const struct { const char *id; int flags; } FLAGS[] = {
+#include "gen/flags.inc"
+    };
+    for (size_t i = 0; i < sizeof FLAGS / sizeof FLAGS[0]; i++)
+        if (!strcmp(FLAGS[i].id, GAMES[g].id))
+            return (FLAGS[i].flags & flag) != 0;
+    return 0;
+}
+
 /* a game whose own picture has 240 lines or fewer, drawn at 640 x 480 every line twice: at 640 x 240
  * every game line is one line of the framebuffer and nothing is lost. Every game's Resolution row
  * offers 640 x 240 since 0.18.0; for these its help says what it gives, for the others what it costs */
@@ -4071,9 +3720,7 @@ static int own_240(int g)
 #ifdef PND_OVERLAY
 #include "overlay/config_own_240.inc"
 #endif
-    return !strcmp(GAMES[g].id, "cavestory") || !strcmp(GAMES[g].id, "tyrian")
-           || !strcmp(GAMES[g].id, "abuse") || !strcmp(GAMES[g].id, "donutdodo")
-           || !strcmp(GAMES[g].id, "cashcowdx");
+    return game_flag(g, GF_OWN_240);
 }
 
 /* a game's window: the size the game keeps in its own configuration (gamecfg.c), else Pinedra's
@@ -4088,67 +3735,21 @@ static gsize gsz[NGAMES];
 /* the game's data folder (its configuration, its files for the picture) */
 static void game_dir(int g, char *p, size_t n) { snprintf(p, n, "%.511s", gdata[g]); }
 
-/* every size for every game (640 x 360 and 960 x 540 were the Quake games' alone at first) */
+/* every size for every game (640 x 360 and 960 x 540 were the Quake games' alone at first), but for the titles that name
+ * the ones they have (sizes in ports/NAME/port.toml) */
 static int res_ok(int g, int k)
 {
-    if (!strcmp(GAMES[g].id, "pilotwings64"))
-        return k == RES_DEF;
-    /* Torus Trooper: up to 1280 x 720, 59 frames a second there. From 1280 x 1024 on it ran at 41 to 53 */
-    if (!strcmp(GAMES[g].id, "torustrooper"))
-        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
-    /* Cave Story: the sizes of its engine's table that whole pixels fill: 640 x 480 and
-     * 960 x 720 (its 320 x 240 view twice and three times over), 960 x 540 and 1280 x 720 (its
-     * widescreen views). The game runs at 50 frames a second, which the GPU draws at these with room
-     * to spare; at 1920 x 1080 it managed 33 (driver 0.5.45) */
-    if (!strcmp(GAMES[g].id, "cavestory"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x540") || !strcmp(RES[k], "960x720")
-               || !strcmp(RES[k], "1280x720");
-    if (!strcmp(GAMES[g].id, "abuse"))
-        return !strcmp(RES[k], "640x480");
-    /* Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core */
-    if (!strcmp(GAMES[g].id, "maldita"))
-        return !strcmp(RES[k], "640x480");
-    /* Cursed Castilla: the same (its world is 288 x 216 too) */
-    if (!strcmp(GAMES[g].id, "cursedcastilla"))
-        return !strcmp(RES[k], "640x480");
-    /* Noiz2sa: the processor draws its picture at 640 x 480 whatever the setting */
-    if (!strcmp(GAMES[g].id, "noiz2sa"))
-        return !strcmp(RES[k], "640x480");
-    /* Gunroar: up to 1280 x 720. From 1280 x 1024 on it ran at 30 to 38 frames a second */
-    if (!strcmp(GAMES[g].id, "gunroar"))
-        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
-    /* Bar Hop: drawn at its own 640 x 480 */
-    if (!strcmp(GAMES[g].id, "barhop"))
-        return !strcmp(RES[k], "640x480");
-    /* Donut Dodo and Cash Cow DX: their 320 x 240 picture enlarged in whole steps, twice and three times */
-    if (!strcmp(GAMES[g].id, "donutdodo") || !strcmp(GAMES[g].id, "cashcowdx"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720");
-    /* Undertale: its picture is 640 x 480, drawn as it is */
-    if (!strcmp(GAMES[g].id, "undertale"))
-        return !strcmp(RES[k], "640x480");
-    /* Plants vs. Zombies: a 4:3 picture made for 800 x 600; at 240 lines its small texts can't be read */
-    if (!strcmp(GAMES[g].id, "pvz"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "800x600") || !strcmp(RES[k], "960x720");
-    /* Lumines: the PSP's picture, 480 x 272, as large as it fits into the size; 16:9 sizes have no bars. 640 x 480
-     * has them above and below, for 15 kHz CRTs; a larger 4:3 one would only draw more of them */
-    if (!strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540");
-    /* Sunstreak: one size for each of its two programs, which the size's shape picks (its run.sh): 640 x 480 for
-     * the 4:3 picture drawn at 320 x 200, 640 x 360 for the 16:9 one drawn at that size. A larger size would
-     * show the same picture, only enlarged before the core does it */
-    if (!strcmp(GAMES[g].id, "sunstreak"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "640x360");
-    /* Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in
-     * 960 x 720 and 1280 x 720 */
-    if (!strcmp(GAMES[g].id, "tyrian"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "1280x720");
-    /* PARSEC47: up to 1280 x 720, 59 frames a second there. From 1280 x 1024 on it ran at 39 to 52 */
-    if (!strcmp(GAMES[g].id, "parsec47"))
-        return strcmp(RES[k], "1280x1024") && strcmp(RES[k], "1440x1080") && strcmp(RES[k], "1920x1080");
-    if (!strcmp(GAMES[g].id, "mdk") || !strcmp(GAMES[g].id, "darkforces"))
-        return !strcmp(RES[k], "640x480") || !strcmp(RES[k], "720x540") || !strcmp(RES[k], "800x600")
-               || !strcmp(RES[k], "960x720") || !strcmp(RES[k], "640x360") || !strcmp(RES[k], "960x540")
-               || !strcmp(RES[k], "1280x720");
+    static const struct { const char *id, *sizes; } SIZES[] = {
+#include "gen/resolutions.inc"
+    };
+    for (size_t i = 0; i < sizeof SIZES / sizeof SIZES[0]; i++)
+        if (!strcmp(SIZES[i].id, GAMES[g].id)) {
+            size_t n = strlen(RES[k]);
+            for (const char *s = SIZES[i].sizes; (s = strstr(s, RES[k])); s += n)
+                if ((s == SIZES[i].sizes || s[-1] == ' ') && (!s[n] || s[n] == ' '))
+                    return 1;
+            return 0;
+        }
 #ifdef PND_OVERLAY
 #include "overlay/config_res_ok.inc"
 #endif
@@ -4195,35 +3796,21 @@ static void size_scan(int g)
         setv[g][SET_240P] = 0;
 }
 
-/* a game's own setting, the row after the four every game has (-1: none). Quake III and Team Arena:
- * Auto download. Tyrian: Ship inertia. Donut Dodo: CRT layout. Bar Hop: CRT overlay. None where the switch does nothing:
- * Duke Nukem 3D and Tomb Raider have no mipmapped texture as they come (their textures take the same memory with every value), Cash Cow DX has none
- * either, and a game that stores its textures in 16 bits anyway. Tomb Raider: Mipmaps (0.7.11). Every other game:
- * Textures, a switch for every game that is not 16 bits anyway, but for the games on a core of their own
- * (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
+/* a game's own setting, the row after the four every game has (-1: none), as the title names it
+ * (row in ports/NAME/port.toml). Every other game: Textures, a switch for every game that does not store its textures in
+ * 16 bits anyway, but for the games on a core of their own (CORE_FILES): the ES2 profile's driver has no PND_TEX16 */
 static int set_own(int g)
 {
-    static const char *none[] = { "duke3d", "cavestory", "abuse", "mdk", "darkforces", "pilotwings64", "cannonball", "lumines", "lumines2",
-                                  "sunstreak", "cashcowdx", "tumiki", "parsec47", "torustrooper" };
+    static const struct { const char *id; int set; } OWN[] = {
+#include "gen/own_setting.inc"
+    };
     const char *id = GAMES[g].id;
-    if (!strcmp(id, "q3") || !strcmp(id, "teamarena"))
-        return SET_DL;
-    if (!strcmp(id, "openlara"))
-        return SET_MIPS;
-    if (!strcmp(id, "tyrian"))
-        return SET_INERTIA;
-    if (!strcmp(id, "donutdodo"))
-        return SET_DONUT_CRT;
-    if (!strcmp(id, "undertale"))
-        return SET_UNDERTALE_LINES;
-    if (!strcmp(id, "barhop"))
-        return SET_BARHOP_CRT;
+    for (size_t i = 0; i < sizeof OWN / sizeof OWN[0]; i++)
+        if (!strcmp(OWN[i].id, id))
+            return OWN[i].set;
 #ifdef PND_OVERLAY
 #include "overlay/config_set_own.inc"
 #endif
-    for (size_t i = 0; i < sizeof none / sizeof none[0]; i++)
-        if (!strcmp(id, none[i]))
-            return -1;
     if (core_file_of(g))
         return -1;
     return SET_TEX;
@@ -4524,13 +4111,21 @@ static int invert_row(int g)
     return 0;
 }
 
-/* hust's NAOMI ports: NAOMI BIOS on the page (SET_BIOS). Chaos Field's and Border Down's is a line of Collection's
- * file, which their run.sh reads; Ikaruga's and Under Defeat's is their own OSD's (bios_path) */
-static int bios_row(int g) { return !strcmp(GAMES[g].id, "chaosfield") || !strcmp(GAMES[g].id, "borderdown"); }
-/* the one row a game on the SPEC VR2 core has of its own, after Analog video (-1: none) */
-static int vr2_own(int g) { return bios_row(g) ? SET_BIOS : !strcmp(GAMES[g].id, "virtuafighter4") ? SET_DETAIL : -1; }
-/* ... and a second one, after it */
-static int vr2_own2(int g) { return !strcmp(GAMES[g].id, "virtuafighter4") ? SET_VFNET : -1; }
+/* the rows a game on the SPEC VR2 core has of its own, after Analog video (vr2-rows in ports/NAME/port.toml: two, -1 none).
+ * hust's NAOMI ports have NAOMI BIOS (SET_BIOS): Chaos Field's and Border Down's is a line of Collection's file, which
+ * their run.sh reads; Ikaruga's and Under Defeat's is their own OSD's (bios_path) */
+static int vr2_row(int g, int n)
+{
+    static const struct { const char *id; int set[2]; } ROWS[] = {
+#include "gen/vr2_settings.inc"
+    };
+    for (size_t i = 0; i < sizeof ROWS / sizeof ROWS[0]; i++)
+        if (!strcmp(ROWS[i].id, GAMES[g].id))
+            return ROWS[i].set[n];
+    return -1;
+}
+static int vr2_own(int g) { return vr2_row(g, 0); }
+static int vr2_own2(int g) { return vr2_row(g, 1); }
 
 /* a game whose logic takes one step a picture and that is made for the screen's 60: Maldita Castilla, Cursed Castilla and
  * Bar Hop (GameMaker). Faster without vertical sync, slower at a lower frame rate, so its page has neither row, and its run.sh
@@ -4538,9 +4133,7 @@ static int vr2_own2(int g) { return !strcmp(GAMES[g].id, "virtuafighter4") ? SET
  * steps a second, one a picture: its run.sh sets vertical sync and a frame rate of 30 */
 static int paced_game(int g)
 {
-    return !strcmp(GAMES[g].id, "maldita") || !strcmp(GAMES[g].id, "cursedcastilla") || !strcmp(GAMES[g].id, "barhop")
-           || !strcmp(GAMES[g].id, "lumines") || !strcmp(GAMES[g].id, "lumines2")
-           || !strcmp(GAMES[g].id, "undertale");
+    return game_flag(g, GF_PACED);
 }
 
 static int nset(int g)
@@ -9173,349 +8766,7 @@ static float smooth01(float a, float b, float v)
  * to know before playing it on Pinedra, in about 300 characters (what 640 x 480's column holds under the
  * head); the games of no release yet keep the placeholder */
 static const struct { const char *id, *text; } DESCS[] = {
-    { "quake", "id Software's 1996 shooter that took the genre fully into 3D: four episodes of gothic horror, with "
-               "music by Trent Reznor. Get the demo downloads the shareware episode, your own copy from GOG or "
-               "Steam brings the full game. Its frame rate stops at 70: the physics are tied to 72." },
-    { "armagon", "Quake's first mission pack, made by Hipnotic Interactive in 1997: three new episodes with new "
-                 "enemies and weapons such as Thor's hammer Mjolnir, the laser cannon and the proximity mine "
-                 "launcher. Needs Quake's full game." },
-    { "dissolution", "Quake's second mission pack, made by Rogue Entertainment in 1997: two new episodes with new "
-                     "enemies and new ammo for the old guns, from lava nails to multi-rockets and plasma. Needs "
-                     "Quake's full game." },
-    { "q2", "id Software's 1997 shooter: a lone marine against the Strogg on their home planet, through hubs of "
-            "connected levels with missions to complete. The demo comes with Pinedra (three levels), and your own "
-            "copy from GOG or Steam brings the full game." },
-    { "reckoning", "Quake II's first mission pack, made by Xatrix Entertainment in 1998: a new campaign behind enemy "
-                   "lines, with the ion ripper, the phalanx particle cannon and the trap. Needs Quake II's full "
-                   "game." },
-    { "groundzero", "Quake II's second mission pack, made by Rogue Entertainment in 1998: a new campaign with new "
-                    "enemies and weapons, among them the chainfist, the ETF rifle, the plasma beam and the tesla "
-                    "mine. Needs Quake II's full game." },
-    { "q3", "id Software's 1999 arena shooter, made for fast deathmatch: a single-player tournament against bots, "
-            "and online play on servers. Get the demo downloads the demo's maps. Auto download fetches missing maps "
-            "and mods when you join a server." },
-    { "teamarena", "Quake III's expansion for team play, made by id Software in 2000: new modes such as One Flag CTF, "
-                   "Overload and Harvester, new weapons (chaingun, nailgun, prox launcher) and new power-ups. Needs "
-                   "Quake III Arena's full game." },
-    { "openlara", "Core Design's 1996 action-adventure: Lara Croft explores tombs in Peru, Greece, Egypt and "
-                  "Atlantis, with climbing, jumping, puzzles and the odd T-Rex. Install the PC game from GOG's setup file. "
-                  "A USA PlayStation disc image adds its movies, music and loading screens. Select or Start opens the "
-                  "inventory. On a FreeSync TV, try a frame rate of 100." },
-    { "cavestory", "Daisuke \"Pixel\" Amaya's 2004 freeware action-adventure: a robot wakes in a cave on a floating "
-                   "island and sides with its gentle Mimigas. Get the game downloads it, translated into English by "
-                   "Aeon Genesis. It runs at 50 frames a second, so set Frame rate to 50 fps for smooth scrolling." },
-    { "glexcess", "Paolo Martella's OpenGL demo from 2001: twelve real-time scenes in a loop, made to show what the "
-                  "graphics cards of its day could do, with his own soundtrack. Get the game downloads both from "
-                  "glexcess.com. A (Space on a keyboard) skips to the next scene, Start quits." },
-    { "super-geometry-dust", "wermy's twin-stick shooter for the OpenPandora handheld, around and across a planet, in "
-                             "four modes: Arcade, Meteor Shower, Survival and Scavenger. The left stick moves, the right "
-                             "stick aims and fires, the shoulder buttons set off bombs. Turbochop ported it to Pinedra: "
-                             "Get the game downloads their release from their GitHub and runs its setup, which needs about "
-                             "150 MB on the SD card. Turbochop's port: "
-                             "https://github.com/Turbochop/super-geometry-dust-pinedra" },
-    { "voodoo-lights", "Sergio Duarte's screensaver for 3dfx's Voodoo from 1997: sparks, flares and streaks of light "
-                       "drifting past in a slow flight, at the Voodoo's 25 frames a second. Get the game downloads its "
-                       "textures from the archive of the CD it came on. Any button ends it." },
-    { "sunstreak", "sukoshi1507's arcade racer of 2026 in the style of the eighties: eight worlds against the clock, a "
-                   "Grand Tour with eight routes, rival races, sprints against your own ghost and five bonus games. "
-                   "It comes in two editions with the same scores, records and ghosts, and the Resolution in its "
-                   "Settings picks one: 640 x 480 is the 4:3 picture, drawn at 320 x 200 pixels, 640 x 360 the 16:9 "
-                   "one. A or R is the gas, B, X or L the brake, Start pauses, Select goes back. Get the game "
-                   "downloads its files from the port's GitHub: https://github.com/sukoshi1507/sunstreak-pinedra" },
-    { "rrootage", "Kenta Cho's shooter of 2003 (ABA Games): one ship against huge generated battleships and their curtains "
-                  "of bullets, in four modes. Normal has a bomb, PSY rewards grazing the bullets, IKA absorbs those of the "
-                  "ship's colour and GW sends them back. A or Y is the laser, B or X the mode's special, Start pauses. "
-                  "In the menu B or X picks the mode. Get the game downloads its files from the port's GitHub: "
-                  "https://github.com/sukoshi1507/rrootage-pinedra" },
-    { "gunroar", "Kenta Cho's naval shooter of 2005 (ABA Games): a gunboat on an endless sea against ships and "
-               "shore batteries, in the modes Normal, Twin Stick, Double Play and Mouse (Down in the title "
-               "picks one). A or Y fires, and keeps the direction while held, B or X is the lance, Start "
-               "pauses, then Select goes back to the title. Get the game downloads its files from the port's "
-               "GitHub: https://github.com/sukoshi1507/gunroar-pinedra" },
-    { "noiz2sa", "Kenta Cho's abstract shooter of 2002 (ABA Games): plain shapes, dense curtains of bullets and "
-               "green stars that are worth more when taken in a row. A or Y shoots and chooses, B or X slows "
-               "the ship down, Start or Select pauses. Get the game downloads its files from the port's "
-               "GitHub: https://github.com/sukoshi1507/noiz2sa-pinedra" },
-    { "tumiki", "Kenta Cho's sideways shooter of 2004 (ABA Games): shoot toys made of building blocks and catch "
-              "the pieces, which stick to your plane and shoot with it. Only bullets destroy the plane. A or "
-              "Y shoots, B or X slows down and pulls the pieces in, Start pauses, then Select goes back to "
-              "the title. Get the game downloads its files from the port's GitHub: "
-              "https://github.com/sukoshi1507/tumiki-pinedra" },
-    { "parsec47", "Kenta Cho's retromodern shooter of 2003 (ABA Games): endless stages made at random. In Roll "
-                "the special charges a shot and fires it when let go, in Lock it fires lasers that lock on. A "
-                "or Y shoots, B or X is the special and picks the mode in the title, Start pauses, then "
-                "Select goes back to the title. Get the game downloads its files from the port's GitHub: "
-                "https://github.com/sukoshi1507/parsec47-pinedra" },
-    { "torustrooper", "Kenta Cho's speeding shooter of 2004 (ABA Games): down a winding tunnel against the "
-                    "clock, where a hit costs fifteen seconds and points and bosses give time back. Up speeds "
-                    "up, A or Y shoots, B or X held and let go is the charge shot, Start pauses, then Select "
-                    "goes back to the title. Get the game downloads its files from the port's GitHub: "
-                    "https://github.com/sukoshi1507/torustrooper-pinedra" },
-    { "homeworld", "Relic's real-time strategy game of 1999 in full 3D space: the mothership's fleet, built and "
-                   "researched on the way, crosses the galaxy back to its homeworld in sixteen missions, with "
-                   "skirmishes against the computer. Gardens of Kadesh, the HomeworldSDL fork of Relic's released "
-                   "source, plays it from your own copy of the game: the classic game in the Homeworld Remastered "
-                   "Collection, or a CD version at 1.05. The gamepad moves the cursor and the camera, and a mouse "
-                   "and keyboard work too. The cutscenes between the missions play from the game's Movies folder." },
-    { "maldita", "Locomalito's arcade platformer of 2012: Don Ramiro and his three companions fight through the cursed "
-                 "lands of Tolomera, from its forests to the castle, with sword, knives, axes and sickles, and the "
-                 "bosses of Spanish legend at the end of each stage. Music by Gryzor87. The left stick or D-pad moves, "
-                 "A attacks, B jumps, Start opens the game's menu. Freeware: Get the game downloads it. "
-                 "gmcnaught's port, through gmloader-next: github.com/gmcnaught/gmloader-next" },
-    { "cursedcastilla", "Maldita Castilla EX, Locomalito's and Abylight's extended version of 2016: Don Ramiro's fight "
-                        "through the cursed lands of Tolomera with two more stages, eight in all, more bosses and "
-                        "more enemies. Music by Gryzor87. The left stick or D-pad moves, A attacks, B jumps, Start "
-                        "opens the game's menu. It needs data.win from your own Steam copy, of one build: in Steam's "
-                        "console, download_depot 534290 534291 8142126060031850682. The first start makes the "
-                        "game's file from it. gmcnaught's port, through gmloader-next: "
-                        "github.com/gmcnaught/gmloader-next" },
-    { "barhop", "Hypnotic Owl's rhythm game of 2022 inspired by Frogger: hop across the street, the footpath and the "
-                "river to the bar and back home, seven days in a row, in time with the music and without getting hit or falling "
-                "in. Each day is harder and has a tune of its own, and hops, coins and safe returns score points for "
-                "the high score table. The D-pad or left stick hops, A, B or Start confirms, Select goes back to the "
-                "title and from there out of the game. Free: Get the game downloads it from PortMaster's port. "
-                "https://hypnoticowl.itch.io/bar-hop" },
-    { "donutdodo", "Zapposh's arcade platformer, made as if it came from 1983: five single-screen levels and a bonus "
-                   "stage, each with rules of its own, in 16 colours, with a high score table and chiptunes by "
-                   "CosmicGem. The D-pad or left stick moves, B jumps and confirms, A goes back, X opens the "
-                   "options. Select or Start puts in a coin and pauses in a level, both together quit the game. It "
-                   "needs DonutDodo.pck from your own copy of the RetroPie Edition, version 1.39: "
-                   "https://zapposh.itch.io/donut-dodo-retropie-edition. gmcnaught's port, through Godot and FRT: "
-                   "https://github.com/gmcnaught/donut.dodo-mister" },
-    { "cashcowdx", "Sebastian Kostka's arcade platformer in the manner of the 1980s, produced by Pixel Games: win Cash "
-                   "Cow's riches back from the Pig Pockets through five levels of several screens each, with bonus "
-                   "stages and secrets, and without continues. "
-                   "The D-pad or left stick moves, B jumps and confirms, A goes back, Start pauses. It needs "
-                   "CashCowDX.pck from your own copy, GOG's or Steam's. gmcnaught's port, through Godot 4.3: "
-                   "https://github.com/gmcnaught/cash.cow.dx-mister" },
-    { "undertale", "Toby Fox's role-playing game of 2015: a child falls into the Underground, the land of the "
-                   "monsters, and looks for the way out. Every fight can end without a death: talk to the monsters, "
-                   "dodge their attacks, show mercy. The left stick or D-pad moves, the lower button confirms, the "
-                   "right one cancels, the upper or left one opens the game's menu, Start confirms too. It needs your own copy, from Steam or GOG, the "
-                   "Windows or the Linux version: data.win (game.unx) and the *.ogg files beside it. The first "
-                   "start packs the music, some 20 seconds. gmcnaught's port, through gmloader-next, after "
-                   "PortMaster's: github.com/gmcnaught/gmloader-next" },
-    { "pvz", "PopCap's tower defence game of 2009: plants in the front garden, on the pool and on the roof keep the "
-             "zombies out of the house, through fifty levels, minigames, puzzles and the Zen Garden. The left stick or "
-             "D-pad moves the cursor, B clicks and plants, A takes the shovel, L and R choose a seed packet, Y hits "
-             "with the hammer and pulls the slot machine's lever, Start opens the menu, Select pauses. A mouse works "
-             "too. It needs main.pak from your own copy of the Game of the Year Edition. Through PvZ-Portable, "
-             "in nullptr97j's fork: https://github.com/nullptr97j/PvZ-PortMaster" },
-    /* gibletto's ports (0.21.0) */
-    { "mvc2", "Capcom's 2000 tag-team fighter for the NAOMI arcade board: 56 heroes from Marvel's comics and "
-              "Capcom's games, three a side, with assists. gibletto's byte-matching decompilation, ported to the "
-              "MiSTer and drawn by Pinedra GPU. It plays the arcade's ROM set or your own USA Dreamcast disc, two "
-              "players with two pads. Set the buttons once in the OSD, as for any core. Hold Start and Coin for two "
-              "seconds to quit. The game's picture here and its music in the Music Player come from the Dreamcast "
-              "disc, as a .gdi, .cue or .iso image or its files (not a .chd). gibletto's port: "
-              "https://github.com/gibletto/mvc2-naomi-dc" },
-    { "cvs2", "Capcom's 2001 crossover fighter against SNK's fighters for the NAOMI arcade board: six grooves, "
-              "teams of up to four by ratio and a roster from Street Fighter to King of Fighters. gibletto's "
-              "byte-matching decompilation, ported to the MiSTer and drawn by Pinedra GPU. It plays the arcade's "
-              "GD-ROM or your own Japanese Dreamcast disc, two players with two pads. For the Dreamcast version in "
-              "English, use Derek Pascarella's English translation patch, release 1.2, as gibletto asks: put its file "
-              "Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp into the install folder (or onto a USB drive) with your "
-              "unpatched disc. Don't use a disc that is already patched. The game applies the patch itself at its "
-              "next start. Set the buttons once in the OSD, as for any core. Hold Start and Coin for two seconds to "
-              "quit. The game's picture here and its music in the Music Player come from the Dreamcast disc, as a "
-              ".gdi, .cue or .iso image or its files (not a .chd). gibletto's port: "
-              "https://github.com/gibletto/cvs2-naomi-dc" },
-    { "cvspro", "Capcom's 2001 update of its first crossover fighter against SNK's fighters for the NAOMI arcade "
-                "board: teams of up to four by ratio, with Dan and Joe Higashi new in it. gibletto's byte-matching "
-                "decompilation, ported to the MiSTer and drawn by Pinedra GPU. It plays the arcade's GD-ROM or your "
-                "own Japanese Dreamcast disc, two players with two pads. The first Capcom vs. SNK (2000) is in it "
-                "too: the arcade's (MAME's capsnk.zip) and its Japanese, USA and European discs. Version here or "
-                "Change game in the OSD picks one. For Pro's Dreamcast version in English, put "
-                "the .xdelta file of Justin Gibbins's English translation patch into the install folder (or onto a USB drive) with your "
-                "disc's image. The game applies the patch itself at its next start. Set the buttons once in the OSD, "
-                "as for any core. Hold Start and Coin for two seconds to quit. The game's picture here and its music "
-                "in the Music Player come from the Dreamcast disc, as a .gdi, .cue or .iso image or its files (not a "
-                ".chd). gibletto's port: https://github.com/gibletto/cvs-naomi-dc" },
-    { "ikaruga", "Treasure's 2001 vertical shooter for the NAOMI arcade board: switch your ship between light and "
-                 "dark to absorb bullets of your own colour and chain kills of three of a kind. hust's port turns the "
-                 "arcade game's program back into C, run natively on the MiSTer, and the Pinedra SPEC VR2 core draws "
-                 "for it as the arcade board's graphics chip did. It needs your "
-                 "own copy of MAME's ikaruga set: gdl-0010.chd and ikaruga.zip. The first start unpacks the GD-ROM, "
-                 "under a minute. Set the buttons once in the OSD, as for any core. The OSD also has the arcade's "
-                 "Test menu and the start through the NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port: "
-                 "https://archive.org/details/ikaruga-mister" },
-    /* (0.39.6 said what Under Defeat 0.2's first start did: it went back to the menu once its unpacking was
-     * done. From 0.2.1 the game starts right after unpacking, by the port's notes, so with the pin at 0.2.2
-     * the sentence is gone, 0.42.1) */
-    { "underdefeat", "G.Rev's 2005 vertical shooter for the NAOMI arcade board: a helicopter gunship you tilt to "
-                     "aim, through land, sea and air battles. hust's port turns the arcade game's "
-                     "program back into C, run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as "
-                     "the arcade board's graphics chip did. It needs your own copy of "
-                     "MAME's undefeat set: gdl-0035.chd and undefeat.zip. The first start unpacks the GD-ROM, a minute "
-                     "or two. Set the "
-                     "buttons once in the OSD, as for any core. The OSD also has the arcade's Test menu "
-                     "and the start through the NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port: "
-                     "https://archive.org/details/underdefeat-mister" },
-    { "th06", "Team Shanghai Alice's 2002 vertical bullet-hell shooter for Windows, the Embodiment of Scarlet Devil: "
-              "Reimu or Marisa against a mist that covers Gensokyo. kimchiman52's port of GensokyoClub's "
-              "decompilation runs the game natively on the MiSTer, drawn by Pinedra GPU, from your own copy of "
-              "version 1.02h: its six .DAT files and its bgm folder (the Steam edition's files do not work). The OSD "
-              "has the game's Orientation for a monitor on its side, Hitbox and Language (Japanese, or Touhou Patch "
-              "Center's English, Korean, Chinese, French and Spanish), and Restart. kimchiman52's port: "
-              "https://github.com/kimchiman52/th06-mister" },
-    { "th07", "Team Shanghai Alice's 2003 vertical bullet-hell shooter for Windows, Perfect Cherry Blossom: spring "
-              "will not come to Gensokyo. kimchiman52's port of some100's decompilation runs the game natively on the "
-              "MiSTer, drawn by Pinedra GPU, from your own copy of version 1.00b: th07.dat and thbgm.dat. The OSD has "
-              "the game's Orientation for a monitor on its side and Language (Japanese, or Touhou Patch Center's "
-              "English, Korean, Chinese, French and Spanish), and Restart. kimchiman52's port: "
-              "https://github.com/kimchiman52/th07-mister" },
-    { "animalcrossing", "Nintendo's 2002 life in a village of animals for the GameCube, its days and seasons on the "
-                        "clock. kimchiman52's port of Nookery, the PC port of ACreTeam's decompilation, runs the game "
-                        "natively on the MiSTer, drawn by Pinedra GPU, from the image of your own USA disc "
-                        "(GAFE01, revision 0) as a .iso or .gcm; its setup checks the disc. Save in the game before "
-                        "you leave, as on the GameCube. The OSD has the volume, what the d-pad does, and Restart. "
-                        "kimchiman52's port: https://github.com/kimchiman52/animal-crossing-mister" },
-    { "heretic", "Raven Software's 1994 dark-fantasy shooter on the Doom engine: an elf against the Serpent Riders, "
-                 "with an inventory of magic artifacts, flight and looking up and down. Get the demo downloads the "
-                 "shareware episode. The full game, Shadow of the Serpent Riders, comes from GOG's or Steam's Heretic "
-                 "+ Hexen." },
-    { "hexen", "Raven Software's 1995 sequel to Heretic: three heroes, Fighter, Cleric and Mage, each with their own "
-               "weapons, across hubs of linked levels full of switches and puzzles. The game files come from GOG's or "
-               "Steam's Heretic + Hexen. The left stick moves and strafes with its tilt." },
-    { "deathkings", "Hexen's 1996 expansion, Deathkings of the Dark Citadel: three new hubs of levels. It comes with Hexen in GOG's and Steam's Heretic + Hexen and needs Hexen's full game." },
-    { "doom", "id Software's 1993 shooter that defined the genre: a space marine alone against the demons of Hell on "
-              "the moons of Mars. Get the demo downloads the shareware episode. GOG's DOOM + DOOM II setup file "
-              "installs Doom, Doom II and Final Doom at once, plus Sigil and Sigil II as add-ons."
-              " More map packs and mods: put their .wad files into the addons folder in Doom's games folder "
-              "(games/pinedra/doom/addons), then pick one under Selected Add-on in the settings. Classic, Boom and "
-              "MBF map packs work, mods made only for GZDoom don't." },
-    { "doom2", "Doom's 1994 sequel by id Software: Hell has come to Earth. 32 new levels, the super shotgun and new "
-               "demons such as the Arch-vile and the Mancubus. GOG's DOOM + DOOM II setup file installs it with "
-               "Doom, plus No Rest for the Living and the Master Levels as add-ons."
-               " More map packs and mods: put their .wad files into the addons folder in Doom's games folder "
-               "(games/pinedra/doom/addons), then pick one under Selected Add-on in the settings. Classic, Boom and "
-               "MBF map packs work, mods made only for GZDoom don't." },
-    { "plutonia", "One half of Final Doom (1996): The Plutonia Experiment, 32 levels by Dario and Milo Casali for "
-                  "Doom II's engine, known as one of the toughest official Doom sets. Map packs made for Doom II work "
-                  "here too: put their .wad files into the addons folder in Doom's games folder "
-                  "(games/pinedra/doom/addons), then pick one under Selected Add-on in the settings." },
-    { "tnt", "One half of Final Doom (1996): TNT: Evilution, 32 levels by the community group TeamTNT for Doom II's "
-             "engine, with a story and music of their own. Map packs made for Doom II work here too: put their .wad "
-             "files into the addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one under "
-             "Selected Add-on in the settings." },
-    { "abuse", "Crack dot Com's side-scrolling action game. Move with the left stick or D-pad and aim "
-               "with the right stick. Get the game downloads the files from the Abuse 1.0.9 release. "
-               "Adjust the effects in Display Options, Enhancements." },
-    { "tyrian", "Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, "
-                "with a story, a shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game "
-                "runs at 35 frames a second, so a Frame rate of 70 fps scrolls smoothest if your screen takes it." },
-    { "chaosfield", "MileStone's 2004 arcade shooter for the NAOMI board: nothing but boss fights, in two fields "
-                    "you switch between, the calm Order Field and the Chaos Field, where the enemy fires far more and "
-                    "your own shots hit harder. This is the arcade game itself. Its program was turned back into C "
-                    "and built to run natively on the MiSTer (hust's port), and the Pinedra SPEC VR2 core draws for it "
-                    "as the arcade board's graphics chip did. It needs your own dump of the arcade's GD-ROM as MAME's "
-                    "cfield set has it: gdl-0025.chd and cfield.zip. The install prepares the game's files, in about "
-                    "two minutes. A is the shot, B the sword and X the field change. Select puts in a coin, then "
-                    "press Start. F2 on a keyboard is the cabinet's Test button and opens the test menu. To leave, "
-                    "open the OSD and choose Quit to Pinedra Collection, or hold Start and "
-                    "Select for two seconds. The port: https://archive.org/details/chaosfield-mister" },
-    { "borderdown", "G.rev's 2003 horizontal shooter for the NAOMI arcade board. Each stage has three versions, green, "
-                    "yellow and red. You choose the one to start in, and losing your ship "
-                    "takes you to the next, harder one. This is the arcade game itself. Its program "
-                    "was turned back into C and built to run natively on the MiSTer (hust's port), and the Pinedra SPEC "
-                    "VR2 core draws for it as the arcade board's graphics chip did. It needs your own dump of the "
-                    "arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd and bdrdown.zip. The install prepares "
-                    "the game's files, in a few minutes. A is the shot (hold it to keep firing, tap it for homing shots), "
-                    "B the laser and X the ship's speed. Select puts in a coin, then press Start. To leave, open the OSD and choose Quit "
-                    "to Pinedra Collection, or hold Start and Select for two seconds. The port: "
-                    "https://archive.org/details/borderdown-mister" },
-    { "powerstone2", "Capcom's 2000 fighting game for the Dreamcast: up to four players brawl through stages that change "
-                     "as they fight, picking up weapons and the Power Stones that transform them. This is "
-                     "kimchiman52's port of the game to the MiSTer; the Pinedra SPEC VR2 core draws for it. It needs the image of your own USA disc (T-1211N, version 1.000). The install takes "
-                     "the game's files out of it, in a minute or two. Pads work as Dreamcast pads (A, B, X, Y, L, R "
-                     "and Start); set the buttons once in the OSD, as for any core. Saves go to the memory card in "
-                     "the game's folder. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
-                     "https://github.com/kimchiman52/powerstone2-mister" },
-    { "mw2", "Activision's 1995 simulation of BattleTech's war machines: as a pilot of Clan Wolf or Clan Jade Falcon you "
-             "fit out your BattleMech in the Mech Lab and fight through the Refusal War, or duel in the Trials of "
-             "Grievance. BatMahn's MW2-Port, a C version of the DOS game, plays it, and the Pinedra SPEC VR2 core draws "
-             "it with the look of the game's PowerVR edition. It needs the image of your own DOS CD, a .cue with its "
-             ".bin, and two files of the PowerVR edition, MW2.PRJ and skygnd.par. The menus need a mouse. In a mission "
-             "a keyboard, a gamepad or a joystick works, and Ctrl+Q ends the mission. "
-             "The engine: https://github.com/BatMahn/MW2-Port" },
-    { "crazytaxi", "Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them "
-                   "through the city before their time runs out. These are the games themselves. Their programs "
-                   "were turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core "
-                   "draws for them as the machines' graphics chip did. The Dreamcast game's C is the "
-                   "crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's crzytaxi.zip and "
-                   "naomi.zip. The Dreamcast game needs the image of your own European disc, as a .chd, or as a "
-                   ".gdi or a .cue with its track files. With both installed, Version on this page chooses which "
-                   "one Launch starts. The install prepares each version's files, in a minute or two. Steer with "
-                   "the stick or the D-pad. The right trigger is the accelerator and the left trigger the brake. "
-                   "A is the drive gear and B the reverse gear. In the arcade game X puts in a coin, then press "
-                   "Start. "
-                   "Both run at full speed with the Processor clock at 1000 MHz (Settings, General). To leave, "
-                   "open the OSD and choose Quit to Pinedra Collection. The ports: "
-                   "https://gitlab.com/catallo/crazy-taxi-naomi-port and "
-                   "https://gitlab.com/catallo/crazy-taxi-dreamcast-port" },
-    { "gigawing2", "Takumi's vertical shooter of 2000 for Sega's NAOMI board, published by Capcom. This is the game "
-                   "itself. Its program was turned back into C and built to run natively on the MiSTer, and the "
-                   "Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs your own copy of "
-                   "MAME's gwing2.zip, and no BIOS set. The install checks the ROM set in a few seconds. To leave, open "
-                   "the OSD and choose Quit to Pinedra Collection. Port by Tourniquet: "
-                   "https://gitlab.com/DecompRecomp/gigawing2-recomp" },
-    { "zerogunner2", "Psikyo's helicopter shooter of 2001 for Sega's NAOMI board. The Turn Marker lets the helicopter "
-                     "swing round and shoot in any direction. This is the game itself. Its program was turned back "
-                     "into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as "
-                     "the board's graphics chip did. It needs your own copy of MAME's zerogu2.zip, and no BIOS set. The "
-                     "install checks the ROM set in a few seconds. To leave, open the OSD and choose Quit to Pinedra "
-                     "Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/zerogunner2-recomp" },
-    { "kofneowave", "The King of Fighters Neowave, Sammy's and SNK Playmore's fighting game of 2004 for the Atomiswave "
-                    "board: teams of three, and a choice of three fighting styles. This is the game itself. Its program "
-                    "was turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws "
-                    "for it as the board's graphics chip did. It needs your own copy of MAME's kofnw.zip, and no BIOS "
-                    "set. The install checks the ROM set. A is the light kick, B the strong kick, X the light punch, "
-                    "Y the strong punch and R the fifth button. Select puts in a coin, then press Start. To leave, open "
-                    "the OSD and choose Quit to Pinedra Collection, or hold Start and Select for two seconds. Port by "
-                    "Tourniquet: https://gitlab.com/DecompRecomp/kofnw-recomp" },
-    { "virtuatennis2", "Sega's tennis game of 2001 for the NAOMI board, known as Power Smash 2 in Japan. This is the "
-                       "arcade game itself. Its program was turned back into C and built to run natively on the "
-                       "MiSTer, and the Pinedra SPEC VR2 core draws for it as the board's graphics chip did. It needs "
-                       "your own dump of the arcade's GD-ROM as MAME's vtennis2 set has it: gds-0015a.chd and "
-                       "vtennis2.zip, and no BIOS set. The install makes the game's file from them. A match needs the "
-                       "Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To leave, open the "
-                       "OSD and choose Quit to Pinedra Collection. Port by Tourniquet: "
-                       "https://gitlab.com/DecompRecomp/vtennis2-recomp" },
-    { "virtuafighter4", "Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for the NAOMI 2 "
-                        "board, the last version of Virtua Fighter 4. Originally decompiled by djanice1980 "
-                        "(https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised for the "
-                        "DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a locked 30fps mode, "
-                        "carefully reducing the detail of the character models, scenes, lighting and deformation (snow, "
-                        "sand) to fit a strict polygon budget. See https://gitlab.com/DecompRecomp/vf4ft-recomp. The "
-                        "install process will take a few minutes. It needs the Processor clock at 1000 MHz (Settings, "
-                        "General)." },
-    { "mdk", "Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers "
-             "with a ribbon parachute and a helmet-mounted sniper rifle. "
-             "Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. "
-             "Set resolution, FPS cap and filtering in Options > Video. "
-             "https://github.com/asturur/mdk-sdl" },
-    { "pilotwings64", "Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt "
-                       "and Gyrocopter. Turbochop's port uses the US decompilation and your own cartridge data. "
-                       "Left stick to steer, right stick to look. Choose Enhanced for higher resolutions or 16:9. "
-                       "https://github.com/Turbochop/pilotwings64-pinedra" },
-    { "cannonball", "Chris White's enhanced engine for Sega's 1986 arcade game OutRun, in widescreen at 60 fps. It needs your own "
-                    "copy of the arcade's Revision B ROM set as a .zip (MAME's outrun.zip), and, for the original music, "
-                    "track1.wav to track4.wav in it. The install lays the set out in about a minute. B accelerates, Y brakes, "
-                    "X and A shift gears, L changes the view, Select puts in a coin and Start starts. The game's own menu has "
-                    "its settings. To leave, open the OSD and choose Quit to Pinedra Collection. The port: "
-                    "https://github.com/zoharxero/cannonball-pinedra" },
-    { "lumines", "Q Entertainment's 2004 puzzle game for the PSP: two-coloured blocks fall to the music, and a line that "
-                 "sweeps in time clears the squares. Cross and Circle turn a block, down drops it. The OSD's page Unlocks "
-                 "gives all skins, puzzles and characters. Port by Tourniquet: "
-                 "https://gitlab.com/DecompRecomp/lumines-recomp" },
-    { "lumines2", "The 2006 sequel to Q Entertainment's puzzle game for the PSP, with music videos, missions and a "
-                  "sequencer. Cross and Circle turn a block, down drops it. The OSD's page Unlocks gives all skins, "
-                  "stages and characters; save with Start in the game's main menu. Port by Tourniquet: "
-                  "https://gitlab.com/DecompRecomp/lumines-recomp" },
-    { "darkforces", "Star Wars: Dark Forces (LucasArts, 1995). Infiltrate Imperial bases as Kyle Katarn. "
-                    "Ported to MiSTer by Andrea Bogazzi using The Force Engine and Pinedra GPU. "
-                    "Press Select for Graphics and input settings, Start to pause and F10 to switch renderers. "
-                    "https://github.com/asturur/TheForceEngine/tree/pinedra-mister" },
+#include "gen/descs.inc"
 #ifdef PND_OVERLAY
 #include "overlay/config_descs.inc"
 #endif
@@ -10683,6 +9934,19 @@ static float eng_part(int g, float w)
     return most;
 }
 
+/* what Get the game's window says about where the files come from (note in ports/NAME/port.toml), NULL: the general
+ * sentence */
+static const char *download_note(int g)
+{
+    static const struct { const char *id, *text; } NOTES[] = {
+#include "gen/download_notes.inc"
+    };
+    for (size_t i = 0; i < sizeof NOTES / sizeof NOTES[0]; i++)
+        if (!strcmp(NOTES[i].id, GAMES[g].id))
+            return NOTES[i].text;
+    return NULL;
+}
+
 static void install_dialog(float dt)
 {
     if (dlg_rescan && !pk.open) {
@@ -10743,59 +10007,9 @@ static void install_dialog(float dt)
                      low ? ": not enough." : ".");
             yy += ui_text_wrap(F_BODY, px, yy, t, C(low ? P_ACCENT : P_TEXT, 0.9f * a), iw) + 10;
         }
-        if (!strcmp(GAMES[g].id, "glexcess")) {
-            /* (0.25.0: its textures out of the source release, its author's soundtrack beside them) */
-            snprintf(t, sizeof t, "Its textures come from the demo's source release (GPL), its soundtrack is Paolo "
-                     "Martella's own music: neither is part of the Pinedra package. Each file is checked to be the one "
-                     "the port was made with.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "voodoo-lights")) {
-            /* its five textures, loose files of the CD's folder as the archive serves them */
-            snprintf(t, sizeof t, "Its textures are Sergio Duarte's own, from the screensaver's folder on the CD \"The "
-                     "Best of Down Under Games\" (1997): not part of the Pinedra package. Each file is checked to be the "
-                     "one the port was made with.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].dir, "sunstreak")) {
-            /* its program is in the package, its files come from the release that program was made for */
-            snprintf(t, sizeof t, "Its pictures, music and rules are the author's own, from the port's release: not part "
-                     "of the Pinedra package. The download is checked to be the release the program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "rrootage")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its pictures, music and bullet patterns are Kenta Cho's own, free to pass on, from the "
-                     "port's release: not part of the Pinedra package. The download is checked to be the release the "
-                     "program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "gunroar")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its picture, music and sounds are Kenta Cho's own, free to pass on, from the port's "
-                     "release: not part of the Pinedra package. The download is checked to be the release the "
-                     "program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "noiz2sa")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its pictures, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
-                     "from the port's release: not part of the Pinedra package. The download is checked to be "
-                     "the release the program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "tumiki")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its stages, toys, bullet patterns, music and sounds are Kenta Cho's own, free to pass "
-                     "on, from the port's release: not part of the Pinedra package. The download is checked to "
-                     "be the release the program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "parsec47")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its picture, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
-                     "from the port's release: not part of the Pinedra package. The download is checked to be "
-                     "the release the program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
-        } else if (!strcmp(GAMES[g].id, "torustrooper")) {
-            /* the author's files, from the release of the port */
-            snprintf(t, sizeof t, "Its picture, music, sounds and bullet patterns are Kenta Cho's own, free to pass on, "
-                     "from the port's release: not part of the Pinedra package. The download is checked to be "
-                     "the release the program was made for.");
-            ui_text_wrap(F_BODY, px, yy, t, C(P_TEXT, 0.85f * a), iw);
+        const char *note = download_note(g);
+        if (note) {
+            ui_text_wrap(F_BODY, px, yy, note, C(P_TEXT, 0.85f * a), iw);
         } else if (dl_full(g)) {
             snprintf(t, sizeof t, "%s is freeware, so it isn't part of the Pinedra package. The download is checked to be "
                      "the archive the game's engine installs from (its readme comes with it).", GAMES[g].name);
@@ -12167,6 +11381,8 @@ static void guide_load(void)
 #define FLUSH() do { if (kind >= 0 && text[0]) guide_add(kind, text, mark); kind = -1; text[0] = 0; mark[0] = 0; } while (0)
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\r\n")] = 0;
+        if (!strncmp(line, "<!--", 4))      /* a mark of tools/titles.py, a line of its own */
+            continue;
         char c[1024];
         guide_clean(c, line, sizeof c);
         const char *t = c;

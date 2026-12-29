@@ -71,7 +71,6 @@ arm-linux-gnueabihf-strip build-arm/oplmus
 rm -rf "$W/hexen-mister" && mkdir -p "$W/hexen-mister"
 cp "$W/dsda-doom/prboom2/build-arm/dsda-doom.stripped" "$W/hexen-mister/dsda-doom"
 cp "$W/dsda-doom/prboom2/build-arm/oplmus" "$W/hexen-mister/oplmus"
-cp "$W/dsda-doom/prboom2/build-arm/dsda-doom.wad" "$HERE"/*.sh "$HERE/VERSION" "$W/hexen-mister/"
-rm -f "$W/hexen-mister/build.sh"
+cp "$W/dsda-doom/prboom2/build-arm/dsda-doom.wad" "$HERE"/{run,deathkings,heretic}.sh "$HERE/VERSION" "$W/hexen-mister/"
 cp "$W/dsda-doom/prboom2/COPYING" "$W/hexen-mister/LICENSE-dsda-doom.txt"
 ls -la "$W/hexen-mister"

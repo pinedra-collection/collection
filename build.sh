@@ -20,6 +20,9 @@ mkdir -p "$1"
 W=$(cd "$1" && pwd)
 shift
 
+# the titles' entries put together (the C tables' rows, cores.txt, shared.txt)
+"$HERE/tools/titles.py"
+
 # the runtime
 . "$HERE/runtime.lock"
 B=pinedra-runtime-dev-$RUNTIME_VERSION

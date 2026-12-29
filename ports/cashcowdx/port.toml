@@ -1,0 +1,132 @@
+#:schema ../config/ports/port.schema.json
+id = "cashcowdx"
+programs = ["cashcowdx"]
+
+[port]
+engine = "gmcnaught's port (Godot 4.3)"
+authors = ["gmcnaught"]
+repo = ["https://github.com/gmcnaught/cash.cow.dx-mister"]
+installed-file = "cashcowdx"
+
+# Cash Cow DX through Godot 4.3 with the port's changes (ports/cashcowdx): the player's own CashCowDX.pck of the GOG
+# release or of Steam's, of the one version the port knows (install.c)
+[[game]]
+title = "Cash Cow DX"
+platform = ["PC"]
+developers = ["Sebastian Kostka"]
+publishers = ["pixel games SARL-S"]
+year = 2024
+blurb = """
+Sebastian Kostka's arcade platformer in the manner of the 1980s, produced by Pixel Games: win Cash Cow's riches
+back from the Pig Pockets through five levels of several screens each, with bonus stages and secrets, and
+without continues. The D-pad or left stick moves, B jumps and confirms, A goes back, Start pauses. It needs
+CashCowDX.pck from your own copy, GOG's or Steam's. gmcnaught's port, through Godot 4.3:
+https://github.com/gmcnaught/cash.cow.dx-mister
+"""
+size-mb = 25
+
+[game.data]
+missing-msg = "CashCowDX.pck from your copy, GOG's or Steam's"
+editions = [{ edition = "Full game", file = "CashCowDX.pck" }]
+
+# Cash Cow DX (ports/cashcowdx): CashCowDX.pck of the GOG release or of Steam's, of the one version the port was made
+# for, each known by its size and its SHA-256. Another version's stays where it is, and so does one inside
+# an archive, where it can't be read before it is unpacked. Steam's file is the same game with Steam's own part, which
+# does not load here (ports/cashcowdx/README.md). The tests give sums of their own
+[game.install]
+source = "copy-only"
+prerequisites = """
+Cash Cow DX needs your own copy, from GOG or from Steam. Only the version this port was made for works: the file
+of another version is not taken and stays where it is.
+"""
+prerequisites-short = """
+CashCowDX.pck (GOG: 24,861,488 bytes, unpacked from the Linux installer, where it is in data/noarch/game. Steam:
+24,861,552 bytes, from the installed game's folder)
+"""
+
+[[game.install.file]]
+match = "cashcowdx.pck"
+required = true
+target = "CashCowDX.pck"
+releases = [
+  { name = "gog", size = 24861488, sha256 = "4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c" },
+  { name = "steam", size = 24861552, sha256 = "42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e" },
+]
+
+[[game.install.step]]
+do = "place-files"
+
+# no mipmapped texture: Textures would do nothing
+#
+# Donut Dodo and Cash Cow DX: their 320 x 240 picture enlarged in whole steps, twice and three times
+[game.settings]
+sizes = ["640x480", "960x720"]
+low-resolution = true
+row = "none"
+
+# Cash Cow DX: the game's icon, 256 x 256, whole. The logo of its menu is a WebP in Godot's own texture file, which is
+# not read here
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "CashCowDX.pck"
+entry = "icons/cash_cow_icon_256x256_01.png"
+fit = "contain"
+
+[game.music]
+sources = [{ format = "godot", at = "CashCowDX.pck" }]
+# Cash Cow DX: the titles of the soundtrack (Cash Cow DX Soundtrack, 2025, by Tui, who is Vincent Verger), in its
+# order. It names three levels otherwise than the game's files and screens do: Loony Loops, Bounce Blast (the game's
+# Barrel Blast) and Minecart Mania (Minecart Mayhem). Extra Bonus is the bonus level's music and Initials Please the
+# high scores'. The boss's music and the ending's are named by what the game shows there: the soundtrack's "Let's
+# Party" may be either, which no source says
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "looney_loops_loop", title = "Loony Loops" },
+  { file = "barrel_blast_loop", title = "Bounce Blast" },
+  { file = "wacky_waves_loop", title = "Wacky Waves" },
+  { file = "minecart_mayhem_loop", title = "Minecart Mania" },
+  { file = "zipwire_zany_loop", title = "Zipwire Zany" },
+  { file = "boss_loop", title = "Payback Time" },
+  { file = "bonus_level", title = "Extra Bonus" },
+  { file = "score_loop", title = "Initials Please" },
+  { file = "game_won", title = "Game Won" },
+]
+
+[game.catalogue]
+linked = true
+description = "Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes"
+prerequisites = """
+your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`)
+"""
+
+[documents]
+guide-entry = """
+- Cash Cow DX (gmcnaught's port through Godot 4.3)
+"""
+guide = """
+Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
+In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
+bytes): unpack the installer on a PC with `unzip` and copy the file into the
+install folder or to the top of a USB drive. Pinedra Collection does not look
+into the installer itself. With Steam, copy the file from the installed game's
+folder (24,861,552 bytes. In Steam: Manage, Browse local files). Only the
+version this port was made for works. The SHA-256 of GOG's file is
+`4436b7509cab462f3efb1c56a0aba2997407ace231f6a16c35f4b1796d2d5b6c`, of Steam's
+`42d24736b977e55827cb072dd567f5c8816f231c0cdc565be189bb0341b8ef8e`. The file of
+another version stays where it is. Steam's achievements and online scores are
+not there on the MiSTer. The D-pad or the left stick moves, B jumps and
+confirms, A goes back and Start pauses. To leave, open the OSD and choose Quit
+to Pinedra Collection. gmcnaught's port:
+https://github.com/gmcnaught/cash.cow.dx-mister
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Cash Cow DX"
+work = "Godot 4.3 with gmcnaught's port"
+from = "github.com/godotengine/godot, github.com/gmcnaught/cash.cow.dx-mister"
+licence = """
+MIT (Godot, and the port's code here: `ports/cashcowdx/LICENSE`); GPL 3 (the port's script patches, which
+`build.sh` downloads)
+"""

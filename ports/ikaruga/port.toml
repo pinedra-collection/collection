@@ -1,0 +1,201 @@
+#:schema ../config/ports/port.schema.json
+id = "ikaruga"
+
+[port]
+authors = ["hust"]
+repo = ["https://archive.org/details/ikaruga-mister"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+# hust's port of Treasure's NAOMI shooter, its C turned back from the game's machine code, carried as gibletto's are
+# (its author's release, downloaded from its archive.org item at the install: source.txt; its own setup and MiSTer
+# main). One version, the arcade game's: no Version row (main_set)
+[[game]]
+title = "Ikaruga"
+platform = ["Arcade (NAOMI)"]
+developers = ["Treasure"]
+publishers = ["Treasure"]
+year = 2001
+blurb = """
+Treasure's 2001 vertical shooter for the NAOMI arcade board: switch your ship between light and dark to absorb
+bullets of your own colour and chain kills of three of a kind. hust's port turns the arcade game's program back
+into C, run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as the arcade board's graphics
+chip did. It needs your own copy of MAME's ikaruga set: gdl-0010.chd and ikaruga.zip. The first start unpacks
+the GD-ROM, under a minute. Set the buttons once in the OSD, as for any core. The OSD also has the arcade's Test
+menu and the start through the NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port:
+https://archive.org/details/ikaruga-mister
+"""
+# the first line is the one Pinedra Collection starts, on the SPEC VR2 core; the second hust's entry under _Other on
+# Pinedra GPU
+#
+# hust's Ikaruga: the setname its setup's MiSTer.ini section has for its program on the SPEC VR2 core (from its 0.5;
+# "Ikaruga Pinedra" is its program on Pinedra GPU, which its own entry under _Other still starts)
+cores = [
+  { name = "Ikaruga VR2", gpu = "vr2" },
+  { name = "Ikaruga Pinedra" },
+]
+
+[game.data]
+missing-msg = "gdl-0010.chd with ikaruga.zip"
+editions = [{ edition = "Arcade" }]
+
+# hust's Ikaruga (its setup modelled on gibletto's: its data in games/ikaruga, install_dest): the arcade's GD-ROM as
+# MAME's ikaruga set has it, gdl-0010.chd, with the set's zip, which holds the DIMM board's PIC whose key decrypts the
+# disc, into roms/ikaruga, where its start script looks; both needed (the GD-ROM alone does not start). The PIC by
+# itself (317-5081-jpn.pic), which the game takes too, goes along when it is there. Its first start unpacks them into
+# data/ beside roms/
+[game.install]
+source = "copy-only"
+prerequisites = "Ikaruga needs the arcade's GD-ROM as MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip, both."
+prerequisites-short = "gdl-0010.chd and ikaruga.zip"
+
+[[game.install.file]]
+match = "gdl-0010.chd"
+required = true
+target-folder = "roms/ikaruga"
+case = "lower"
+
+[[game.install.file]]
+match = "ikaruga.zip"
+required = true
+target-folder = "roms/ikaruga"
+case = "lower"
+
+[[game.install.file]]
+match = "317-5081-jpn.pic"
+target-folder = "roms/ikaruga"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Ikaruga's own options (0.35.0), its OSD's as well: hust's MiSTer main keeps them in games/ikaruga/options.txt, read
+# and written here as it reads and writes them (ika_read, ika_write), never in Collection's file; its Resolution is
+# SET_RES_MAIN's row
+[[game.settings.setting]]
+id = "ika-tex"
+key = "ika_textures"
+label = "3D textures"
+help = "How the 3D textures look at 640 x 240 (360 x 480 with Rotate). Soft is lighter on the GPU."
+options = [
+  { value = "0", label = "Sharp" },
+  { value = "1", label = "Soft" },
+]
+
+[[game.settings.setting]]
+id = "ika-chain"
+key = "ika_chain"
+label = "Chain box"
+help = "The chain counter's box. Large stays readable at 240 lines, Original is the arcade's."
+options = [
+  { value = "0", label = "Large" },
+  { value = "1", label = "Original" },
+]
+
+[[game.settings.setting]]
+id = "ika-mips"
+key = "ika_mipmaps"
+label = "Mipmaps"
+help = "On keeps the heavy stages at full speed. Off draws the textures as the arcade does."
+options = [
+  { value = "0", label = "On" },
+  { value = "1", label = "Off" },
+]
+
+[[game.settings.setting]]
+id = "ika-rotate"
+key = "ika_rotate"
+label = "Rotate"
+help = """
+The game is made for a monitor on its side. On turns the picture upright for a screen that lies flat. Leave it
+Off for a monitor on its side.
+"""
+options = [
+  { value = "0", label = "Off" },
+  { value = "1", label = "On" },
+]
+
+[[game.settings.setting]]
+id = "ika-flip"
+key = "ika_flip"
+label = "Flip"
+help = """
+Turns the picture upside down, for a monitor on its side the other way round. With Rotate On, the picture turns
+the other way.
+"""
+options = [
+  { value = "0", label = "Off" },
+  { value = "1", label = "On" },
+]
+
+[[game.settings.setting]]
+id = "ika-scale"
+key = "ika_hdmi_scale"
+label = "HDMI integer scale"
+help = "On scales the HDMI picture by whole multiples of the game's lines. Off leaves it to MiSTer.ini."
+options = [
+  { value = "0", label = "Off" },
+  { value = "1", label = "On" },
+]
+
+# Ikaruga (hust's port): the arcade game's title screen, which its first start unpacks from the GD-ROM
+# (data/romfs/MISC/TITLE01.PVR: 480 x 640 of a 512 x 1024 texture, the game's screen standing), a 4:3 band of it
+# around the logo and the ship
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "data/romfs/MISC/TITLE01.PVR"
+crop = [0, 0.1025, 0.9375, 0.4541]
+fit = "cover"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Ikaruga%20%28GDL-0010%29.png"
+crop = [0, 0.164, 1, 0.727]
+fit = "cover"
+
+[game.music]
+# Ikaruga (hust's port): the arcade disc's files, unpacked by the game at its first start
+sources = [{ format = "naomi-disc", at = "data/romfs" }]
+# Ikaruga (Hiroshi Iuchi): the port's list says where a piece plays, the soundtrack album what it is called
+tracks = [
+  { file = "Music 1", title = "Cirrus" },
+  { file = "Chapter 1", title = "Chapter 1: Ideal" },
+  { file = "Boss", title = "Chapter 1 boss: Butsutekkai" },
+  { file = "Chapter 2", title = "Chapter 2: Trial" },
+  { file = "Chapter 2 boss", title = "Chapter 2 boss: Recapture" },
+  { file = "Chapter 3", title = "Chapter 3: Faith" },
+  { file = "Chapter 4", title = "Chapter 4: Reality" },
+  { file = "Chapter 5", title = "Chapter 5: Metempsychosis" },
+  { file = "Last boss", title = "Last boss: The Stone-Like" },
+  { file = "Ending", title = "Ending: Spirit Being" },
+]
+
+[game.catalogue]
+description = "hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `ikaruga` set)"
+
+[documents]
+guide-entry = """
+- Ikaruga and Under Defeat (hust's ports, drawn by the Pinedra SPEC VR2 core,
+  which Pinedra Collection installs from archive.org)
+"""
+guide = """
+Ikaruga is hust's port, which Pinedra Collection installs from hust's
+archive.org item and starts through its own MiSTer main program (as Marvel vs.
+Capcom 2, with its section in `MiSTer.ini`). It needs the arcade's GD-ROM as
+MAME's ikaruga set has it: gdl-0010.chd and ikaruga.zip. Its first start
+unpacks the GD-ROM, which takes under a minute. Until then its picture in
+Pinedra Collection is the title screen from libretro-thumbnails, after that
+one made from the game's own files. The Pinedra SPEC VR2 core draws for it.
+Its options (Rotate and Flip for a screen that lies flat or a monitor on its
+side, HDMI integer scale, NAOMI BIOS) are on its Settings in Pinedra
+Collection, where a change counts from the next launch, and in its OSD, where
+a change takes effect after Reset game. NAOMI BIOS starts the game as the
+arcade board does, through the board's own start screens and with its system
+menu; the BIOS is in MAME's ikaruga.zip or naomi.zip. If you installed Ikaruga
+before it ran on this core, Pinedra Collection offers the update. hust's port:
+https://archive.org/details/ikaruga-mister
+"""

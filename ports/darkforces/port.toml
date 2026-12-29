@@ -1,0 +1,177 @@
+#:schema ../config/ports/port.schema.json
+id = "darkforces"
+programs = ["darkforces-mister"]
+
+[port]
+engine = "The Force Engine"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/TheForceEngine/tree/pinedra-mister"]
+installed-file = "darkforces-mister"
+
+# The order of hdmiMode in the Pinedra port of The Force Engine.
+[[window-modes]]
+id = "darkforces"
+c-name = "DF_MODES"
+sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+
+[[game]]
+title = "Dark Forces"
+platform = ["PC"]
+developers = ["LucasArts"]
+publishers = ["LucasArts"]
+year = 1995
+blurb = """
+Star Wars: Dark Forces (LucasArts, 1995). Infiltrate Imperial bases as Kyle Katarn. Ported to MiSTer by Andrea
+Bogazzi using The Force Engine and Pinedra GPU. Press Select for Graphics and input settings, Start to pause and
+F10 to switch renderers. https://github.com/asturur/TheForceEngine/tree/pinedra-mister
+"""
+size-mb = 70
+
+[game.data]
+missing-msg = "Four GOB files and the LFD folder from Dark Forces"
+editions = [{ edition = "Full game", file = "DARK.GOB" }]
+
+[game.install]
+source = "pc"
+prerequisites = "Use your installed copy of the original PC release of Star Wars: Dark Forces."
+prerequisites-short = "DARK.GOB, SOUNDS.GOB, SPRITES.GOB, TEXTURES.GOB and the LFD folder"
+
+[[game.install.file]]
+match = "DARK.GOB"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "SOUNDS.GOB"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "SPRITES.GOB"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "TEXTURES.GOB"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "AGENTMNU.LFD"
+in = "LFD"
+required = true
+target-folder = "LFD"
+case = "upper"
+
+[[game.install.file]]
+match = "MENU.LFD"
+in = "LFD"
+required = true
+target-folder = "LFD"
+case = "upper"
+
+[[game.install.file]]
+match = "*.LFD"
+in = "LFD"
+target-folder = "LFD"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+# no Textures row
+[game.settings]
+sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+vsync = "game"
+row = "none"
+
+[game.settings.window-size]
+files = ["user/settings.ini"]
+format = "ini"
+mode = "hdmiMode"
+modes = "darkforces"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "TEXTURES.GOB"
+entry = "WAIT.BM"
+format = "darkforces-wait"
+palette-archive = "DARK.GOB"
+palette = "WAIT.PAL"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Star%20Wars_%20Dark%20Forces.png"
+
+[game.music]
+sources = [{ format = "darkforces-gob", at = "SOUNDS.GOB" }]
+# Dark Forces (Clint Bajakian): the pieces have no titles, so each goes by the mission it plays in (JEDI.LVL's names;
+# missions 7 to 12 play the first six's again) or the cutscene (CUTMUSE.TXT's sequences)
+tracks-ordered = true
+tracks = [
+  { file = "STAR-THM", title = "Opening" },
+  { file = "STALK-01", title = "Mission 1: Secret Base" },
+  { file = "FIGHT-01", title = "Mission 1: Secret Base (fight)" },
+  { file = "STALK-02", title = "Mission 2: Talay: Tak Base" },
+  { file = "FIGHT-02", title = "Mission 2: Talay: Tak Base (fight)" },
+  { file = "STALK-03", title = "Mission 3: Anoat City" },
+  { file = "FIGHT-03", title = "Mission 3: Anoat City (fight)" },
+  { file = "STALK-04", title = "Mission 4: Research Facility" },
+  { file = "FIGHT-04", title = "Mission 4: Research Facility (fight)" },
+  { file = "STALK-05", title = "Mission 5: Gromas Mines" },
+  { file = "FIGHT-05", title = "Mission 5: Gromas Mines (fight)" },
+  { file = "BOSS-05", title = "Mission 5: Gromas Mines (boss)" },
+  { file = "STALK-06", title = "Mission 6: Detention Center" },
+  { file = "FIGHT-06", title = "Mission 6: Detention Center (fight)" },
+  { file = "STALK-07", title = "Mission 7: Ramsees Hed" },
+  { file = "FIGHT-07", title = "Mission 7: Ramsees Hed (fight)" },
+  { file = "STALK-08", title = "Mission 8: Robotics Facility" },
+  { file = "FIGHT-08", title = "Mission 8: Robotics Facility (fight)" },
+  { file = "BOSS-08", title = "Mission 8: Robotics Facility (boss)" },
+  { file = "STALK-09", title = "Mission 9: Nar Shaddaa" },
+  { file = "FIGHT-09", title = "Mission 9: Nar Shaddaa (fight)" },
+  { file = "STALK-10", title = "Mission 10: Jabba's Ship" },
+  { file = "FIGHT-10", title = "Mission 10: Jabba's Ship (fight)" },
+  { file = "BOSS-10", title = "Mission 10: Jabba's Ship (boss)" },
+  { file = "STALK-11", title = "Mission 11: Imperial City" },
+  { file = "FIGHT-11", title = "Mission 11: Imperial City (fight)" },
+  { file = "BOSS-11", title = "Mission 11: Imperial City (boss)" },
+  { file = "STALK-12", title = "Mission 12: Fuel Station" },
+  { file = "FIGHT-12", title = "Mission 12: Fuel Station (fight)" },
+  { file = "STALK-13", title = "Mission 13: The Executor" },
+  { file = "FIGHT-13", title = "Mission 13: The Executor (fight)" },
+  { file = "STALK-14", title = "Mission 14: The Arc Hammer" },
+  { file = "FIGHT-14", title = "Mission 14: The Arc Hammer (fight)" },
+  { file = "BOSS-14", title = "Mission 14: The Arc Hammer (boss)" },
+  { file = "EXECMUS", title = "Cutscene after mission 1" },
+  { file = "FRIGMUS", title = "Cutscene after mission 1 (briefing)" },
+  { file = "GROMAS1", title = "Cutscene before mission 5" },
+  { file = "GROMAS2", title = "Cutscene after mission 5" },
+  { file = "CRIXMUS", title = "Cutscene before mission 6" },
+  { file = "ROBOT1", title = "Cutscene before mission 8" },
+  { file = "ROBOT2", title = "Cutscene after mission 8" },
+  { file = "JABBAMUS", title = "Cutscene before mission 10" },
+  { file = "CARGO", title = "Cutscene before mission 14" },
+  { file = "VICTORY", title = "Ending" },
+  { file = "CLOSCRED", title = "End credits" },
+]
+
+[game.catalogue]
+linked = true
+description = "[The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fae9aa2a`)"
+prerequisites = "your installed PC game"
+
+[documents]
+guide-entry = """
+- Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
+"""
+guide = """
+Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
+TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Dark Forces"
+work = "The Force Engine with the MiSTer port"
+from = "github.com/asturur/TheForceEngine (pinedra-mister)"
+licence = "GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1."

@@ -1,0 +1,169 @@
+#:schema ../config/ports/port.schema.json
+id = "powerstone2"
+programs = ["powerstone2"]
+
+[port]
+authors = ["kimchiman52"]
+repo = ["https://github.com/kimchiman52/powerstone2-mister"]
+installed-file = "powerstone2"
+delivery = "download"
+
+# Capcom's Power Stone 2 (Dreamcast, 2000), kimchiman52's port for the SPEC VR2 core, laid out as Chaos Field: the
+# package's folder holds the start script and the pin of the port's release (source.txt, "URL SHA256 SIZE unpack"),
+# pinedra_engine.py fetches the program and unpacks it beside, the player's disc image goes into disc/ of the data
+# folder (install.c) and the folder's prepare.sh takes the disc's files out of it (data/). No setup of the port's, no
+# main of its own, no MiSTer.ini section. One version: no Version row. The data's alternatives: the disc's files once
+# made (the image is not needed after that), else the image
+[[game]]
+title = "Power Stone 2"
+platform = ["Dreamcast"]
+developers = ["Capcom"]
+publishers = ["Capcom", "Eidos Interactive"]
+year = 2000
+blurb = """
+Capcom's 2000 fighting game for the Dreamcast: up to four players brawl through stages that change as they
+fight, picking up weapons and the Power Stones that transform them. This is kimchiman52's port of the game to
+the MiSTer; the Pinedra SPEC VR2 core draws for it. It needs the image of your own USA disc (T-1211N, version
+1.000). The install takes the game's files out of it, in a minute or two. Pads work as Dreamcast pads (A, B, X,
+Y, L, R and Start); set the buttons once in the OSD, as for any core. Saves go to the memory card in the game's
+folder. To leave, open the OSD and choose Quit to Pinedra Collection. The port:
+https://github.com/kimchiman52/powerstone2-mister
+"""
+size-mb = 1550
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "your USA Dreamcast disc's image (T-1211N, version 1.000)"
+editions = [
+  { edition = "Dreamcast", file = "data/1ST_READ.BIN" },
+  { edition = "Dreamcast", file = "disc" },
+]
+
+# kimchiman52's Power Stone 2: the image of the player's own USA Dreamcast disc (T-1211N, version 1.000) into disc/. A
+# .gdi or a .cue whatever its name, taken only when the disc says that it is that release (dreamcast-disc), with the
+# track files it names (sheet_tracks): another release stays where it is. A .chd with Power Stone 2 in its
+# name: it is packed and not read here, so the port's prepare.py checks it after the install (1ST_READ.BIN's SHA-1)
+# and says which release is needed where it is another
+[game.install]
+source = "copy-only"
+prerequisites = """
+Power Stone 2 needs the image of your own USA Dreamcast disc (T-1211N, version 1.000): a .gdi or a .cue with its
+track files, or a .chd. Other releases don't work.
+"""
+prerequisites-short = "the disc's image (.gdi or .cue with its tracks, or a .chd with Power Stone 2 in its name)"
+
+[[game.install.file]]
+match = "*.gdi"
+target-folder = "disc"
+dreamcast-disc = { product = "T1211N", version = "V1.000" }
+
+[[game.install.file]]
+match = "*.cue"
+target-folder = "disc"
+dreamcast-disc = { product = "T1211N", version = "V1.000" }
+
+[[game.install.file]]
+match = "*power*stone*2*.chd"
+target-folder = "disc"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# Power Stone 2 (kimchiman52's port for the SPEC VR2 core): the game's logo, from its web pages' title picture on the
+# disc (DPWWW/GIF/TITLE.GIF, 250 x 175, its "HOME PAGE" line below cut off), in the disc's files prepare.sh takes out
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "data/DPWWW/GIF/TITLE.GIF"
+crop = [0, 0, 1, 0.77]
+fit = "contain"
+
+[game.music]
+# Power Stone 2 (kimchiman52's port): the disc's ADX files, at the top of the files prepare.sh takes out of it. Most
+# are voices and sounds, which the titles' table leaves out (MN_ONLY)
+sources = [{ format = "adx", at = "data" }]
+# Power Stone 2: the disc keeps its music twice, as the files the game plays (ST_00_0, P_SELE, STAFF: with loops) and
+# as BGM_00 to BGM_26, the same pieces played out, in the order of the game's own list. Those are listed here, with
+# the titles of Capcom's album of the game's music (CPDA-10189), in the album's order: the two lists pair off one to
+# one (the three parts of the first stage, the three endings, the pieces around a lost round). Extra Stage 1 to 3 are
+# the pieces of the stage files ST_07 to ST_09. Not on the album: the Adventure mode's piece, the item shop's and the
+# network mode's (NET, which has no BGM file). Left out: the voices and sounds, the jingles of a few seconds and
+# BGM_26, which is BGM_24 again
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "BGM_00", title = "Opening~Title" },
+  { file = "BGM_15", title = "Ranking Display" },
+  { file = "BGM_22", title = "Released Items Display" },
+  { file = "BGM_0F", title = "Player Select" },
+  { file = "BGM_10", title = "Stage Select" },
+  { file = "BGM_01", title = "Blue sky area 1" },
+  { file = "BGM_02", title = "Blue sky area 2" },
+  { file = "BGM_03", title = "Blue sky area 3" },
+  { file = "BGM_04", title = "Dark castle area 1" },
+  { file = "BGM_05", title = "Dark castle area 2" },
+  { file = "BGM_06", title = "Tomb area" },
+  { file = "BGM_07", title = "Iceberg area 1" },
+  { file = "BGM_08", title = "Iceberg area 2" },
+  { file = "BGM_09", title = "Space station area 1" },
+  { file = "BGM_0A", title = "Space station area 2" },
+  { file = "BGM_11", title = "Here Comes A New Challenger" },
+  { file = "BGM_0B", title = "Desert area" },
+  { file = "BGM_0C", title = "Chaos area 1" },
+  { file = "BGM_0D", title = "Boss Demo" },
+  { file = "BGM_0E", title = "Chaos area 2" },
+  { file = "BGM_16", title = "Winning" },
+  { file = "BGM_19", title = "Ending 1" },
+  { file = "BGM_1A", title = "Ending 2" },
+  { file = "BGM_1B", title = "Ending 3" },
+  { file = "BGM_1C", title = "Staff Roll" },
+  { file = "BGM_12", title = "Suddendeath" },
+  { file = "BGM_17", title = "Lose 1" },
+  { file = "BGM_18", title = "Lose 2" },
+  { file = "BGM_13", title = "Continue" },
+  { file = "BGM_14", title = "Game Over" },
+  { file = "BGM_24", title = "Extra Stage 1" },
+  { file = "BGM_25", title = "Extra Stage 2" },
+  { file = "BGM_1E", title = "Extra Stage 3" },
+  { file = "BGM_23", title = "Adventure" },
+  { file = "BGM_1D", title = "Item Shop" },
+  { file = "NET", title = "Network" },
+]
+
+[game.catalogue]
+linked = true
+description = "kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the USA Dreamcast disc's image (T-1211N, version 1.000)"
+
+[documents]
+guide-entry = """
+- Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
+  by the Pinedra SPEC VR2 core)
+"""
+guide = """
+Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
+SPEC VR2 core. It needs the image of your own USA disc (T-1211N, version 1.000)
+as a `.gdi` or `.cue` with its track files, or a `.chd`; other releases don't
+work, and the install leaves them where they are. Its program is downloaded
+when you install the game, so the MiSTer has to be online then. Right after
+that the install takes the game's files out of the image, in a minute or two.
+Pads work as Dreamcast pads; set the buttons once in the OSD. To leave, open
+the OSD and choose Quit to Pinedra Collection. kimchiman52's port:
+https://github.com/kimchiman52/powerstone2-mister
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Power Stone 2"
+work = """
+kimchiman52's port for the SPEC VR2 core, on Subarasheese's powerstone2-decomp and its native port; it holds the
+Sonic Adventure decompilation's SH-4 maths library (used with its author's permission to that project) and code
+made from the game's program file
+"""
+from = "github.com/kimchiman52/powerstone2-mister"
+licence = "no licence stated (the decompilation, the SPEC VR2 port kit it builds on)"

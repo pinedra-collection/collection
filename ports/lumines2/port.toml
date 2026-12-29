@@ -1,0 +1,69 @@
+#:schema ../config/ports/port.schema.json
+id = "lumines2"
+programs = ["lumines2"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/lumines-recomp"]
+installed-file = "port/lumines2"
+delivery = "download"
+
+[[game]]
+title = "Lumines II"
+platform = ["PSP"]
+developers = ["Q Entertainment"]
+publishers = ["Buena Vista Games", "Namco Bandai Games"]
+year = 2006
+blurb = """
+The 2006 sequel to Q Entertainment's puzzle game for the PSP, with music videos, missions and a sequencer. Cross
+and Circle turn a block, down drops it. The OSD's page Unlocks gives all skins, stages and characters; save with
+Start in the game's main menu. Port by Tourniquet: https://gitlab.com/DecompRecomp/lumines-recomp
+"""
+size-mb = 1140
+
+[game.data]
+missing-msg = "Your PSP disc's image (ULUS10183), .iso or .cso"
+editions = [
+  { edition = "USA", file = "lumines2.iso" },
+  { edition = "USA", file = "lumines2.cso" },
+]
+
+[game.install]
+source = "copy-only"
+prerequisites = "Lumines II needs the image of your own PSP disc, the US release (ULUS10183)."
+prerequisites-short = "the disc's image (.iso or .cso)"
+
+[[game.install.file]]
+match = "*.iso"
+target = "lumines2.iso"
+psp-disc = "ULUS-10183"
+
+[[game.install.file]]
+match = "*.cso"
+target = "lumines2.cso"
+psp-disc = "ULUS-10183"
+
+[[game.install.step]]
+do = "place-files"
+
+# no Textures row
+#
+# Lumines: the PSP's picture, 480 x 272, as large as it fits into the size; 16:9 sizes have no bars. 640 x 480 has them
+# above and below, for 15 kHz CRTs; a larger 4:3 one would only draw more of them
+[game.settings]
+sizes = ["640x480", "640x360", "960x540"]
+paced = true
+vsync = "game"
+row = "none"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Lumines%20II%20%28USA%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Lumines II"
+
+[game.catalogue]
+linked = true
+description = "Tourniquet's port of the PSP game, its release"
+prerequisites = "your PSP disc's image, US release (ULUS10183), .iso or .cso"

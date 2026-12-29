@@ -1,0 +1,90 @@
+#:schema ../config/ports/port.schema.json
+id = "kofneowave"
+programs = ["kofnw"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/kofnw-recomp"]
+installed-file = "port/kofnw"
+delivery = "download"
+
+# Sammy's and SNK Playmore's The King of Fighters Neowave (Atomiswave, 2004), Tourniquet's port too, laid out as Giga
+# Wing 2. Its package brings no libraries: it runs with Pinedra's
+[[game]]
+title = "KOF Neowave"
+platform = ["Arcade (Atomiswave)"]
+developers = ["Sammy", "SNK Playmore"]
+publishers = ["Sammy"]
+year = 2004
+blurb = """
+The King of Fighters Neowave, Sammy's and SNK Playmore's fighting game of 2004 for the Atomiswave board: teams
+of three, and a choice of three fighting styles. This is the game itself. Its program was turned back into C and
+built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for it as the board's graphics chip
+did. It needs your own copy of MAME's kofnw.zip, and no BIOS set. The install checks the ROM set. A is the light
+kick, B the strong kick, X the light punch, Y the strong punch and R the fifth button. Select puts in a coin,
+then press Start. To leave, open the OSD and choose Quit to Pinedra Collection, or hold Start and Select for two
+seconds. Port by Tourniquet: https://gitlab.com/DecompRecomp/kofnw-recomp
+"""
+size-mb = 230
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "kofnw.zip, as MAME names it"
+editions = [{ edition = "Arcade (Atomiswave)", file = "kofnw.zip" }]
+
+# a set with other file names is written out a second time
+#
+# KOF Neowave (ports/kofneowave, Tourniquet's port too): as Giga Wing 2
+[game.install]
+source = "copy-only"
+prerequisites = "KOF Neowave needs the arcade game's ROM set as MAME names it: kofnw.zip. No BIOS set."
+prerequisites-short = "kofnw.zip"
+
+[[game.install.file]]
+match = "kofnw.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# KOF Neowave (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Atomiswave/master/Named_Titles/The%20King%20of%20Fighters%20Neowave.png"
+fit = "cover"
+
+[game.music]
+unreadable = "KOF Neowave"
+
+[game.catalogue]
+linked = true
+description = "Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's ROM set (MAME's `kofnw.zip`)"
+
+[documents]
+guide-entry = """
+- KOF Neowave, The King of Fighters Neowave (Tourniquet's port: the arcade
+  game's own program, drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+KOF Neowave is Tourniquet's port of The King of Fighters Neowave, Sammy's and
+SNK Playmore's arcade game for the Atomiswave, on the Pinedra SPEC VR2 core.
+It needs MAME's `kofnw.zip` and no BIOS set, and installs as Giga Wing 2 does.
+The Japanese version's set alone (`kofnwj.zip`) does not work. A is the light
+kick, B the strong kick, X the light punch, Y the strong punch and R the fifth
+button; Select puts in a coin. Tourniquet's port:
+https://gitlab.com/DecompRecomp/kofnw-recomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "KOF Neowave"
+work = "Tourniquet's port for the SPEC VR2 core"
+from = "gitlab.com/DecompRecomp/kofnw-recomp"
+licence = "as stated there"

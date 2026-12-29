@@ -1,0 +1,100 @@
+#:schema ../config/ports/port.schema.json
+id = "gunroar"
+programs = ["gunroar"]
+
+[port]
+engine = "sukoshi1507's port 0.1.2"
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/gunroar-pinedra"]
+installed-file = "gunroar"
+
+# Kenta Cho's Gunroar (2005), free with its source, in sukoshi1507's port (ports/gunroar): Get the game takes the
+# author's picture, music and sounds out of the port's release
+[[game]]
+title = "Gunroar"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2005
+blurb = """
+Kenta Cho's naval shooter of 2005 (ABA Games): a gunboat on an endless sea against ships and
+shore batteries, in the modes Normal, Twin Stick, Double Play and Mouse (Down in the title
+picks one). A or Y fires, and keeps the direction while held, B or X is the lance, Start
+pauses, then Select goes back to the title. Get the game downloads its files from the port's
+GitHub: https://github.com/sukoshi1507/gunroar-pinedra
+"""
+
+[game.data]
+missing-msg = "the folders with its picture, music and sounds (Get the game downloads them)"
+editions = [{ edition = "Free download", file = "sounds/musics/gr0.ogg" }]
+
+# Gunroar (Kenta Cho, 2005; BSD 2-Clause), from the port's release v0.1.2 on GitHub: the folder with the author's
+# picture, music and sounds whole. The program is built here (ports/gunroar), so the zip's stays out
+[[game.download]]
+kind = "game"
+note = """
+Its picture, music and sounds are Kenta Cho's own, free to pass on, from the port's release: not part of the
+Pinedra package. The download is checked to be the release the program was made for.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/gunroar-pinedra/releases/download/v0.1.2/gunroar-pinedra-0.1.2.zip"
+size = 5405781
+sha256 = "a3ab04351578566acb3ba8282e14a2c57fdb8d0834f65f36ee235c404d4a00a4"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "pinedra/gunroar/data"
+size = 4971940
+
+# Gunroar: up to 1280 x 720. From 1280 x 1024 on it ran at 30 to 38 frames a second
+[game.settings]
+sizes = [
+  "480x360", "640x360", "640x480", "720x540", "800x600", "960x540", "960x720", "1024x768", "1280x720",
+]
+
+# Gunroar: its name as the title screen shows it, white on black
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "images/title.bmp"
+fit = "contain"
+
+# Its four pieces, Ogg Vorbis, in a folder without the sound effects
+[game.music]
+sources = [{ format = "folder", at = "sounds/musics" }]
+
+[game.catalogue]
+linked = true
+description = """
+[M-HT/gunroar](https://github.com/M-HT/gunroar) (commit `e9637628`) with a patch from [sukoshi1507's
+port](https://github.com/sukoshi1507/gunroar-pinedra)
+"""
+prerequisites = "free: Get the game downloads its files from the port's release"
+
+[documents]
+guide-entry = """
+- Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
+"""
+guide = """
+Gunroar is Kenta Cho's (ABA Games) free shooter of 2005, in sukoshi1507's fan
+port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
+so the MiSTer has to be online for it. You need no files of your own. The
+D-pad or the left stick moves, A or Y fires (held, the boat keeps its
+direction), B or X is the lance, Start pauses, and Select then goes back to
+the title. Down in the title picks the mode: Twin Stick fires with the right
+stick, Double Play has a boat on each stick, Mouse needs a mouse. The scores
+(gr.prf) and the last replay (replay/) are in `games/pinedra/gunroar/`. The
+port: https://github.com/sukoshi1507/gunroar-pinedra
+"""
+notice-data = """
+- **Gunroar's files** (its picture, music and sounds, Kenta Cho's, BSD 2-Clause), from the port's release on GitHub,
+  checked by SHA-256.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Gunroar"
+work = "Kenta Cho's Gunroar in M-HT's version for D 2 and SDL2, with sukoshi1507's port"
+from = "github.com/M-HT/gunroar"
+licence = "BSD 2-Clause (the game and the patch) (`ports/gunroar/LICENSES-libraries.txt`)"

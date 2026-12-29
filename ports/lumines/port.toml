@@ -1,0 +1,100 @@
+#:schema ../config/ports/port.schema.json
+id = "lumines"
+programs = ["lumines"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/lumines-recomp"]
+installed-file = "port/lumines"
+delivery = "download"
+
+# Q Entertainment's Lumines and Lumines II (PSP, 2004 and 2006), Tourniquet's ports: the games' own programs,
+# decompiled and built for the ARM, drawn through the driver. The folders hold the start script and the pin of the
+# ports' release (source.txt), unpacked into port/; the player's disc image goes into the data folder (install.c's
+# LUMINES). The unlocks are the games' own lines in MiSTer's OSD (osd.txt)
+[[game]]
+title = "Lumines"
+platform = ["PSP"]
+developers = ["Q Entertainment"]
+publishers = ["Bandai", "Ubisoft"]
+year = 2004
+blurb = """
+Q Entertainment's 2004 puzzle game for the PSP: two-coloured blocks fall to the music, and a line that sweeps in
+time clears the squares. Cross and Circle turn a block, down drops it. The OSD's page Unlocks gives all skins,
+puzzles and characters. Port by Tourniquet: https://gitlab.com/DecompRecomp/lumines-recomp
+"""
+size-mb = 210
+
+[game.data]
+missing-msg = "Your PSP disc's image (ULUS10002), .iso or .cso"
+editions = [
+  { edition = "USA", file = "lumines.iso" },
+  { edition = "USA", file = "lumines.cso" },
+]
+
+# Lumines and Lumines II (ports/lumines, ports/lumines2): the image of the player's own PSP disc whatever its name,
+# taken only when the disc says that it is the US release (psp_disc): another game's image stays where it is
+[game.install]
+source = "copy-only"
+prerequisites = "Lumines needs the image of your own PSP disc, the US release of Lumines: Puzzle Fusion (ULUS10002)."
+prerequisites-short = "the disc's image (.iso or .cso)"
+
+[[game.install.file]]
+match = "*.iso"
+target = "lumines.iso"
+psp-disc = "ULUS-10002"
+
+[[game.install.file]]
+match = "*.cso"
+target = "lumines.cso"
+psp-disc = "ULUS-10002"
+
+[[game.install.step]]
+do = "place-files"
+
+# no Textures row
+#
+# Lumines: the PSP's picture, 480 x 272, as large as it fits into the size; 16:9 sizes have no bars. 640 x 480 has them
+# above and below, for 15 kHz CRTs; a larger 4:3 one would only draw more of them
+[game.settings]
+sizes = ["640x480", "640x360", "960x540"]
+paced = true
+vsync = "game"
+row = "none"
+
+# Lumines and Lumines II: the games' boxes, libretro has no title pictures
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_Portable/master/Named_Boxarts/Lumines%20%28USA%29%20%28v1.01%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Lumines"
+
+[game.catalogue]
+linked = true
+description = "Tourniquet's port of the PSP game, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your PSP disc's image, US release (ULUS10002), .iso or .cso"
+
+[documents]
+guide-entry = """
+- Lumines and Lumines II (Tourniquet's ports: the PSP games' own programs,
+  decompiled)
+"""
+guide = """
+Lumines and Lumines II are Tourniquet's ports of Q Entertainment's PSP games.
+Each needs the image of your own disc, as `.iso` or `.cso`, whatever its name:
+the US releases of Lumines: Puzzle Fusion (ULUS10002) and of Lumines II
+(ULUS10183). Other releases do not work and stay where they are. The programs
+are downloaded when you install a game, so the MiSTer has to be online for it.
+The OSD has a page, Unlocks, that gives all skins, stages and characters, and
+another, Lock everything again, that takes them back. In Lumines II save with
+Start in the game's main menu to keep them. To leave, open the OSD and choose
+Quit to Pinedra Collection. https://gitlab.com/DecompRecomp/lumines-recomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Lumines and Lumines II"
+work = "Tourniquet's ports of the PSP games, decompiled"
+from = "gitlab.com/DecompRecomp/lumines-recomp"
+licence = "as stated there"

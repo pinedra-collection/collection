@@ -1,0 +1,100 @@
+#:schema ../config/ports/port.schema.json
+id = "voodoo-lights"
+programs = ["voodoo-lights"]
+
+[port]
+engine = "Voodoo Lights (1997)"
+authors = ["jschulbach"]
+repo = ["https://github.com/pinedra-collection/collection/pull/70"]
+installed-file = "voodoo-lights"
+
+# Sergio Duarte's 3dfx screensaver of 1997 (ports/voodoo-lights Get the game downloads its five textures, the
+# original's .3df files, from discmaster.textfiles.com's copy of the CD it came on (install.c's DEMOS) into textures/
+[[game]]
+title = "Voodoo Lights"
+platform = ["PC"]
+developers = ["Sérgio Duarte"]
+publishers = []
+year = 1997
+blurb = """
+Sergio Duarte's screensaver for 3dfx's Voodoo from 1997: sparks, flares and streaks of light drifting past in a
+slow flight, at the Voodoo's 25 frames a second. Get the game downloads its textures from the archive of the CD
+it came on. Any button ends it.
+"""
+
+[game.data]
+missing-msg = "textures/ (the original's .3df files) from discmaster.textfiles.com"
+editions = [{ edition = "Free download", file = "textures/title.3df" }]
+
+# Voodoo Lights (Sergio Duarte's 3dfx screensaver of 1997 its five textures, the original's .3df files, which the
+# program reads as they are, from the screensaver's folder on the CD "The Best of Down Under Games" (1997) as
+# discmaster.textfiles.com serves its files, one by one (no archive holds them): the first as the download, the other
+# four beside it, into textures/. flare2.3df and glow.3df are the same bytes
+[[game.download]]
+kind = "game"
+# its five textures, loose files of the CD's folder as the archive serves them
+note = """
+Its textures are Sergio Duarte's own, from the screensaver's folder on the CD "The Best of Down Under Games"
+(1997): not part of the Pinedra package. Each file is checked to be the one the port was made with.
+"""
+
+[[game.download.step]]
+do = "fetch"
+url = "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/3dfx%20Screen%20Savers/VoodooLights/Textures/flare1.3df"
+size = 174813
+sha256 = "06478a3e71dcd7ee456601abc03a89b88b639366670bb652ea49157737c15747"
+target = "textures/flare1.3df"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "VoodooLights"
+size = 174813
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/3dfx%20Screen%20Savers/VoodooLights/Textures/flare2.3df"
+size = 174813
+sha256 = "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d"
+target = "textures/flare2.3df"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/3dfx%20Screen%20Savers/VoodooLights/Textures/flare3.3df"
+size = 87428
+sha256 = "55d2a8b8e4fad1b67b45e109d5c43afc22c618b17e14259d4bf77e4353513363"
+target = "textures/flare3.3df"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/3dfx%20Screen%20Savers/VoodooLights/Textures/glow.3df"
+size = 174813
+sha256 = "608a81808d468ecc405eb596e6671abe74dedd5865a049bd217429bba184de4d"
+target = "textures/glow.3df"
+
+[[game.download.step]]
+do = "fetch-file"
+url = "https://discmaster.textfiles.com/file/11081/The%20Best%20of%20Down%20Under%20Games.iso/3dfx%20Screen%20Savers/VoodooLights/Textures/title.3df"
+size = 174813
+sha256 = "3b1fe8099eff13b68083b1c7d6fa139f4923d4d311420ff0cc3d039a12f562e5"
+target = "textures/title.3df"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/voodoo-lights/title.png"
+fit = "cover"
+
+[game.catalogue]
+description = "Voodoo Lights 1997 (its sources as released), a Glide shim of ours."
+prerequisites = "the author's textures: Get the game downloads them from the CD's archive"
+
+[documents]
+notice-data = """
+- **Voodoo Lights' five textures** (the draft above), from discmaster.textfiles.com's archive of the CD
+  it came on, each checked by SHA-256. They are the author's, license as stated there.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Voodoo Lights"
+work = "Sérgio Duarte's screensaver of 1997, its sources as released"
+from = 'discmaster.textfiles.com (the CD "The Best of Down Under Games")'
+licence = "as stated there"

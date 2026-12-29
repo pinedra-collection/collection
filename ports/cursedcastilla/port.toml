@@ -1,0 +1,175 @@
+#:schema ../config/ports/port.schema.json
+id = "cursedcastilla"
+programs = ["gmloader", "xdelta3"]
+shares = ["gmloader"]
+
+[port]
+engine = "gmloader-next"
+authors = ["gmcnaught"]
+repo = ["https://github.com/gmcnaught/gmloader-next"]
+installed-file = "../gmloader/gmloader"
+
+# Cursed Castilla (Maldita Castilla EX; Locomalito and Abylight, 2016, sold) through gmloader-next
+# (ports/cursedcastilla), on the same core: the player's own data of the Steam version, data.win of the one build the
+# port knows, which its run.sh makes game.droid from at the first start, or game.droid made already (install.c). The
+# saves lie beside the data
+[[game]]
+title = "Cursed Castilla"
+platform = ["PC"]
+developers = ["Locomalito", "Abylight"]
+publishers = ["Abylight Studios"]
+year = 2016
+blurb = """
+Maldita Castilla EX, Locomalito's and Abylight's extended version of 2016: Don Ramiro's fight through the cursed
+lands of Tolomera with two more stages, eight in all, more bosses and more enemies. Music by Gryzor87. The left
+stick or D-pad moves, A attacks, B jumps, Start opens the game's menu. It needs data.win from your own Steam
+copy, of one build: in Steam's console, download_depot 534290 534291 8142126060031850682. The first start makes
+the game's file from it. gmcnaught's port, through gmloader-next: github.com/gmcnaught/gmloader-next
+"""
+size-mb = 210
+cores = [{ gpu = "es2" }]
+
+[game.data]
+missing-msg = "data.win from your Steam copy (depot 534291, manifest 8142126060031850682)"
+editions = [
+  { edition = "Steam version", file = "game.droid" },
+  { edition = "Steam version", file = "data.win" },
+]
+
+# data.win and the game.droid made from it, for the time of the first start
+#
+# Cursed Castilla (ports/cursedcastilla): the Steam version's data.win of the one build the port takes, known by its
+# size and its header (cursed_win: another GameMaker game's file has the same name), with the rest of the folder
+# Steam's console downloaded or by itself. The port's run.sh makes game.droid from it at the first start and checks
+# then (xdelta3 takes that build's alone); or that game.droid, made already, by its size. Either is enough
+[game.install]
+source = "copy-only"
+prerequisites = """
+Cursed Castilla (Maldita Castilla EX) needs your own copy, which is sold on Steam, and of it one build: open
+Steam's console (steam://open/console) and enter download_depot 534290 534291 8142126060031850682. The build
+Steam installs by itself does not work.
+"""
+prerequisites-short = "data.win (103,818,127 bytes) from the folder Steam's console downloaded, by itself or with the folder"
+
+[[game.install.file]]
+match = "data.win"
+case = "lower"
+releases = [{ size = 103818127 }]
+check = "cursed_win"
+
+[[game.install.file]]
+match = "game.droid"
+case = "lower"
+releases = [{ size = 103818255 }]
+
+[[game.install.step]]
+do = "place-files"
+
+# Cursed Castilla: the same (its world is 288 x 216 too)
+[game.settings]
+sizes = ["640x480"]
+paced = true
+
+# Cursed Castilla: the runner's file holds no picture and the game's data is not read here: the game's logo from
+# libretro-thumbnails (art_thumb), 500 x 300 on black, whole
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_3DS/master/Named_Boxarts/Cursed%20Castilla%20EX%20%28USA%29.png"
+fit = "contain"
+
+[game.music]
+sources = [{ format = "gamemaker", at = "game.droid" }]
+# Cursed Castilla: the titles of Gryzor87's soundtrack (Cursed Castilla (Maldita Castilla EX) Original Soundtrack,
+# 2023, 56 pieces), spelled as it has them, in its order, which is the game's. The game's data names its pieces by
+# the place alone (msc_forest_1, msc_hell_2), so each was matched to its title: the jingles and the last stages'
+# pieces by their length, which is the soundtrack's to the second; the older stages' by the game's own numbering
+# and by their repeats (the game's file is a long take of several repeats or a single one, the soundtrack has one
+# repeat with the lead-in or the file twice, and a fade of some eight seconds), the rest by what the name says
+# (Battle 2 the skirmish, Town 2 the cellars, Four Continues the devil's offer, Troubadour the feast). Five pieces
+# keep the game's names, at the list's end: Torch, Pentacle, Hell 3 and Rumbling, of which three should be the
+# soundtrack's The Bu, Witchcraft and Death warns but which their lengths do not tell apart, and Defeated, which
+# is not on it
+tracks-ordered = true
+tracks = [
+  { file = "msc_prologue", title = "Prologue" },
+  { file = "msc_main_title", title = "Headboard" },
+  { file = "msc_codex", title = "Codex Daemonia" },
+  { file = "msc_trailer", title = "Trailer's music" },
+  { file = "msc_the_king", title = "The King commands" },
+  { file = "msc_map", title = "Map" },
+  { file = "msc_town_1", title = "Tolomera del Rey" },
+  { file = "msc_battle_2", title = "Una escaramuza" },
+  { file = "msc_town_2", title = "The wine cellars" },
+  { file = "msc_battle_1", title = "Fight to the death" },
+  { file = "msc_fanfare", title = "For Castilla" },
+  { file = "msc_road_1", title = "Asedio en el carro" },
+  { file = "msc_road_2", title = "Pasodoble molinero" },
+  { file = "msc_bonus", title = "A por puntos" },
+  { file = "msc_alcazar_1", title = "El Alcazar" },
+  { file = "msc_alcazar_2", title = "Fire" },
+  { file = "msc_swamp_1", title = "Pantano de Malaventura" },
+  { file = "msc_swamp_2", title = "The cave" },
+  { file = "msc_dame_of_the_cave", title = "The Great Dame" },
+  { file = "msc_catacombs_1", title = "Catacombs I" },
+  { file = "msc_catacombs_2", title = "Catacombs II" },
+  { file = "msc_catacombs_3", title = "Entrance hall" },
+  { file = "msc_decrepit_king", title = "The shadow of a King" },
+  { file = "msc_aqueduct_1", title = "Aqueduct I" },
+  { file = "msc_aqueduct_3", title = "Ascent" },
+  { file = "msc_aqueduct_2", title = "Aqueduct II" },
+  { file = "msc_forest_1", title = "The Enchanted Forest" },
+  { file = "msc_sepulture", title = "In Memoriam" },
+  { file = "msc_forest_2", title = "Where the Witch resides" },
+  { file = "msc_hell_1", title = "The Kingdom of Suffering" },
+  { file = "msc_hell_2", title = "The Kingdom of Suffering II" },
+  { file = "msc_luzfarel", title = "Luzfarel" },
+  { file = "msc_game_over_1", title = "Game Over A" },
+  { file = "msc_game_over_2", title = "Game Over B" },
+  { file = "msc_game_over_3", title = "Game Over C" },
+  { file = "msc_game_over_4", title = "Game Over D" },
+  { file = "msc_game_over_5", title = "Game Over E" },
+  { file = "msc_continue", title = "Continue" },
+  { file = "msc_new_high_score", title = "New Record" },
+  { file = "msc_four_continues", title = "Diabolus Continue" },
+  { file = "msc_lost_soul", title = "Wandering Spirit" },
+  { file = "msc_fanfare_final", title = "For Castilla and to the end" },
+  { file = "msc_mouras_love", title = "Endless Love" },
+  { file = "msc_ending_credits", title = "Final Credits" },
+  { file = "msc_the_king_welcome", title = "The King gifts" },
+  { file = "msc_troubadour", title = "Celebration" },
+  { file = "msc_lucha_a_morir_demo", title = "Fight to death (demo)" },
+  { file = "msc_continue_b", title = "Continue B" },
+  { file = "msc_por_castilla_b", title = "For Castilla B" },
+  { file = "msc_por_castilla_c", title = "For Castilla C" },
+  { file = "msc_tolomera_aprox_a", title = "Tolomera (Aprox. A)" },
+  { file = "msc_tolomera_aprox_b", title = "Tolomera (Aprox. B)" },
+  { file = "msc_tolomera_original_px_tone", title = "Tolomera Original (PX tone)" },
+]
+
+[game.catalogue]
+linked = true
+description = "gmloader-next with GameMaker's runner ([`gmloader`](gmloader/), shared); on the ES2 profile's core"
+prerequisites = "your Steam copy: `data.win` of one build (depot 534291, manifest 8142126060031850682)"
+
+[documents]
+guide-entry = """
+- Cursed Castilla, which is Maldita Castilla EX (gmloader-next, drawn by
+  Pinedra GPU's OpenGL ES 2 core)
+"""
+guide = """
+Cursed Castilla is Maldita Castilla EX, Locomalito's and Abylight's extended
+version of 2016, which is sold on Steam. It needs `data.win` from your own
+copy, and of one build only: open Steam's console (`steam://open/console`),
+enter `download_depot 534290 534291 8142126060031850682`, and copy the folder
+Steam downloaded into the install folder or to the top of a USB drive. The
+build Steam installs by itself does not work. The game's first start makes its
+own file from `data.win`. The left stick or the D-pad moves, A attacks, B
+jumps, and Start opens the game's menu. To leave, open the OSD and choose Quit
+to Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Cursed Castilla's data patch"
+work = "xdelta 3.0.11, and PortMaster's patch.xdelta"
+from = "github.com/jmacd/xdelta, github.com/PortsMaster/PortMaster-New"
+licence = "xdelta: GPL 2, its liblzma: public domain. The patch as PortMaster distributes it"

@@ -1,0 +1,198 @@
+#:schema ../config/ports/port.schema.json
+id = "pilotwings64"
+programs = ["pilotwings64"]
+
+[port]
+authors = ["Turbochop"]
+repo = ["https://github.com/Turbochop/pilotwings64-pinedra"]
+installed-file = "pilotwings64"
+delivery = "download"
+
+[[game]]
+title = "Pilotwings 64"
+platform = ["Nintendo 64"]
+developers = ["Nintendo", "Paradigm Simulation"]
+publishers = ["Nintendo"]
+year = 1996
+blurb = """
+Nintendo and Paradigm Simulation's 1996 flight game. Fly the Hang Glider, Rocket Belt and Gyrocopter.
+Turbochop's port uses the US decompilation and your own cartridge data. Left stick to steer, right stick to
+look. Choose Enhanced for higher resolutions or 16:9. https://github.com/Turbochop/pilotwings64-pinedra
+"""
+size-mb = 20
+
+[game.data]
+missing-msg = "Your USA cartridge dump (.z64, .v64 or .n64)"
+editions = [{ edition = "USA", file = "pilotwings64.rom" }]
+
+# Verify the US cartridge before Collection moves it out of the install folder. Match the three dump byte orders by
+# content, independent of the player's filename.
+[game.install]
+source = "copy-only"
+prerequisites = "Pilotwings 64 needs an unmodified dump of your own USA Nintendo 64 cartridge."
+prerequisites-short = "the USA cartridge dump, uncompressed (8 MiB, .z64, .v64 or .n64)"
+c-name = "PW64"
+
+[[game.install.file]]
+match = "*.[zvn]64"
+target = "pilotwings64.rom"
+releases = [
+  { size = 8388608, sha256 = "32e3056e854bda2e1d79ce5d050548ffcdef51003aacb0a0fd0328c70eff31b2" },
+  { size = 8388608, sha256 = "ce2aec86fab0f082a20775082b894d8c3bfe3984efb33521f56096c1dd70ac70" },
+  { size = 8388608, sha256 = "5c4326a536d896c0e51521989e6a5c463c2b899198660ba8565bf76f52a6c739" },
+]
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+# no Textures row
+[game.settings]
+sizes = ["640x480"]
+vsync = "game"
+row = "none"
+
+# The native Pilotwings launcher understands these rows when display.sh is installed.
+[[game.settings.setting]]
+id = "pw-preset"
+key = "pw_preset"
+label = "Graphics"
+help = """
+Enhanced gives you a sharper picture and more distant detail. Normal uses 640 x 480, original detail distances
+and MSAA.
+"""
+options = [
+  { value = "normal", label = "Normal" },
+  { value = "enhanced", label = "Enhanced" },
+]
+
+[[game.settings.setting]]
+id = "pw-rate"
+key = "pw_rate"
+label = "Frame rate"
+help = "Draw 60 or 30 frames per second. Flight controls, time and replays run at the same speed."
+options = [
+  { value = "60", label = "60 fps" },
+  { value = "30", label = "30 fps" },
+]
+
+[[game.settings.setting]]
+id = "pw-filter"
+key = "pw_filter"
+label = "Texture filter"
+help = "Bilinear blends four texels. Three-point blends three, as on the Nintendo 64."
+options = [
+  { value = "bilinear", label = "Bilinear" },
+  { value = "three", label = "Three-point" },
+]
+
+[[game.settings.setting]]
+id = "pw-aspect"
+key = "pw_aspect"
+label = "Aspect ratio"
+help = "4:3 suits a CRT. 16:9 shows more to either side on HDMI. Both outputs share this view."
+options = [
+  { value = "4:3", label = "4:3" },
+  { value = "16:9", label = "16:9" },
+]
+
+[[game.settings.setting]]
+id = "pw-panel"
+key = "pw_panel"
+label = "Advanced"
+help = "Open the Enhanced settings. Back closes this tab and keeps your choices."
+
+[[game.settings.setting]]
+id = "pw-size"
+key = "pw_size"
+label = "Resolution"
+help = "Choose the internal picture size. At 16:9, 640 x 480 is anamorphic for a wide HDMI display."
+options = [
+  { value = "auto", label = "High" },
+  { value = "480", label = "640 x 480" },
+]
+
+[[game.settings.setting]]
+id = "pw-lod"
+key = "pw_lod"
+label = "Level of detail"
+help = "Extended keeps detailed models visible 25% farther away. Original uses the cartridge distances."
+options = [
+  { value = "125", label = "Extended" },
+  { value = "100", label = "Original" },
+]
+
+[[game.settings.setting]]
+id = "pw-mips"
+key = "pw_mips"
+label = "Mipmaps"
+help = "Reduce shimmer on distant surfaces. Menus and instruments keep their original textures."
+options = [
+  { value = "1", label = "On" },
+  { value = "0", label = "Off" },
+]
+
+[[game.settings.setting]]
+id = "pw-msaa"
+key = "pw_msaa"
+label = "MSAA"
+help = "Smooth polygon edges. This costs more at high resolutions."
+options = [
+  { value = "0", label = "Off" },
+  { value = "1", label = "On" },
+]
+
+[[game.settings.setting]]
+id = "pw-camera"
+key = "pw_camera"
+label = "Analogue camera"
+help = "Smooth camera movement with the right stick. Off keeps the original C-button camera."
+options = [
+  { value = "1", label = "On" },
+  { value = "0", label = "Off" },
+]
+
+[[game.settings.setting]]
+id = "pw-reset"
+key = "pw_reset"
+label = "Restore defaults"
+help = "Restore the five Advanced choices. Keep the current aspect ratio and frame rate."
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Titles/Pilotwings%2064%20%28USA%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Pilotwings 64"
+
+[game.catalogue]
+description = "[Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2"
+prerequisites = "your US Nintendo 64 cartridge dump (.z64, .v64 or .n64)"
+
+[documents]
+guide-entry = """
+- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+  their GitHub)
+"""
+guide = """
+Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
+unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
+`.n64`. The European and Japanese versions don't work. Its program is
+downloaded when you install the game, so the MiSTer has to be online then. The
+left stick steers, the right stick looks around. Normal uses 640 x 480 with
+MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
+30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
+as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
+keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
+detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
+https://github.com/Turbochop/pilotwings64-pinedra
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Pilotwings 64"
+work = "Turbochop's port, on the pw64 decompilation by Garrett Smith and contributors"
+from = "github.com/Turbochop/pilotwings64-pinedra"
+licence = "MIT for the decompilation"

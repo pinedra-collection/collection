@@ -1,0 +1,140 @@
+#:schema ../config/ports/port.schema.json
+id = "cavestory"
+programs = ["nxengine-evo"]
+
+[port]
+engine = "NXEngine-evo 2.6.5"
+authors = []
+repo = ["https://github.com/nxengine/nxengine-evo"]
+installed-file = "nxengine-evo"
+
+# Cave Story: freeware, Get the game downloads it (install.c's DEMOS); run.sh takes the music, sounds and stages out
+# of its program at the first start
+[[game]]
+title = "Cave Story"
+platform = ["PC"]
+developers = ["Studio Pixel"]
+publishers = ["Studio Pixel"]
+year = 2004
+blurb = """
+Daisuke "Pixel" Amaya's 2004 freeware action-adventure: a robot wakes in a cave on a floating island and sides
+with its gentle Mimigas. Get the game downloads it, translated into English by Aeon Genesis. It runs at 50
+frames a second, so set Frame rate to 50 fps for smooth scrolling.
+"""
+size-mb = 6
+
+[game.data]
+missing-msg = "Doukutsu.exe and data/ (the freeware's folder CaveStory)"
+editions = [{ edition = "Freeware game", file = "Doukutsu.exe" }]
+
+# Studio Pixel's Cave Story (2004), freeware, in Aeon Genesis' English translation, from the Cave Story Tribute Site:
+# the archive NXEngine-evo's own install takes (its flatpak's source, sarcasticat.com, served the same bytes at about
+# 4 KB a second; cavestory.org in a second). Its folder CaveStory whole, 442 files: the program Doukutsu.exe (run.sh
+# takes the music, the sounds and the stages out of it at the first start), data/, the manual, Readme.txt
+[[game.download]]
+kind = "game"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://www.cavestory.org/downloads/cavestoryen.zip"
+size = 1136575
+sha256 = "aa87fa30bee9b4980640c7e104791354e0f1f6411ee0d45a70af70046aa0685f"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "CaveStory"
+size = 4517009
+
+# no Textures row
+#
+# Cave Story: the sizes of its engine's table that whole pixels fill: 640 x 480 and 960 x 720 (its 320 x 240 view
+# twice and three times over), 960 x 540 and 1280 x 720 (its widescreen views). The game runs at 50 frames a second,
+# which the GPU draws at these with room to spare; at 1920 x 1080 it managed 33 (driver 0.5.45)
+[game.settings]
+sizes = ["640x480", "960x540", "960x720", "1280x720"]
+low-resolution = true
+vsync = "game"
+row = "none"
+
+# Cave Story: the moonlit sky of its ending's balcony, the title's name over it (the left part of the title's sheet,
+# its own black background on the sky's)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "data/bkMoon.pbm"
+[[game.artwork.picture.layer]]
+entry = "data/Title.pbm"
+crop = [0, 0, 0.43, 0.69]
+place = [0.12, 0.06, 0.88, 0.4]
+fit = "contain"
+
+[game.music]
+# Cave Story: the songs nxextract takes out of the game at its first start
+sources = [{ format = "organya", at = "data/org" }]
+# Cave Story (Daisuke "Pixel" Amaya): the songs' titles in the English of the soundtrack's listings, in its order
+tracks-ordered = true
+tracks = [
+  { file = "access", title = "Access" },
+  { file = "vivi", title = "Gestation" },
+  { file = "mura", title = "Mimiga Town" },
+  { file = "plant", title = "Plant" },
+  { file = "ginsuke", title = "Balrog's Theme" },
+  { file = "gravity", title = "Gravity" },
+  { file = "cemetery", title = "Cemetery" },
+  { file = "anzen", title = "Safety" },
+  { file = "wanpaku", title = "Mischievous Robot" },
+  { file = "kodou", title = "Pulse" },
+  { file = "weed", title = "On to Grasstown" },
+  { file = "fireeye", title = "Eyes of Flame" },
+  { file = "mdown2", title = "Meltdown 2" },
+  { file = "dr", title = "Tyrant" },
+  { file = "escape", title = "Run!" },
+  { file = "jenka", title = "Jenka 1" },
+  { file = "jenka2", title = "Jenka 2" },
+  { file = "maze", title = "Labyrinth Fight" },
+  { file = "grand", title = "Geothermal" },
+  { file = "ironh", title = "Oppression" },
+  { file = "marine", title = "Living Waterway" },
+  { file = "quiet", title = "Quiet" },
+  { file = "wanpak2", title = "Scorching Back" },
+  { file = "oside", title = "Moonsong" },
+  { file = "requiem", title = "Hero's End" },
+  { file = "curly", title = "Cave Story" },
+  { file = "lastcave", title = "Last Cave" },
+  { file = "balcony", title = "Balcony" },
+  { file = "lastbtl", title = "Charge" },
+  { file = "zonbie", title = "Zombie" },
+  { file = "lastbt3", title = "Last Battle" },
+  { file = "bdown", title = "Break Down" },
+  { file = "hell", title = "Running Hell" },
+  { file = "ballos", title = "Seal Chamber" },
+  { file = "ending", title = "The Way Back Home" },
+  { file = "fanfale1", title = "Got Item!" },
+  { file = "fanfale2", title = "Get Heart Tank!" },
+  { file = "fanfale3", title = "Victory!" },
+  { file = "gameover", title = "Game Over" },
+  { file = "toroko", title = "Toroko's Theme" },
+  { file = "white", title = "White" },
+]
+
+[game.catalogue]
+description = "NXEngine-evo (commit `decfe24`)"
+prerequisites = "freeware: Get the game downloads it"
+
+[documents]
+guide-entry = """
+- Cave Story (NXEngine-evo)
+"""
+guide = """
+Cave Story is freeware: "Get the game" downloads all of it, with Aeon Genesis'
+English translation.
+"""
+notice-data = """
+- **Cave Story**: the whole game (freeware).
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Cave Story"
+work = "NXEngine-evo"
+from = "github.com/nxengine/nxengine-evo"
+licence = "GPL 3"

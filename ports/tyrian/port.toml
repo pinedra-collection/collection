@@ -1,0 +1,117 @@
+#:schema ../config/ports/port.schema.json
+id = "tyrian"
+
+[port]
+engine = "OpenTyrian"
+authors = []
+repo = ["https://github.com/opentyrian/opentyrian"]
+installed-file = "opentyrian"
+
+# Eclipse Software's Tyrian (1995), freeware since 2004 (2.1): Get the game downloads it (install.c's DEMOS), and
+# Tyrian 2000's files work too. OpenTyrian plays it (ports/tyrian)
+[[game]]
+title = "Tyrian"
+platform = ["PC"]
+developers = ["Eclipse Software"]
+publishers = ["Epic MegaGames"]
+year = 1995
+blurb = """
+Eclipse Software's 1995 vertical shooter: between levels its pilot buys and upgrades the ship, with a story, a
+shop and dozens of weapons. Get the game downloads the freeware Tyrian 2.1. The game runs at 35 frames a second,
+so a Frame rate of 70 fps scrolls smoothest if your screen takes it.
+"""
+size-mb = 12
+
+[game.data]
+missing-msg = "tyrian1.lvl and the rest of the freeware's folder tyrian21"
+editions = [{ edition = "Freeware game", file = "tyrian1.lvl" }]
+
+# Tyrian: the folder that holds tyrian1.lvl, whole: the freeware's tyrian21 or Tyrian 2000's
+[game.install]
+source = "pc"
+prerequisites = "Tyrian 2.1 is freeware: Get the game downloads it. Tyrian 2000 (GOG) works too."
+prerequisites-short = "the folder with tyrian1.lvl (the freeware's tyrian21, or Tyrian 2000's)"
+
+[[game.install.file]]
+match = "tyrian1.lvl"
+required = true
+
+[[game.install.file]]
+folder-with = "tyrian1.lvl"
+
+[[game.install.step]]
+do = "place-files"
+
+# Eclipse Software's Tyrian 2.1 (1995, freeware since 2004), from the host OpenTyrian's own instructions name
+# (camanis.net). Its folder tyrian21 whole, 106 files: the levels, pictures, music and sounds the engine plays, the
+# DOS programs, the manual and license.doc
+[[game.download]]
+kind = "game"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://camanis.net/tyrian/tyrian21.zip"
+size = 4754048
+sha256 = "7790d09a2a3addcd33c66ef063d5900eb81cc9c342f4807eb8356364dd1d9277"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "tyrian21"
+size = 11483700
+
+# Ship inertia
+#
+# Tyrian: its 320 x 200 picture enlarged in whole steps, centred: twice in 640 x 480, three times in 960 x 720 and
+# 1280 x 720
+[game.settings]
+sizes = ["640x480", "960x720", "1280x720"]
+low-resolution = true
+vsync = "game"
+row = "inertia"
+
+# Tyrian's own row: the port's patch (ports/tyrian) reads TYRIAN_INERTIA, which its run.sh sets from it
+[[game.settings.setting]]
+id = "inertia"
+key = "inertia"
+label = "Ship inertia"
+help = """
+Original: the ship speeds up over a few frames and drifts on after you let go, as in 1995. Off: full speed at
+once and a stop the moment you let go. The game's own demos keep the original.
+"""
+options = [
+  { value = "1", label = "Original" },
+  { value = "0", label = "Off" },
+]
+
+# Tyrian: the painting of the player's ship in flight that the freeware's ship editor shows
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "tshp2.pcx"
+
+[game.music]
+# Tyrian: the freeware's or Tyrian 2000's songs, its folder tyrian21 too where a player copied it whole
+sources = [{ format = "tyrian", at = "music.mus|tyrian21/music.mus" }]
+# Tyrian: the seven pieces its jukebox shows by a file's name, by the titles of Alexander Brandon's soundtrack album
+tracks = [
+  { file = "CAMANIS", title = "Camanis" },
+  { file = "CAMANISE", title = "Camanis Boss" },
+  { file = "START5", title = "Secret Level" },
+  { file = "TRANSON", title = "Transon Lohk" },
+  { file = "ZANAC3", title = "Power Up" },
+  { file = "ZANACS", title = "Secret Level 2" },
+  { file = "BEER", title = "Beer" },
+]
+
+[game.catalogue]
+description = "OpenTyrian (commit `26e40a2`)"
+prerequisites = "freeware: Get the game downloads Tyrian 2.1, or your copy of Tyrian 2000 (GOG)"
+
+[documents]
+guide-entry = """
+- Tyrian (OpenTyrian)
+"""
+guide = """
+Tyrian 2.1 is freeware: "Get the game" downloads it. Tyrian 2000 (GOG) works
+as well: put its folder into the install folder or at the top of a USB drive
+and use "Install game files".
+"""

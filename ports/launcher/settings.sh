@@ -157,13 +157,14 @@ case $1 in
 openlara) _pnd_mips=1 ;;
 *) _pnd_mips= ;;
 esac
-# Vertical sync: the game's own choice unless set, on for Doom's games, Tomb Raider, Duke Nukem 3D,
-# Hexen's three, Super Geometry Dust, Voodoo Lights, Homeworld, Maldita Castilla, Cursed Castilla, Sunstreak, rRootage,
-# Gunroar, Noiz2sa, TUMIKI Fighters, PARSEC47, Torus Trooper, Donut Dodo, Cash Cow DX, Undertale, Bar Hop and Plants vs. Zombies (and for every new game);
-# Pinedra Collection has the same list (vsync_default)
+# Vertical sync: on unless set, but for the benchmarks and these older titles, which take the game's own choice.
+# A new title is not entered here; Pinedra Collection has the same list (config.c, vsync_default)
 case $1 in
-doom | doom2 | plutonia | tnt | openlara | duke3d | hexen | heretic | deathkings | super-geometry-dust | voodoo-lights | homeworld | maldita | cursedcastilla | sunstreak | rrootage | gunroar | noiz2sa | tumiki | parsec47 | torustrooper | donutdodo | cashcowdx | undertale | barhop | pvz) _pnd_vsync=1 ;;
-*) _pnd_vsync= ;;
+bench | quake | armagon | dissolution | q2 | reckoning | groundzero | q3 | teamarena | cavestory | mvc2 | \
+    cvs2 | cvspro | ikaruga | underdefeat | th06 | th07 | animalcrossing | glexcess | abuse | tyrian | mdk | \
+    pilotwings64 | lumines | lumines2 | darkforces | crazytaxi | gigawing2 | zerogunner2 | kofneowave | \
+    chaosfield | borderdown | virtuatennis2 | virtuafighter4 | powerstone2 | mw2) _pnd_vsync= ;;
+*) _pnd_vsync=1 ;;
 esac
 # A file written by hand counts as Config's does (the multisampling, which no row sets any more, is
 # set that way): Windows line ends (the carriage return at a value's end goes) and a last line

@@ -1,0 +1,19 @@
+# The cores Pinedra's daemon (pinedrad.sh) starts a program for: the core's name (/tmp/CORENAME:
+# every game runs on Pinedra Collection's core, named by its shortcut's <setname>, Config 0.13.0), the
+# directory below /media/fat/pinedra and the script there without .sh. Installed as
+# /media/fat/pinedra/cores.txt. The games' core names are p_ and the game's name: their shortcuts in
+# the menu folder have the game's name. Programs of others: pinedra/cores.d/*.txt (pinedrad.sh).
+# Script "main": the game's own MiSTer main starts it (gibletto's ports: his setup's MiSTer.ini section
+# names it), the daemon starts nothing; their core names are his shortcuts' setnames.
+# A fourth field: the game's own core file, below /media/fat without .rbf (a game on Pinedra GPU's core with the
+# OpenGL ES 2 profile, pinedra/es2core/Pinedra ES2): its shortcuts load that core, and no GPU clock trial runs on it.
+# The Pinedra SPEC VR2 core is such a core too, shared by its games in a folder of its own (pinedra/vr2core,
+# shared.txt).
+# "#program NAME": the file name of a title's program, which the daemon makes executable and by which the installer
+# sees that a game runs.
+# This file is made by tools/titles.py, the titles' lines from ports/NAME/port.toml.
+Pinedra Collection|config|run
+@titles@
+# Not a game: the SPEC VR2 core's own adjust program (its picture's width on a CRT), which Pinedra Collection's
+# Settings start on that core. It has no shortcut in MiSTer's menu.
+p_SPEC VR2 picture|vr2core|adjust|pinedra/vr2core/Pinedra SPEC VR2

@@ -1,0 +1,79 @@
+#:schema ../config/ports/port.schema.json
+id = "animalcrossing"
+
+[port]
+authors = ["kimchiman52"]
+repo = ["https://github.com/kimchiman52/animal-crossing-mister"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+[[game]]
+title = "Animal Crossing"
+platform = ["GameCube"]
+developers = ["Nintendo"]
+publishers = ["Nintendo"]
+year = 2002
+blurb = """
+Nintendo's 2002 life in a village of animals for the GameCube, its days and seasons on the clock. kimchiman52's
+port of Nookery, the PC port of ACreTeam's decompilation, runs the game natively on the MiSTer, drawn by Pinedra
+GPU, from the image of your own USA disc (GAFE01, revision 0) as a .iso or .gcm; its setup checks the disc. Save
+in the game before you leave, as on the GameCube. The OSD has the volume, what the d-pad does, and Restart.
+kimchiman52's port: https://github.com/kimchiman52/animal-crossing-mister
+"""
+cores = [{ name = "ACGC" }]
+
+[game.data]
+missing-msg = "your USA disc's image (GAFE01), .iso or .gcm"
+editions = [{ edition = "GameCube" }]
+
+# kimchiman52's Animal Crossing: one whole GameCube image (.iso or .gcm) named Animal Crossing or GAFE01
+[game.install]
+source = "copy-only"
+prerequisites = """
+Animal Crossing needs the image of your own USA GameCube disc (GAFE01, revision 0) as a plain .iso or .gcm.
+Other formats (RVZ, CISO, NKit) are converted to ISO in Dolphin first.
+"""
+prerequisites-short = "the disc's whole image (.iso or .gcm) with Animal Crossing or GAFE01 in its name"
+
+[[game.install.file]]
+match = "*animal*crossing*.iso"
+target-folder = "disc"
+target = "Animal Crossing.iso"
+releases = [{ size = 1459978240 }]
+
+[[game.install.file]]
+match = "*animal*crossing*.gcm"
+target-folder = "disc"
+target = "Animal Crossing.iso"
+releases = [{ size = 1459978240 }]
+
+[[game.install.file]]
+match = "gafe01*.iso"
+target-folder = "disc"
+target = "Animal Crossing.iso"
+releases = [{ size = 1459978240 }]
+
+[[game.install.file]]
+match = "gafe01*.gcm"
+target-folder = "disc"
+target = "Animal Crossing.iso"
+releases = [{ size = 1459978240 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Titles/Animal%20Crossing%20%28USA%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Animal Crossing"
+
+[game.catalogue]
+description = "kimchiman52's port, its release"
+prerequisites = "your copy: the USA GameCube disc's image"

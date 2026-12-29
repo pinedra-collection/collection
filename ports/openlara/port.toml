@@ -1,0 +1,180 @@
+#:schema ../config/ports/port.schema.json
+id = "openlara"
+programs = ["OpenLara"]
+
+[port]
+engine = "OpenLara"
+authors = []
+repo = ["https://github.com/XProger/OpenLara"]
+installed-file = "OpenLara"
+
+[[game]]
+title = "Tomb Raider"
+platform = ["PC"]
+developers = ["Core Design"]
+publishers = ["Eidos Interactive"]
+year = 1996
+blurb = """
+Core Design's 1996 action-adventure: Lara Croft explores tombs in Peru, Greece, Egypt and Atlantis, with
+climbing, jumping, puzzles and the odd T-Rex. Install the PC game from GOG's setup file. A USA PlayStation disc
+image adds its movies, music and loading screens. Select or Start opens the inventory. On a FreeSync TV, try a
+frame rate of 100.
+"""
+size-mb = 200
+
+[game.data]
+missing-msg = "DATA/ and FMV/ (the CD's folders)"
+editions = [{ edition = "Full game", file = "DATA/LEVEL1.PHD" }]
+
+# install.h's INST_OPENLARA_PC_MB says the same size
+#
+# Tomb Raider (1996): the CD's DATA/ (the levels, LEVEL1.PHD among them, and the title pictures) and FMV/ (the films),
+# their names in capitals as OpenLara opens them; the music in audio/1/. OpenLara asks for a track by its own number,
+# the PlayStation's (track_NN: a full pack of the 60), and else by the PC CD's, which has the title theme, the ambient
+# loops and the cut scenes' music as tracks 2 to 10 (NNN: 002.mp3; gameflow.h's remapTrack). GOG's game has the two
+# folders in a CD image (GAME.GOG, its cue sheet GAME.DAT: extract-cd-folders takes them out of it) and the CD's music as
+# 02.mp3 to 10.mp3 beside it, the CD's numbers: installed as 002.mp3 to 010.mp3. Until 0.20.0 as track_02.mp3 and up,
+# which OpenLara took for its own numbers: the right title theme, the other pieces at the wrong places or not at all
+# (ports/openlara/run.sh renames them).
+#
+# GOG's setup file as it was installed here: a newer version's number differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_tomb_raider_1_20180105_(17652).exe"
+prerequisites = "Tomb Raider (1996) is on GOG and Steam (Tomb Raider I)."
+prerequisites-short = "GAME.GOG and GAME.DAT (the CD image, plus 02.mp3 to 10.mp3 for the music), or the CD's DATA and FMV folders"
+
+[[game.install.file]]
+match = "level1.phd"
+in = "data"
+required = true
+target-folder = "DATA"
+case = "upper"
+
+[[game.install.file]]
+match = "*.phd"
+in = "data"
+beside = "level1.phd"
+target-folder = "DATA"
+case = "upper"
+
+[[game.install.file]]
+match = "*.pcx"
+in = "data"
+beside = "level1.phd"
+target-folder = "DATA"
+case = "upper"
+
+[[game.install.file]]
+match = "*.rpl"
+in = "fmv"
+beside = "../data/level1.phd"
+target-folder = "FMV"
+case = "upper"
+
+# Optional PlayStation presentation assets extracted from the player-owned disc.
+[[game.install.file]]
+match = "*.fmv"
+in = "openlara-ps1/fmv"
+target-folder = "FMV"
+case = "upper"
+
+[[game.install.file]]
+match = "*.raw"
+in = "openlara-ps1/deldata"
+target-folder = "DELDATA"
+case = "upper"
+
+# The PC ambience stays in place; the USA disc's last audio track is silence.
+[[game.install.file]]
+match = "track_[0-4][0-9].wav"
+in = "openlara-ps1/audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "track_5[0-6].wav"
+in = "openlara-ps1/audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "track_[0-9][0-9]*.ogg"
+in = "audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "track_[0-9][0-9]*.mp3"
+in = "audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "[0-9][0-9][0-9].ogg"
+in = "audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "[0-9][0-9][0-9].mp3"
+in = "audio/1"
+target-folder = "audio/1"
+case = "lower"
+
+[[game.install.file]]
+match = "[0-9][0-9].mp3"
+beside = "game.gog"
+target-folder = "audio/1"
+prefix = "0"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "extract-cd-folders"
+cue = "game.dat"
+image = "game.gog"
+folders = ["DATA", "FMV"]
+until = "DATA/LEVEL1.PHD"
+
+# no mipmapped texture as it comes, so no Textures row but Mipmaps (0.7.11)
+[game.settings]
+row = "mips"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "DATA/TITLEH.PCX"
+
+[game.music]
+sources = [{ format = "folder", at = "audio/1" }]
+# Tomb Raider's PC CD: one piece of music, four loops of a place's sound and the four cutscenes' sound (which cutscene
+# by OpenLara's and TR1X's track tables)
+tracks = [
+  { file = "002", title = "Tomb Raider Theme" },
+  { file = "003", title = "Ambience: Caves" },
+  { file = "004", title = "Ambience: The Cistern" },
+  { file = "005", title = "Ambience: Wind" },
+  { file = "006", title = "Ambience: Atlantis" },
+  { file = "007", title = "Cutscene: After Atlantis" },
+  { file = "008", title = "Cutscene: After the Tomb of Qualopec" },
+  { file = "009", title = "Cutscene: After Natla's Mines" },
+  { file = "010", title = "Cutscene: After the Tomb of Tihocan" },
+]
+
+[game.catalogue]
+description = "OpenLara (commit `3b268ca4`)"
+prerequisites = "your copy (GOG, Steam, or the CD)"
+
+[documents]
+guide-entry = """
+- Tomb Raider (OpenLara)
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Tomb Raider"
+work = "OpenLara"
+from = "github.com/XProger/OpenLara"
+licence = "BSD 2-Clause"

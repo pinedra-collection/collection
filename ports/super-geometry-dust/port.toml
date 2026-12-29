@@ -1,0 +1,89 @@
+#:schema ../config/ports/port.schema.json
+id = "super-geometry-dust"
+programs = ["SuperGeometryDust-pinedra"]
+
+[port]
+authors = ["Turbochop"]
+repo = ["https://github.com/Turbochop/super-geometry-dust-pinedra"]
+installed-file = "source.txt"
+delivery = "setup"
+
+# wermy's Super Geometry Dust for the OpenPandora handheld, in Turbochop's port (0.29.0). His release as it is, as
+# gibletto's games: the package names it (ports/super-geometry-dust, source.txt), Get the game downloads it from his
+# GitHub and runs his setup (ext_setup), which installs the game into its data folder on the SD card; the package's
+# run.sh starts his
+[[game]]
+title = "Super Geometry Dust"
+platform = ["OpenPandora"]
+developers = ["wermy"]
+publishers = []
+year = 2011
+blurb = """
+wermy's twin-stick shooter for the OpenPandora handheld, around and across a planet, in four modes: Arcade,
+Meteor Shower, Survival and Scavenger. The left stick moves, the right stick aims and fires, the shoulder
+buttons set off bombs. Turbochop ported it to Pinedra: Get the game downloads their release from their GitHub
+and runs its setup, which needs about 150 MB on the SD card. Turbochop's port:
+https://github.com/Turbochop/super-geometry-dust-pinedra
+"""
+
+[game.data]
+missing-msg = "Turbochop's release, from GitHub"
+editions = [{ edition = "Free download", file = "SuperGeometryDust-pinedra" }]
+
+[[game.download]]
+kind = "game"
+
+[[game.download.step]]
+do = "run-port-setup"
+
+# Super Geometry Dust (Turbochop's port, 0.29.0): the game's own logo (sgd.png, see-through) over one of its preview
+# pictures, a planet in play (screen2.png), darkened; both from its Pandora package
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "screen2.png"
+fit = "cover"
+dim = true
+[[game.artwork.picture.layer]]
+entry = "sgd.png"
+crop = [0.03, 0.3, 0.97, 0.68]
+place = [0.06, 0.22, 0.94, 0.78]
+fit = "contain"
+
+[game.music]
+# Super Geometry Dust: its songs lie beside its sounds, which the titles' table leaves out (MN_ONLY)
+sources = [{ format = "folder", at = "." }]
+# Super Geometry Dust: the songs its credits name, by mode (the folder holds the sounds too, and the MP3 files a
+# second time as WAV)
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "menuLoop", title = "Menu" },
+  { file = "musicLoop", title = "Arcade Mode: Deenbee (Mojave Storm)" },
+  { file = "Sawtooth_Carcinogens", title = "Survival Mode: Carcinogens (Sawtooth)" },
+  { file = "George_Ellinas_-_Pulse_(George_Ellinas_remix)", title = "Scavenger Mode: Pulse (George Ellinas Remix)" },
+  { file = "morgantj_pROgraM_vs_Us3R", title = "Meteor Shower Mode: pROgraM vs. Us3R (morgantj)" },
+]
+
+[game.catalogue]
+description = "Turbochop's port, its release"
+prerequisites = "free: comes with the port"
+
+[documents]
+guide-entry = """
+- Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
+  from their GitHub)
+"""
+guide = """
+Super Geometry Dust is Turbochop's port, and "Get the game" installs it.
+**Move** in the game's Settings takes the high scores and in-game settings
+with the game. **Delete** removes them too. To keep them, use the
+[standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
+from the port's release instead.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Super Geometry Dust"
+work = "Turbochop's port of wermy's game"
+from = "github.com/Turbochop/super-geometry-dust-pinedra"
+licence = "as stated there"

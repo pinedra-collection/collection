@@ -1,0 +1,115 @@
+#:schema ../config/ports/port.schema.json
+id = "underdefeat"
+
+[port]
+authors = ["hust"]
+repo = ["https://archive.org/details/underdefeat-mister"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+# hust's port of G.Rev's NAOMI shooter, as his Ikaruga
+[[game]]
+title = "Under Defeat"
+platform = ["Arcade (NAOMI)"]
+developers = ["G.rev"]
+publishers = ["Sega"]
+year = 2005
+# (0.39.6 said what Under Defeat 0.2's first start did: it went back to the menu once its unpacking was done. From
+# 0.2.1 the game starts right after unpacking, by the port's notes, so with the pin at 0.2.2 the sentence is gone,
+# 0.42.1)
+blurb = """
+G.Rev's 2005 vertical shooter for the NAOMI arcade board: a helicopter gunship you tilt to aim, through land,
+sea and air battles. hust's port turns the arcade game's program back into C, run natively on the MiSTer, and
+the Pinedra SPEC VR2 core draws for it as the arcade board's graphics chip did. It needs your own copy of MAME's
+undefeat set: gdl-0035.chd and undefeat.zip. The first start unpacks the GD-ROM, a minute or two. Set the
+buttons once in the OSD, as for any core. The OSD also has the arcade's Test menu and the start through the
+NAOMI's BIOS. Hold Start and Coin for two seconds to quit. hust's port:
+https://archive.org/details/underdefeat-mister
+"""
+# the first line is the one Pinedra Collection starts, on the SPEC VR2 core; the second hust's entry under _Other on
+# Pinedra GPU
+#
+# hust's Under Defeat: the same, its setup's [Under Defeat VR2] (from its 0.4)
+cores = [
+  { name = "Under Defeat VR2", gpu = "vr2" },
+  { name = "Under Defeat Pinedra" },
+]
+
+[game.data]
+missing-msg = "gdl-0035.chd with undefeat.zip"
+editions = [{ edition = "Arcade" }]
+
+# hust's Under Defeat, as Ikaruga: MAME's undefeat set, gdl-0035.chd with undefeat.zip (the PIC, and the NAOMI's BIOS
+# and default settings EEPROM the game takes from it), into roms/undefeat, both needed; the PIC by itself
+# (317-5117-jpn.pic) along when it is there
+[game.install]
+source = "copy-only"
+prerequisites = "Under Defeat needs the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and undefeat.zip, both."
+prerequisites-short = "gdl-0035.chd and undefeat.zip"
+
+[[game.install.file]]
+match = "gdl-0035.chd"
+required = true
+target-folder = "roms/undefeat"
+case = "lower"
+
+[[game.install.file]]
+match = "undefeat.zip"
+required = true
+target-folder = "roms/undefeat"
+case = "lower"
+
+[[game.install.file]]
+match = "317-5117-jpn.pic"
+target-folder = "roms/undefeat"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Under Defeat (hust's port): its title screen stands too (480 x 640), a 4:3 band around its logo. Its own files give
+# none (its title is in a .PVK, which the pictures do not read)
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Under%20Defeat%20%28Japan%29%20%28GDL-0035%29.png"
+crop = [0, 0.06, 1, 0.6225]
+fit = "cover"
+
+[game.music]
+# Under Defeat (hust's port, as his Ikaruga): the arcade disc's ADX files through its underdefeat-music
+sources = [{ format = "naomi-disc", at = "data/romfs" }]
+# Under Defeat (Shinji Hosoe): the same, with the titles of its soundtrack album (SRIN-1026)
+tracks = [
+  { file = "Mode select", title = "Mode select: Dispatch preparations" },
+  { file = "Stage 1: Bridgehead", title = "Stage 1: Can't come back?" },
+  { file = "Stage 1 boss", title = "Stage 1 boss: Death valley" },
+  { file = "Stage clear", title = "Stage clear: Rest of the shade" },
+  { file = "Stage 2: Battleship", title = "Stage 2: Toward a mistake" },
+  { file = "Stage 2 boss", title = "Stage 2 boss: Blue wall" },
+  { file = "Stage 3: Front Line", title = "Stage 3: Way back that was shut" },
+  { file = "Stage 3 boss", title = "Stage 3 boss: Farthest wasteland" },
+  { file = "Stage 4: Fortress", title = "Stage 4: Storm of fine weather" },
+  { file = "Stage 4 boss", title = "Stage 4 boss: Distance of jet black" },
+  { file = "Stage 5: Graveyard", title = "Stage 5: Tears which died" },
+  { file = "Stage 5: Graveyard (second part)", title = "Stage 5: Tears which died (second part)" },
+  { file = "Stage 5 boss", title = "Stage 5 boss: Huge dead end" },
+  { file = "Game over", title = "Game over: Disappears" },
+  { file = "Ending", title = "Ending: To the far-off sky" },
+]
+
+[game.catalogue]
+description = "hust's port for the SPEC VR2 core, its release"
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `undefeat` set)"
+
+[documents]
+guide = """
+Under Defeat is hust's port too, installed and started as Ikaruga is. It needs
+the arcade's GD-ROM as MAME's undefeat set has it: gdl-0035.chd and
+undefeat.zip. Its first start unpacks the GD-ROM, which takes a minute or two.
+The Pinedra SPEC VR2 core draws for it too, and it has the NAOMI BIOS option
+as Ikaruga has. Its other options are in its OSD. hust's port:
+https://archive.org/details/underdefeat-mister
+"""

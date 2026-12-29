@@ -110,6 +110,7 @@ cp /w/7zip-src/DOC/License.txt /w/7zip-$SEVENZIP/LICENSE-7-Zip.txt
 '
 fi
 
+"$REPO/tools/titles.py"                 # the titles' rows of the tables (gen/)
 mkdir -p "$W/config-build"
 CV=$(cat "$HERE/VERSION")              # Config's own version (SemVer), on its System page
 # the titles not released yet: overlay/ beside this script (the private repository's), unless

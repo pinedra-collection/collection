@@ -1,0 +1,294 @@
+#:schema ../config/ports/port.schema.json
+id = "quake"
+programs = ["quakespasm"]
+
+[port]
+engine = "QuakeSpasm 0.97.0"
+authors = []
+repo = ["https://github.com/sezero/quakespasm"]
+installed-file = "quakespasm"
+
+[[game]]
+title = "Quake"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["GT Interactive"]
+year = 1996
+blurb = """
+id Software's 1996 shooter that took the genre fully into 3D: four episodes of gothic horror, with music by
+Trent Reznor. Get the demo downloads the shareware episode, your own copy from GOG or Steam brings the full
+game. Its frame rate stops at 70: the physics are tied to 72.
+"""
+size-mb = 100
+
+[game.data]
+missing-msg = "id1/pak0.pak and pak1.pak"
+size-of = "id1"
+editions = [
+  { edition = "Full game", file = "id1/pak1.pak" },
+  { edition = "Shareware episode", file = "id1/pak0.pak" },
+]
+
+# Quake's paks are known by a map each holds as well (a player's lay in the install folder without their folder id1,
+# and nothing was found): the first episode's first map in pak0.pak, the second's in pak1.pak (the registered game's),
+# the packs' first maps in theirs
+#
+# GOG's setup file as it was installed here (The Offering: both mission packs are in it): a newer version's number
+# differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake_the_offering_2.0.0.6.exe"
+prerequisites = "The full game is on GOG (Quake: The Offering) and Steam."
+prerequisites-short = "the id1 folder (PAK0.PAK and PAK1.PAK)"
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "id1"
+holds = "maps/e1m1.bsp"
+required = true
+target-folder = "id1"
+case = "lower"
+
+[[game.install.file]]
+match = "pak1.pak"
+in = "id1"
+holds = "maps/e2m1.bsp"
+required = true
+target-folder = "id1"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "rip-cd-music"
+cue = "game.cue"
+image = "game.gog"
+target-folder = "id1/music"
+hint = """
+The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again,
+or game.gog and
+game.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).
+"""
+
+# id's shareware Quake 1.06 (the first episode) from the GWDG's mirror of id's FTP: quake106.zip holds resource.1, an
+# LHA archive (a DOS self-extractor), with id1/pak0.pak, the full game's pak0.pak too; slicnse.txt holds the terms
+# (which ask that it go along), licinfo.txt the rest
+[[game.download]]
+kind = "demo"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/quake/quake106.zip"
+size = 9094045
+sha256 = "ec6c9d34b1ae0252ac0066045b6611a7919c2a0d78a3a66d9387a8f597553239"
+
+[[game.download.step]]
+do = "unpack-inner"
+format = "lha"
+file = "resource.1"
+
+[[game.download.step]]
+do = "place-files"
+files = [
+  { name = "id1/pak0.pak", size = 18689235 },
+  { name = "slicnse.txt", target = "id1/slicnse.txt", size = 10036 },
+  { name = "licinfo.txt", target = "id1/licinfo.txt", size = 9311 },
+]
+
+[game.settings]
+vsync = "game"
+
+[game.settings.window-size]
+files = ["id1/config.cfg"]
+format = "cvar"
+width = "vid_width"
+height = "vid_height"
+
+# the console's background: the game's mark (Quake's and the mission packs' own)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "id1/pak0.pak"
+entry = "gfx/conback.lmp"
+palette-archive = "id1/pak0.pak"
+palette = "gfx/palette.lmp"
+
+[game.music]
+folders = ["id1/music"]
+sources = [{ format = "folder", at = "id1/music" }]
+# Quake: the CD's tracks by the titles of the soundtrack's 2020 release (Trent Reznor and Nine Inch Nails)
+tracks = [
+  { file = "track02", title = "Quake Theme" },
+  { file = "track03", title = "Aftermath" },
+  { file = "track04", title = "The Hall of Souls" },
+  { file = "track05", title = "It Is Raped" },
+  { file = "track06", title = "Parallel Dimensions" },
+  { file = "track07", title = "Life" },
+  { file = "track08", title = "Damnation" },
+  { file = "track09", title = "Focus" },
+  { file = "track10", title = "Falling" },
+  { file = "track11", title = "The Reaction" },
+]
+
+[game.catalogue]
+description = "QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`)"
+prerequisites = "your copy (GOG, Steam), or the shareware episode: Get the demo downloads it"
+
+[[game]]
+id = "armagon"
+title = "Quake Armagon"
+platform = ["PC"]
+developers = ["Hipnotic Interactive"]
+publishers = ["id Software"]
+year = 1997
+blurb = """
+Quake's first mission pack, made by Hipnotic Interactive in 1997: three new episodes with new enemies and
+weapons such as Thor's hammer Mjolnir, the laser cannon and the proximity mine launcher. Needs Quake's full
+game.
+"""
+expands = "quake"
+size-mb = 60
+
+[game.data]
+missing-msg = "hipnotic/pak0.pak"
+size-of = "hipnotic"
+editions = [{ edition = "Mission pack", file = "hipnotic/pak0.pak" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake_the_offering_2.0.0.6.exe"
+prerequisites = "Scourge of Armagon comes with Quake on GOG (Quake: The Offering) and Steam."
+prerequisites-short = "the hipnotic folder (PAK0.PAK)"
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "hipnotic"
+holds = "maps/hip1m1.bsp"
+required = true
+target-folder = "hipnotic"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "rip-cd-music"
+cue = "gamea.cue"
+image = "gamea.gog"
+target-folder = "hipnotic/music"
+hint = """
+The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again,
+or gamea.gog
+and gamea.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).
+"""
+
+[game.settings]
+vsync = "game"
+
+[game.settings.window-size]
+files = ["hipnotic/config.cfg"]
+format = "cvar"
+width = "vid_width"
+height = "vid_height"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "hipnotic/pak0.pak"
+entry = "gfx/conback.lmp"
+palette-archive = "id1/pak0.pak"
+palette = "gfx/palette.lmp"
+
+[game.music]
+folders = ["hipnotic/music"]
+sources = [{ format = "folder", at = "hipnotic/music" }]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (comes with Quake on GOG and Steam)"
+
+[[game]]
+id = "dissolution"
+title = "Quake Dissolution"
+platform = ["PC"]
+developers = ["Rogue Entertainment"]
+publishers = ["id Software"]
+year = 1997
+blurb = """
+Quake's second mission pack, made by Rogue Entertainment in 1997: two new episodes with new enemies and new ammo
+for the old guns, from lava nails to multi-rockets and plasma. Needs Quake's full game.
+"""
+expands = "quake"
+size-mb = 60
+
+[game.data]
+missing-msg = "rogue/pak0.pak"
+size-of = "rogue"
+editions = [{ edition = "Mission pack", file = "rogue/pak0.pak" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake_the_offering_2.0.0.6.exe"
+prerequisites = "Dissolution of Eternity comes with Quake on GOG (Quake: The Offering) and Steam."
+prerequisites-short = "the rogue folder (PAK0.PAK)"
+
+[[game.install.file]]
+match = "pak0.pak"
+in = "rogue"
+holds = "maps/r1m1.bsp"
+pak = "quake"
+required = true
+target-folder = "rogue"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "rip-cd-music"
+cue = "gamed.cue"
+image = "gamed.gog"
+target-folder = "rogue/music"
+hint = """
+The music is the CD audio in GOG's CD image: put GOG's setup file into the install folder or at the top of a USB drive again,
+or gamed.gog
+and gamed.cue from the game's folder on a PC. Pinedra Collection rips the tracks to Ogg once (a few minutes).
+"""
+
+[game.settings]
+vsync = "game"
+
+[game.settings.window-size]
+files = ["rogue/config.cfg"]
+format = "cvar"
+width = "vid_width"
+height = "vid_height"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "rogue/pak0.pak"
+entry = "gfx/conback.lmp"
+palette-archive = "id1/pak0.pak"
+palette = "gfx/palette.lmp"
+
+[game.music]
+folders = ["rogue/music"]
+sources = [{ format = "folder", at = "rogue/music" }]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (comes with Quake)"
+
+[documents]
+guide-entry = """
+- Quake (QuakeSpasm) with Scourge of Armagon and Dissolution of Eternity
+"""
+notice-data = """
+- **Quake**: the shareware episode.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Quake and its mission packs"
+work = "QuakeSpasm 0.97.0"
+from = "github.com/sezero/quakespasm"
+licence = "GPL 2"

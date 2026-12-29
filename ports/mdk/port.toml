@@ -1,0 +1,533 @@
+#:schema ../config/ports/port.schema.json
+id = "mdk"
+programs = ["mdk"]
+
+[port]
+engine = "MDK SDL"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/mdk-sdl"]
+installed-file = "mdk"
+
+[[game]]
+title = "MDK"
+platform = ["PC"]
+developers = ["Shiny Entertainment"]
+publishers = ["Playmates Interactive Entertainment"]
+year = 1997
+blurb = """
+Shiny Entertainment's 1997 third-person shooter. Guide Kurt Hectic through six minecrawlers with a ribbon
+parachute and a helmet-mounted sniper rifle. Ported to MiSTer by Andrea Bogazzi using Pinedra GPU. Set
+resolution, FPS cap and filtering in Options > Video. https://github.com/asturur/mdk-sdl
+"""
+size-mb = 155
+
+[game.data]
+missing-msg = "TRAVERSE, FALL3D, STREAM and MISC from MDK"
+editions = [{ edition = "Full game", file = "TRAVERSE/TRAVSPRT.BNI" }]
+
+# Match the installed game's names individually so a missing late mission is caught before play. Keep the same case on
+# ext4 as the original data on the CD.
+[game.install]
+source = "gog-setup"
+setup-file = "setup_mdk_1.0_hotfix_(56405).exe"
+prerequisites = "The original MDK is on GOG."
+prerequisites-short = "the TRAVERSE, FALL3D, STREAM and MISC folders from the installed game"
+
+[[game.install.file]]
+match = "TRAVSPRT.BNI"
+in = "TRAVERSE"
+required = true
+target-folder = "TRAVERSE"
+case = "upper"
+
+[[game.install.file]]
+match = "TRAVERSE.SNI"
+in = "TRAVERSE"
+required = true
+target-folder = "TRAVERSE"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3.CMI"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3.DTI"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3O.MTO"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3O.SNI"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3S.MTI"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL3S.SNI"
+in = "TRAVERSE/LEVEL3"
+required = true
+target-folder = "TRAVERSE/LEVEL3"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_3.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4.CMI"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4.DTI"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4O.MTO"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4O.SNI"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4S.MTI"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL4S.SNI"
+in = "TRAVERSE/LEVEL4"
+required = true
+target-folder = "TRAVERSE/LEVEL4"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_4.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5.CMI"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5.DTI"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5O.MTO"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5O.SNI"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5S.MTI"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL5S.SNI"
+in = "TRAVERSE/LEVEL5"
+required = true
+target-folder = "TRAVERSE/LEVEL5"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_5.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6.CMI"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6.DTI"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6O.MTO"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6O.SNI"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6S.MTI"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL6S.SNI"
+in = "TRAVERSE/LEVEL6"
+required = true
+target-folder = "TRAVERSE/LEVEL6"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_6.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7.CMI"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7.DTI"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7O.MTO"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7O.SNI"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7S.MTI"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL7S.SNI"
+in = "TRAVERSE/LEVEL7"
+required = true
+target-folder = "TRAVERSE/LEVEL7"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_7.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8.CMI"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8.DTI"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8O.MTO"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8O.SNI"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8S.MTI"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LEVEL8S.SNI"
+in = "TRAVERSE/LEVEL8"
+required = true
+target-folder = "TRAVERSE/LEVEL8"
+case = "upper"
+
+[[game.install.file]]
+match = "LOAD_8.LBB"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D.BNI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D.SNI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D_1.MTI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D_2.MTI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D_3.MTI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D_4.MTI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "FALL3D_5.MTI"
+in = "FALL3D"
+required = true
+target-folder = "FALL3D"
+case = "upper"
+
+[[game.install.file]]
+match = "STREAM.BNI"
+in = "STREAM"
+required = true
+target-folder = "STREAM"
+case = "upper"
+
+[[game.install.file]]
+match = "STREAM.MTI"
+in = "STREAM"
+required = true
+target-folder = "STREAM"
+case = "upper"
+
+[[game.install.file]]
+match = "FINISH.BNI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDKFONT.FTI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDKSOUND.SNI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "OPTIONS.BNI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "STATS.BNI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "STATS.MTI"
+in = "MISC"
+required = true
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDKS_00[1-8].GIF"
+in = "MISC"
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDK12.FLC"
+in = "MISC"
+target-folder = "MISC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDK12.FLC"
+in = "MISC/FLIC"
+target-folder = "MISC/FLIC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDKBZK.MVE"
+in = "MISC/FLIC"
+target-folder = "MISC/FLIC"
+case = "upper"
+
+[[game.install.file]]
+match = "MDKEND.FLC"
+in = "MISC/FLIC"
+target-folder = "MISC/FLIC"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+# no Textures row
+[game.settings]
+sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+vsync = "game"
+row = "none"
+
+[game.settings.window-size]
+files = ["user/settings.cfg"]
+format = "ini"
+width = "exclusive_size"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "MISC/MDKS_001.GIF"
+fit = "cover"
+
+# MDK's and Dark Forces' title screens from libretro-thumbnails, which go before the pictures above (art_thumb_first:
+# those are a credits screen and the "loading mission" screen). MDK's is 320 x 240, whole; Dark Forces' 320 x 200, a
+# 4:3 screen's as its own picture: stretched
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/MDK.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "mdk", at = "TRAVERSE" }]
+
+[game.catalogue]
+linked = true
+description = """
+[MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's
+fork](https://github.com/asturur/mdk-sdl) with MiSTer patches
+"""
+prerequisites = "your copy (GOG setup or installed game folder)"
+
+[documents]
+guide-entry = """
+- MDK (MDK SDL, ported by Andrea Bogazzi)
+"""
+guide = """
+MDK installs from GOG's setup file, `setup_mdk_1.0_hotfix_(56405).exe`, or
+from the `TRAVERSE`, `FALL3D`, `STREAM` and `MISC` folders of the game
+installed on a PC (GOG or Steam). GOG's setup file holds the game's texts in
+several languages: the install window has a Language row for them, set to
+English.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "MDK"
+work = "MDK SDL with the MiSTer port"
+from = "github.com/nautilusbits/mdk-sdl (built from the github.com/asturur/mdk-sdl fork)"
+licence = "GPL 3"

@@ -1,0 +1,249 @@
+#:schema ../config/ports/port.schema.json
+id = "hexen"
+programs = ["dsda-doom"]
+shares = ["timidity"]
+
+[port]
+engine = "dsda-doom 0.25.6"
+authors = []
+repo = ["https://github.com/kraflab/dsda-doom"]
+installed-file = "dsda-doom"
+
+# Hexen, its expansion and Heretic: three games on one engine, as Doom's; the expansion's and Heretic's data in
+# folders of their own beside Hexen's
+[[game]]
+title = "Hexen"
+platform = ["PC"]
+developers = ["Raven Software"]
+publishers = ["id Software"]
+year = 1995
+blurb = """
+Raven Software's 1995 sequel to Heretic: three heroes, Fighter, Cleric and Mage, each with their own weapons,
+across hubs of linked levels full of switches and puzzles. The game files come from GOG's or Steam's Heretic +
+Hexen. The left stick moves and strafes with its tilt.
+"""
+size-mb = 25
+
+[game.data]
+missing-msg = "hexen.wad"
+editions = [{ edition = "Full game", file = "hexen.wad" }]
+
+# Hexen, its expansion Deathkings of the Dark Citadel and Heretic: the DOS games' own data files (Hexen's and the
+# expansion's at version 1.1, Heretic's at 1.3, Shadow of the Serpent Riders). GOG's and Steam's package of 2025
+# (Heretic + Hexen) holds two files of each name: the 2025 edition's, changed and larger, which the engine is not
+# known to play, at its top, and the DOS games' in folders of their own (dos/base/hexen, hexendk, heretic). The DOS
+# game's is told by its size, wherever it lies and whatever lies beside it: a player's HEXEN.WAD alone is taken as
+# Doom's file is. (A first version asked for a program of the DOS game beside it and refused the file alone.) The
+# edition's sizes change with its updates; these do not.
+#
+# GOG's setup file as it was installed here: a newer version's number differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_heretic_plus_hexen_4790-v2_(64bit)_(86300).exe"
+prerequisites = """
+Hexen is on GOG and Steam (Heretic + Hexen). The package has the DOS version next to the 2025 edition. The DOS
+version's HEXEN.WAD (v1.1) is the one you need.
+"""
+prerequisites-short = """
+the DOS version's HEXEN.WAD (20,083,672 bytes, in GOG's package under dos/base/hexen, not the bigger file of the
+same name at the top)
+"""
+
+[[game.install.file]]
+match = "hexen.wad"
+required = true
+case = "lower"
+releases = [{ size = 20083672 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "hexen.wad"
+entry = "TITLE"
+format = "raw320"
+palette = "PLAYPAL"
+
+[game.music]
+sources = [{ format = "hexen-wad", at = "hexen.wad" }]
+
+[game.catalogue]
+description = "dsda-doom 0.25.6 (`v0.25.6`)"
+prerequisites = "your copy (Heretic + Hexen: the DOS version's HEXEN.WAD)"
+
+[[game]]
+id = "deathkings"
+title = "Hexen Deathkings"
+platform = ["PC"]
+developers = ["Raven Software"]
+publishers = ["id Software"]
+year = 1996
+blurb = """
+Hexen's 1996 expansion, Deathkings of the Dark Citadel: three new hubs of levels. It comes with Hexen in GOG's
+and Steam's Heretic + Hexen and needs Hexen's full game.
+"""
+expands = "hexen"
+size-mb = 10
+
+[game.data]
+missing-msg = "deathkings/hexdd.wad"
+size-of = "deathkings"
+editions = [{ edition = "Expansion", file = "deathkings/hexdd.wad" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_heretic_plus_hexen_4790-v2_(64bit)_(86300).exe"
+prerequisites = """
+Deathkings of the Dark Citadel comes with Hexen on GOG and Steam (Heretic + Hexen). Needs Hexen's full game.
+"""
+prerequisites-short = """
+the DOS version's HEXDD.WAD (4,440,584 bytes, in GOG's package under dos/base/hexendk, not the bigger file of
+the same name at the top)
+"""
+
+[[game.install.file]]
+match = "hexdd.wad"
+required = true
+target-folder = "deathkings"
+case = "lower"
+releases = [{ size = 4440584 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "deathkings/hexdd.wad"
+entry = "TITLE"
+format = "raw320"
+palette-archive = "hexen.wad"
+palette = "PLAYPAL"
+
+[game.music]
+sources = [{ format = "hexen-wad", at = "deathkings/hexdd.wad+hexen.wad" }]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (comes with Hexen)"
+
+[[game]]
+id = "heretic"
+title = "Heretic"
+platform = ["PC"]
+developers = ["Raven Software"]
+publishers = ["id Software"]
+year = 1994
+blurb = """
+Raven Software's 1994 dark-fantasy shooter on the Doom engine: an elf against the Serpent Riders, with an
+inventory of magic artifacts, flight and looking up and down. Get the demo downloads the shareware episode. The
+full game, Shadow of the Serpent Riders, comes from GOG's or Steam's Heretic + Hexen.
+"""
+size-mb = 20
+
+[game.data]
+missing-msg = "heretic/heretic.wad"
+size-of = "heretic"
+editions = [
+  { edition = "Full game", file = "heretic/heretic.wad" },
+  { edition = "Shareware episode", file = "heretic/shareware/heretic1.wad" },
+]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_heretic_plus_hexen_4790-v2_(64bit)_(86300).exe"
+prerequisites = """
+Heretic: Shadow of the Serpent Riders is on GOG and Steam (Heretic + Hexen). The package has the DOS version
+next to the 2025 edition. The DOS version's HERETIC.WAD is the one you need.
+"""
+prerequisites-short = """
+the DOS version's HERETIC.WAD (14,189,976 bytes, in GOG's package under dos/base/heretic, not the bigger file of
+the same name at the top)
+"""
+
+[[game.install.file]]
+match = "heretic.wad"
+required = true
+target-folder = "heretic"
+case = "lower"
+releases = [{ size = 14189976 }]
+
+[[game.install.step]]
+do = "place-files"
+
+# Raven's shareware Heretic 1.2 (the first episode) from the same mirror: htic_v12.zip holds the installer's two
+# files, which put one behind the other are a zip as Doom's, with HERETIC1.WAD, and LICENSE.DOC and VENDOR.DOC, the
+# shareware's terms, which go along
+[[game.download]]
+kind = "demo"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/heretic/htic_v12.zip"
+size = 2898794
+sha256 = "5ffbb47e4a5750fef144c312973ee5782266b4a63474b77478103b6c1aaed39d"
+
+[[game.download.step]]
+do = "unpack-inner"
+format = "zip"
+file = "HTIC_V12.1"
+second-half = "HTIC_V12.2"
+
+[[game.download.step]]
+do = "place-files"
+files = [
+  { name = "HERETIC1.WAD", target = "heretic/shareware/heretic1.wad", size = 5120920 },
+  { name = "LICENSE.DOC", target = "heretic/shareware/LICENSE.DOC", size = 7685 },
+  { name = "VENDOR.DOC", target = "heretic/shareware/VENDOR.DOC", size = 556 },
+]
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "heretic/heretic.wad|heretic/shareware/heretic1.wad"
+entry = "TITLE"
+format = "raw320"
+palette = "PLAYPAL"
+
+[game.music]
+sources = [{ format = "heretic-wad", at = "heretic/heretic.wad|heretic/shareware/heretic1.wad" }]
+# Heretic (Kevin Schilder): the names he worked under, which the game's 2025 release shows too
+tracks = [
+  { file = "MUS_E1M1", title = "E1M1: Dark" },
+  { file = "MUS_E1M2", title = "E1M2: Fred" },
+  { file = "MUS_E1M3", title = "E1M3: Ded" },
+  { file = "MUS_E1M4", title = "E1M4: Elf" },
+  { file = "MUS_E1M5", title = "E1M5: Marek" },
+  { file = "MUS_E1M6", title = "E1M6: Mist" },
+  { file = "MUS_E1M7", title = "E1M7: Mole" },
+  { file = "MUS_E1M8", title = "E1M8: John" },
+  { file = "MUS_E1M9", title = "E1M9: Atcoty" },
+  { file = "MUS_E2M1", title = "E2M1: Acacia" },
+  { file = "MUS_E2M2", title = "E2M2: Atlas" },
+  { file = "MUS_E2M3", title = "E2M3: Bluroc" },
+  { file = "MUS_E2M4", title = "E2M4: Build" },
+  { file = "MUS_E2M6", title = "E2M6: Onyx" },
+  { file = "MUS_E2M7", title = "E2M7: Wait" },
+  { file = "MUS_E2M8", title = "E2M8: Arpo" },
+  { file = "MUS_E2M9", title = "E2M9: Olkin" },
+  { file = "MUS_E3M2", title = "E3M2: Drive" },
+  { file = "MUS_E3M3", title = "E3M3: Watch" },
+]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy, or the shareware episode: Get the demo downloads it"
+
+[documents]
+guide-entry = """
+- Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
+"""
+notice-data = """
+- **Heretic**: the shareware episode.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Hexen, Deathkings, Heretic"
+work = "dsda-doom 0.25.6"
+from = "github.com/kraflab/dsda-doom"
+licence = "GPL 2"

@@ -68,7 +68,7 @@ One of them is enough. Pinedra Collection's Install game files puts them there f
 a `.gdi` or `.cue` by the disc's own header (its product number), a `.chd` or `.iso` by its name. "Capcom vs.
 SNK" is in the names of three games, so these rules and Capcom vs. SNK 2's each leave the other's discs
 where they are. The port reads the images at the top of `disc/` only, so a second `.gdi` whose tracks have the same
-names as the first's (`track03.bin`) stays in the install folder: a `.chd` of it fits (`ports/config/tests/cvspro_install.sh`).
+names as the first's (`track03.bin`) stays in the install folder: a `.chd` of it fits (`install_test.sh`).
 
 ## The names in the Music Player
 

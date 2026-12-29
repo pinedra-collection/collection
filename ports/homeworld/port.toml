@@ -1,0 +1,188 @@
+#:schema ../config/ports/port.schema.json
+id = "homeworld"
+programs = ["homeworld"]
+
+[port]
+engine = "Gardens of Kadesh"
+authors = ["jschulbach"]
+repo = ["https://gitlab.com/gardens-of-kadesh/gardens-of-kadesh"]
+installed-file = "homeworld"
+
+# Relic's Homeworld (1999) through Gardens of Kadesh, the HomeworldSDL fork (ports/homeworld): the English game's
+# three files, the player's own (the Homeworld Remastered Collection's classic game, or a CD version at 1.05 with its
+# Update.big), Homeworld.big under that name (install.c)
+[[game]]
+title = "Homeworld"
+platform = ["PC"]
+developers = ["Relic Entertainment"]
+publishers = ["Sierra Studios"]
+year = 1999
+blurb = """
+Relic's real-time strategy game of 1999 in full 3D space: the mothership's fleet, built and researched on the
+way, crosses the galaxy back to its homeworld in sixteen missions, with skirmishes against the computer. Gardens
+of Kadesh, the HomeworldSDL fork of Relic's released source, plays it from your own copy of the game: the
+classic game in the Homeworld Remastered Collection, or a CD version at 1.05. The gamepad moves the cursor and
+the camera, and a mouse and keyboard work too. The cutscenes between the missions play from the game's Movies
+folder.
+"""
+size-mb = 320
+
+[game.data]
+missing-msg = "Homeworld.big, HW_Comp.vce and HW_Music.wxd (and Movies/ for the cutscenes)"
+editions = [{ edition = "Full game", file = "Homeworld.big" }]
+
+# Homeworld (Gardens of Kadesh): the English game's files as they are in its installed folder, of the Homeworld
+# Remastered Collection's classic game (GOG, Steam: Homeworld1Classic/Data) or of the CD's setup patched to 1.05. The
+# engine starts with three of them, Homeworld.big, the speech and the music, and stops where one is missing ("Unable
+# to open file"): all three needed, the speech and the music only from beside Homeworld.big. Update.big, the 1.05
+# patch's data, is the CD version's: the Remastered Collection has none, and the engine goes without it. The two
+# archives go in under the names the engine opens them by: the Remastered Collection's is homeworld.big, and the
+# engine finds the speech and the music in any case but opens the archive by its one spelling, which a drive that
+# tells the cases apart (ext4) does not find under another. The cutscenes: the Movies folder (the CD's MOVIES: 17
+# animatics between the missions and the two intros. The Remastered Collection's: the 17), Bink videos, not needed,
+# into Movies/ in lower case, as the engine opens them by path through FFmpeg
+[game.install]
+source = "gog-installed"
+prerequisites = """
+Homeworld is sold in the Homeworld Remastered Collection on GOG and Steam, which has the classic game beside the
+new one. An original CD works too (English, patched to version 1.05): copy its Update.big as well.
+"""
+prerequisites-short = """
+Homeworld.big, HW_Comp.vce and HW_Music.wxd (and the Movies folder for the cutscenes) from the classic game's
+folder Homeworld1Classic/Data
+"""
+
+[[game.install.file]]
+match = "homeworld.big"
+required = true
+target = "Homeworld.big"
+
+[[game.install.file]]
+match = "update.big"
+beside = "homeworld.big"
+target = "Update.big"
+
+[[game.install.file]]
+match = "hw_comp.vce"
+beside = "homeworld.big"
+required = true
+
+[[game.install.file]]
+match = "hw_music.wxd"
+beside = "homeworld.big"
+required = true
+
+[[game.install.file]]
+match = "*.bik"
+in = "movies"
+target-folder = "Movies"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+# Homeworld: one of the game's own screenshots, the Mothership with a fighter wing (Homeworld.big's
+# screenshots/r1mothership.jpg, 800 x 600, stored)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "Homeworld.big"
+entry = "screenshots/r1mothership.jpg"
+
+# the Homeworld Remastered Collection's classic game has no screenshots in its archive: the galaxy map of a mission's
+# loading screen (640 x 480, the map in its right panel), the last mission's with the whole journey drawn in, or the
+# one before where that one is packed
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "Homeworld.big"
+entry = "singleplayer/mission16/loading.jpg|singleplayer/mission15/loading.jpg|singleplayer/mission14/loading.jpg"
+crop = [0.36, 0.275, 0.935, 0.685]
+fit = "cover"
+
+[game.music]
+# Homeworld: the streams of its music file, in the engine's own format, through its port's homeworld-music
+sources = [{ format = "homeworld", at = "HW_Music.wxd" }]
+# Homeworld: its port's music program lists the streams of HW_Music.wxd by their place. The titles of Paul Ruskay's
+# soundtrack CD (1999), which names a mission's music by the mission and a place, for the streams the engine plays in
+# those missions (SoundMusic.h); mission 3's is Barber's Adagio for Strings in its choral setting. The others by where
+# they play: the cutscenes in the missions, the drawn scenes between them
+tracks-ordered = true
+tracks = [
+  { file = "Track 30", title = "Opening" },
+  { file = "Track 11", title = "Mission 1: Kharak System" },
+  { file = "Track 01", title = "Mission 2: Great Wastelands" },
+  { file = "Track 12", title = "Mission 3: Adagio for Strings" },
+  { file = "Track 02", title = "Mission 5: Garden View" },
+  { file = "Track 03", title = "Mission 6: Diamond Shoals" },
+  { file = "Track 04", title = "Mission 7: Garden of Kadesh" },
+  { file = "Track 05", title = "Mission 9: Whispering Ocean" },
+  { file = "Track 06", title = "Mission 10: Super Nova Station" },
+  { file = "Track 07", title = "Missions 11 and 15" },
+  { file = "Track 08", title = "Mission 13: Ship Graveyard" },
+  { file = "Track 09", title = "Mission 14: Bridge of Sighs" },
+  { file = "Track 10", title = "Tutorial" },
+  { file = "Track 13", title = "Turanic Raiders Battle Music" },
+  { file = "Track 14", title = "Turanic Raiders Battle Music (short)" },
+  { file = "Track 15", title = "Swarmer Battle Music" },
+  { file = "Track 16", title = "Imperial Battle Music" },
+  { file = "Track 18", title = "Cutscene 1 (Kushan)" },
+  { file = "Track 19", title = "Cutscene 1 (Taiidan)" },
+  { file = "Track 20", title = "Cutscene 2" },
+  { file = "Track 21", title = "Cutscene 3" },
+  { file = "Track 22", title = "Cutscene 4" },
+  { file = "Track 23", title = "Cutscene 5" },
+  { file = "Track 24", title = "Cutscene 6" },
+  { file = "Track 25", title = "Cutscene 7" },
+  { file = "Track 26", title = "Cutscene 8" },
+  { file = "Track 27", title = "Cutscene 9" },
+  { file = "Track 28", title = "Cutscene 10" },
+  { file = "Track 17", title = "Cutscene (short)" },
+  { file = "Track 33", title = "Before mission 2" },
+  { file = "Track 34", title = "Before mission 3" },
+  { file = "Track 35", title = "Before mission 4" },
+  { file = "Track 36", title = "Before mission 5" },
+  { file = "Track 37", title = "Before mission 6" },
+  { file = "Track 38", title = "Before mission 7" },
+  { file = "Track 39", title = "Before mission 8" },
+  { file = "Track 40", title = "Before mission 9" },
+  { file = "Track 41", title = "Before mission 10" },
+  { file = "Track 42", title = "Before mission 11" },
+  { file = "Track 43", title = "Before mission 12" },
+  { file = "Track 44", title = "Before mission 13" },
+  { file = "Track 45", title = "Before mission 14" },
+  { file = "Track 46", title = "Before mission 15" },
+  { file = "Track 47", title = "Before mission 16" },
+  { file = "Track 48", title = "Ending" },
+  { file = "Track 29", title = "Credits" },
+]
+
+[game.catalogue]
+linked = true
+description = "Gardens of Kadesh (commit `0b843e9a`)"
+prerequisites = "your copy (the Homeworld Remastered Collection's classic game, or a CD version at 1.05)"
+
+[documents]
+guide-entry = """
+- Homeworld (Gardens of Kadesh, ported by jschulbach)
+"""
+guide = """
+Homeworld needs three files from your own copy: `Homeworld.big`,
+`HW_Comp.vce` and `HW_Music.wxd`. They are in the classic game's folder
+`Homeworld1Classic/Data` of the Homeworld Remastered Collection (GOG or
+Steam). An original CD version works too, in English and patched to 1.05:
+from its folder copy `Update.big` as well, which holds the patch's data.
+Add the `Movies` folder if you want the cutscenes.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Homeworld"
+work = "Gardens of Kadesh, the HomeworldSDL fork of Relic's source"
+from = "gitlab.com/gardens-of-kadesh/gardens-of-kadesh"
+licence = "Relic End-User License Agreement (non-commercial use only), MIT on top for contributed code"
+
+[[documents.notice]]
+table = "engine"
+for = "Homeworld's cutscenes"
+work = "FFmpeg 7.1.1 (Bink's demuxer and decoders, libswscale; shared libraries in the package's lib/)"
+from = "ffmpeg.org"
+licence = "LGPL 2.1 or later"

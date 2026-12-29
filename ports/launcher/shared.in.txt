@@ -1,0 +1,6 @@
+# shared.txt - folders below /media/fat/pinedra that some games share, and those games: "FOLDER GAME ..."
+# (game folders as in cores.txt). Packed as pinedra/SHARED: the release scripts tag such a folder's
+# files with its games (not "pinedra"), release/install.sh installs it with the first of them, and
+# pinedra_engine.py brings it with each of them.
+# This file is made by tools/titles.py: a core's folder from the titles' cores, another one from their shares
+# (ports/NAME/port.toml).

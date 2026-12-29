@@ -1,0 +1,81 @@
+#:schema ../config/ports/port.schema.json
+id = "abuse"
+programs = ["abuse-es2", "abuse-cache"]
+
+[port]
+engine = "Abuse 1.0.9"
+authors = ["Turbochop"]
+repo = ["https://github.com/metinc/abuse"]
+installed-file = "abuse-es2"
+
+[[game]]
+title = "Abuse"
+platform = ["PC"]
+developers = ["Crack dot Com"]
+publishers = ["Electronic Arts", "Origin Systems"]
+year = 1996
+blurb = """
+Crack dot Com's side-scrolling action game. Move with the left stick or D-pad and aim with the right stick. Get
+the game downloads the files from the Abuse 1.0.9 release. Adjust the effects in Display Options, Enhancements.
+"""
+size-mb = 170
+cores = [{ gpu = "es2" }]
+
+[game.data]
+missing-msg = "abuse.lsp and the rest of the 1.0.9 game files"
+editions = [
+  { edition = "Full game", file = "abuse.lsp" },
+  { edition = "Full game", file = "data/abuse.lsp" },
+]
+
+# Fetch the upstream Linux release. Only the game's data tree goes on the card.
+[[game.download]]
+kind = "game"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/metinc/abuse/releases/download/v1.0.9/Abuse-1.0.9-Linux.tar.gz"
+size = 67271819
+sha256 = "0dbd72d8bbc2dff61e6cd28ee5bad12646fb9edf5958b388e0c27a6add18982b"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "Abuse-1.0.9-Linux/share/abuse"
+size = 88468626
+
+# no Textures row
+[game.settings]
+sizes = ["640x480"]
+low-resolution = true
+vsync = "game"
+row = "none"
+
+# The game files may be under data/ on a manual install. Keep the icon as a fallback.
+[[game.artwork.picture]]
+method = "first-found"
+[[game.artwork.picture.layer]]
+entry = "art/title.spe|data/art/title.spe"
+format = "abuse"
+[[game.artwork.picture.layer]]
+entry = "icon.bmp|data/icon.bmp"
+fit = "contain"
+
+[game.music]
+sources = [{ format = "folder", at = "music/fluidr3|data/music/fluidr3|music|data/music" }]
+
+[game.catalogue]
+linked = true
+description = "metinc/abuse 1.0.9 (`fc0aa17`) on the ES2 profile's core"
+prerequisites = "Get the game downloads the data from the upstream release"
+
+[documents]
+guide-entry = """
+- Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Abuse"
+work = "Abuse 1.0.9"
+from = "github.com/metinc/abuse"
+licence = "Mixed per upstream COPYING, including GPL 2 or later, WTFPL and public domain code. toml11 under MIT."

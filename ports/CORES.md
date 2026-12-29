@@ -7,9 +7,9 @@ core needs. Read it before adding a title that does not draw through the GL driv
 
 | Core | Tag | Its file on the card | What draws through it | Titles |
 |---|---|---|---|---|
-| Pinedra GPU, the GL core | `PNDR` | `pinedra/config/Pinedra Collection.rbf`, and `config/cores/Pinedra Collection 125 MHz.rbf` | Programs through the GL driver, `libGL.so.1` | Every title but the ones below |
-| Pinedra GPU with the OpenGL ES 2 profile | `PES2` | `pinedra/es2core/Pinedra ES2.rbf`, and `Pinedra ES2 100 MHz.rbf` beside it | Programs through Mesa with the profile's driver, `pinedra/es2core/lib`: OpenGL ES 2.0 and 1.1, desktop OpenGL 2.1 | Abuse, Maldita Castilla, Cursed Castilla, Donut Dodo, Undertale, Bar Hop, Plants vs. Zombies |
-| Pinedra SPEC VR2 | `PVR2` | `pinedra/vr2core/Pinedra SPEC VR2.rbf` | A game's own program that writes the Dreamcast's and NAOMI's graphics chip's commands. No driver | Crazy Taxi, Giga Wing 2, Zero Gunner 2, KOF Neowave, Virtua Tennis 2, Virtua Fighter 4 FT, Chaos Field, Border Down, Power Stone 2, MechWarrior 2, and Ikaruga and Under Defeat, which have a MiSTer main program of their own |
+| Pinedra GPU, the GL core | `PNDR` | `pinedra/config/Pinedra Collection.rbf`, and `config/cores/Pinedra Collection 125 MHz.rbf` | Programs through the GL driver, `libGL.so.1` | Every title whose `core=` line names no core file |
+| Pinedra GPU with the OpenGL ES 2 profile | `PES2` | `pinedra/es2core/Pinedra ES2.rbf`, and `Pinedra ES2 100 MHz.rbf` beside it | Programs through Mesa with the profile's driver, `pinedra/es2core/lib`: OpenGL ES 2.0 and 1.1, desktop OpenGL 2.1 | Those whose `core=` line names `pinedra/es2core/Pinedra ES2` |
+| Pinedra SPEC VR2 | `PVR2` | `pinedra/vr2core/Pinedra SPEC VR2.rbf` | A game's own program that writes the Dreamcast's and NAOMI's graphics chip's commands. No driver | Those whose `core=` line names `pinedra/vr2core/Pinedra SPEC VR2`. Ikaruga and Under Defeat have a MiSTer main program of their own |
 
 The GL core is shared: every game on it loads the same file under the game's own name, the shortcut's
 `<setname>`, `p_` and the game's name. A title on another core loads that core's file under its own name
@@ -23,20 +23,20 @@ of its own and writes its interface level's word at 0xC0.
 
 ## What names a title's core
 
-Three places, and all three are needed:
+The `cores` of a game in the title's own file, `ports/NAME/port.toml`:
 
-1. **`ports/launcher/cores.txt`, the fourth field**: the core's file below `/media/fat`, without
-   `.rbf`. The daemon loads the title with that file and runs no GPU clock trial on it.
+```toml
+cores = [{ gpu = "vr2" }]
+```
 
-   ```
-   p_Crazy Taxi|crazytaxi|run|pinedra/vr2core/Pinedra SPEC VR2
-   ```
+`tools/titles.py` has the core's file for each `gpu` (`CORE_FILES` there), so a core none has yet takes a line there and
+one in `port.schema.json`. A game without it is on the shared core. Three things are made of it:
 
-   The field is a path, not a short name for a core.
-2. **`ports/config/config.c`, `CORE_FILES`**: the title's id and the core's file below `pinedra/`.
-   Pinedra Collection writes the title's shortcut with that file, and lists the title in MiSTer's menu
-   only while the file is there.
-3. **`ports/launcher/shared.txt`**: the core's folder and the titles that use it (next section).
+1. **The line in `ports/launcher/cores.txt`**: the daemon loads the title with that file and runs no GPU clock trial on
+   it.
+2. **The row in `CORE_FILES`** (`ports/config/config.c`): Pinedra Collection writes the title's shortcut with that file,
+   and lists the title in MiSTer's menu only while the file is there.
+3. **The title in the line of the core's folder in `ports/launcher/shared.txt`** (next section).
 
 ## A core's folder
 
@@ -150,13 +150,12 @@ video lines takes it out too.
 ## Adding a title on another core
 
 1. **The core's folder**, if the core has none yet: `ports/FOLDER` with `build.sh` (the pinned release),
-   `VERSION` and `README.md`, and its line in `shared.txt`.
+   `VERSION` and `README.md`. Its line in `shared.txt` comes from its titles.
 2. **The title's folder** as for any title (`README.md`, "A folder"): `build.sh`, `run.sh`, `VERSION`,
    `README.md`. Its build folder is `WORKDIR/TITLE-mister`.
-3. **The three names**: the `cores.txt` line with its fourth field, the `CORE_FILES` row, the title in
-   the core's `shared.txt` line.
-4. **The catalogue**: the `GAMES` row, the description, the install rules and their test, as for any
-   title.
+3. **The core** as the `gpu` of the game's `cores` in the title's `port.toml`.
+4. **The rest of the title's `port.toml`**: the game, the description, the install rules and
+   their test, as for any title.
 5. **The page's rule**: the settings rows the title's driver honours (above, "A game's page").
 6. **`run.sh`**: source `settings.sh` for the data folder and the settings. Put the driver's libraries
    first in the library path where the core has a driver of its own. Set the processor clock where the
@@ -168,16 +167,12 @@ video lines takes it out too.
 
 ## The ES2 profile's core: where it stands
 
-Abuse (`ports/abuse`), Maldita Castilla (`ports/maldita`), Cursed Castilla (`ports/cursedcastilla`), Donut Dodo
-(`ports/donutdodo`), Undertale (`ports/undertale`), Bar Hop (`ports/barhop`) and Plants vs. Zombies (`ports/pvz`) use
-the core and driver pinned in `ports/es2core`.
+Its first title was Maldita Castilla (`ports/maldita`). The core and its driver are a pinned release in `ports/es2core`.
 
 - A title on it gets the shared core's common rows (Resolution, Analog video, Vertical sync, Show FPS, Frame rate),
-  which its driver honours, but no Textures row (`config.c`, `set_own`). Maldita Castilla, Cursed Castilla and Bar Hop have
-  no Vertical sync and Frame rate rows either (`paced_game`): their logic takes one step a picture, so both would change
-  their speed. Undertale the same, at 30 steps a second: its `run.sh` sets the driver's frame rate to 30.
-  Donut Dodo has all five: Godot steps its physics 60 times a second whatever the picture's rate, and
-  so has Plants vs. Zombies, whose logic goes by the clock too.
+  which its driver honours, but no Textures row (`config.c`, `set_own`). A title whose logic takes one step a picture, as Maldita Castilla's, has
+  no Vertical sync and Frame rate rows either (`GF_PACED` in its `flags.inc`), as both would change its speed. Donut
+  Dodo has all five: Godot steps its physics 60 times a second whatever the picture's rate.
 - The driver has no start animation. The core's folder has it as a program, `splash`, which a title's start script
   runs before its own (`ports/maldita/run.sh`).
 - Abuse uses the runtime's SDL2 to create its ES2 context through EGL. Maldita Castilla makes its own

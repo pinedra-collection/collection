@@ -1,0 +1,114 @@
+#:schema ../config/ports/port.schema.json
+id = "mw2"
+programs = ["mw2"]
+
+[port]
+engine = "MW2-Port"
+authors = ["BatMahn"]
+repo = ["https://github.com/BatMahn/MW2-Port"]
+installed-file = "mw2"
+
+# Activision's MechWarrior 2 (1995) through BatMahn's MW2-Port (ports/mw2), an engine as the others here, built with the
+# package, which draws through the Pinedra SPEC VR2 core. The player's image of the DOS CD in disc/, out of which the
+# folder's prepare.sh takes the game's files (cd/, install/), and the PowerVR edition's two files in 3d/pvr. The data's
+# alternatives: the image, else a folder filled by hand without one
+[[game]]
+title = "MechWarrior 2"
+platform = ["PC"]
+developers = ["Activision"]
+publishers = ["Activision"]
+year = 1995
+blurb = """
+Activision's 1995 simulation of BattleTech's war machines: as a pilot of Clan Wolf or Clan Jade Falcon you fit out
+your BattleMech in the Mech Lab and fight through the Refusal War, or duel in the Trials of Grievance. BatMahn's
+MW2-Port, a C version of the DOS game, plays it, and the Pinedra SPEC VR2 core draws it with the look of the game's
+PowerVR edition. It needs the image of your own DOS CD, a .cue with its .bin, and two files of the PowerVR edition,
+MW2.PRJ and skygnd.par. You need a keyboard and a mouse to play it. In a mission you can also use a gamepad or a
+joystick. Ctrl+Q ends the mission. The engine: https://github.com/BatMahn/MW2-Port
+"""
+size-mb = 1010
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "the DOS CD's image (.cue with its .bin) and the PowerVR edition's MW2.PRJ and skygnd.par"
+editions = [{ edition = "Full game", file = "disc" }, { edition = "Full game", file = "cd" }]
+
+# MechWarrior 2 (ports/mw2): the player's image of the DOS CD, a .cue under a name that says the game (MECH2.CUE,
+# MechWarrior 2 ....cue), with the .bin files it names (sheet_tracks), into disc/: the folder's prepare.sh takes the
+# game's files out of it, and refuses a disc of another game of the series. And the PowerVR edition's two files into
+# 3d/pvr. All editions have an MW2.PRJ, so these are told by their sizes
+[game.install]
+source = "copy-only"
+prerequisites = """
+MechWarrior 2 needs the image of your own DOS CD (1995), a .cue with its .bin files, and two files of the game's
+PowerVR edition: MW2.PRJ (47,688,466 bytes) and skygnd.par.
+"""
+prerequisites-short = """
+the CD's image (.cue with its .bin files) with Mech and 2 in its name, and MW2.PRJ and skygnd.par from the PowerVR
+edition
+"""
+
+[[game.install.file]]
+match = "*mech*2*.cue"
+target-folder = "disc"
+required = true
+
+[[game.install.file]]
+match = "mw2.prj"
+target-folder = "3d/pvr"
+required = true
+case = "upper"
+releases = [{ size = 47688466 }]
+
+[[game.install.file]]
+match = "skygnd.par"
+target-folder = "3d/pvr"
+required = true
+case = "lower"
+releases = [{ size = 5456 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# MechWarrior 2 (ports/mw2): its title screen, as Crazy Taxi's. The game's own pictures are in its CD's image
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/MechWarrior%202%20%28Limited%20Edition%29.png"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = """
+[MW2-Port](https://github.com/BatMahn/MW2-Port) (commit `d5483b1f`) with a renderer of ours for the SPEC VR2 core
+"""
+prerequisites = "your copy: the DOS CD's image, and the PowerVR edition's `MW2.PRJ` and `skygnd.par`"
+
+[documents]
+guide-entry = """
+- MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+MechWarrior 2 is Activision's game of 1995 (31st Century Combat), played by
+BatMahn's MW2-Port and drawn by the Pinedra SPEC VR2 core with the look of the
+game's PowerVR edition. It needs the image of your own DOS CD, a `.cue` with
+its `.bin` files and with Mech and 2 in its name (`MECH2.CUE`), and two files
+of the PowerVR edition: `MW2.PRJ` (47,688,466 bytes) and `skygnd.par`. Every
+edition has an `MW2.PRJ`, and the DOS CD's own is not the one. Right after the
+install the game's files are taken out of the image, which takes about three
+minutes. The image stays, because the CD's music is played from it. The menus
+need a mouse, and a keyboard for the pilot's name. In a mission Ctrl+Q goes
+back to the menus. To leave, open the OSD and choose Quit to Pinedra
+Collection. The engine: https://github.com/BatMahn/MW2-Port
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "MechWarrior 2"
+work = "MW2-Port"
+from = "github.com/BatMahn/MW2-Port"
+licence = "GPL 2 or later"

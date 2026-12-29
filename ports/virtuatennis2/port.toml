@@ -1,0 +1,105 @@
+#:schema ../config/ports/port.schema.json
+id = "virtuatennis2"
+programs = ["vt2"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://gitlab.com/DecompRecomp/vtennis2-recomp"]
+installed-file = "port/vt2"
+delivery = "download"
+
+# Sega's Virtua Tennis 2 (NAOMI GD-ROM, 2001), Tourniquet's port too, laid out as Giga Wing 2: the pin of the port's
+# release in source.txt, unpacked into port/. The player's dump of the GD-ROM goes into the data folder as it is
+# (install.c), and the folder's prepare.sh has the program make what it reads from it (vt2.dec). One version: no
+# Version row. The data's alternatives: the file once made (the GD-ROM is not needed after that), else the GD-ROM
+[[game]]
+title = "Virtua Tennis 2"
+platform = ["Arcade (NAOMI)"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 2001
+blurb = """
+Sega's tennis game of 2001 for the NAOMI board, known as Power Smash 2 in Japan. This is the arcade game itself.
+Its program was turned back into C and built to run natively on the MiSTer, and the Pinedra SPEC VR2 core draws
+for it as the board's graphics chip did. It needs your own dump of the arcade's GD-ROM as MAME's vtennis2 set
+has it: gds-0015a.chd and vtennis2.zip, and no BIOS set. The install makes the game's file from them. A match
+needs the Processor clock at 1000 MHz (Settings, General) for 60 frames a second. To leave, open the OSD and
+choose Quit to Pinedra Collection. Port by Tourniquet: https://gitlab.com/DecompRecomp/vtennis2-recomp
+"""
+size-mb = 300
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "gds-0015a.chd and vtennis2.zip, as MAME names them"
+editions = [
+  { edition = "Arcade (NAOMI)", file = "vt2.dec" },
+  { edition = "Arcade (NAOMI)", file = "gds-0015a.chd" },
+]
+
+# Virtua Tennis 2 (ports/virtuatennis2, Tourniquet's port for the SPEC VR2 core): MAME's vtennis2 set, gds-0015a.chd
+# with vtennis2.zip (the PIC, whose key decrypts the disc's image), both needed, into the game's folder as they are.
+# The folder's prepare.sh makes what the program reads from them
+[game.install]
+source = "copy-only"
+prerequisites = """
+Virtua Tennis 2 needs the arcade's GD-ROM as MAME's vtennis2 set has it: gds-0015a.chd and vtennis2.zip, both.
+No BIOS set.
+"""
+prerequisites-short = "gds-0015a.chd and vtennis2.zip"
+
+[[game.install.file]]
+match = "gds-0015a.chd"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "vtennis2.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# Virtua Tennis 2 (Tourniquet's port for the SPEC VR2 core): as Giga Wing 2
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Virtua%20Tennis%202%20_%20Power%20Smash%202%20%28Rev%20A%29%20%28GDS-0015A%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Virtua Tennis 2"
+
+[game.catalogue]
+linked = true
+description = """
+Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)
+"""
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `vtennis2` set)"
+
+[documents]
+guide-entry = """
+- Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
+  by the Pinedra SPEC VR2 core)
+"""
+guide = """
+Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the Pinedra
+SPEC VR2 core. It needs the arcade's GD-ROM as MAME's vtennis2 set has it:
+`gds-0015a.chd` and `vtennis2.zip`, both, and no BIOS set. Its program is
+downloaded when you install the game, so the MiSTer has to be online then.
+Right after that the install makes the game's file from the disc image. A
+match needs the Processor clock at 1000 MHz (Settings, General) for 60 frames
+a second. To leave, open the OSD and choose Quit to Pinedra Collection.
+Tourniquet's port: https://gitlab.com/DecompRecomp/vtennis2-recomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Virtua Tennis 2"
+work = "Tourniquet's port for the SPEC VR2 core"
+from = "gitlab.com/DecompRecomp/vtennis2-recomp"
+licence = "as stated there"

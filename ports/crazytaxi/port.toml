@@ -1,0 +1,189 @@
+#:schema ../config/ports/port.schema.json
+id = "crazytaxi"
+programs = ["crzytaxi", "crazytaxi-dc"]
+
+[port]
+engine = "Crazy Taxi for the SPEC VR2 core"
+authors = ["Pinedra"]
+repo = [
+  "https://gitlab.com/catallo/crazy-taxi-naomi-port", "https://gitlab.com/catallo/crazy-taxi-dreamcast-port",
+]
+installed-file = "arcade/crzytaxi"
+delivery = "download"
+
+# Sega's Crazy Taxi, the arcade game and the Dreamcast game, each the game's own program built to run on the ARM and
+# drawn by the Pinedra SPEC VR2 core (CORE_FILES), not by the driver (0.44.0). Pinedra's ports, laid out as Pinedra's
+# own titles are: the package's folder holds the start script and the pins of the ports' releases (source.txt, a line
+# a package: "URL SHA256 SIZE unpack FOLDER"), pinedra_engine.py fetches the programs from the ports' repositories
+# with the game's engine and unpacks them beside (pin_ok), the player's own files go into the data folder as they are
+# (install.c) and the folder's prepare.sh makes what a program reads from them. No setup of a port's, no main of its
+# own, no MiSTer.ini section. One entry for both (0.44.1): each version's files in a folder of its own in the data
+# folder, arcade/ and dc/, and a Version row on its page (VR2_VERS)
+[[game]]
+title = "Crazy Taxi"
+platform = ["Arcade (NAOMI)", "Dreamcast"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 1999
+blurb = """
+Sega's arcade hit of 1999 and its Dreamcast version of 2000: pick up passengers and race them through the city
+before their time runs out. These are the games themselves. Their programs were turned back into C and built to
+run natively on the MiSTer, and the Pinedra SPEC VR2 core draws for them as the machines' graphics chip did. The
+Dreamcast game's C is the crazy-taxi-decomp project's. The arcade game needs your own copy of MAME's
+crzytaxi.zip and naomi.zip. The Dreamcast game needs the image of your own European disc, as a .chd, or as a
+.gdi or a .cue with its track files. With both installed, Version on this page chooses which one Launch starts.
+The install prepares each version's files, in a minute or two. Steer with the stick or the D-pad. The right
+trigger is the accelerator and the left trigger the brake. A is the drive gear and B the reverse gear. In the
+arcade game X puts in a coin, then press Start. Both run at full speed with the Processor clock at 1000 MHz
+(Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection. The ports:
+https://gitlab.com/catallo/crazy-taxi-naomi-port and https://gitlab.com/catallo/crazy-taxi-dreamcast-port
+"""
+size-mb = 1320
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "crzytaxi.zip and naomi.zip, or your European Dreamcast disc's image"
+editions = [
+  { edition = "Arcade (NAOMI)", file = "arcade/crzytaxi.zip" },
+  { edition = "Dreamcast", file = "dc/1ST_READ.BIN" },
+  { edition = "Dreamcast", file = "dc/disc" },
+]
+
+# Crazy Taxi (ports/crazytaxi, Pinedra's own ports of the arcade game and the Dreamcast game: one entry, either
+# version's files are enough). The arcade game: its ROM set and the NAOMI BIOS set as MAME names them, each taken only
+# with the other beside it, into arcade/ as they are. The Dreamcast game: the player's own European disc's image,
+# named "Crazy Taxi" as the dumps are, a .chd (the Dreamcast program reads one since its 0.1.1), a .gdi or a .cue with
+# its track files, into dc/disc as Marvel vs. Capcom 2's goes into disc/. The sheet brings the files it names,
+# whatever their names (sheet_tracks: track01.bin and so on, which no rule could know as this game's). What a program
+# reads is made from them after the install (the ports' prepare.py)
+[game.install]
+source = "copy-only"
+prerequisites = """
+Crazy Taxi needs the arcade game's ROM set with the NAOMI BIOS set as MAME names them (crzytaxi.zip and
+naomi.zip, both), or the image of your own European Dreamcast disc. Either one is enough.
+"""
+prerequisites-short = """
+crzytaxi.zip and naomi.zip, or the disc's image (.chd, .gdi with its tracks, or .cue with its .bins) with Crazy
+Taxi in its name
+"""
+
+[[game.install.file]]
+match = "crzytaxi.zip"
+beside = "naomi.zip"
+target-folder = "arcade"
+case = "lower"
+
+[[game.install.file]]
+match = "naomi.zip"
+beside = "crzytaxi.zip"
+target-folder = "arcade"
+case = "lower"
+shared = true
+
+[[game.install.file]]
+match = "*crazy*taxi*.chd"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+match = "*crazy*taxi*.gdi"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+match = "*crazy*taxi*.cue"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+match = "*crazy*taxi*.bin"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+match = "*crazy*taxi*.raw"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+folder-with = "*crazy*taxi*.gdi"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+folder-with = "*crazy*taxi*/*.gdi"
+target-folder = "dc/disc"
+
+[[game.install.file]]
+folder-with = "*crazy*taxi*/*.cue"
+target-folder = "dc/disc"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+
+# Crazy Taxi (Pinedra's ports for the SPEC VR2 core): the arcade game's title screen, whole. The arcade's ROM set
+# gives none that is read here, and the Dreamcast's files are there only after the first start
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Crazy%20Taxi.png"
+fit = "cover"
+
+[game.music]
+# Crazy Taxi's Dreamcast version and Chaos Field: the songs of the disc's AFS archive
+sources = [{ format = "afs", at = "dc/SONG01.AFS" }]
+unreadable = "the arcade version of Crazy Taxi"
+# Crazy Taxi's Dreamcast disc: SONG01.AFS's songs by their place in the archive
+tracks = [
+  { file = "1", title = "The Offspring: Change the World (menu)" },
+  { file = "2", title = "Bad Religion: Hear It (driver select)" },
+  { file = "3", title = "Bad Religion: Inner Logic (credits)" },
+  { file = "4", title = "Bad Religion: Ten in 2010" },
+  { file = "5", title = "Bad Religion: Them and Us" },
+  { file = "6", title = "The Offspring: Way Down the Line" },
+  { file = "7", title = "The Offspring: All I Want" },
+  { file = "8", title = "Bad Religion: Hear It (driver select, again)" },
+]
+
+[game.catalogue]
+linked = true
+description = """
+Pinedra's ports of the arcade game and the Dreamcast game for the SPEC VR2 core, their releases (SHA-256 in
+`build.sh`)
+"""
+prerequisites = """
+your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `crzytaxi.zip` and `naomi.zip`), or your European
+Dreamcast disc's image
+"""
+
+[documents]
+guide-entry = """
+- Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
+  games' own programs, drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+Crazy Taxi is the arcade game and the Dreamcast game in one entry, on the
+Pinedra SPEC VR2 core. The arcade game needs MAME's `crzytaxi.zip` and
+`naomi.zip`, both. `naomi.zip` is copied and stays in the install folder, so
+one file serves Chaos Field and Border Down too, whichever you install first.
+The Dreamcast game needs the image of your own European disc, as a `.chd`, or
+as a `.gdi` or a `.cue` with its track files, with Crazy Taxi in its name.
+Either one is enough. With both installed, Version on the game's page chooses
+which one starts. The programs are downloaded when you install the game, so
+the MiSTer has to be online then. Right after that the install prepares the
+game's files, which takes a minute or two. They run at full speed with the
+Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and
+choose Quit to Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Crazy Taxi, the arcade game"
+work = "Pinedra's port for the SPEC VR2 core"
+from = "gitlab.com/catallo/crazy-taxi-naomi-port"
+licence = "as stated there"
+
+[[documents.notice]]
+table = "port"
+for = "Crazy Taxi, the Dreamcast game"
+work = "Pinedra's port for the SPEC VR2 core, on the crazy-taxi-decomp project's decompilation"
+from = "gitlab.com/catallo/crazy-taxi-dreamcast-port"
+licence = "as stated there"

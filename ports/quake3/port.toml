@@ -1,0 +1,230 @@
+#:schema ../config/ports/port.schema.json
+id = "q3"
+programs = ["ioquake3"]
+
+[port]
+engine = "ioquake3"
+authors = []
+repo = ["https://github.com/ioquake/ioq3"]
+installed-file = "ioquake3"
+
+# r_mode's sizes: ioquake3's and its kin's (renderergl1/tr_init.c; one of its kin has the 12th)
+[[window-modes]]
+id = "q3"
+sizes = [
+  "320x240", "400x300", "512x384", "640x480", "800x600", "960x720", "1024x768", "1152x864", "1280x1024",
+  "1600x1200", "2048x1536", "856x480", "2400x600",
+]
+
+[[game]]
+title = "Quake III Arena"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["Activision"]
+year = 1999
+blurb = """
+id Software's 1999 arena shooter, made for fast deathmatch: a single-player tournament against bots, and online
+play on servers. Get the demo downloads the demo's maps. Auto download fetches missing maps and mods when you
+join a server.
+"""
+size-mb = 480
+
+[game.data]
+missing-msg = "baseq3/pak0.pk3"
+editions = [
+  { edition = "Full game", file = "baseq3/pak0.pk3" },
+  { edition = "Demo", file = "demoq3/pak0.pk3" },
+]
+
+# GOG's setup file as it was installed here (Team Arena is in it): a newer version's number differs
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake3_2.0.0.2.exe"
+prerequisites = "Quake III Arena is on GOG and Steam."
+prerequisites-short = "the baseq3 folder (pak0.pk3 to pak8.pk3)"
+
+[[game.install.file]]
+match = "pak0.pk3"
+in = "baseq3"
+required = true
+target-folder = "baseq3"
+case = "lower"
+
+[[game.install.file]]
+match = "pak[1-8].pk3"
+in = "baseq3"
+target-folder = "baseq3"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+# id's Quake III Arena demo 1.11 for Linux from the same mirror: a shell installer, a .tar.gz after its 5,468 bytes,
+# with demoq3/pak0.pk3 (the port runs its own game code, not the demo's 1999 QVMs) and the demo's EULA, which goes
+# along
+[[game.download]]
+kind = "demo"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/quake3/linux/linuxq3ademo-1.11-6.x86.gz.sh"
+size = 49289300
+sha256 = "64dee3f69b6e792d1da4fe0ac98fedc7eb1e37ea1027fb609a9fadd06150a4ec"
+
+[[game.download.step]]
+do = "skip"
+bytes = 5468
+
+[[game.download.step]]
+do = "place-files"
+files = [
+  { name = "demoq3/pak0.pk3", size = 46853694 },
+  { name = "Help/Q3A_EULA.txt", target = "demoq3/Q3A_EULA.txt", size = 9958 },
+]
+
+# Auto download
+[game.settings]
+vsync = "game"
+row = "dl"
+
+[game.settings.window-size]
+files = ["home/baseq3/q3config.cfg", "home/demoq3/q3config.cfg"]
+format = "cvar"
+command = "seta"
+width = "r_customwidth"
+height = "r_customheight"
+mode = "r_mode"
+modes = "q3"
+
+# Quake III: its mark, the name from the arena's banner under it
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "baseq3/pak0.pk3|demoq3/pak0.pk3"
+entry = "textures/sfx/logo512.jpg"
+place = [0.1, 0, 0.9, 0.78]
+fit = "contain"
+[[game.artwork.picture.layer]]
+archive = "baseq3/pak0.pk3|demoq3/pak0.pk3"
+entry = "textures/base_wall/main_q3abanner.tga"
+place = [0.18, 0.77, 0.82, 0.97]
+fit = "contain"
+
+[game.music]
+sources = [{ format = "zip-folder", at = "baseq3|demoq3" }]
+# Quake III Arena: Sonic Mayhem's pieces by the titles of his album Quake III Arena Noise (sonic3 by the title of its
+# 2018 release); the others have none, so they go by who made them
+tracks = [
+  { file = "fla22k_01_intro", title = "Front Line Assembly 1 (intro)" },
+  { file = "fla22k_01_loop", title = "Front Line Assembly 1" },
+  { file = "fla22k_02", title = "Front Line Assembly 2" },
+  { file = "fla22k_03", title = "Front Line Assembly 3" },
+  { file = "fla22k_04_intro", title = "Front Line Assembly 4 (intro)" },
+  { file = "fla22k_04_loop", title = "Front Line Assembly 4" },
+  { file = "fla22k_05", title = "Front Line Assembly 5" },
+  { file = "fla22k_06", title = "Front Line Assembly 6" },
+  { file = "sonic1", title = "Sonic Mayhem 1" },
+  { file = "sonic2", title = "Noise Purge" },
+  { file = "sonic3", title = "Fyu!" },
+  { file = "sonic4", title = "Fuel My Game" },
+  { file = "sonic5", title = "Digital Distress" },
+  { file = "sonic6", title = "Bass Attack" },
+  { file = "win", title = "Win" },
+  { file = "loss", title = "Loss" },
+]
+
+[game.catalogue]
+description = "ioquake3 (commit `3ef30e75`)"
+prerequisites = "your copy, or the demo: Get the demo downloads it"
+
+[[game]]
+id = "teamarena"
+title = "Q3 Team Arena"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["Activision"]
+year = 2000
+blurb = """
+Quake III's expansion for team play, made by id Software in 2000: new modes such as One Flag CTF, Overload and
+Harvester, new weapons (chaingun, nailgun, prox launcher) and new power-ups. Needs Quake III Arena's full game.
+"""
+expands = "q3"
+size-mb = 340
+
+[game.data]
+missing-msg = "missionpack/pak0.pk3"
+size-of = "missionpack"
+editions = [{ edition = "Expansion", file = "missionpack/pak0.pk3" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_quake3_2.0.0.2.exe"
+prerequisites = """
+Team Arena, Quake III's expansion, comes with Quake III Arena on GOG, and Steam sells it separately (Quake III:
+Team Arena). Needs Quake III Arena's full game.
+"""
+prerequisites-short = "the missionpack folder (pak0.pk3)"
+
+[[game.install.file]]
+match = "pak0.pk3"
+in = "missionpack"
+required = true
+target-folder = "missionpack"
+case = "lower"
+
+[[game.install.file]]
+match = "pak[1-3].pk3"
+in = "missionpack"
+target-folder = "missionpack"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+row = "dl"
+
+[game.settings.window-size]
+files = ["home/missionpack/q3config.cfg"]
+format = "cvar"
+command = "seta"
+width = "r_customwidth"
+height = "r_customheight"
+mode = "r_mode"
+modes = "q3"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "missionpack/pak0.pk3"
+entry = "ui/assets/backscreen.tga"
+
+[game.music]
+sources = [{ format = "zip-folder", at = "missionpack" }]
+# Team Arena: Front Line Assembly's six pieces, without titles
+tracks = [
+  { file = "fla_mp01", title = "Front Line Assembly 1" },
+  { file = "fla_mp02", title = "Front Line Assembly 2" },
+  { file = "fla_mp03", title = "Front Line Assembly 3" },
+  { file = "fla_mp04", title = "Front Line Assembly 4" },
+  { file = "fla_mp05", title = "Front Line Assembly 5" },
+  { file = "fla_mp06", title = "Front Line Assembly 6" },
+]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy"
+
+[documents]
+guide-entry = """
+- Quake III Arena (ioquake3) with Team Arena
+"""
+notice-data = """
+- **Quake III Arena**: the demo.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Quake III Arena, Team Arena"
+work = "ioquake3"
+from = "github.com/ioquake/ioq3"
+licence = "GPL 2"

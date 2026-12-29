@@ -15,28 +15,11 @@ enum {
     PERSIST,                    /* persistent extern INDEX name=(INDEX)value; */
 };
 
-/* r_mode's sizes: Yamagi Quake II's (src/client/vid/vid.c), and ioquake3's and its kin's
- * (renderergl1/tr_init.c; one of its kin has the 12th) */
-static const short Q2MODES[][2] = {
-    { 320, 240 }, { 400, 300 }, { 512, 384 }, { 640, 400 }, { 640, 480 }, { 800, 500 }, { 800, 600 },
-    { 960, 720 }, { 1024, 480 }, { 1024, 640 }, { 1024, 768 }, { 1152, 768 }, { 1152, 864 }, { 1280, 800 },
-    { 1280, 720 }, { 1280, 960 }, { 1280, 1024 }, { 1366, 768 }, { 1440, 900 }, { 1600, 1200 }, { 1680, 1050 },
-    { 1920, 1080 }, { 1920, 1200 }, { 2048, 1536 }, { 2560, 1080 }, { 2560, 1440 }, { 2560, 1600 },
-    { 3440, 1440 }, { 3840, 1600 }, { 3840, 2160 }, { 4096, 2160 }, { 5120, 2880 }, { 1600, 900 },
-};
-static const short Q3MODES[][2] = {
-    { 320, 240 }, { 400, 300 }, { 512, 384 }, { 640, 480 }, { 800, 600 }, { 960, 720 }, { 1024, 768 },
-    { 1152, 864 }, { 1280, 1024 }, { 1600, 1200 }, { 2048, 1536 }, { 856, 480 }, { 2400, 600 },
-};
+#include "gen/gamecfg_defs.inc"
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_defs.inc"
 #endif
 #define N(a) ((int)(sizeof a / sizeof a[0]))
-
-/* The order of hdmiMode in the Pinedra port of The Force Engine. */
-static const short DF_MODES[][2] = {
-    { 640, 480 }, { 720, 540 }, { 800, 600 }, { 960, 720 }, { 640, 360 }, { 960, 540 }, { 1280, 720 },
-};
 
 typedef struct {
     const char *id;
@@ -49,24 +32,10 @@ typedef struct {
     int aspect;                 /* AspectX and AspectY too (AspectY:AspectX is width:height) */
 } gcfg;
 
-#define Q2(id, d) { id, { d "/config.cfg" }, CVAR, "set ", "r_customwidth", "r_customheight", "r_mode", Q2MODES, N(Q2MODES), 0 }
-#define Q3(id, f) { id, { f }, CVAR, "seta ", "r_customwidth", "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 }
 /* Abuse has a fixed output size. Leave its separate gameplay framebuffer and
  * player settings in saves/settings.toml to the engine. */
 static const gcfg CFGS[] = {
-    { "quake", { "id1/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    { "armagon", { "hipnotic/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    { "dissolution", { "rogue/config.cfg" }, CVAR, "", "vid_width", "vid_height", NULL, NULL, 0, 0 },
-    /* the demo's own (q2demo/: run.sh plays it with +set game q2demo when baseq2 has no data) */
-    { "q2", { "baseq2/config.cfg", "q2demo/config.cfg" }, CVAR, "set ", "r_customwidth", "r_customheight",
-      "r_mode", Q2MODES, N(Q2MODES), 0 },
-    Q2("reckoning", "xatrix"),
-    Q2("groundzero", "rogue"),
-    { "q3", { "home/baseq3/q3config.cfg", "home/demoq3/q3config.cfg" }, CVAR, "seta ", "r_customwidth",
-      "r_customheight", "r_mode", Q3MODES, N(Q3MODES), 0 },
-    Q3("teamarena", "home/missionpack/q3config.cfg"),
-    { "mdk", { "user/settings.cfg" }, INI, "", "exclusive_size", NULL, NULL, NULL, 0, 0 },
-    { "darkforces", { "user/settings.ini" }, INI, "", NULL, NULL, "hdmiMode", DF_MODES, N(DF_MODES), 0 },
+#include "gen/gamecfg.inc"
 #ifdef PND_OVERLAY
 #include "overlay/gamecfg_rows.inc"
 #endif

@@ -1,0 +1,167 @@
+#:schema ../config/ports/port.schema.json
+id = "cvspro"
+
+[port]
+authors = ["gibletto"]
+repo = ["https://github.com/gibletto/cvs-naomi-dc"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+[[game]]
+title = "Capcom vs. SNK Pro"
+platform = ["Arcade (NAOMI)", "Dreamcast"]
+developers = ["Capcom"]
+publishers = ["Capcom"]
+year = 2001
+blurb = """
+Capcom's 2001 update of its first crossover fighter against SNK's fighters for the NAOMI arcade board: teams of up
+to four by ratio, with Dan and Joe Higashi new in it. gibletto's byte-matching decompilation, ported to the MiSTer
+and drawn by Pinedra GPU. It plays the arcade's GD-ROM or your own Japanese Dreamcast disc, two players with two
+pads. The first Capcom vs. SNK (2000) is in it too: the arcade's (MAME's capsnk.zip) and its Japanese, USA and
+European discs. Version here or Change game in the OSD picks one. For Pro's Dreamcast version in English, put the
+.xdelta file of Justin Gibbins's English translation patch into the install folder (or onto a USB drive) with your
+disc's image. The game applies the patch itself at its next start. Set the buttons once in the OSD, as for any core.
+Hold Start and Coin for two seconds to quit. The game's picture here and its music in the Music Player come from the Dreamcast disc, as a .gdi, .cue or .iso image or its files (not a .chd).
+gibletto's port: https://github.com/gibletto/cvs-naomi-dc
+"""
+cores = [{ name = "CVSPRO Pinedra" }]
+
+[game.data]
+missing-msg = "gdl-0004.chd with cvsgd.zip, capsnk.zip or your disc's image"
+editions = [{ edition = "Arcade or Dreamcast" }]
+
+# Capcom vs. SNK Pro: the arcade's GD-ROM as MAME's cvsgd set has it (gdl-0004.chd) with its PIC's zip (cvsgd.zip),
+# or the decrypted image (SNKGD_SL.BIN), into roms/cvs; the Dreamcast version: the player's own Japanese disc
+# (T-1247M) into disc/, and the English translation patch's .xdelta (Justin Gibbins's: cvsproE.xdelta), which the port
+# applies to the disc at its next start. The first Capcom vs. SNK, which the port plays too (its 1.2.0): the arcade's
+# cartridge as MAME's capsnk set has it, and its Japanese, USA and European discs. Of the discs a .gdi or .cue of any
+# name is told by its header, with the tracks it names, a .chd or .iso by its name (install_cvs_disc)
+[game.install]
+source = "copy-only"
+prerequisites = """
+Capcom vs. SNK Pro needs the arcade's GD-ROM (MAME's gdl-0004.chd with cvsgd.zip) or your own Japanese Dreamcast
+disc (T-1247M). It plays the first Capcom vs. SNK too: the arcade's (MAME's capsnk.zip) or your own Japanese, USA or
+European disc. One of them is enough. For Pro's Dreamcast version in English, add the .xdelta file of Justin
+Gibbins's English translation patch: the game applies the patch itself.
+"""
+prerequisites-short = """
+gdl-0004.chd with cvsgd.zip, capsnk.zip, or a disc's image (.gdi with its tracks or .cue with its .bins, or a .chd
+or .iso named as dumps are: Capcom vs. SNK (USA)), and for English the patch's cvsproE.xdelta
+"""
+
+[[game.install.file]]
+match = "*.gdi"
+target-folder = "disc"
+check = "cvspro_disc"
+multi-disc = true
+
+[[game.install.file]]
+match = "*.cue"
+target-folder = "disc"
+check = "cvspro_disc"
+multi-disc = true
+
+[[game.install.file]]
+match = "gdl-0004.chd"
+target-folder = "roms/cvs"
+case = "lower"
+
+[[game.install.file]]
+match = "cvsgd.zip"
+target-folder = "roms/cvs"
+case = "lower"
+
+[[game.install.file]]
+match = "*.chd"
+target-folder = "disc"
+check = "cvspro_disc"
+
+[[game.install.file]]
+match = "*.iso"
+target-folder = "disc"
+check = "cvspro_disc"
+
+[[game.install.file]]
+match = "snkgd_sl.bin"
+target-folder = "roms/cvs"
+case = "upper"
+
+[[game.install.file]]
+match = "capsnk.zip"
+target-folder = "roms/cvs"
+case = "lower"
+
+[[game.install.file]]
+match = "*capcom*snk*pro*.xdelta"
+target-folder = "disc"
+
+[[game.install.file]]
+match = "*cvs*pro*.xdelta"
+target-folder = "disc"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# from its Dreamcast disc, the game's logo of its web pages over the flames that stand behind them (their lower part)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPWWW/IMG/WALL.GIF"
+crop = [0, 0.52, 1, 1]
+fit = "cover"
+dim = true
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPWWW/IMG/TITLE.GIF"
+place = [0.06, 0.1, 0.94, 0.9]
+fit = "contain"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Capcom%20Vs.%20SNK_%20Millennium%20Fight%202000%20Pro%20%28Japan%29%20%28GDL-0004%29.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "adx", at = "disc" }]
+
+[game.catalogue]
+linked = true
+description = "gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = """
+your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M); or the first game's:
+MAME's `capsnk` set, or its Japanese, USA or European disc
+"""
+
+[documents]
+guide-entry = """
+- Capcom vs. SNK Pro (gibletto's port, which Pinedra Collection installs from
+  his GitHub)
+"""
+guide = """
+Capcom vs. SNK Pro is gibletto's port, installed and started as his Marvel vs.
+Capcom 2 and Capcom vs. SNK 2 are. It needs the arcade's GD-ROM as MAME's cvsgd
+set has it, gdl-0004.chd and cvsgd.zip, or an image of your own Japanese
+Dreamcast disc (T-1247M): a .gdi or .cue with its track files, whatever its
+name, or a .chd or .iso with "Capcom vs. SNK" and "Pro" in its name. It plays
+the first Capcom vs. SNK too: the arcade's, MAME's capsnk.zip, and your own
+Japanese, USA or European disc (T-1217M, T-1218N, T-7017D), a .chd or .iso of
+it named as dumps are ("Capcom vs. SNK (USA)"). Any one of the six is enough,
+and Version on its page picks the one to start. Two .gdi images whose tracks
+have the same names don't fit into its folder together, and the install then
+leaves the second where it is: use a .chd for it. For Pro's Dreamcast version
+in English, put the .xdelta file of Justin Gibbins's English translation patch
+into the install folder or onto the USB drive too: the game applies it to your
+disc's files at its next start, which takes a few seconds once. The rest of its
+options (region, volume, custom colours, netplay) are in its OSD. gibletto's
+port: https://github.com/gibletto/cvs-naomi-dc
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Capcom vs. SNK Pro"
+work = "gibletto's"
+from = "github.com/gibletto/cvs-naomi-dc"
+licence = "AGPL 3"

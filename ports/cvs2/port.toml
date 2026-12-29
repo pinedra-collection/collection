@@ -1,0 +1,174 @@
+#:schema ../config/ports/port.schema.json
+id = "cvs2"
+
+[port]
+authors = ["gibletto"]
+repo = ["https://github.com/gibletto/cvs2-naomi-dc"]
+installed-file = "source.txt"
+delivery = "setup"
+own-main = true
+
+[[game]]
+title = "Capcom vs. SNK 2"
+platform = ["Arcade (NAOMI)", "Dreamcast"]
+developers = ["Capcom"]
+publishers = ["Capcom", "Sega"]
+year = 2001
+blurb = """
+Capcom's 2001 crossover fighter against SNK's fighters for the NAOMI arcade board: six grooves, teams of up to
+four by ratio and a roster from Street Fighter to King of Fighters. gibletto's byte-matching decompilation,
+ported to the MiSTer and drawn by Pinedra GPU. It plays the arcade's GD-ROM or your own Japanese Dreamcast disc,
+two players with two pads. For the Dreamcast version in English, use Derek Pascarella's English translation
+patch, release 1.2, as gibletto asks: put its file Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp
+into the install folder (or onto a USB drive) with your unpatched disc. Don't use a disc that is already patched.
+The game applies the patch itself at its next start. Set the buttons once in the OSD, as for any core. Hold Start and Coin for two
+seconds to quit. The game's picture here and its music in the Music Player come from the Dreamcast disc, as a
+.gdi, .cue or .iso image or its files (not a .chd). gibletto's port: https://github.com/gibletto/cvs2-naomi-dc
+"""
+cores = [{ name = "CVS2 Pinedra" }]
+
+[game.data]
+missing-msg = "gdl-0007a.chd with cvs2gd.zip, or your Japanese disc's image"
+editions = [{ edition = "Arcade or Dreamcast" }]
+
+# Capcom vs. SNK 2: the arcade's GD-ROM as MAME has it (gdl-0007a.chd, the Japanese disc of its cvs2mf set,
+# gdl-0008.chd the US one of its cvs2 set) with its PIC's zip (cvs2gd.zip or cvs2.zip), or the images his first start
+# decrypts them into (SNKGD_SL.BIN, SNKGD_SL_0008.BIN), into roms/cvs2; the Dreamcast version: the player's own
+# Japanese disc, named "Capcom vs. SNK 2" as the dumps are, into disc/, and the English translation patch's .dcp
+# beside it
+#
+# the English patch as gibletto asks for it (he names this file for the player to use): its .dcp beside the unpatched
+# disc
+[game.install]
+source = "copy-only"
+prerequisites = """
+Capcom vs. SNK 2 needs the arcade's GD-ROM (MAME's gdl-0007a.chd, or the US disc's gdl-0008.chd, with
+cvs2gd.zip) or your own Japanese Dreamcast disc. One of them is enough. For the Dreamcast version in English,
+add the .dcp file of Derek Pascarella's English translation patch, release 1.2, and keep the disc unpatched: the
+game applies the patch itself.
+"""
+prerequisites-short = """
+gdl-0007a.chd or gdl-0008.chd with cvs2gd.zip, or the disc's image (.chd, .gdi with its tracks, .cue with its
+.bins, .iso) with Capcom vs. SNK in its name, and for English
+Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp
+"""
+
+[[game.install.file]]
+match = "gdl-0007a.chd"
+target-folder = "roms/cvs2"
+case = "lower"
+
+[[game.install.file]]
+match = "gdl-0008.chd"
+target-folder = "roms/cvs2"
+case = "lower"
+
+[[game.install.file]]
+match = "cvs2gd.zip"
+target-folder = "roms/cvs2"
+case = "lower"
+
+[[game.install.file]]
+match = "cvs2.zip"
+target-folder = "roms/cvs2"
+case = "lower"
+
+[[game.install.file]]
+match = "snkgd_sl.bin"
+target-folder = "roms/cvs2"
+case = "upper"
+
+[[game.install.file]]
+match = "snkgd_sl_0008.bin"
+target-folder = "roms/cvs2"
+case = "upper"
+
+[[game.install.file]]
+match = "*capcom*snk*.chd"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+match = "*capcom*snk*.gdi"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+match = "*capcom*snk*.cue"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+match = "*capcom*snk*.iso"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+match = "*capcom*snk*.bin"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+match = "*capcom*snk*.raw"
+target-folder = "disc"
+check = "cvs2_disc"
+
+# the English translation patch's file (Derek Pascarella's, release 1.2:
+# Capcom.vs.SNK.2.-.Millionaire.Fighting.2001.English.v1.2.dcp), which his port 0.1 applies to the Japanese disc at
+# its next Dreamcast start (Pinedra Collection 0.22.1)
+[[game.install.file]]
+match = "*capcom*snk*.dcp"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+folder-with = "*capcom*snk*.gdi"
+target-folder = "disc"
+check = "cvs2_disc"
+
+[[game.install.file]]
+folder-with = "*capcom*snk*/*.gdi"
+target-folder = "disc"
+
+[[game.install.file]]
+folder-with = "*capcom*snk*/*.cue"
+target-folder = "disc"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+vsync = "game"
+
+# Capcom vs. SNK 2 (gibletto's port): from its Dreamcast disc, the game's logo of its web pages over Shinkiro's art of
+# its fighters from the same pages (its upper part: their faces), darkened
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPWWW/SHINKIRO1.GIF"
+crop = [0, 0, 1, 0.82]
+fit = "cover"
+dim = true
+[[game.artwork.picture.layer]]
+archive = "disc"
+entry = "DPWWW/LOGO.GIF"
+place = [0.08, 0.13, 0.92, 0.87]
+fit = "contain"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Capcom%20Vs.%20SNK%202_%20Mark%20Of%20The%20Millennium%202001%20%28USA%29%20%28GDL-0008%29.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "adx", at = "disc" }]
+
+[game.catalogue]
+description = "gibletto's port, its release"
+prerequisites = "your copy: the arcade's GD-ROM or the Japanese Dreamcast disc"
+
+[[documents.notice]]
+table = "port"
+for = "Capcom vs. SNK 2"
+work = "gibletto's"
+from = "github.com/gibletto/cvs2-naomi-dc"
+licence = "AGPL 3"

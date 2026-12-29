@@ -1,0 +1,149 @@
+#:schema ../config/ports/port.schema.json
+id = "borderdown"
+programs = ["borderdown-vr2", "borderdown-naomi-vr2"]
+
+[port]
+authors = ["hust"]
+repo = ["https://archive.org/details/borderdown-mister"]
+installed-file = "borderdown-vr2"
+delivery = "download"
+
+# G.rev's Border Down (NAOMI, 2003), hust's port too, laid out as Chaos Field
+[[game]]
+title = "Border Down"
+platform = ["Arcade (NAOMI)"]
+developers = ["G.rev"]
+publishers = ["G.rev"]
+year = 2003
+blurb = """
+G.rev's 2003 horizontal shooter for the NAOMI arcade board. Each stage has three versions, green, yellow and
+red. You choose the one to start in, and losing your ship takes you to the next, harder one. This is the arcade
+game itself. Its program was turned back into C and built to run natively on the MiSTer (hust's port), and the
+Pinedra SPEC VR2 core draws for it as the arcade board's graphics chip did. It needs your own dump of the
+arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd and bdrdown.zip. The install prepares the game's
+files, in a few minutes. A is the shot (hold it to keep firing, tap it for homing shots), B the laser and X the
+ship's speed. Select puts in a coin, then press Start. To leave, open the OSD and choose Quit to Pinedra
+Collection, or hold Start and Select for two seconds. The port: https://archive.org/details/borderdown-mister
+"""
+size-mb = 420
+cores = [{ gpu = "vr2" }]
+
+[game.data]
+missing-msg = "gdl-0023a.chd and bdrdown.zip, as MAME names them"
+editions = [
+  { edition = "Arcade (NAOMI)", file = "data/main.bin" },
+  { edition = "Arcade (NAOMI)", file = "gdl-0023a.chd" },
+]
+
+# Border Down (ports/borderdown, hust's port for the SPEC VR2 core), as Chaos Field: MAME's bdrdown set, gdl-0023a.chd
+# with bdrdown.zip (the PIC), both needed
+[game.install]
+source = "copy-only"
+prerequisites = """
+Border Down needs the arcade's GD-ROM as MAME's bdrdown set has it: gdl-0023a.chd and bdrdown.zip, both.
+naomi.zip is needed only for starting through the NAOMI's BIOS, and only where your bdrdown.zip doesn't have the
+BIOS.
+"""
+prerequisites-short = "gdl-0023a.chd and bdrdown.zip"
+
+[[game.install.file]]
+match = "gdl-0023a.chd"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "bdrdown.zip"
+required = true
+case = "lower"
+
+# the BIOS for NAOMI BIOS On, where bdrdown.zip has none
+[[game.install.file]]
+match = "naomi.zip"
+case = "lower"
+shared = true
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vsync = "game"
+vr2-rows = ["bios"]
+
+# Border Down (hust's port for the SPEC VR2 core): as Chaos Field
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Titles/Border%20Down%20%28Rev%20A%29%20%28GDL-0023A%29.png"
+fit = "cover"
+
+[game.music]
+# Border Down (hust's port): the arcade disc's ADX files, among the files its prepare.sh takes out of it. The three
+# short ones are sounds, which the titles' table leaves out (MN_ONLY)
+sources = [{ format = "adx", at = "data/romfs" }]
+# Border Down: the disc's ADX files by their names, which say where each plays, with the titles of the soundtrack
+# album (SRIN-1009), whose notes name the same places ("stage3G", "boss C1", "ending B"), in the game's order. The
+# album has the red and the yellow stage 3 as one piece and the two parts of the stage 6 boss as one; its second stage
+# 3 boss piece ("boss C2") is the file BOSS_C. No title is known for STAGE4V2 and BOSS_E2. Left out: TAKEOFF, DASH1
+# and DASH2, sounds of a few seconds
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "ATRACT", title = "Attract: Last News" },
+  { file = "SELECT", title = "Select: S.D.F." },
+  { file = "STAGE1", title = "Stage 1: Upon the new raid" },
+  { file = "BOSS_A", title = "Stage 1 boss: Prot #1 'Eyes'" },
+  { file = "STAGE2", title = "Stage 2: Girl of Power" },
+  { file = "BOSS_B", title = "Stage 2 boss: Prot #5 'Blade Action'" },
+  { file = "STAGE3G", title = "Stage 3 (green): Bye-bye Mars -take.II-" },
+  { file = "STAGE3Y", title = "Stage 3 (yellow): Fleet Game" },
+  { file = "STAGE3R", title = "Stage 3 (red): Fleet Game" },
+  { file = "BOSS_C1", title = "Stage 3 boss: Prot #7 'Illusion'" },
+  { file = "BOSS_C", title = "Stage 3 boss: Prot #2 'Defensive Style'" },
+  { file = "STAGE4A", title = "Stage 4A: Lost Temple" },
+  { file = "STAGE4B", title = "Stage 4B: Border Line" },
+  { file = "STAGE4V2", title = "Stage 4 (second version)" },
+  { file = "BOSS_D", title = "Stage 4 boss: Prot #11 'Cage'" },
+  { file = "STAGE5", title = "Stage 5: Snow Fox" },
+  { file = "BOSS_E", title = "Stage 5 boss: Prot #9 'Dragons Lair'" },
+  { file = "BOSS_E2", title = "Stage 5 boss (short piece)" },
+  { file = "STAGE6AB", title = "Stage 6A and 6B: Crushing Blow" },
+  { file = "BOSS_F1", title = "Stage 6 boss: Last Prot 'Bloom' (part 1)" },
+  { file = "BOSS_F2", title = "Stage 6 boss: Last Prot 'Bloom' (part 2)" },
+  { file = "STAGE6CD", title = "Stage 6C and 6D: Rain" },
+  { file = "LASTBOSS", title = "Last boss: Morning Kisses" },
+  { file = "ENDING", title = "Ending A: Why do you come back?" },
+  { file = "END_B", title = "Ending B: Shower the Dreams" },
+  { file = "STAFF", title = "Staff roll: Upon the new raid -reprise-" },
+  { file = "NAME", title = "Name entry: Walk in the park" },
+]
+
+[game.catalogue]
+linked = true
+description = "hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's GD-ROM (MAME's `bdrdown` set)"
+
+[documents]
+guide-entry = """
+- Border Down (hust's port: the arcade game's own program, drawn by the
+  Pinedra SPEC VR2 core)
+"""
+guide = """
+Border Down is hust's port of G.rev's arcade game, on the Pinedra SPEC VR2
+core. It needs the arcade's GD-ROM as MAME's bdrdown set has it (Rev A):
+`gdl-0023a.chd` and `bdrdown.zip`, both. It installs as Chaos Field does: its
+program is downloaded, so the MiSTer has to be online, and then the game's
+files are prepared, which takes a few minutes. A is the shot (hold it to keep
+firing, tap it for homing shots), B the laser and X the ship's speed; Select
+puts in a coin. NAOMI BIOS on the game's Settings starts it through the arcade
+board's own start screens; it needs the BIOS, which is in MAME's bdrdown.zip
+or in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
+hust's port: https://archive.org/details/borderdown-mister
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Border Down"
+work = "hust's port for the SPEC VR2 core"
+from = "archive.org/details/borderdown-mister"
+licence = "AGPL 3"

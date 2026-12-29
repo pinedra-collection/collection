@@ -1,0 +1,460 @@
+#:schema ../config/ports/port.schema.json
+id = "doom"
+programs = ["prboom-plus"]
+shares = ["timidity"]
+
+[port]
+engine = "PrBoom+ 2.6.66"
+authors = []
+repo = ["https://github.com/coelckers/prboom-plus"]
+installed-file = "prboom-plus"
+
+[[game]]
+title = "Doom"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["id Software"]
+year = 1993
+blurb = """
+id Software's 1993 shooter that defined the genre: a space marine alone against the demons of Hell on the moons
+of Mars. Get the demo downloads the shareware episode. GOG's DOOM + DOOM II setup file installs Doom, Doom II
+and Final Doom at once, plus Sigil and Sigil II as add-ons. More map packs and mods: put their .wad files into
+the addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one under Selected Add-on in the
+settings. Classic, Boom and MBF map packs work, mods made only for GZDoom don't.
+"""
+size-mb = 20
+
+[game.data]
+missing-msg = "doom.wad"
+editions = [
+  { edition = "Full game", file = "doom.wad" },
+  { edition = "Shareware episode", file = "shareware/doom1.wad" },
+]
+
+# Doom: the registered game's or The Ultimate Doom's one file, wherever it lies, in lower case as run.sh looks for it
+# (the shareware's doom1.wad is Get the demo's). The add-ons the 2024 edition (GOG's and Steam's DOOM + DOOM II) has
+# beside the games go into addons/ of the data folder, Pinedra Collection's Add-on row (0.19.0, addons.h): John
+# Romero's Sigil and Sigil II with Doom's, No Rest for the Living and the Master Levels with Doom II's. Not needed;
+# not Legacy of Rust (id1.wad), which wants what PrBoom+ does not have (ports/doom/README.md)
+[game.install]
+source = "pc"
+prerequisites = "Doom is on Steam and GOG (DOOM + DOOM II). It needs DOOM.WAD, version 1.9 or The Ultimate Doom."
+prerequisites-short = "DOOM.WAD"
+
+[[game.install.file]]
+match = "doom.wad"
+required = true
+case = "lower"
+
+[[game.install.file]]
+match = "sigil.wad"
+target-folder = "addons"
+case = "lower"
+
+[[game.install.file]]
+match = "sigil2.wad"
+target-folder = "addons"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+# id's shareware Doom 1.9 (the first episode) from the mirror Quake's comes from: doom19s.zip holds the installer's
+# two files, DOOMS_19.1 and DOOMS_19.2, which put one behind the other are a zip that unpacks itself (a DOS program in
+# front; the MiSTer's unzip reads it as it is), with DOOM1.WAD, and README.TXT and ORDER.FRM, the shareware's terms
+# and order form, which go along
+[[game.download]]
+kind = "demo"
+
+[[game.download.step]]
+do = "fetch"
+url = "https://ftp.gwdg.de/pub/misc/ftp.idsoftware.com/idstuff/doom/doom19s.zip"
+size = 2450688
+sha256 = "cacf0142b31ca1af00796b4a0339e07992ac5f21bc3f81e7532fe1b5e1b486e6"
+
+[[game.download.step]]
+do = "unpack-inner"
+format = "zip"
+file = "DOOMS_19.1"
+second-half = "DOOMS_19.2"
+
+[[game.download.step]]
+do = "place-files"
+files = [
+  { name = "DOOM1.WAD", target = "shareware/doom1.wad", size = 4196020 },
+  { name = "README.TXT", target = "shareware/README.TXT", size = 21631 },
+  { name = "ORDER.FRM", target = "shareware/ORDER.FRM", size = 4617 },
+]
+
+# the title screens
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "doom.wad|shareware/doom1.wad"
+entry = "TITLEPIC"
+format = "doom"
+palette = "PLAYPAL"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "doom.wad"
+entry = "DMENUPIC"
+format = "doom"
+palette = "PLAYPAL"
+[[game.artwork.picture.layer]]
+archive = "doom.wad"
+entry = "M_DOOM"
+format = "doom-logo"
+palette = "PLAYPAL"
+place = [0.14, 0.2, 0.86, 0.72]
+fit = "contain"
+
+[game.music]
+sources = [{ format = "doom-wad", at = "doom.wad|shareware/doom1.wad" }]
+# Doom (Bobby Prince), by lump: the maps' pieces by the titles of his own lists (doomwiki.org's Doom music has them
+# with their sources). E2M9 and E3M1 share a piece without a title
+tracks = [
+  { file = "D_E1M1", title = "E1M1: At Doom's Gate" },
+  { file = "D_E1M2", title = "E1M2: The Imp's Song" },
+  { file = "D_E1M3", title = "E1M3: Dark Halls" },
+  { file = "D_E1M4", title = "E1M4: Kitchen Ace (And Taking Names)" },
+  { file = "D_E1M5", title = "E1M5: Suspense" },
+  { file = "D_E1M6", title = "E1M6: On the Hunt" },
+  { file = "D_E1M7", title = "E1M7: Demons on the Prey" },
+  { file = "D_E1M8", title = "E1M8: Sign of Evil" },
+  { file = "D_E1M9", title = "E1M9: Hiding the Secrets" },
+  { file = "D_E2M1", title = "E2M1: I Sawed the Demons" },
+  { file = "D_E2M2", title = "E2M2: The Demons from Adrian's Pen" },
+  { file = "D_E2M3", title = "E2M3: Intermission from DOOM" },
+  { file = "D_E2M4", title = "E2M4: They're Going to Get You" },
+  { file = "D_E2M5", title = "E2M5: Demons on the Prey" },
+  { file = "D_E2M6", title = "E2M6: Sinister" },
+  { file = "D_E2M7", title = "E2M7: Waltz of the Demons" },
+  { file = "D_E2M8", title = "E2M8: Nobody Told Me About id" },
+  { file = "D_E3M2", title = "E3M2: Donna to the Rescue" },
+  { file = "D_E3M3", title = "E3M3: Deep into the Code" },
+  { file = "D_E3M4", title = "E3M4: Sign of Evil" },
+  { file = "D_E3M5", title = "E3M5: Demons on the Prey" },
+  { file = "D_E3M6", title = "E3M6: On the Hunt" },
+  { file = "D_E3M7", title = "E3M7: Waltz of the Demons" },
+  { file = "D_E3M8", title = "E3M8: Facing the Spider" },
+  { file = "D_E3M9", title = "E3M9: Hiding the Secrets" },
+  { file = "D_VICTOR", title = "Victory: The End of DOOM" },
+  { file = "D_BUNNY", title = "Bunny: Sweet Little Dead Bunny" },
+]
+
+[game.catalogue]
+description = "PrBoom+ 2.6.66 (`v2.6.66`)"
+prerequisites = "your copy, or the shareware episode: Get the demo downloads it"
+
+# Doom II and Final Doom's two games: games of their own on the same engine, each one's data in a folder of its own
+# beside Doom's
+[[game]]
+id = "doom2"
+title = "Doom II"
+platform = ["PC"]
+developers = ["id Software"]
+publishers = ["id Software"]
+year = 1994
+blurb = """
+Doom's 1994 sequel by id Software: Hell has come to Earth. 32 new levels, the super shotgun and new demons such
+as the Arch-vile and the Mancubus. GOG's DOOM + DOOM II setup file installs it with Doom, plus No Rest for the
+Living and the Master Levels as add-ons. More map packs and mods: put their .wad files into the addons folder in
+Doom's games folder (games/pinedra/doom/addons), then pick one under Selected Add-on in the settings. Classic,
+Boom and MBF map packs work, mods made only for GZDoom don't.
+"""
+size-mb = 20
+
+[game.data]
+missing-msg = "doom2/doom2.wad"
+size-of = "doom2"
+editions = [{ edition = "Full game", file = "doom2/doom2.wad" }]
+
+[game.install]
+source = "pc"
+prerequisites = "Doom II is on Steam and GOG (DOOM + DOOM II)."
+prerequisites-short = "DOOM2.WAD"
+
+[[game.install.file]]
+match = "doom2.wad"
+required = true
+target-folder = "doom2"
+case = "lower"
+
+[[game.install.file]]
+match = "nerve.wad"
+target-folder = "addons"
+case = "lower"
+
+[[game.install.file]]
+match = "masterlevels.wad"
+target-folder = "addons"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "doom2/doom2.wad"
+entry = "TITLEPIC"
+format = "doom"
+palette = "PLAYPAL"
+
+# a recipe's second entry is tried when the first makes nothing (art_make). Doom 3: BFG Edition's doom2.wad has no
+# TITLEPIC (a player's tile stayed empty: 14,691,821 bytes): its menu's picture instead, the logo (M_DOOM) twice its
+# size over the background (DMENUPIC), as its menu has them. Its doom.wad keeps its TITLEPIC; the entry is there for
+# one without
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "doom2/doom2.wad"
+entry = "DMENUPIC"
+format = "doom"
+palette = "PLAYPAL"
+[[game.artwork.picture.layer]]
+archive = "doom2/doom2.wad"
+entry = "M_DOOM"
+format = "doom-logo"
+palette = "PLAYPAL"
+place = [0.14, 0.2, 0.86, 0.72]
+fit = "contain"
+
+[game.music]
+sources = [{ format = "doom-wad", at = "doom2/doom2.wad" }]
+# Doom II (Bobby Prince): a piece under each of the maps that play it
+tracks = [
+  { file = "D_RUNNIN", title = "MAP01: Running from Evil" },
+  { file = "D_STALKS", title = "MAP02: The Healer Stalks" },
+  { file = "D_COUNTD", title = "MAP03: Countdown to Death" },
+  { file = "D_BETWEE", title = "MAP04: Between Levels" },
+  { file = "D_DOOM", title = "MAP05: DOOM" },
+  { file = "D_THE_DA", title = "MAP06: In the Dark" },
+  { file = "D_SHAWN", title = "MAP07: Shawn's Got the Shotgun" },
+  { file = "D_DDTBLU", title = "MAP08: The Dave D. Taylor Blues" },
+  { file = "D_IN_CIT", title = "MAP09: Into Sandy's City" },
+  { file = "D_DEAD", title = "MAP10: The Demon's Dead" },
+  { file = "D_STLKS2", title = "MAP11: The Healer Stalks" },
+  { file = "D_THEDA2", title = "MAP12: In the Dark" },
+  { file = "D_DOOM2", title = "MAP13: DOOM" },
+  { file = "D_DDTBL2", title = "MAP14: The Dave D. Taylor Blues" },
+  { file = "D_RUNNI2", title = "MAP15: Running from Evil" },
+  { file = "D_DEAD2", title = "MAP16: The Demon's Dead" },
+  { file = "D_STLKS3", title = "MAP17: The Healer Stalks" },
+  { file = "D_ROMERO", title = "MAP18: Waiting for Romero to Play" },
+  { file = "D_SHAWN2", title = "MAP19: Shawn's Got the Shotgun" },
+  { file = "D_MESSAG", title = "MAP20: Message for the Archvile" },
+  { file = "D_COUNT2", title = "MAP21: Countdown to Death" },
+  { file = "D_DDTBL3", title = "MAP22: The Dave D. Taylor Blues" },
+  { file = "D_AMPIE", title = "MAP23: Bye Bye American Pie" },
+  { file = "D_THEDA3", title = "MAP24: In the Dark" },
+  { file = "D_ADRIAN", title = "MAP25: Adrian's Asleep" },
+  { file = "D_MESSG2", title = "MAP26: Message for the Archvile" },
+  { file = "D_ROMER2", title = "MAP27: Waiting for Romero to Play" },
+  { file = "D_TENSE", title = "MAP28: Getting Too Tense" },
+  { file = "D_SHAWN3", title = "MAP29: Shawn's Got the Shotgun" },
+  { file = "D_OPENIN", title = "MAP30: Opening to Hell" },
+  { file = "D_EVIL", title = "MAP31: Evil Incarnate" },
+  { file = "D_ULTIMA", title = "MAP32: The Ultimate Challenge" },
+  { file = "D_READ_M", title = "Story text: Read Me While Listening to This" },
+]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy"
+
+[[game]]
+id = "plutonia"
+title = "Doom Plutonia"
+platform = ["PC"]
+developers = ["Dario Casali", "Milo Casali"]
+publishers = ["id Software"]
+year = 1996
+blurb = """
+One half of Final Doom (1996): The Plutonia Experiment, 32 levels by Dario and Milo Casali for Doom II's engine,
+known as one of the toughest official Doom sets. Map packs made for Doom II work here too: put their .wad files
+into the addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one under Selected Add-on
+in the settings.
+"""
+size-mb = 25
+
+[game.data]
+missing-msg = "plutonia/plutonia.wad"
+size-of = "plutonia"
+editions = [{ edition = "Full game", file = "plutonia/plutonia.wad" }]
+
+[game.install]
+source = "pc"
+prerequisites = "Final Doom is on Steam and GOG (included in DOOM + DOOM II)."
+prerequisites-short = "PLUTONIA.WAD"
+
+[[game.install.file]]
+match = "plutonia.wad"
+required = true
+target-folder = "plutonia"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "plutonia/plutonia.wad"
+entry = "TITLEPIC"
+format = "doom"
+palette = "PLAYPAL"
+
+[game.music]
+sources = [{ format = "doom-wad", at = "plutonia/plutonia.wad" }]
+# The Plutonia Experiment: Doom II's lump names again, each with a piece of Doom's or Doom II's (MAP16's is the one
+# without a title)
+tracks = [
+  { file = "D_RUNNIN", title = "MAP01: The Imp's Song" },
+  { file = "D_STALKS", title = "MAP02: Dark Halls" },
+  { file = "D_COUNTD", title = "MAP03: On the Hunt" },
+  { file = "D_BETWEE", title = "MAP04: Kitchen Ace (And Taking Names)" },
+  { file = "D_DOOM", title = "MAP05: Hiding the Secrets" },
+  { file = "D_THE_DA", title = "MAP06: Sign of Evil" },
+  { file = "D_SHAWN", title = "MAP07: I Sawed the Demons" },
+  { file = "D_DDTBLU", title = "MAP08: The Demons from Adrian's Pen" },
+  { file = "D_IN_CIT", title = "MAP09: Deep into the Code" },
+  { file = "D_DEAD", title = "MAP10: Demons on the Prey" },
+  { file = "D_STLKS2", title = "MAP11: Sweet Little Dead Bunny" },
+  { file = "D_THEDA2", title = "MAP12: Facing the Spider" },
+  { file = "D_DOOM2", title = "MAP13: Donna to the Rescue" },
+  { file = "D_DDTBL2", title = "MAP14: Nobody Told Me About id" },
+  { file = "D_RUNNI2", title = "MAP15: Waltz of the Demons" },
+  { file = "D_STLKS3", title = "MAP17: At Doom's Gate" },
+  { file = "D_ROMERO", title = "MAP18: Demons on the Prey" },
+  { file = "D_SHAWN2", title = "MAP19: Suspense" },
+  { file = "D_MESSAG", title = "MAP20: Message for the Archvile" },
+  { file = "D_COUNT2", title = "MAP21: Read Me While Listening to This" },
+  { file = "D_DDTBL3", title = "MAP22: The Dave D. Taylor Blues" },
+  { file = "D_AMPIE", title = "MAP23: Bye Bye American Pie" },
+  { file = "D_THEDA3", title = "MAP24: In the Dark" },
+  { file = "D_ADRIAN", title = "MAP25: Adrian's Asleep" },
+  { file = "D_MESSG2", title = "MAP26: Message for the Archvile" },
+  { file = "D_ROMER2", title = "MAP27: I Sawed the Demons" },
+  { file = "D_TENSE", title = "MAP28: The Demons from Adrian's Pen" },
+  { file = "D_SHAWN3", title = "MAP29: At Doom's Gate" },
+  { file = "D_OPENIN", title = "MAP30: The End of DOOM" },
+  { file = "D_EVIL", title = "MAP31: Sign of Evil" },
+  { file = "D_ULTIMA", title = "MAP32: Nobody Told Me About id" },
+  { file = "D_READ_M", title = "Story text: Read Me While Listening to This" },
+]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (Final Doom)"
+
+[[game]]
+id = "tnt"
+title = "Doom TNT"
+platform = ["PC"]
+developers = ["TeamTNT"]
+publishers = ["id Software"]
+year = 1996
+blurb = """
+One half of Final Doom (1996): TNT: Evilution, 32 levels by the community group TeamTNT for Doom II's engine,
+with a story and music of their own. Map packs made for Doom II work here too: put their .wad files into the
+addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one under Selected Add-on in the
+settings.
+"""
+size-mb = 25
+
+[game.data]
+missing-msg = "tnt/tnt.wad"
+size-of = "tnt"
+editions = [{ edition = "Full game", file = "tnt/tnt.wad" }]
+
+[game.install]
+source = "pc"
+prerequisites = "Final Doom is on Steam and GOG (included in DOOM + DOOM II)."
+prerequisites-short = "TNT.WAD"
+
+[[game.install.file]]
+match = "tnt.wad"
+required = true
+target-folder = "tnt"
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "tnt/tnt.wad"
+entry = "TITLEPIC"
+format = "doom"
+palette = "PLAYPAL"
+
+[game.music]
+sources = [{ format = "doom-wad", at = "tnt/tnt.wad" }]
+# TNT: Evilution has Doom II's lump names with music of its own (L.A. Sieben, Tom Mustaine, Jonathan El-Bizri) and
+# some of Bobby Prince's: Mustaine's titles are his, the others' the community's, which Sieben has taken up
+tracks = [
+  { file = "D_RUNNIN", title = "MAP01: Sadistic" },
+  { file = "D_STALKS", title = "MAP02: Smells like Burning Corpse" },
+  { file = "D_COUNTD", title = "MAP03: Message for the Archvile" },
+  { file = "D_BETWEE", title = "MAP04: Death's Bells" },
+  { file = "D_DOOM", title = "MAP05: More" },
+  { file = "D_THE_DA", title = "MAP06: Agony Rhapsody" },
+  { file = "D_SHAWN", title = "MAP07: Soldier of Chaos" },
+  { file = "D_DDTBLU", title = "MAP08: Into the Beast's Belly" },
+  { file = "D_IN_CIT", title = "MAP09: Sadistic" },
+  { file = "D_DEAD", title = "MAP10: Infinite" },
+  { file = "D_STLKS2", title = "MAP11: Let's Kill at Will" },
+  { file = "D_THEDA2", title = "MAP12: The Dave D. Taylor Blues" },
+  { file = "D_DOOM2", title = "MAP13: Death's Bells" },
+  { file = "D_DDTBL2", title = "MAP14: Cold Subtleness" },
+  { file = "D_RUNNI2", title = "MAP15: Smells like Burning Corpse" },
+  { file = "D_DEAD2", title = "MAP16: Blood Jungle" },
+  { file = "D_STLKS3", title = "MAP17: More" },
+  { file = "D_ROMERO", title = "MAP18: Infinite" },
+  { file = "D_SHAWN2", title = "MAP19: Countdown to Death" },
+  { file = "D_MESSAG", title = "MAP20: Horizon" },
+  { file = "D_COUNT2", title = "MAP21: Into Sandy's City" },
+  { file = "D_DDTBL3", title = "MAP22: AimShootKill" },
+  { file = "D_AMPIE", title = "MAP23: Bye Bye American Pie" },
+  { file = "D_THEDA3", title = "MAP24: Between Levels" },
+  { file = "D_ADRIAN", title = "MAP25: DOOM" },
+  { file = "D_MESSG2", title = "MAP26: Blood Jungle" },
+  { file = "D_ROMER2", title = "MAP27: Into the Beast's Belly" },
+  { file = "D_TENSE", title = "MAP28: AimShootKill" },
+  { file = "D_SHAWN3", title = "MAP29: Death's Bells" },
+  { file = "D_OPENIN", title = "MAP30: Into the Beast's Belly" },
+  { file = "D_EVIL", title = "MAP31: Legion of the Lost" },
+  { file = "D_ULTIMA", title = "MAP32: Into Sandy's City" },
+  { file = "D_DM2INT", title = "Intermission: Legion of the Lost" },
+]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (Final Doom)"
+
+[documents]
+guide-entry = """
+- Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
+  TNT: Evilution)
+"""
+guide = """
+Doom's games take add-ons, map packs and mods. Put a `.wad` file (with a `.deh`
+file of the same name if it comes with one), or a folder with one add-on's
+files, into `addons` in Doom's games folder (`games/pinedra/doom/addons`), then
+pick it in the game's settings under "Selected Add-on". Doom lists the add-ons
+with maps for Doom, while Doom II, Plutonia and TNT list those with maps for
+Doom II. Each add-on keeps its own saves. Installing from GOG's or Steam's DOOM
++ DOOM II also brings Sigil, Sigil II, No Rest for the Living and the Master
+Levels. If you installed Doom before, put the setup file (or the game's folder)
+into the install folder or at the top of a USB drive again: the game's settings
+then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
+mods made only for GZDoom don't.
+"""
+notice-data = """
+- **Doom**: the shareware episode.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Doom, Doom II, Final Doom"
+work = "PrBoom+ 2.6.66"
+from = "github.com/coelckers/prboom-plus"
+licence = "GPL 2"

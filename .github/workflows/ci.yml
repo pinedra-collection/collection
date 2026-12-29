@@ -42,8 +42,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Python's jsonschema, for the titles' files
+        run: sudo apt-get update -q && sudo apt-get install -qy python3-jsonschema
       - name: Pinedra Collection's host tests
         run: bash ports/config/tests/run.sh
+      - name: A release's documents have every title (tools/titles.py docs)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: tools/titles.py check-docs
 
   no-game-data:
     runs-on: ubuntu-24.04

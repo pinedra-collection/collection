@@ -60,9 +60,59 @@ MENUDIR=$(menu_dir)
 STAGE=$FAT/.pinedra_stage
 STARTUP=$FAT/linux/user-startup.sh
 LOG=$PND/install.log
-GAMES="quakespasm quake2 ioquake3 OpenLara eduke32 prboom-plus nxengine-evo glexcess dsda-doom
-       SuperGeometryDust-pinedra voodoo-lights homeworld mdk darkforces-mister pilotwings64 crzytaxi crazytaxi-dc gw2 zg2 kofnw vt2 vf4 vf4image vf4less lumines lumines2 lr_pnd chaosfield-vr2
-       chaosfield-naomi-vr2 chaosfield-test-vr2 borderdown-vr2 borderdown-naomi-vr2 powerstone2 gmloader abuse-es2 abuse-cache sunstreak sunstreak-hd rrootage gunroar noiz2sa tumiki parsec47 torustrooper donutdodo cashcowdx mw2 pvz xdelta3 pinedra-config"
+# the programs that mean a game (or Pinedra Collection) runs, of the releases whose cores.txt did not name them yet (the
+# last ones before ports/NAME/port.toml). Nothing is added here: game_runs takes a newer title's from the installed cores.txt
+GAMES="
+    abuse-cache
+    abuse-es2
+    borderdown-naomi-vr2
+    borderdown-vr2
+    cashcowdx
+    chaosfield-naomi-vr2
+    chaosfield-test-vr2
+    chaosfield-vr2
+    crazytaxi-dc
+    crzytaxi
+    darkforces-mister
+    donutdodo
+    dsda-doom
+    eduke32
+    glexcess
+    gmloader
+    gunroar
+    gw2
+    homeworld
+    ioquake3
+    kofnw
+    lumines
+    lumines2
+    mdk
+    mw2
+    noiz2sa
+    nxengine-evo
+    OpenLara
+    parsec47
+    pilotwings64
+    pinedra-config
+    powerstone2
+    prboom-plus
+    pvz
+    quake2
+    quakespasm
+    rrootage
+    sunstreak
+    sunstreak-hd
+    torustrooper
+    tumiki
+    SuperGeometryDust-pinedra
+    vf4
+    vf4image
+    vf4less
+    voodoo-lights
+    vt2
+    xdelta3
+    zg2
+"
 
 say() {
     echo "$*"
@@ -82,8 +132,8 @@ fail() {
 }
 
 game_runs() {
-    # shellcheck disable=SC2086
-    pidof $GAMES > /dev/null
+    # shellcheck disable=SC2046,SC2086
+    pidof $GAMES $(sed -n 's/^#program //p' "$PND/cores.txt" 2> /dev/null) > /dev/null
 }
 
 daemon_stop() {
