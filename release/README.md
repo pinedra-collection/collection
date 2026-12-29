@@ -215,6 +215,13 @@ set up and shows up in the menu. Where a game's music comes separately, it
 works the same way: the game's settings in Pinedra Collection then show "Music"
 with Install.
 
+The games you have played longest come first. Y (F on a keyboard) opens a
+menu to sort them from A to Z or by what was added last, and to show only
+your favorites, the first-person shooters, the games of one system or the
+installed ones. X makes the chosen game a favorite, with a star on its
+picture, and X again takes it back. The playing time counts from the update
+that brought this menu, and a start of less than a minute doesn't count.
+
 Each game's files live in their own folder in `games/pinedra` on the card
 (`/media/fat/games/pinedra/<game>`), together with its settings, saves and
 screenshots. A game's folder in `games/pinedra` on a USB drive is found on

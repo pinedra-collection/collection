@@ -41,14 +41,14 @@
  * Keyboard and controllers (SDL's game controller: MiSTer's gamepad through the core): the arrows
  * or the d-pad move, Enter or A chooses, Escape or B goes back (to the Games page; Config is never
  * left from inside: another core is loaded from MiSTer's OSD), Page
- * Up/Down, Q/E or the shoulders change the page, P or Start plays the chosen game, F or Y switches
- * the pictures between all games and the installed ones (kept in settings/view.cfg; its hint names the
- * view shown, "Showing all" or "Showing installed only"). The hints name
+ * Up/Down, Q/E or the shoulders change the page, P or Start plays the chosen game, F or Y opens
+ * the list's menu (its order, a category, a system, all games or the installed ones: VSETTINGS), its hint
+ * naming what is shown, X makes the chosen game a favorite. The hints name
  * the keyboard's keys, or the controller's buttons once it is used (kept in
  * settings/input.cfg), turning over one after the other at a change. Playing writes the
  * game (its directory and script) into /tmp/pinedra_next and leaves; launch.sh starts it.
  * --demo plays the keys of a comma-separated list (up, down, left, right, ok, back, prev, next,
- * play, view, wait, shot; pad and keys change the input at once, frame waits one frame instead of twelve,
+ * play, view, fav, wait, shot; pad and keys change the input at once, frame waits one frame instead of twelve,
  * fshot one frame, then a shot) at a fixed pace and writes a PPM file into --capture's DIR at each
  * "shot" and "fshot".
  */
@@ -86,6 +86,7 @@
 #include "art.h"
 #include "gdrom.h"
 #include "gamecfg.h"
+#include "gamelist.h"
 #include "ghrel.h"
 #include "hz.h"
 #include "res.h"
@@ -4778,7 +4779,7 @@ static void sys_scan(void)
 
 enum { PG_GAMES, PG_GUIDE, PG_SETTINGS, PG_SYSTEM, PG_ABOUT, NPAGES };
 static const char *PAGE_NAME[NPAGES] = { "Games", "Guide", "Settings", "System", "About" };
-enum { A_UP, A_DOWN, A_LEFT, A_RIGHT, A_OK, A_BACK, A_PREV, A_NEXT, A_PLAY, A_VIEW };
+enum { A_UP, A_DOWN, A_LEFT, A_RIGHT, A_OK, A_BACK, A_PREV, A_NEXT, A_PLAY, A_VIEW, A_FAV };
 
 static SDL_Window *win;
 static int fixed_size;          /* --size: the screen setting does not resize */
@@ -4811,33 +4812,130 @@ static float t_sel = -10;               /* when the focus came to the chosen pic
 static int fbtn;                        /* Game files' button: Move 0, Delete 1 */
 static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn: Launch 0, Settings 1), 2 its settings */
 
-/* The games page's view, kept for the next start (settings/view.cfg; 0.23.0): all the release's games, or
- * only those ready to play (ready: the engine and the files there). Y on the controller, F on the keyboard,
- * in the grid. */
+/* the Games page's menu (Y on the controller, F on the keyboard): what the list is sorted by, a category, a system, all
+ * games or the installed ones. The order and the last are kept in settings/view.cfg, the category and the system in
+ * /tmp: they last until the MiSTer is switched off, a game played meanwhile too. X makes the chosen game a favorite */
+enum { LM_SORT, LM_CAT, LM_SYS, LM_SHOW, NLM };
+enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PSP, SYS_OTHER };
+enum { CAT_ALL, CAT_FAV, CAT_FPS };
 static const setting VSETTINGS[] = {
-    { "Games shown", "games", NULL, 2, 0, { "All", "Installed" }, { "all", "installed" } },
+    { "Sort by", "sort", NULL, 3, 0, { "Most played", "A to Z", "Recently added" }, { "played", "name", "added" } },
+    { "Category", "category", NULL, 3, 0, { "All games", "Favorites", "First-person shooters" }, { "all", "favorites", "fps" } },
+    { "System", "system", NULL, 8, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PSP", "Other" },
+      { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "psp", "other" } },
+    { "Show", "games", NULL, 2, 0, { "All", "Installed only" }, { "all", "installed" } },
 };
-static int view_v[1];                   /* 1: only the installed games */
+_Static_assert(sizeof VSETTINGS / sizeof VSETTINGS[0] == NLM, "VSETTINGS: one row for each LM_");
+static int view_v[NLM];
+static gl_game gl[NGAMES];              /* the games as the list sorts them (gamelist.c) */
+#define VIEW_TMP "/tmp/pinedra_view"    /* "CATEGORY SYSTEM", by their places above */
 
-/* the grid's games (shown): the release's and those installed, with the view's filter. The selection
- * stays on its game where that is still shown, else the next one shown in the list's order, else the
- * last. A game whose page is open stays while it is open (its files deleted from there): the grid
- * filters it when it comes back (the page's Back, another page) */
+static const char *list_path(const char *name)
+{
+    static char p[1100];
+    snprintf(p, sizeof p, "%s/settings/%s", root, name);
+    return p;
+}
+
+/* the view and the lists' files, once at the start: the daemon writes the playing time while a game runs, and
+ * Collection does not run then */
+static void view_load(void)
+{
+    int c, y;
+    load_file("view", VSETTINGS, NLM, view_v);
+    view_v[LM_CAT] = view_v[LM_SYS] = 0;
+    FILE *f = fopen(VIEW_TMP, "r");
+    if (f && fscanf(f, "%d %d", &c, &y) == 2 && c >= 0 && c < VSETTINGS[LM_CAT].n && y >= 0 && y < VSETTINGS[LM_SYS].n)
+        view_v[LM_CAT] = c, view_v[LM_SYS] = y;
+    if (f)
+        fclose(f);
+    for (int i = 0; i < NGAMES; i++)
+        gl[i].id = GAMES[i].id, gl[i].name = GAMES[i].name, gl[i].dir = GAMES[i].dir, gl[i].script = GAMES[i].script;
+    gl_played_read(list_path("played"), gl, NGAMES);
+    gl_fav_read(list_path("favorites"), gl, NGAMES);
+}
+
+static int view_save(int r)
+{
+    if (r == LM_SORT || r == LM_SHOW) {
+        int v[2] = { view_v[LM_SORT], view_v[LM_SHOW] };
+        const setting kept[2] = { VSETTINGS[LM_SORT], VSETTINGS[LM_SHOW] };
+        return save_file("view", "Pinedra Collection's games page", kept, 2, v);
+    }
+    FILE *f = fopen(VIEW_TMP, "w");
+    if (!f)
+        return 0;
+    fprintf(f, "%d %d\n", view_v[LM_CAT], view_v[LM_SYS]);
+    return fclose(f) == 0;
+}
+
+/* the first-person shooters. Only this category so far, and here: the titles' port.toml has none yet */
+static int fps_game(int g)
+{
+    static const char *const fps[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
+                                       "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d",
+                                       "darkforces" };
+    for (size_t i = 0; i < sizeof fps / sizeof fps[0]; i++)
+        if (!strcmp(GAMES[g].id, fps[i]))
+            return 1;
+    return 0;
+}
+
+/* the systems a game is from (platform in ports/NAME/port.toml), a bit for each SYS_ */
+static unsigned systems_of(int g)
+{
+    static const struct { const char *id; unsigned sys; } SYSTEMS[] = {
+#include "gen/systems.inc"
+    };
+    for (size_t i = 0; i < sizeof SYSTEMS / sizeof SYSTEMS[0]; i++)
+        if (!strcmp(SYSTEMS[i].id, GAMES[g].id))
+            return SYSTEMS[i].sys;
+    return 1u << SYS_OTHER;
+}
+
+static int in_view(int g)
+{
+    return (!view_v[LM_SHOW] || ready(g)) && (view_v[LM_CAT] != CAT_FAV || gl[g].fav) &&
+           (view_v[LM_CAT] != CAT_FPS || fps_game(g)) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1);
+}
+
+/* the grid's games (shown): the release's and those installed, as the menu narrows and sorts them. The selection
+ * stays on its game where that is still shown, else on its place in the list. A game whose page is open stays while it is
+ * open (its files deleted from there): the grid leaves it out when it comes back (the page's Back, another page) */
 static void shown_build(void)
 {
     int cur = nshown > 0 && sel >= 0 && sel < nshown ? shown[sel] : -1, keep = gmode != 0 ? cur : -1;
+    if (!gl[0].id)
+        view_load();                    /* the first time (at every start, --sync-menu's too) */
+    for (int i = 0; i < NGAMES; i++)
+        gl[i].ready = ready(i), gl[i].offline = data_gone(i);
+    gl_added(list_path("added"), gl, NGAMES);
     nshown = 0;
     for (int i = 0; i < NGAMES; i++)
-        if ((gs[i].installed || gs[i].avail) && (!view_v[0] || ready(i) || i == keep))
+        if ((gs[i].installed || gs[i].avail) && (in_view(i) || i == keep))
             shown[nshown++] = i;
-    int s = -1;
-    for (int k = 0; k < nshown && s < 0; k++)
+    gl_order(gl, shown, nshown, view_v[LM_SORT]);
+    if (sel >= nshown)
+        sel = nshown > 0 ? nshown - 1 : 0;
+    for (int k = 0; k < nshown; k++)
         if (shown[k] == cur)
-            s = k;
-    for (int k = 0; k < nshown && s < 0; k++)
-        if (shown[k] > cur)
-            s = k;
-    sel = s >= 0 ? s : nshown > 0 ? nshown - 1 : 0;
+            sel = k;
+}
+
+static float t_fav = -10;               /* a favorite made or taken back: its star pops */
+static int fav_g = -1;
+static int lm_open, lm_closing, lm_row; /* the menu: drawn, fading out, its row */
+static float t_lm, t_lm_close, sm_lm;
+
+/* what the footer says of the list: what narrows it, else its order */
+static const char *view_text(void)
+{
+    static char t[80];
+    int c = view_v[LM_CAT], y = view_v[LM_SYS];
+    if (!c && !y)
+        return VSETTINGS[view_v[LM_SHOW] ? LM_SHOW : LM_SORT].opt[view_v[view_v[LM_SHOW] ? LM_SHOW : LM_SORT]];
+    snprintf(t, sizeof t, "%s%s%s", c ? VSETTINGS[LM_CAT].opt[c] : "", c && y ? ", " : "", y ? VSETTINGS[LM_SYS].opt[y] : "");
+    return t;
 }
 static float sm_btn, sm_set;            /* the focus between the buttons; the settings over the description */
 /* the description's scroll where it is longer than its panel (0.18.0): up and down on the game's page, by
@@ -7242,6 +7340,16 @@ static void pk_open_lang(void)
     pk_start(-2, -1, cur);
 }
 
+/* a row of the Games page's menu (g -3) */
+#define PK_LIST (-3)
+static void pk_open_list(int r)
+{
+    pk.n = 0;
+    for (int i = 0; i < VSETTINGS[r].n; i++)
+        pk_add(i, VSETTINGS[r].opt[i]);
+    pk_start(PK_LIST, r, view_v[r]);
+}
+
 /* the rows whose value shows at once (on the picture): the lit entry's while the menu is open */
 static int pk_live(int r) { return r == AREA_ROW || r == HPOS_ROW || r == VPOS_ROW || r == MIX_ROW; }
 
@@ -7258,7 +7366,7 @@ static void live_apply(int r)
 static void pk_show(void)
 {
     int *v;
-    if (pk.g >= 0 || !pk_live(pk.row))
+    if (pk.g != -1 || !pk_live(pk.row))
         return;
     srow(pk.row, &v);
     *v = pk.val[pk.sel];
@@ -7269,6 +7377,18 @@ static void pk_take(void)
 {
     int v = pk.val[pk.sel], g = pk.g;
     pk.closing = 1, pk.t_close = now, pk.chosen = pk.sel != pk.cur;
+    if (g == PK_LIST) {
+        t_value = now;
+        if (!pk.chosen)
+            return;
+        view_v[pk.row] = v;
+        if (!view_save(pk.row))
+            say("Couldn't save the settings");
+        sel = 0, nshown = 0;            /* another list: from its first game */
+        shown_build();
+        t_sel = now;
+        return;
+    }
     if (g == -2) {
         /* the install window's language: shown in its row at once, the plan anew for it once the menu
          * has folded back (the listing's sizes are that language's files') */
@@ -7310,7 +7430,7 @@ static void pk_take(void)
 static void pk_cancel(void)
 {
     pk.closing = 1, pk.t_close = now, pk.chosen = 0;
-    if (pk.g >= 0 || !pk_live(pk.row))
+    if (pk.g != -1 || !pk_live(pk.row))
         return;
     int *v;
     srow(pk.row, &v);
@@ -8220,6 +8340,19 @@ static void action(int a)
         pk_action(a);
         return;
     }
+    if (lm_open) {
+        if (lm_closing)
+            return;                         /* fading out */
+        if (a == A_UP && lm_row > 0)
+            lm_row--;
+        else if (a == A_DOWN && lm_row < NLM - 1)
+            lm_row++;
+        else if (a == A_OK)
+            pk_open_list(lm_row);
+        else if (a == A_BACK || a == A_VIEW)
+            lm_closing = 1, t_lm_close = now;
+        return;
+    }
     if (a == A_PREV || a == A_NEXT) {
         set_page(page + (a == A_NEXT ? 1 : -1));
         return;
@@ -8318,12 +8451,20 @@ static void action(int a)
     if (page == PG_ABOUT && a == A_OK)
         news_show(0);
     if (page == PG_GAMES && gmode == 0 && a == A_VIEW) {
-        /* all games or only the installed ones, kept for the next start */
-        view_v[0] = !view_v[0];
-        save_file("view", "Pinedra Collection's games page", VSETTINGS, 1, view_v);
+        lm_open = 1, lm_closing = 0, lm_row = 0, sm_lm = 0, t_lm = now;
+        return;
+    }
+    if (page == PG_GAMES && gmode == 0 && a == A_FAV && nshown > 0) {
+        int g = shown[sel];
+        gl[g].fav = !gl[g].fav;
+        if (!gl_fav_write(list_path("favorites"), gl, NGAMES)) {
+            gl[g].fav = !gl[g].fav;
+            say("Couldn't save the favorites");
+            return;
+        }
+        t_fav = now, fav_g = g;
+        say(gl[g].fav ? "Added to Favorites" : "Removed from Favorites");
         shown_build();
-        t_sel = now;
-        say(view_v[0] ? "Showing installed only" : "Showing all");
         return;
     }
     if (page != PG_GAMES || nshown == 0)
@@ -9022,6 +9163,19 @@ static void sheen(float x, float y, float w, float h, float p, float a)
 }
 
 
+/* a favorite's star, on a dark disc that keeps it readable on any picture */
+static void star(float x, float y, float r, float a)
+{
+    float px[10], py[10];
+    ui_disc(x, y, r * 1.45f, C(P_BACKGROUND, 0.78f * a));
+    for (int i = 0; i < 10; i++) {
+        float t = (float)i * 0.6283185f, q = i & 1 ? r * 0.42f : r;
+        px[i] = x + q * sinf(t), py[i] = y - q * cosf(t);
+    }
+    for (int i = 0; i < 10; i++)
+        ui_tri(x, y, px[i], py[i], px[(i + 1) % 10], py[(i + 1) % 10], C(P_ACCENT, a));
+}
+
 static void grid_draw(const grid_geo *G, float a, float e)
 {
     vb_flush();
@@ -9063,6 +9217,10 @@ static void grid_draw(const grid_geo *G, float a, float e)
         }
         if (st[0])
             chip(px + w - 8, py + 8, st, style, a, 1);
+        if (gl[g].fav) {
+            float d = compact ? 19 : 22, u = g == fav_g ? (now - t_fav) / 0.35f : 1;
+            star(px + d, py + d, (compact ? 10 : 12) * (u < 1 ? 1 + 0.6f * sinf(3.14159f * u) : 1), a);
+        }
         ui_text(G->nf, x + G->tw / 2, y + G->th + (compact ? 7 : 9), fit(G->nf, GAMES[g].name, G->tw),
                 C(P_TEXT, (n == sel ? 1 : r ? 0.78f : 0.5f) * a), 1);
     }
@@ -9564,10 +9722,18 @@ static void games_page(float dt)
         float w = compact ? 520 : 640, x = (ui_w - w) / 2, y = TOP + 40;
         char more[96];
         panel(x, y, w, 120, a);
-        if (view_v[0]) {
-            /* the view of the installed games, and none is */
-            snprintf(more, sizeof more, "%s shows all games, to install one.", key_name("Y", input_v[0]));
-            ui_text(F_ROW, ui_w / 2, y + 30, "No game installed yet", C(P_TEXT, a), 1);
+        if (view_v[LM_CAT] || view_v[LM_SYS] || view_v[LM_SHOW]) {
+            /* what the menu asks for, and no game is that */
+            int fav = view_v[LM_CAT] == CAT_FAV && !view_v[LM_SYS] && !view_v[LM_SHOW];
+            int inst = view_v[LM_SHOW] && !view_v[LM_CAT] && !view_v[LM_SYS];
+            if (fav)
+                snprintf(more, sizeof more, "%s on a game adds it. %s changes the list.", key_name("X", input_v[0]),
+                         key_name("Y", input_v[0]));
+            else
+                snprintf(more, sizeof more, inst ? "%s shows all games, to install one." : "%s changes the list.",
+                         key_name("Y", input_v[0]));
+            ui_text(F_ROW, ui_w / 2, y + 30, fav ? "No favorites yet" : inst ? "No game installed yet" : "No such game",
+                    C(P_TEXT, a), 1);
             ui_text(F_BODY, ui_w / 2, y + 70, more, C(P_TEXT, 0.62f * a), 1);
             return;
         }
@@ -9582,7 +9748,7 @@ static void games_page(float dt)
         lift[shown[n]] = sm(lift[shown[n]], n == sel && gmode == 0 ? 1.0f : 0.0f, dt, 14);
     /* the rows' scroll, by whole rows, the rows' tops on the page's. A step up or down to a row that is
      * whole in view (its picture and its name) leaves the view where it is; a step to a row cut off or out
-     * of view scrolls it by one row. A jump further (the start, Showing all or installed only) puts the
+     * of view scrolls it by one row. A jump further (the start, another list) puts the
      * chosen row under the row before it (where more than two show) */
     float vis = (BOTTOM - G.y0 + 6) / G.rh;
     int r = sel / G.cols, full = (int)((BOTTOM + 6 - G.y0 + (compact ? 13 : 18)) / G.rh);
@@ -12337,6 +12503,41 @@ static void keep_back(void)
     keep_closing = 1, t_keep_close = now;
 }
 
+/* the Games page's menu, over the grid: its rows as a settings page's, each with its choices (picker) */
+static void picker(float dt);
+static void list_menu(float dt)
+{
+    float a = fminf(1, (now - t_lm) / DLG_FADE);
+    if (lm_closing) {
+        float out = (now - t_lm_close) / DLG_FADE;
+        if (out >= 1) {
+            lm_open = lm_closing = 0;
+            return;
+        }
+        a *= 1 - out;
+    }
+    ui_rect(0, 0, ui_w, ui_h, C(P_BACKGROUND, 0.6f * a));
+    int tf = compact ? F_HEAD : F_TITLE;
+    float w = fminf(ui_w - 2 * M, compact ? 460 : 560), pad = compact ? 20 : 32, rh = compact ? 40 : 50;
+    float lh = ui_line_height(tf), h = 2 * pad + lh + 14 + NLM * rh, x = (ui_w - w) / 2, y = (ui_h - h) / 2;
+    ui_rect(x, y, w, h, C(P_BACKGROUND, a));
+    panel(x, y, w, h, a);
+    ui_rect_outline(x, y, w, h, 2, C(P_ACCENT, a));
+    ui_text(tf, x + pad, y + pad, "Games", C(P_TEXT, a), 0);
+    char n[24];
+    snprintf(n, sizeof n, nshown == 1 ? "%d game" : "%d games", nshown);
+    ui_text(F_SMALL, x + w - pad - ui_text_width(F_SMALL, n), y + pad + lh - ui_line_height(F_SMALL) - 4, n,
+            C(P_TEXT, 0.62f * a), 0);
+    y += pad + lh + 14;
+    sm_lm = sm(sm_lm, (float)lm_row, dt, 20);
+    focus_box(x + pad - 8, y + sm_lm * rh + 2, w - 2 * pad + 16, rh - 4, a, 1);
+    for (int i = 0; i < NLM; i++)
+        setting_row(x + pad - 4, y + i * rh, w - 2 * pad + 8, rh, VSETTINGS[i].label, VSETTINGS[i].opt[view_v[i]], i == lm_row,
+                    i == lm_row ? 1 + 0.12f * expf(-(now - t_value) * 9) : 1, a);
+    if (pk.open)
+        picker(dt);
+}
+
 static void keep_dialog(void)
 {
     if (!keep_closing && now - t_keep >= KEEP_SECS)
@@ -12720,7 +12921,7 @@ static void arc_answer(int add)
 static void clk_dialog(void);
 static void clk_frame(void)
 {
-    int quiet = !clk_mode && !news_open && !keep_open && !pk.open && eng_g < 0 && mv_g < 0 && del_g < 0 &&
+    int quiet = !clk_mode && !news_open && !keep_open && !pk.open && !lm_open && eng_g < 0 && mv_g < 0 && del_g < 0 &&
                 ini_g < 0 && warn_g < 0 && !vis_on && !err_mode && !ins_mode && !su_mode;
     if (clk_pending && quiet)
         clk_mode = clk_pending, clk_pending = 0, clk_btn = 0, t_clk = now;
@@ -12980,7 +13181,7 @@ static void su_frame(float dt)
         taken = 1;
         su_pending = su_auto && !su_seen();
     }
-    int quiet = !su_mode && !clk_mode && !clk_pending && !gpu_pending && !news_open && !keep_open && !pk.open &&
+    int quiet = !su_mode && !clk_mode && !clk_pending && !gpu_pending && !news_open && !keep_open && !pk.open && !lm_open &&
                 eng_g < 0 && mv_g < 0 && del_g < 0 && ini_g < 0 && warn_g < 0 && upd_g < 0 && dlg < 0 && !proc_open &&
                 !vis_on && !err_mode && !ins_mode && !party && t_exit < 0;
     if (su_pending && quiet && su_known()) {
@@ -13223,14 +13424,20 @@ static void footer(void)
         hint(&x, y, "B", "Cancel");
         return;
     }
+    if (lm_open) {
+        hint(&x, y, "Up Down", "Choose");
+        hint(&x, y, "A", "Change");
+        hint(&x, y, "B", "Close");
+        return;
+    }
     if (page == PG_GAMES && gmode == 0) {
         if (nshown > 0) {
             hint(&x, y, "A", "Open");
             hint(&x, y, "Start", "Play");
         }
-        /* the view shown now (0.29.1, after a player's "Installed Only doesn't respond": the hint named
-         * what Y does next, and read as the state it was not in) */
-        hint(&x, y, "Y", view_v[0] ? "Showing installed only" : "Showing all");
+        hint(&x, y, "Y", view_text());
+        if (nshown > 0)
+            hint(&x, y, "X", "Favorite");
     } else if (page == PG_GAMES && gmode == 1) {
         hint(&x, y, "Left Right", "Choose");
         if (desc_most > 0)
@@ -13523,7 +13730,9 @@ static void draw(float t, float dt)
         if (big_year)                   /* the new year over the page too: bright as it comes, then faint */
             scene_year(big_year, ui_w / 2, ui_h * 0.54f, fminf(ui_h * 0.34f, ui_w * 0.80f / 2.86f), 0.20f + 0.80f * fmaxf(0, 1 - (t - t_year) / 5));
     }
-    if (pk.open)
+    if (lm_open)
+        list_menu(dt);
+    else if (pk.open)
         picker(dt);
     if (warn_g >= 0)
         warn_dialog();
@@ -13697,6 +13906,7 @@ static int key_action(SDL_Keycode k, int shift)
     case SDLK_TAB: return shift ? A_PREV : A_NEXT;
     case SDLK_p: return A_PLAY;
     case SDLK_f: return A_VIEW;
+    case SDLK_x: return A_FAV;
     default: return -1;
     }
 }
@@ -13714,14 +13924,15 @@ static int pad_action(int b)
     case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return A_NEXT;
     case SDL_CONTROLLER_BUTTON_START: return A_PLAY;
     case SDL_CONTROLLER_BUTTON_Y: return A_VIEW;
+    case SDL_CONTROLLER_BUTTON_X: return A_FAV;
     default: return -1;
     }
 }
 
 static int demo_action(const char *tok)
 {
-    static const char *names[] = { "up", "down", "left", "right", "ok", "back", "prev", "next", "play", "view" };
-    for (int i = 0; i < 10; i++)
+    static const char *names[] = { "up", "down", "left", "right", "ok", "back", "prev", "next", "play", "view", "fav" };
+    for (int i = 0; i < (int)(sizeof names / sizeof names[0]); i++)
         if (!strcmp(tok, names[i]))
             return i;
     return -1;
@@ -13798,7 +14009,6 @@ int main(int argc, char **argv)
     ui_theme_set(getenv("PND_THEME") ? getenv("PND_THEME") : CSETTINGS[CSET_THEME].val[csetv[CSET_THEME]]);
     atomic_store(&gl_off, csetv[CSET_UPDCHK] == 1);    /* (option 1: Off) */
     load_file("input", ISETTINGS, 1, input_v);
-    load_file("view", VSETTINGS, 1, view_v);
     all_options();
     unsigned all_held = load_file("all", ASETTINGS, NASET, asetv);
     cpu_chosen = all_held >> ASET_CPU & 1;

@@ -1,7 +1,8 @@
 #!/bin/bash
 # run.sh - Pinedra Collection's host tests, on a PC with a C compiler (CC, cc without): the Frame rate's and
 # the Resolution's offers (hztest, restest), GitHub's answers for a latest release (ghreltest), the background
-# check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), a
+# check's reading of /proc (bgtest), the fade bands' cuts (fadetest), the dates that bring a theme (seasontest), the
+# games' order and favorites (listtest), the playing time the daemon counts (played), a
 # screen on its side (turntest), the add-on lists (addons_test), the titles' own tests (ports/NAME/*_test.sh: their
 # install rules), game files on a USB drive (usb_install), the pins, the daemon's and the engine
 # script's parts, what tools/titles.py makes (titles), the
@@ -35,6 +36,8 @@ run fadetest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/fadetest' tests/fadetest
 run padtest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/padtest' tests/padtest.c padnames.c && '$T/padtest'"
 run entry_mra bash tests/entry_mra.sh
 run seasontest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/seasontest' tests/seasontest.c season.c && '$T/seasontest'"
+mkdir -p "$T/lists"
+run listtest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/listtest' tests/listtest.c gamelist.c && '$T/listtest' '$T/lists'"
 run turntest sh -c "$CC -std=gnu11 -Wall -Wextra -o '$T/turntest' tests/turntest.c -lm && '$T/turntest'"
 run addons_test bash tests/addons_test.sh
 # the titles' own (ports/NAME/*_test.sh: install, prepare)
@@ -49,6 +52,7 @@ run pilotwings64_display sh ../pilotwings64/test-display.sh
 run pinned bash tests/pinned.sh
 run sgd_storage bash tests/sgd_storage.sh
 run pins bash tests/pins.sh
+run played bash tests/played.sh
 run prepare bash tests/prepare.sh
 run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh

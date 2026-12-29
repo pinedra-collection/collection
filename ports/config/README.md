@@ -232,8 +232,13 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   while the page shows), and saves a bug report (`bugreport.sh`).
 
 Controls: the arrows or the d-pad move, Enter or A chooses, Escape or B goes back, Page Up/Down, Q/E or
-the shoulder buttons change the page, P or Start plays the chosen game, F or Y switches the grid between
-all games and the installed ones.
+the shoulder buttons change the page, P or Start plays the chosen game, F or Y opens the grid's menu (Sort by,
+Category, System, Show), X makes the chosen game a favorite.
+
+The grid's list: the order and Show are kept in `settings/view.cfg`, Category and System in `/tmp/pinedra_view`, so they
+end when the MiSTer is switched off. System comes from `platform` in the titles' `port.toml` (`SYSTEMS` in
+`tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
+daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 
 ## Source files
 
@@ -252,6 +257,7 @@ all games and the installed ones.
 | `storage.c`, `storage.h` | The MiSTer's drives: the SD card, USB drives `/media/usb0` to `usb7`, the network share; names and free space |
 | `gdrom.c`, `gdrom.h` | A Dreamcast GD-ROM's files from a `.cue`, `.gdi` or `.iso` image or a copied disc, read-only (for gibletto's ports) |
 | `clock.c`, `clock.h` | The processor clock's test: two workers whose results must match the board's own clock's |
+| `gamelist.c`, `gamelist.h` | The grid's list: its orders, the favorites, the playing time read, when a game was added |
 | `padnames.c`, `padnames.h` | A title's own button names: its `buttons.txt`, the menu entry made from it, and the lines for `MiSTer.ini` that keep its section `[arcade]` from such a title |
 | `cdrip.c` | `cdrip [-j JOBS] CUE OUTDIR [QUALITY]`: a CD image's audio tracks as Ogg Vorbis files |
 | `res.h`, `hz.h` | The Resolution menu's places and which Frame rate options a TV is offered |
@@ -290,6 +296,7 @@ without changing the public tables. A public build never defines `PND_OVERLAY`.
 | `/media/fat/pinedra/settings/config.cfg` | Collection's own (its screen size) |
 | `/media/fat/pinedra/settings/paths.cfg` | `menu=` the menu folder's place, `games=` the default games folder, `data.DIR=` each game's data folder |
 | `/media/fat/pinedra/settings/last`, `news`, `view.cfg`, `input.cfg`, `art/` | The game that ran last, the changelog seen, the grid's view, the input hints, the pictures kept |
+| `/media/fat/pinedra/settings/played`, `favorites`, `added` | The playing time (`DIR SCRIPT SECONDS`, written by the daemon), the favorites (an id a line), the order the games were added in (`NUMBER ID`) |
 | `/media/fat/games/pinedra/<dir>/` | A game's data folder by default (a USB drive's or the share's `games/pinedra/<dir>` comes first) |
 | `/media/fat/pinedra/install/` | The install folder |
 | `/media/fat/pinedra/meta/pnd_titles.json`, `meta/tiles/ID.png` | The games ready to play and their pictures, for other programs (below) |
