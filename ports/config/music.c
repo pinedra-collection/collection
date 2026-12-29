@@ -1132,7 +1132,7 @@ static void scan_th7(const char *bgm, const char *dat, ilist *L)
         file_label(name, it->t.label, sizeof it->t.label);
         snprintf(it->t.path, sizeof it->t.path, "%s", bgm);
         it->t.kind = MT_RANGE;
-        it->t.pcm = 1;
+        it->t.pcm = 44100;
         it->t.fmt = MF_WAV;
         it->t.off = start, it->t.len = len, it->t.ulen = intro < len ? intro & ~3u : 0;
     }
@@ -1202,6 +1202,37 @@ static void pck_found(const gdp_piece *p, void *ctx)
     it->t.off = p->off, it->t.len = p->len;
 }
 
+static void scan_pcm(const char *path, ilist *L)
+{
+    DIR *d = opendir(path);
+    if (!d)
+        return;
+    int first = L->n;
+    struct dirent *e;
+    while ((e = readdir(d))) {
+        const char *dot = strrchr(e->d_name, '.');
+        char p[1024];
+        struct stat sb;
+        snprintf(p, sizeof p, "%s/%s", path, e->d_name);
+        if (e->d_name[0] == '.' || !dot || strcasecmp(dot, ".pcm") || stat(p, &sb) != 0 || !S_ISREG(sb.st_mode) ||
+            sb.st_size < 48000 * 4 || sb.st_size > 48000LL * 4 * 3600 || (sb.st_size & 3))
+            continue;
+        item *it = push(L);
+        if (!it)
+            break;
+        snprintf(it->t.path, sizeof it->t.path, "%s", p);
+        snprintf(it->key, sizeof it->key, "%s", e->d_name);
+        own_name(e->d_name, it->nm, sizeof it->nm);
+        file_label(e->d_name, it->t.label, sizeof it->t.label);
+        it->t.kind = MT_RANGE;
+        it->t.pcm = 48000;
+        it->t.fmt = MF_WAV;
+        it->t.len = it->t.ulen = (unsigned)sb.st_size;
+    }
+    closedir(d);
+    qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
+}
+
 static void scan_pck(const char *path, ilist *L)
 {
     FILE *f = fopen(path, "rb");
@@ -1226,6 +1257,7 @@ static void scan_pck(const char *path, ilist *L)
  *   afs a CRI AFS archive of ADX pieces     gm  a GameMaker game's data file
  *   th7 Touhou 7's thbgm.dat (+ its archive, whose thbgm.fmt says where the pieces lie)
  *   org Cave Story's folder of Organya songs
+ *   pcm a folder's .pcm files, sound without a header: 16-bit stereo at 48000 Hz
  *   pck a Godot game's .pck (godotpck.h)
  * A place that is there but holds no music gives way to the next alternative.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
@@ -1330,6 +1362,8 @@ static void scan_source(const char *kind, const char *p, const char *base, const
         scan_org(p, L);
     else if (!strcmp(kind, "pck"))
         scan_pck(p, L);
+    else if (!strcmp(kind, "pcm"))
+        scan_pcm(p, L);
     /* Heretic's and Hexen's music as their engine plays it: its OPL player (0.20.0) */
     if ((!strcmp(kind, "wh") || !strcmp(kind, "wx")) && opl_exe[0])
         for (int i = first; i < L->n; i++)
@@ -2142,8 +2176,8 @@ static SDL_RWops *gen_rw(void *ctx, void (*reset)(void *), void (*make)(void *, 
     return c;
 }
 
-/* plain sound in a file (Touhou 7's thbgm.dat), played as an ADX track is: the whole once, and one with a loop
- * to its end, its loop once more and GEN_FADE_S more of it fading out */
+/* plain sound in a file (Touhou 7's thbgm.dat, a .pcm file), played as an ADX track is: the whole once, and one
+ * with a loop to its end, its loop once more and GEN_FADE_S more of it fading out */
 #define GEN_FADE_S 8
 typedef struct {
     FILE *f;
@@ -2190,9 +2224,10 @@ static SDL_RWops *pcm_rw(const mtrack *t)
         return NULL;
     }
     p->start = t->off, p->total = t->len / 4, p->intro = t->ulen / 4;
-    p->loop = p->intro < p->total && p->total - p->intro >= 44100;
-    uint64_t frames = p->loop ? p->total + (p->total - p->intro) + GEN_FADE_S * 44100u : p->total;
-    return gen_rw(p, pc_reset, pc_make, pc_drop, 44100, frames, p->loop ? frames - GEN_FADE_S * 44100u : UINT64_MAX);
+    unsigned rate = t->pcm;
+    p->loop = p->intro < p->total && p->total - p->intro >= rate;
+    uint64_t frames = p->loop ? p->total + (p->total - p->intro) + GEN_FADE_S * rate : p->total;
+    return gen_rw(p, pc_reset, pc_make, pc_drop, rate, frames, p->loop ? frames - GEN_FADE_S * rate : UINT64_MAX);
 }
 
 /* Cave Story's song (organya.h), played the same way: with its loop once more and a fade */

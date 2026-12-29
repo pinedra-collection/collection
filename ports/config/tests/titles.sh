@@ -131,6 +131,30 @@ do = \"skip\"
 bytes = 1"; refused '"skip" is out of order'
 beta '' '[game.settings]
 row = "beta-row"'; refused '"beta-row" is no setting'
+beta '' '[game.settings]
+fixed-sizes = true'; refused 'fixed-sizes without sizes'
+beta '' '[game.settings.window-size]
+files = ["f"]
+format = "yaml"
+height = "h"'; refused 'a height alone needs modes'
+install='[game.install]
+source = "pc"
+prerequisites = "p"
+prerequisites-short = "p"
+[[game.install.step]]
+do = "place-files"
+[[game.install.file]]
+match = ["a", "b"]'
+beta '' "$install"; make || no "$(cat "$T/err")"
+beta '' "$install
+edition = \"x\""; refused 'edition and complete go with side-by-side'
+beta '' "$install
+target = \"c\""; refused 'target is for one file'
+beta '' "$install"
+sed -i 's/^editions = .*/side-by-side = true\neditions = [{ id = "x", edition = "X" }]/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^match = .*/match = "a"\nrequired = true/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^required = true/&\nedition = "x"/' "$D/beta/port.toml"; make || no "$(cat "$T/err")"
+sed -i 's/^required = true/&\ncomplete = true/' "$D/beta/port.toml"; refused 'required and complete exclude each other'
 beta 'size-mb = "x"'; refused 'size-mb is not a whole number'
 title beta '' '' < <(game two Beta '' ''); refused 'the game id "two" is in'
 title beta '' '' < /dev/null; refused 'no [[game]]'

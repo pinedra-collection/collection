@@ -37,9 +37,9 @@ typedef struct {
                                          * len its length, ulen its fade (ms). 2: Homeworld's, which its port's
                                          * homeworld-music plays the same way from the game's HW_Music.wxd (the
                                          * engine's own decoder) */
-    unsigned char pcm;                  /* sound without a header, 16-bit stereo at 44100 Hz (Touhou 7's
-                                         * thbgm.dat): off and len its bytes in the file, ulen those before its
-                                         * loop */
+    unsigned short pcm;                 /* sound without a header, 16-bit stereo at this rate (Touhou 7's
+                                         * thbgm.dat, a folder's .pcm files): off and len its bytes in the file,
+                                         * ulen those before its loop (all of them: none) */
     unsigned char org;                  /* Cave Story's song (path its .org), made by music.c's Organya player */
 } mtrack;
 

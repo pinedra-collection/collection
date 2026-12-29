@@ -97,6 +97,9 @@ int install_cvs_disc(const char *path);
 int install_disc_own(const char *path);
 /* whether install.c has rules for the game */
 int install_known(const char *game_id);
+/* a game whose editions lie side by side (side-by-side in ports/NAME/port.toml): how many it has, 0 for any other
+ * game, and in THERE a bit for each whose needed files are all in GDIR, its data folder */
+int install_editions(const char *game_id, const char *gdir, unsigned *there);
 /* whether its rules take add-ons too: files for the game's addons/ that the game does not need
  * (Doom's and Doom II's, Pinedra Collection 0.19.0) */
 int install_addons(const char *game_id);
