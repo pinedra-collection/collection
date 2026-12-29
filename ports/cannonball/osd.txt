@@ -1,0 +1,2 @@
+# The game's own lines in MiSTer's OSD. New lines go at the end.
+coin = Insert coin
