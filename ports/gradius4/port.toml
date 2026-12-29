@@ -87,11 +87,11 @@ guide-entry = """
 guide = """
 Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
-game: gradius4.zip. No BIOS set. At its first start it says RTC checksum error.
-Choose Service Mode in the OSD, then go up to the last line and press Start on
-each of the three pages that follow. The second asks: choose Yes. The core's
-own OSD lines set its picture: Aspect ratio, Monitor type, and the flips. To
-leave, open the OSD and choose Quit to Pinedra Collection.
+game: gradius4.zip. No BIOS set. At its first start it says RTC checksum
+error. Choose Service Mode in the OSD, then go up to the last line and press
+Start on each of the three pages that follow. The second asks: choose Yes. The
+OSD has the game's own lines: Monitor Type and the flips. To leave, open the
+OSD and choose Quit to Pinedra Collection.
 """
 
 [[documents.notice]]

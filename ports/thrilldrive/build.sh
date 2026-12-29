@@ -9,5 +9,5 @@ O=$W/thrilldrive-mister
 rm -rf "$O"
 mkdir -p "$O"
 install -m 755 "$HERE/run.sh" "$HERE/prepare.sh" "$O/"
-cp "$HERE/buttons.txt" "$HERE/VERSION" "$O/"
+cp "$HERE/buttons.txt" "$HERE/osd.txt" "$HERE/VERSION" "$O/"
 ls -l "$O"

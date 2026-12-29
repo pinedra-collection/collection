@@ -15,3 +15,8 @@ touch "$T/install/GRADIUS4.ZIP"
 plan gradius4 install
 grep -q "complete 1, missing ''" "$T/plan"
 test -f "$T/gradius4/gradius4.zip"
+
+# the OSD's lines, by the names and bits the program and the core know
+head -c 20480 /dev/zero > "$T/mem"          # stands in for the core's memory
+PND_OSD_MEM=$T/mem PND_OSD_FORCE=1 python3 -B ../launcher/pinedra_osd.py put ../gradius4/osd.txt > "$T/env"
+grep -qx 'PND_OSD_MAP=monitor:25:1:2,flipv:26:1:2,fliph:27:1:2,post:28:1:2,service:29:0:0' "$T/env"

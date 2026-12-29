@@ -18,6 +18,7 @@ is Gradius IV's own.
 | `run.sh` | Starts the shared program with this game |
 | `prepare.sh` | Has the shared `roms.py` make the images from the player's set: after the install, and at a start without them |
 | `buttons.txt` | The game's names for the buttons |
+| `osd.txt` | The game's own lines in MiSTer's OSD, for a core that takes them ([`hornet`](../hornet/)) |
 | `build.sh` | Lays these files into `WORKDIR/gradius4-mister/` |
 
 ## The game data

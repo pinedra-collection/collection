@@ -86,12 +86,12 @@ guide-entry = """
 """
 guide = """
 Thrill Drive is ppriest's port of Konami's arcade game, on the Pinedra Hornet
-core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the arcade
-game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split set needs
-both. No BIOS set. At its first start it says backup data error. Choose Service
-Mode in the OSD, then go down to Save and exit and press Start. The core's own
-OSD lines set its picture: Aspect ratio, Monitor type, and the flips. To leave,
-open the OSD and choose Quit to Pinedra Collection.
+core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
+arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
+set needs both. No BIOS set. At its first start it says backup data error.
+Choose Service Mode in the OSD, then go down to Save and exit and press Start.
+The OSD has the game's own lines: Monitor Type and the flips. To leave, open
+the OSD and choose Quit to Pinedra Collection.
 """
 
 [[documents.notice]]

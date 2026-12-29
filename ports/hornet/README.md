@@ -33,6 +33,13 @@ partition, `/tmp/g4cg`. The port's own launcher uses the same one, so the two ne
 
 It ends with 75 when another core was loaded.
 
+## The OSD's lines
+
+Each title has its lines in its `osd.txt`. The daemon puts them into a core of interface level 22 and exports
+`PND_OSD_MAP`, by which the program finds each line's bits: a line's name is the same there and in the program's
+`src/port/input.c`. The core reads one line itself, Monitor Type, at the first line's bit, 25, so that line stays first.
+A core of a lower level keeps its own menu, and without `PND_OSD_MAP` the program reads that menu's bits.
+
 ## The images
 
 `roms.py SET FOLDER` finds each ROM by its CRC-32 in the zips of the data folder, so a merged, a split and a full set all
@@ -45,4 +52,4 @@ settings and scores.
 ## Limits
 
 - NBA Play By Play has two of the cabinet's four players.
-- Teraburst's guns are moved with the pads.
+- Teraburst's sights are moved with a pad or a mouse. Light guns are untested.

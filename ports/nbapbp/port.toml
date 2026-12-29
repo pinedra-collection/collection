@@ -81,11 +81,11 @@ guide-entry = """
 guide = """
 NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
 Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
-arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the clock.
-Choose Service Mode in the OSD twice, then go up to Game mode in the menu that
-follows and press Start. The core's own OSD lines set its picture: Aspect
-ratio, Monitor type, and the flips. To leave, open the OSD and choose Quit to
-Pinedra Collection.
+arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
+clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
+menu that follows and press Start. The OSD has the game's own lines: Monitor
+Type and the flips. To leave, open the OSD and choose Quit to Pinedra
+Collection.
 """
 
 [[documents.notice]]

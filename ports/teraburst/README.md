@@ -18,6 +18,7 @@ is Teraburst's own.
 | `run.sh` | Starts the shared program with this game |
 | `prepare.sh` | Has the shared `roms.py` make the images from the player's set: after the install, and at a start without them |
 | `buttons.txt` | The game's names for the buttons |
+| `osd.txt` | The game's own lines in MiSTer's OSD, for a core that takes them ([`hornet`](../hornet/)) |
 | `build.sh` | Lays these files into `WORKDIR/teraburst-mister/` |
 
 ## The game data
@@ -38,3 +39,7 @@ At its first start it says RTC data error. Choose Service Mode in the OSD once.
 | Y | Pause |
 | Select | Coin |
 | Start | Start |
+
+The D-pad and the left stick aim, for each player. A mouse aims too, for the first player unless the OSD says otherwise:
+its left button is the trigger, its right one the bomb. The OSD's P1 stick and P2 stick lines say whether a stick aims,
+is a D-pad, or is taken for one at its ends (Auto). Light guns are untested.

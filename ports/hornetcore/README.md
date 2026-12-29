@@ -14,7 +14,8 @@ The folder is shared by the core's titles (`ports/launcher/shared.txt`): it reac
 A title names the core as `cores = [{ gpu = "hornet" }]`.
 
 - It needs an SDRAM module.
-- Its tag is `PHNT` and its interface level 17: the OSD's Quit to Pinedra Collection works.
+- Its tag is `PHNT` and its interface level 17: the OSD's Quit to Pinedra Collection works. A title's `osd.txt` needs
+  level 22.
 - It does not read the picture's position and flicker filter (0x48), and does not use the held analog video lines
   (0x68), so none of Pinedra Collection's display settings reach it. Its own OSD has Aspect ratio, Monitor Type (15 or
   24 kHz), the screen flips, Skip Post and Service Mode, which MiSTer keeps for each game.
