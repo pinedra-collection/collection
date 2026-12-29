@@ -29,6 +29,10 @@ join a server.
 """
 size-mb = 480
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Quake_III_Arena"
+
 [game.data]
 missing-msg = "baseq3/pak0.pk3"
 editions = [
@@ -149,6 +153,10 @@ Harvester, new weapons (chaingun, nailgun, prox launcher) and new power-ups. Nee
 """
 expands = "q3"
 size-mb = 340
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Quake_III_Arena"
 
 [game.data]
 missing-msg = "missionpack/pak0.pk3"

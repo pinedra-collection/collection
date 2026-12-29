@@ -271,9 +271,14 @@ class Package:
         name = g.need('title')
         systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
         out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
-        g.core('developers', list)
-        g.core('publishers', list)
-        g.core('year', int)
+        credits = {'developer': g.core('developers', list), 'publisher': g.core('publishers', list), 'year': g.core('year', int)}
+        for n in g.tables('source'):
+            for credit in n.need('reference', list):
+                if not credits.get(credit):
+                    n.fail('reference names "%s", which is %s' % (credit, 'empty' if credit in credits else 'none of: ' + ', '.join(credits)))
+            if [n.get('url'), n.get('note')] == [None, None]:
+                n.fail('no url, and no note that says why')
+            n.done()
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))

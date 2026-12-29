@@ -32,6 +32,10 @@ gibletto's port: https://github.com/gibletto/mvc2-naomi-dc
 # gibletto's ports: his shortcuts' setname, the name his MiSTer.ini section and main go by
 cores = [{ name = "MVC2 Pinedra" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Marvel_vs._Capcom_2:_New_Age_of_Heroes"
+
 [game.data]
 missing-msg = "mvsc2.zip or your USA disc's image"
 editions = [{ edition = "Arcade or Dreamcast" }]

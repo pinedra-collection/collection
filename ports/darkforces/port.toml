@@ -27,6 +27,10 @@ F10 to switch renderers. https://github.com/asturur/TheForceEngine/tree/pinedra-
 """
 size-mb = 70
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_Dark_Forces"
+
 [game.data]
 missing-msg = "Four GOB files and the LFD folder from Dark Forces"
 editions = [{ edition = "Full game", file = "DARK.GOB" }]

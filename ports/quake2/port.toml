@@ -31,6 +31,10 @@ Steam brings the full game.
 """
 size-mb = 520
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Quake_II"
+
 [game.data]
 missing-msg = "baseq2/pak0.pak"
 size-of = "baseq2"
@@ -160,6 +164,11 @@ ion ripper, the phalanx particle cannon and the trap. Needs Quake II's full game
 expands = "q2"
 size-mb = 180
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://gamepressure.com/games/quake-ii-the-reckoning/z3186d"
+note = "The page has its later name, Activision Blizzard"
+
 [game.data]
 missing-msg = "xatrix/pak0.pak"
 size-of = "xatrix"
@@ -244,6 +253,10 @@ game.
 """
 expands = "q2"
 size-mb = 220
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://www.esrb.org/ratings/3587/quake-ii-mission-pack-ground-zero/"
 
 [game.data]
 missing-msg = "rogue/pak0.pak"

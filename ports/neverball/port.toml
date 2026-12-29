@@ -25,6 +25,11 @@ software (GPL), it comes whole with its package. gmcnaught's port of the game's 
 """
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["year"]
+url = "https://www.wikidata.org/wiki/Q568831"
+note = "The game's first release, not 1.6.0's"
+
 [game.data]
 missing-msg = "nothing: the game comes whole with its package"
 editions = [{ edition = "Free game", file = ".neverball" }]

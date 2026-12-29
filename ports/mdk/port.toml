@@ -21,6 +21,11 @@ resolution, FPS cap and filtering in Options > Video. https://github.com/asturur
 """
 size-mb = 155
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/MDK_(video_game)"
+note = "North America. For Europe the pages disagree: Shiny Entertainment or Interplay"
+
 [game.data]
 missing-msg = "TRAVERSE, FALL3D, STREAM and MISC from MDK"
 editions = [{ edition = "Full game", file = "TRAVERSE/TRAVSPRT.BNI" }]

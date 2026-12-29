@@ -25,6 +25,11 @@ https://github.com/gmcnaught/cash.cow.dx-mister
 """
 size-mb = 25
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://store.steampowered.com/app/2225830/"
+note = "Sebastian Kostka's studio"
+
 [game.data]
 missing-msg = "CashCowDX.pck from your copy, GOG's or Steam's"
 editions = [{ edition = "Full game", file = "CashCowDX.pck" }]

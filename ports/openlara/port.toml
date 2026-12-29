@@ -22,6 +22,10 @@ frame rate of 100.
 """
 size-mb = 200
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Tomb_Raider_(1996_video_game)"
+
 [game.data]
 missing-msg = "DATA/ and FMV/ (the CD's folders)"
 editions = [{ edition = "Full game", file = "DATA/LEVEL1.PHD" }]

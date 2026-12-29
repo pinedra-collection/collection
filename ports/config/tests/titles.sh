@@ -124,6 +124,17 @@ credits=${credits/'publishers = []'/'year = 1999'}; beta; refused 'no publishers
 credits=$credits$'\npublishers = ["Somebody"]'; beta; make || no "$(cat "$T/err")"
 beta '' $'[game.settings]\nrow = ""'; refused 'row is empty'
 sed -i '/^engine = "P"$/d' "$D/beta/port.toml"; refused 'no engine: only one author can stand for it'
+sourced() { beta "[[game.source]]
+$1"; }
+sourced 'reference = ["publisher"]
+url = "https://www.example.org/"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]
+note = "n"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]'; refused 'no url, and no note'
+sourced 'reference = ["developer"]
+note = "n"'; refused 'reference names "developer", which is empty'
+sourced 'reference = ["title"]
+note = "n"'; refused 'reference names "title", which is none of'
 beta 'cores = [{ gpu = "es3" }]'; refused 'gpu = "es3" is none of'
 beta 'expands = "gamma"'; refused 'expands = "gamma"'
 beta 'expands = "x'; refused 'beta/port.toml: '

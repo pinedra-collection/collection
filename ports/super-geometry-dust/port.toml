@@ -26,6 +26,11 @@ and runs its setup, which needs about 150 MB on the SD card. Turbochop's port:
 https://github.com/Turbochop/super-geometry-dust-pinedra
 """
 
+[[game.source]]
+reference = ["year"]
+url = "https://pdroms.de/open-pandora/super-geometry-dust-v1-0-1-1-pandora-game"
+note = "Version 1.0.1.1, 12 May 2011. A video called \"First Release\" is from the day before: https://www.youtube.com/watch?v=05ERPE-p8mo"
+
 [game.data]
 missing-msg = "Turbochop's release, from GitHub"
 editions = [{ edition = "Free download", file = "SuperGeometryDust-pinedra" }]

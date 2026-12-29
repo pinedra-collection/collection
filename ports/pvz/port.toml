@@ -28,6 +28,11 @@ size-mb = 50
 # no dot in a core's name: MiSTer's files for it go by the name
 cores = [{ name = "p_Plants vs Zombies", gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Plants_vs._Zombies_(video_game)"
+note = "[Steam](https://store.steampowered.com/app/3590/) lists Electronic Arts too, which bought PopCap later"
+
 [game.data]
 missing-msg = "main.pak from your copy of the Game of the Year Edition"
 editions = [{ edition = "Game of the Year", file = "main.pak" }]

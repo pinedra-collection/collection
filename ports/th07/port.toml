@@ -23,6 +23,10 @@ Spanish), and Restart. kimchiman52's port: https://github.com/kimchiman52/th07-m
 """
 cores = [{ name = "TH07" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Perfect_Cherry_Blossom"
+
 [game.data]
 missing-msg = "th07.dat and thbgm.dat of Touhou 7 v1.00b"
 editions = [{ edition = "PC" }]

@@ -31,6 +31,11 @@ port, through gmloader-next, after PortMaster's: github.com/gmcnaught/gmloader-n
 size-mb = 260
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://store.steampowered.com/app/391540/"
+note = "The PC version. The page has the name as tobyfox"
+
 [game.data]
 missing-msg = "data.win (the Linux version's game.unx) and the *.ogg files beside it, from your copy"
 editions = [
