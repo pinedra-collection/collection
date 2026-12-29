@@ -4874,7 +4874,11 @@ static int fps_game(int g)
 {
     static const char *const fps[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
                                        "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d",
-                                       "darkforces" };
+                                       "darkforces",
+#ifdef PND_OVERLAY
+#include "overlay/config_fps.inc"
+#endif
+    };
     for (size_t i = 0; i < sizeof fps / sizeof fps[0]; i++)
         if (!strcmp(GAMES[g].id, fps[i]))
             return 1;
@@ -4886,6 +4890,9 @@ static unsigned systems_of(int g)
 {
     static const struct { const char *id; unsigned sys; } SYSTEMS[] = {
 #include "gen/systems.inc"
+#ifdef PND_OVERLAY
+#include "overlay/config_systems.inc"
+#endif
     };
     for (size_t i = 0; i < sizeof SYSTEMS / sizeof SYSTEMS[0]; i++)
         if (!strcmp(SYSTEMS[i].id, GAMES[g].id))
