@@ -34,11 +34,10 @@ note = "The game's first release, not 1.6.0's"
 missing-msg = "nothing: the game comes whole with its package"
 editions = [{ edition = "Free game", file = ".neverball" }]
 
-# Neverball: its data is in the package, not in the data folder: the game's own icon from its repository, at the commit
-# the port is built from, whole
+# Neverball: its data is in the package, not in the data folder, so its title screen is this folder's title.png
 [game.artwork.thumbnail]
-url = "https://raw.githubusercontent.com/Neverball/neverball/16945b8abe77fdaf0d3b6728f7cd25819bb0a707/dist/neverball_512.png"
-fit = "contain"
+url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/neverball/title.png"
+fit = "cover"
 
 [game.catalogue]
 linked = true
