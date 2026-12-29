@@ -352,6 +352,13 @@
  #include "machineDependent.h"
  #include "menu.h"
  #include "particle.h"
+@@ -86,5 +87,5 @@
+ } HitBox;
+
+-#define MAX_HIT_BOX_COUNT 256
++#define MAX_HIT_BOX_COUNT 1280
+ /// \endcond
+ static HitBox hitBoxes[MAX_HIT_BOX_COUNT];
 @@ -294,7 +295,7 @@
      af = angleFrom;
      ao = angleTo - angleFrom;
@@ -383,22 +390,23 @@
    for (int i = 0; i < count; i++) {
      hash = hash * 37 + values[i];
    }
-@@ -609,7 +610,27 @@
+@@ -609,7 +610,28 @@
  static ScoreBoard scoreBoards[MAX_SCORE_BOARD_COUNT];
  static int scoreBoardsIndex;
 
 -static void initScore() { score = prevScore = hiScore = 0; }
 +// IDs follow menuGameList.c. Append new games to preserve the file mapping.
 +static int selected;
-+static int records[20];
++static int records[24];
 +static bool dirty;
 +
 +static void loadRecords(void) {
 +  FILE *fp = fopen("scores.dat", "rb");
 +  if (!fp) return;
-+  // The original 16 entries keep their indices. Ignore partial records.
++  // Keep the original 16 or 20 records and zero the unused tail.
++  memset(records, 0, sizeof records);
 +  size_t n = fread(records, 1, sizeof records, fp);
-+  if ((n != 16 * sizeof records[0] && n != sizeof records) ||
++  if ((n != 16 * sizeof records[0] && n != 20 * sizeof records[0] && n != sizeof records) ||
 +      fgetc(fp) != EOF || ferror(fp))
 +    memset(records, 0, sizeof records);
 +  fclose(fp);
@@ -412,7 +420,7 @@
 
  static void initScoreBoards() {
    for (int i = 0; i < MAX_SCORE_BOARD_COUNT; i++) {
-@@ -808,6 +826,7 @@
+@@ -808,6 +827,7 @@
    va_list args;
    va_start(args, format);
    vsnprintf(cc, 98, format, args);
@@ -420,7 +428,7 @@
    md_consoleLog(cc);
  #else
    md_consoleLog(format);
-@@ -905,12 +924,12 @@
+@@ -905,12 +925,12 @@
    char *line = description;
    while (strlen(line) > 0) {
      char *ni = strchr(line, '\n');
@@ -436,7 +444,7 @@
      descriptions[descriptionLineCount][lln] = '\0';
      if (lln > dl) {
        dl = lln;
-@@ -976,7 +995,17 @@
+@@ -976,7 +996,17 @@
                   viewSizeY * 0.5f, false, true);
  }
 
@@ -454,7 +462,7 @@
    state = STATE_GAME_OVER;
    if (isReplaying) {
      stopReplay();
-@@ -1008,6 +1037,8 @@
+@@ -1008,6 +1038,8 @@
  void gameOver() { initGameOver(); }
 
  static void resetGame(int gameIndex) {
@@ -463,7 +471,7 @@
    Game game = getGame(gameIndex);
    title = game.title;
    description = game.description;
-@@ -1020,7 +1051,7 @@
+@@ -1020,7 +1052,7 @@
    md_initView(viewSizeX, viewSizeY);
    initColor();
    initCharacter();
@@ -472,7 +480,7 @@
    initParticle();
    initSound(title, description, options.soundSeed);
    initReplay();
-@@ -1060,6 +1091,7 @@
+@@ -1060,6 +1092,7 @@
  EMSCRIPTEN_KEEPALIVE
  void initGame() {
    initInput();
@@ -497,7 +505,7 @@
  #include "cglp.h"
 
 -#define MAX_GAME_COUNT 16
-+#define MAX_GAME_COUNT 21
++#define MAX_GAME_COUNT 25
  #define KEY_REPEAT_DURATION 30
  int gameCount = 0;
  static Game games[MAX_GAME_COUNT];
@@ -523,7 +531,7 @@
        text(">", 3, y + 3);
 --- a/lib/menuGameList.c
 +++ b/lib/menuGameList.c
-@@ -14,6 +14,12 @@
+@@ -14,6 +14,16 @@
  void addGameInTow();
  void addGameTimberTest();
 
@@ -532,11 +540,15 @@
 +void addGameGrowth(void);
 +void addGameLland(void);
 +void addGameLightDark(void);
++void addGameOrbitMan(void);
++void addGameBamboo(void);
++void addGameNumberBall(void);
++void addGameFlipO(void);
 +
  void addGames() {
    addGamePakuPaku();
    addGameThunder();
-@@ -30,4 +36,9 @@
+@@ -30,4 +40,13 @@
    addGameGrapplingH();
    addGameInTow();
    addGameTimberTest();
@@ -545,6 +557,10 @@
 +  addGameGrowth();
 +  addGameLland();
 +  addGameLightDark();
++  addGameOrbitMan();
++  addGameBamboo();
++  addGameNumberBall();
++  addGameFlipO();
  }
 --- a/lib/sound.c
 +++ b/lib/sound.c

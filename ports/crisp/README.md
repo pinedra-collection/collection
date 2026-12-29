@@ -5,7 +5,7 @@ The 16 games and C library by ABA Games are from [crisp-game-lib-portable at 7c3
 
 Run `bash ports/crisp/build.sh WORKDIR` with the Collection runtime and pinedra-arm image. The build normalizes trailing whitespace and line endings before applying crisp.patch. WORKDIR/crisp-mister contains the executable and launcher. All games are built in. SDL2 handles video, controls and scheduled audio.
 
-The last four games are C adaptations of [ABA Games’ JavaScript originals](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58/docs) under the MIT licence in LICENSE-games.txt.
+The last eight games are C adaptations of [ABA Games’ JavaScript originals](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58/docs) under the MIT licence in LICENSE-games.txt.
 
 | Game | Controls |
 |---|---|
@@ -13,6 +13,10 @@ The last four games are C adaptations of [ABA Games’ JavaScript originals](htt
 | GROWTH | Hold to grow, release to shrink |
 | LLAND | Hold to thrust upwards |
 | LIGHT DARK | Tap to change sides, hold to fly |
+| ORBIT MAN | Tap to launch to the farthest planet on the guide line |
+| BAMBOO | Tap to turn, hold to pass through stalks |
+| NUMBER BALL | Hold to aim, release to land on the matching number |
+| FLIP O | Tap to flip the paddles, break red blocks for extra balls |
 
 ## Controls
 
@@ -20,6 +24,10 @@ The last four games are C adaptations of [ABA Games’ JavaScript originals](htt
 - Follow the instructions on each title screen. A and B correspond to Z and X.
 - Start or P pauses play and audio. Select or Esc returns to the game list and exits from the list.
 
-The menu scrolls to the twentieth game, LIGHT DARK. The launcher defaults to 640 × 480 with vertical sync enabled. The view keeps each game's original aspect ratio.
+The menu scrolls to the twenty-fourth game, FLIP O. The launcher defaults to 640 × 480 with vertical sync enabled. The view keeps each game's original aspect ratio.
 
-Records are saved at game over, on return to the menu and on normal exit. The game closes scores.dat.tmp before replacing scores.dat in the data folder (default `/media/fat/games/pinedra/crisp/`). Failed writes are retried on the next save. Title demos do not earn records. The game accepts the original 64-byte score table and writes 80 bytes on the next record. Keep the 20 entries in menuGameList.c in the same order to preserve these scores.
+Records are saved at game over, on return to the menu and on normal exit. The game closes scores.dat.tmp before replacing scores.dat in the data folder (default `/media/fat/games/pinedra/crisp/`). Failed writes are retried on the next save. Title demos do not earn records. The game accepts both 64-byte and 80-byte score tables and writes 96 bytes on the next record. Keep the 24 entries in menuGameList.c in the same order to preserve these scores.
+
+## PC checks
+
+Run `bash ports/crisp/test.sh /path/to/crisp-game-lib-portable` with Clang, SDL2 development files and pkg-config. The test uses dummy SDL drivers and a temporary directory. It exercises all 24 menu entries, the four new games, and recovery from failed writes with 16, 20 and 24 records. Three save warnings are expected.
