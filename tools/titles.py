@@ -36,12 +36,15 @@ DOCUMENTS = ('ports/README.md', 'NOTICE.md', 'release/README.md')
 CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
-TABLES = ('games core_names core_files descs settings resolutions own_setting vr2_settings flags vsync_game '
+TABLES = ('games core_names core_files descs systems settings resolutions own_setting vr2_settings flags vsync_game '
           'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
 
 CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2'}
+# the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
+SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
+           'Nintendo 64': 'SYS_N64', 'PSP': 'SYS_PSP'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
 SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
@@ -257,7 +260,8 @@ class Package:
 
     def game(self, out, key, g):
         name = g.need('title')
-        g.core('platform', list)
+        systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
+        out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
         g.core('developers', list)
         g.core('publishers', list)
         g.core('year', int)
