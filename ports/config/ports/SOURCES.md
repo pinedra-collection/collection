@@ -63,6 +63,9 @@ differ. A distributor is not a publisher.
 | Bar Hop (`barhop`) | `publishers` | Hypnotic Owl | [itch.io](https://hypnoticowl.itch.io/bar-hop) | Released on the author's own page |
 | MechWarrior 2 (`mw2`) | `developers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
 | MechWarrior 2 (`mw2`) | `publishers` | Activision | [wikipedia.org](https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat) |  |
+| OutRun 2006 Coast 2 Coast (`outrun2`) | `developers` | Sumo Digital | [wikipedia.org](https://en.wikipedia.org/wiki/OutRun_2006:_Coast_2_Coast) |  |
+| OutRun 2006 Coast 2 Coast (`outrun2`) | `publishers` | Sega | [wikipedia.org](https://en.wikipedia.org/wiki/OutRun_2006:_Coast_2_Coast) |  |
+| OutRun 2006 Coast 2 Coast (`outrun2`) | `year` | 2006 | [wikipedia.org](https://en.wikipedia.org/wiki/OutRun_2006:_Coast_2_Coast) | PlayStation 2, Europe: 31 March 2006 |
 
 The platforms are from the titles' own texts and READMEs here, and from the pages above.
 

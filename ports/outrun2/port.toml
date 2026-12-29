@@ -1,0 +1,128 @@
+#:schema ../config/ports/port.schema.json
+id = "outrun2"
+programs = ["outrun2"]
+
+[port]
+engine = "ArkRetro's ORC2CDC for the SPEC VR2 core"
+authors = ["ArkRetro", "albconde"]
+repo = ["https://github.com/albconde/ORC2CDC", "https://github.com/ArkRetro/ORC2CDC"]
+installed-file = "port/outrun2"
+delivery = "download"
+
+# ArkRetro's engine for the Dreamcast, which plays the PS2 game's data as ArkRetro's converter writes them on a PC, built to run on
+# the ARM and drawn by the SPEC VR2 core. The converted disc is enough; the PS2 disc's image beside it brings what the
+# converter leaves out (prepare.sh)
+[[game]]
+title = "OutRun 2006 Coast 2 Coast"
+platform = ["PlayStation 2"]
+developers = ["Sumo Digital"]
+publishers = ["Sega"]
+year = 2006
+blurb = """
+Sega's driving game of 2006, with the arcade's OutRun2 and OutRun2 SP in it: choose a Ferrari and a way to the coast.
+This is ArkRetro's own engine for the Dreamcast, built to run natively on the MiSTer. It needs your own
+European PS2 disc (PAL, five languages: SLES-53998, version 1.02): ArkRetro's converter makes a disc image from it on a PC. With the PS2 disc's image too, the game has its texts and
+voices in English, French, German, Italian and Spanish (in the game's Options), the disc's music and films, and the scenery the
+converted disc lacks. The install then takes about three minutes. The right trigger is the accelerator and the left trigger the
+brake. It runs best with the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra
+Collection. No connection with SEGA or the owners of the trademarks. The engine: https://github.com/ArkRetro/ORC2CDC The port:
+https://github.com/albconde/ORC2CDC
+"""
+size-mb = 3100
+cores = [{ name = "p_OutRun 2", gpu = "vr2" }]
+
+[game.data]
+missing-msg = "the disc that ArkRetro's converter made from your European PS2 disc, SLES-53998 (disc.gdi with its three tracks)"
+editions = [
+  { edition = "Multilingual", file = "EXTRAS.DAT" },
+  { edition = "Dreamcast", file = "disc" },
+]
+
+[game.install]
+source = "copy-only"
+prerequisites = """
+OutRun 2006 Coast 2 Coast needs the disc image that ArkRetro's converter makes on a PC from your own PS2 disc: the European one
+(PAL, five languages), SLES-53998, version 1.02. Other countries' discs will not do. For the five languages, the PS2 disc's music
+and films and all of the scenery, put that PS2 disc's own image (.iso) beside it now.
+"""
+prerequisites-short = """
+disc.gdi, track01.iso, track02.raw and track03.iso from the converter's folder OutRun2006_DC and, for the Multilingual
+version, the image of the European PS2 disc, SLES-53998 (.iso, any name)
+"""
+
+[[game.install.file]]
+match = "*.gdi"
+required = true
+target-folder = "disc"
+check = "outrun2_disc"
+
+[[game.install.file]]
+match = "*.iso"
+target-folder = "ps2"
+check = "outrun2_ps2"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+vr2-rows = ["outrun-version"]
+
+[[game.settings.setting]]
+id = "outrun-version"
+key = "version"
+label = "Version"
+help = """
+Multilingual: five languages, with the PS2 disc's music, films and scenery. It needs that disc's image. Without it, or with
+Dreamcast, the game is the converted disc as it is, in its one language.
+"""
+options = [
+  { value = "multilingual", label = "Multilingual" },
+  { value = "dreamcast", label = "Dreamcast" },
+]
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Titles/OutRun%202006%20-%20Coast%202%20Coast%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "OutRun 2006 Coast 2 Coast"
+
+[game.catalogue]
+linked = true
+description = """
+ArkRetro's ORC2CDC built for the SPEC VR2 core, the port's release (`VERSION`, SHA-256 in `build.sh`)
+"""
+prerequisites = """
+the disc image that ArkRetro's converter makes from your own European PS2 disc (SLES-53998, version 1.02), and that disc's image for the five languages
+"""
+
+[documents]
+guide-entry = """
+- OutRun 2006 Coast 2 Coast (ArkRetro's engine for the Dreamcast, built for
+  the MiSTer and drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+OutRun 2006 Coast 2 Coast is ArkRetro's version for the Dreamcast, on the
+Pinedra SPEC VR2 core. It needs the disc image that ArkRetro's converter
+(https://www.patreon.com/posts/177994887) makes on a PC from your own European
+PS2 disc (PAL, SLES-53998, version 1.02): `disc.gdi`, `track01.iso`, `track02.raw`
+and `track03.iso`. Put the image of the PS2 disc (`.iso`, any name) beside them
+to have the texts and voices in five languages, which the game's Options
+choose, the disc's own music and films, and the scenery that the converted disc
+lacks. The install then takes about three minutes more, and the image stays on
+the card, because the game plays from it. Without it the game is in the
+converted disc's language. The program is downloaded when you install the game,
+so the MiSTer has to be online then. It runs best with the Processor clock at
+1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra
+Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "OutRun 2006 Coast 2 Coast"
+work = "ArkRetro's ORC2CDC, built for the SPEC VR2 core"
+from = "github.com/albconde/ORC2CDC"
+licence = "ORC2CDC has no licence of its own and is published with ArkRetro's permission; the rest as stated in the package's `licenses/`"
