@@ -4929,8 +4929,9 @@ static void shown_build(void)
             sel = k;
 }
 
-static float t_fav = -10;               /* a favorite made or taken back: its star pops */
-static int fav_g = -1;
+static float t_fav = -10;               /* a favorite made or taken back: its star pops, taken back it then shrinks away */
+static int fav_g = -1, fav_leaves;      /* the game; it leaves the list of favorites once its star has gone */
+#define FAV_POP 0.35f
 static int lm_open, lm_closing, lm_row; /* the menu: drawn, fading out, its row */
 static float t_lm, t_lm_close, sm_lm;
 
@@ -8471,7 +8472,7 @@ static void action(int a)
         }
         t_fav = now, fav_g = g;
         say(gl[g].fav ? "Added to Favorites" : "Removed from Favorites");
-        shown_build();
+        fav_leaves = 1;
         return;
     }
     if (page != PG_GAMES || nshown == 0)
@@ -9170,17 +9171,18 @@ static void sheen(float x, float y, float w, float h, float p, float a)
 }
 
 
-/* a favorite's star, on a dark disc that keeps it readable on any picture */
+/* a favorite's star, with a thin dark edge of its own shape: it shows on a picture of its colour too */
 static void star(float x, float y, float r, float a)
 {
-    float px[10], py[10];
-    ui_disc(x, y, r * 1.45f, C(P_BACKGROUND, 0.78f * a));
-    for (int i = 0; i < 10; i++) {
-        float t = (float)i * 0.6283185f, q = i & 1 ? r * 0.42f : r;
-        px[i] = x + q * sinf(t), py[i] = y - q * cosf(t);
+    for (int e = 1; e >= 0; e--) {
+        float px[10], py[10];
+        for (int i = 0; i < 10; i++) {
+            float t = (float)i * 0.6283185f, q = i & 1 ? r * 0.42f + e * 1.2f : r + e * 2.6f;
+            px[i] = x + q * sinf(t), py[i] = y - q * cosf(t);
+        }
+        for (int i = 0; i < 10; i++)
+            ui_tri(x, y, px[i], py[i], px[(i + 1) % 10], py[(i + 1) % 10], e ? C(P_BACKGROUND, 0.85f * a) : C(P_ACCENT, a));
     }
-    for (int i = 0; i < 10; i++)
-        ui_tri(x, y, px[i], py[i], px[(i + 1) % 10], py[(i + 1) % 10], C(P_ACCENT, a));
 }
 
 static void grid_draw(const grid_geo *G, float a, float e)
@@ -9224,9 +9226,12 @@ static void grid_draw(const grid_geo *G, float a, float e)
         }
         if (st[0])
             chip(px + w - 8, py + 8, st, style, a, 1);
-        if (gl[g].fav) {
-            float d = compact ? 19 : 22, u = g == fav_g ? (now - t_fav) / 0.35f : 1;
-            star(px + d, py + d, (compact ? 10 : 12) * (u < 1 ? 1 + 0.6f * sinf(3.14159f * u) : 1), a);
+        float u = g == fav_g ? fminf(1, (now - t_fav) / FAV_POP) : 1;
+        if (gl[g].fav || u < 1) {
+            float r = compact ? 10 : 12, k = 1 + 0.6f * sinf(3.14159f * u);
+            if (!gl[g].fav)                     /* taken back: larger for a moment, then away */
+                k = u < 0.3f ? 1 + 1.2f * u : 1.36f * (1 - u) / 0.7f;
+            star(px + r + 2, py + r + 2, r * k, a);
         }
         ui_text(G->nf, x + G->tw / 2, y + G->th + (compact ? 7 : 9), fit(G->nf, GAMES[g].name, G->tw),
                 C(P_TEXT, (n == sel ? 1 : r ? 0.78f : 0.5f) * a), 1);
@@ -13605,6 +13610,10 @@ static void draw(float t, float dt)
     if (area_due >= 0 && now >= area_due) {
         area_due = -1;
         apply_area();
+    }
+    if (fav_leaves && now - t_fav >= FAV_POP) {
+        fav_leaves = 0;
+        shown_build();
     }
     pulse *= expf(-dt * 3);
     mu_tick();
