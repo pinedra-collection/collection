@@ -42,7 +42,7 @@
  * or the d-pad move, Enter or A chooses, Escape or B goes back (to the Games page; Config is never
  * left from inside: another core is loaded from MiSTer's OSD), Page
  * Up/Down, Q/E or the shoulders change the page, P or Start plays the chosen game, F or Y opens
- * the list's menu (its order, a category, a system, all games or the installed ones: VSETTINGS), its hint
+ * the list's menu (its order, a category, a system, who ported it, all games or the installed ones: VSETTINGS), its hint
  * naming what is shown, X makes the chosen game a favorite. The hints name
  * the keyboard's keys, or the controller's buttons once it is used (kept in
  * settings/input.cfg), turning over one after the other at a change. Playing writes the
@@ -4825,10 +4825,10 @@ static float t_sel = -10;               /* when the focus came to the chosen pic
 static int fbtn;                        /* Game files' button: Move 0, Delete 1 */
 static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn: Launch 0, Settings 1), 2 its settings */
 
-/* the Games page's menu (Y on the controller, F on the keyboard): what the list is sorted by, a category, a system, all
- * games or the installed ones. The order and the last are kept in settings/view.cfg, the category and the system in
+/* the Games page's menu (Y on the controller, F on the keyboard): what the list is sorted by, a category, a system, who
+ * ported it, all games or the installed ones. The order and the last are kept in settings/view.cfg, the others in
  * /tmp: they last until the MiSTer is switched off, a game played meanwhile too. X makes the chosen game a favorite */
-enum { LM_SORT, LM_CAT, LM_SYS, LM_SHOW, NLM };
+enum { LM_SORT, LM_CAT, LM_SYS, LM_PORT, LM_SHOW, NLM };
 enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PSP, SYS_OTHER };
 enum { CAT_ALL, CAT_FAV, CAT_FPS };
 static const setting VSETTINGS[] = {
@@ -4836,12 +4836,57 @@ static const setting VSETTINGS[] = {
     { "Category", "category", NULL, 3, 0, { "All games", "Favorites", "First-person shooters" }, { "all", "favorites", "fps" } },
     { "System", "system", NULL, 8, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PSP", "Other" },
       { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "psp", "other" } },
+    { "Ported by", "porter", NULL, 1, 0, { "Everyone" }, { "all" } },      /* (and those of PORTERS, below) */
     { "Show", "games", NULL, 2, 0, { "All", "Installed only" }, { "all", "installed" } },
 };
 _Static_assert(sizeof VSETTINGS / sizeof VSETTINGS[0] == NLM, "VSETTINGS: one row for each LM_");
 static int view_v[NLM];
 static gl_game gl[NGAMES];              /* the games as the list sorts them (gamelist.c) */
-#define VIEW_TMP "/tmp/pinedra_view"    /* "CATEGORY SYSTEM", by their places above */
+#define VIEW_TMP "/tmp/pinedra_view"    /* "CATEGORY SYSTEM PORTER": the first two by their places above, the last by name */
+
+/* who ported the games (authors in ports/NAME/port.toml), a line for each game and name. A game without one, an
+ * engine of others built here, is Pinedra's */
+static const struct { const char *id, *name; } PORTERS[] = {
+#include "gen/porters.inc"
+};
+#define PORTER_OURS "Pinedra"
+#define NPORTERS ((int)(sizeof PORTERS / sizeof PORTERS[0]))
+static const char *porter[NPORTERS + 1];        /* each once, by name; view_v[LM_PORT] counts from 1, 0 all */
+static int nporter;
+
+static int by_porter(const void *a, const void *b) { return strcasecmp(*(const char *const *)a, *(const char *const *)b); }
+
+static void porters_build(void)
+{
+    nporter = 0;
+    porter[nporter++] = PORTER_OURS;
+    for (int i = 0; i < NPORTERS; i++) {
+        int k = 0;
+        while (k < nporter && strcmp(porter[k], PORTERS[i].name))
+            k++;
+        if (k == nporter)
+            porter[nporter++] = PORTERS[i].name;
+    }
+    qsort(porter, (size_t)nporter, sizeof porter[0], by_porter);
+}
+
+static int ported_by(int g, const char *name)
+{
+    int named = 0;
+    for (int i = 0; i < NPORTERS; i++)
+        if (!strcmp(PORTERS[i].id, GAMES[g].id)) {
+            named = 1;
+            if (!strcmp(PORTERS[i].name, name))
+                return 1;
+        }
+    return !named && !strcmp(name, PORTER_OURS);
+}
+
+/* what row r of the menu says */
+static const char *view_opt(int r)
+{
+    return r == LM_PORT && view_v[r] ? porter[view_v[r] - 1] : VSETTINGS[r].opt[view_v[r]];
+}
 
 static const char *list_path(const char *name)
 {
@@ -4855,11 +4900,16 @@ static const char *list_path(const char *name)
 static void view_load(void)
 {
     int c, y;
+    char name[96] = "";
+    porters_build();
     load_file("view", VSETTINGS, NLM, view_v);
-    view_v[LM_CAT] = view_v[LM_SYS] = 0;
+    view_v[LM_CAT] = view_v[LM_SYS] = view_v[LM_PORT] = 0;
     FILE *f = fopen(VIEW_TMP, "r");
-    if (f && fscanf(f, "%d %d", &c, &y) == 2 && c >= 0 && c < VSETTINGS[LM_CAT].n && y >= 0 && y < VSETTINGS[LM_SYS].n)
+    if (f && fscanf(f, "%d %d %95[^\n]", &c, &y, name) >= 2 && c >= 0 && c < VSETTINGS[LM_CAT].n && y >= 0 && y < VSETTINGS[LM_SYS].n)
         view_v[LM_CAT] = c, view_v[LM_SYS] = y;
+    for (int i = 0; i < nporter; i++)
+        if (!strcmp(porter[i], name))
+            view_v[LM_PORT] = i + 1;
     if (f)
         fclose(f);
     for (int i = 0; i < NGAMES; i++)
@@ -4878,7 +4928,7 @@ static int view_save(int r)
     FILE *f = fopen(VIEW_TMP, "w");
     if (!f)
         return 0;
-    fprintf(f, "%d %d\n", view_v[LM_CAT], view_v[LM_SYS]);
+    fprintf(f, "%d %d %s\n", view_v[LM_CAT], view_v[LM_SYS], view_v[LM_PORT] ? view_opt(LM_PORT) : "");
     return fclose(f) == 0;
 }
 
@@ -4916,7 +4966,8 @@ static unsigned systems_of(int g)
 static int in_view(int g)
 {
     return (!view_v[LM_SHOW] || ready(g)) && (view_v[LM_CAT] != CAT_FAV || gl[g].fav) &&
-           (view_v[LM_CAT] != CAT_FPS || fps_game(g)) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1);
+           (view_v[LM_CAT] != CAT_FPS || fps_game(g)) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1) &&
+           (!view_v[LM_PORT] || ported_by(g, view_opt(LM_PORT)));
 }
 
 /* the grid's games (shown): the release's and those installed, as the menu narrows and sorts them. The selection
@@ -4948,14 +4999,21 @@ static int fav_g = -1, fav_leaves;      /* the game; it leaves the list of favor
 static int lm_open, lm_closing, lm_row; /* the menu: drawn, fading out, its row */
 static float t_lm, t_lm_close, sm_lm;
 
-/* what the footer says of the list: what narrows it, else its order */
+/* what the footer says of the list: what narrows it (the first of several, and how many more), else its order */
 static const char *view_text(void)
 {
+    static const int by[] = { LM_CAT, LM_PORT, LM_SYS };
     static char t[80];
-    int c = view_v[LM_CAT], y = view_v[LM_SYS];
-    if (!c && !y)
-        return VSETTINGS[view_v[LM_SHOW] ? LM_SHOW : LM_SORT].opt[view_v[view_v[LM_SHOW] ? LM_SHOW : LM_SORT]];
-    snprintf(t, sizeof t, "%s%s%s", c ? VSETTINGS[LM_CAT].opt[c] : "", c && y ? ", " : "", y ? VSETTINGS[LM_SYS].opt[y] : "");
+    const char *first = NULL;
+    int more = 0;
+    for (int i = 0; i < 3; i++)
+        if (view_v[by[i]] && first)
+            more++;
+        else if (view_v[by[i]])
+            first = view_opt(by[i]);
+    if (!first)
+        return view_opt(view_v[LM_SHOW] ? LM_SHOW : LM_SORT);
+    snprintf(t, sizeof t, more ? "%s +%d" : "%s", first, more);
     return t;
 }
 static float sm_btn, sm_set;            /* the focus between the buttons; the settings over the description */
@@ -7371,6 +7429,21 @@ static void pk_open_list(int r)
     pk.n = 0;
     for (int i = 0; i < VSETTINGS[r].n; i++)
         pk_add(i, VSETTINGS[r].opt[i]);
+    if (r == LM_PORT) {                      /* those with a game the other rows let through, and how many */
+        int was = view_v[LM_PORT];
+        _Static_assert(PK_MAX >= 66, "the names");
+        for (int i = 0; i < nporter; i++) {
+            int n = 0;
+            view_v[LM_PORT] = i + 1;
+            for (int g = 0; g < NGAMES; g++)
+                n += (gs[g].installed || gs[g].avail) && in_view(g);
+            char t[64];
+            snprintf(t, sizeof t, "%.55s (%d)", porter[i], n);
+            if (n || i + 1 == was)
+                pk_add(i + 1, t);
+        }
+        view_v[LM_PORT] = was;
+    }
     pk_start(PK_LIST, r, view_v[r]);
 }
 
@@ -9754,10 +9827,11 @@ static void games_page(float dt)
         float w = compact ? 520 : 640, x = (ui_w - w) / 2, y = TOP + 40;
         char more[96];
         panel(x, y, w, 120, a);
-        if (view_v[LM_CAT] || view_v[LM_SYS] || view_v[LM_SHOW]) {
+        if (view_v[LM_CAT] || view_v[LM_SYS] || view_v[LM_PORT] || view_v[LM_SHOW]) {
             /* what the menu asks for, and no game is that */
-            int fav = view_v[LM_CAT] == CAT_FAV && !view_v[LM_SYS] && !view_v[LM_SHOW];
-            int inst = view_v[LM_SHOW] && !view_v[LM_CAT] && !view_v[LM_SYS];
+            int narrow = view_v[LM_SYS] || view_v[LM_PORT];
+            int fav = view_v[LM_CAT] == CAT_FAV && !narrow && !view_v[LM_SHOW];
+            int inst = view_v[LM_SHOW] && !view_v[LM_CAT] && !narrow;
             if (fav)
                 snprintf(more, sizeof more, "%s on a game adds it. %s changes the list.", key_name("X", input_v[0]),
                          key_name("Y", input_v[0]));
@@ -12565,7 +12639,7 @@ static void list_menu(float dt)
     sm_lm = sm(sm_lm, (float)lm_row, dt, 20);
     focus_box(x + pad - 8, y + sm_lm * rh + 2, w - 2 * pad + 16, rh - 4, a, 1);
     for (int i = 0; i < NLM; i++)
-        setting_row(x + pad - 4, y + i * rh, w - 2 * pad + 8, rh, VSETTINGS[i].label, VSETTINGS[i].opt[view_v[i]], i == lm_row,
+        setting_row(x + pad - 4, y + i * rh, w - 2 * pad + 8, rh, VSETTINGS[i].label, view_opt(i), i == lm_row,
                     i == lm_row ? 1 + 0.12f * expf(-(now - t_value) * 9) : 1, a);
     if (pk.open)
         picker(dt);
