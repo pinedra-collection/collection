@@ -52,8 +52,8 @@ programs, shares                    its processes, the folders it shares with ot
 ```
 
 Every file names the core attributes, empty where they are not known (`[]`, or `""` for the year and the blurb): the
-port's `authors` and `repo`, a game's `title`, `platform`, `developers`, `publishers`, `year` and `blurb`. Any other key is
-left out where a title has no use for it.
+port's `authors` and `repo`, a game's `title`, `platform`, `developers`, `publishers`, `year` and `blurb`. Every game has a
+picture for its tile (`artwork`). Any other key is left out where a title has no use for it.
 [SOURCES.md](SOURCES.md) says where the looked-up credits come from.
 
 A small one, with a file of the player's:

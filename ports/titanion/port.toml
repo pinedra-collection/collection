@@ -1,0 +1,82 @@
+#:schema ../config/ports/port.schema.json
+id = "titanion"
+programs = ["titanion"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/titanion"]
+installed-file = "titanion"
+
+# Credits and release history in the original readme_e.txt and https://www.asahi-net.or.jp/~cs8k-cyu/windows/ttn_e.html
+[[game]]
+title = "Titanion"
+platform = ["PC"]
+developers = ["Kenta Cho"]
+publishers = []
+year = 2006
+size-mb = 6
+blurb = """
+Kenta Cho's 2006 arcade game (ABA Games). Choose Classic, Basic or Modern with Up or Down. A or Y starts and fires. B or X captures enemies or provokes them. The title plays the last run automatically.
+Move with the D-pad or left stick. Start pauses, then Select returns to the title.
+Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
+https://github.com/pinedra-collection/collection/tree/main/ports/titanion
+"""
+
+[game.data]
+missing-msg = "the images and sounds from Get the game"
+editions = [{ edition = "Free download", file = "sounds/musics/ttn1.ogg" }]
+
+[[game.download]]
+kind = "game"
+note = "Original images, audio, readmes and BSD licence from M-HT/titanion at f286b876."
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/aba-games-data/releases/download/titanion-f286b876-v1/titanion-data-f286b876-v1.zip"
+size = 5100713
+sha256 = "03cc78e919ca2c7c6ef73b45f6beee7ed2ad7d37c155f3634b1661ed50deb210"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "data"
+size = 5098457
+
+[game.settings]
+sizes = ["640x480"]
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "images/title.bmp"
+fit = "contain"
+
+[game.music]
+sources = [{ format = "folder", at = "sounds/musics" }]
+
+[game.catalogue]
+linked = true
+description = "[M-HT/titanion](https://github.com/M-HT/titanion) at `f286b876` with sukoshi1507's patch"
+prerequisites = "free download via Get the game"
+
+[documents]
+guide-entry = """
+- Titanion (Kenta Cho, 2006)
+"""
+guide = """
+Titanion is a free PC game by Kenta Cho (ABA Games). Get the game downloads
+`titanion-data-f286b876-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/titanion/`.
+Choose Classic, Basic or Modern with Up or Down. A or Y starts and fires. B or X captures enemies or provokes them. The title plays the last run automatically.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `ttn.prf` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+"""
+notice-data = """
+- **Titanion** images and audio by Kenta Cho, BSD 2-Clause. The download includes the licence.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Titanion"
+work = "Kenta Cho's Titanion, M-HT's D 2 and SDL2 version with sukoshi1507's patch"
+from = "github.com/M-HT/titanion"
+licence = "BSD 2-Clause (game and patch). See `ports/titanion/LICENSES-libraries.txt` for dependencies."

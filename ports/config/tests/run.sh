@@ -5,7 +5,7 @@
 # games' order and favorites (listtest), the playing time the daemon counts (played), a
 # screen on its side (turntest), the add-on lists (addons_test), the titles' own tests (ports/NAME/*_test.sh: their
 # install rules), game files on a USB drive (usb_install), the pins, the daemon's and the engine
-# script's parts, what tools/titles.py makes (titles), the
+# script's parts, what tools/titles.py makes (titles), editions side by side (editions), the
 # pictures (artfmt, scaletest, with STB=DIR's stb_image.h and stb_image_write.h, else a checkout at build.sh's pin,
 # which needs git), a Godot game's music (godottest, with stb too: its stb_vorbis.c decodes the Ogg file made, where
 # STB has one). Status 0 when every test passes. A test by itself: tools/titles.py first, then the test.
@@ -68,6 +68,7 @@ run self_update bash tests/self_update.sh
 run startup_line bash tests/startup_line.sh
 run title_lists bash tests/title_lists.sh
 run titles bash tests/titles.sh
+run editions bash tests/editions.sh
 if [ -z "${STB:-}" ]; then
     pin=$(sed -n 's/^STB=\([0-9a-f]*\).*/\1/p' build.sh)
     git clone -q https://github.com/nothings/stb.git "$T/stb" && git -C "$T/stb" checkout -q "$pin" && STB=$T/stb

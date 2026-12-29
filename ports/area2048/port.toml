@@ -1,0 +1,84 @@
+#:schema ../config/ports/port.schema.json
+id = "area2048"
+programs = ["area2048"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/area2048"]
+installed-file = "area2048"
+
+# Credits and release history in the original readme_e.txt and https://github.com/M-HT/area2048/blob/6778f62cba29ca3c7568c453e7fb6bbcf382ad51/a2k/readme_e.txt
+[[game]]
+title = "AREA2048"
+platform = ["PC"]
+developers = ["Jumpei Isshiki"]
+publishers = []
+year = 2004
+size-mb = 6
+blurb = """
+Jumpei Isshiki's 2004 arcade game (HELLO WORLD PROJECT). Clear five areas before time runs out. A or Y confirms and fires. B or X fires a wide shot. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses, then Select returns to the title.
+Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
+https://github.com/pinedra-collection/collection/tree/main/ports/area2048
+"""
+
+[game.data]
+missing-msg = "the images and sounds from Get the game"
+editions = [{ edition = "Free download", file = "boss01.ogg" }]
+
+[[game.download]]
+kind = "game"
+note = "Original images, audio, readmes and BSD licence from M-HT/area2048 at 6778f62c."
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/aba-games-data/releases/download/area2048-6778f62c-v1/area2048-data-6778f62c-v1.zip"
+size = 5963159
+sha256 = "310c8e7dc9f3b22572f78de8e73a307731e00012bbb53cf381d6bd5717de34fd"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "data"
+size = 5956379
+
+[game.settings]
+sizes = ["640x480", "720x540", "960x540"]
+row = "none"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "title.bmp"
+fit = "contain"
+
+[game.music]
+# The in-game libvorbisfile fallback is not part of Collection's music player.
+unreadable = "AREA2048"
+
+[game.catalogue]
+linked = true
+description = "[M-HT/area2048](https://github.com/M-HT/area2048) at `6778f62c` with sukoshi1507's patch"
+prerequisites = "free download via Get the game"
+
+[documents]
+guide-entry = """
+- AREA2048 (Jumpei Isshiki, 2004)
+"""
+guide = """
+AREA2048 is a free PC game by Jumpei Isshiki (HELLO WORLD PROJECT). Get the game downloads
+`area2048-data-6778f62c-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/area2048/`.
+Clear five areas before time runs out. A or Y confirms and fires. B or X fires a wide shot. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `score.dat`, `config.dat` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+"""
+notice-data = """
+- **AREA2048** game data from HELLO WORLD PROJECT, BSD 2-Clause. Voice data credited to Andrew Walker. The download includes the licence.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "AREA2048"
+work = "Jumpei Isshiki's AREA2048, M-HT's D 2 and SDL2 version with sukoshi1507's patch"
+from = "github.com/M-HT/area2048"
+licence = "BSD 2-Clause (game and patch). See `ports/area2048/LICENSES-libraries.txt` for dependencies."

@@ -482,6 +482,7 @@ do = "place-files"
 # no Textures row
 [game.settings]
 sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+fixed-sizes = true
 vsync = "game"
 row = "none"
 

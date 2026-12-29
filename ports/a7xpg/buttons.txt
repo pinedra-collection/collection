@@ -1,0 +1,12 @@
+A       Start / Boost
+B       Replay / Boost
+X       Replay / Boost 2
+Y       Start / Boost 2
+L       -
+R       -
+Select  Back to title
+Start   Pause
+L2      -
+R2      -
+L3      -
+R3      -

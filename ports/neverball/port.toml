@@ -1,0 +1,65 @@
+#:schema ../config/ports/port.schema.json
+id = "neverball"
+programs = ["neverball"]
+
+[port]
+engine = "Neverball 1.6.0"
+authors = ["gmcnaught"]
+repo = ["https://github.com/Neverball/neverball"]
+installed-file = "neverball"
+
+# Neverball 1.6.0 (ports/neverball), its own OpenGL ES 1.1 build, on Pinedra GPU's core with the OpenGL ES 2 profile:
+# free, its data in the package, so it needs nothing in its data folder (config.c, data_free), which keeps its settings,
+# replays and high scores
+[[game]]
+title = "Neverball"
+platform = ["PC"]
+developers = ["Robert Kooima"]
+publishers = []
+year = 2003
+blurb = """
+Robert Kooima's and the Neverball team's game of skill: tilt the floor to roll a ball through each level to its goal,
+and collect enough coins on the way before the clock runs out. 183 levels in eight sets, from easy to hard. The left
+stick or the D-pad tilts the floor, the right stick turns the camera, B confirms, A goes back, Start pauses. Free
+software (GPL), it comes whole with its package. gmcnaught's port of the game's OpenGL ES version: https://neverball.org
+"""
+cores = [{ gpu = "es2" }]
+
+[game.data]
+missing-msg = "nothing: the game comes whole with its package"
+editions = [{ edition = "Free game", file = ".neverball" }]
+
+# Neverball: its data is in the package, not in the data folder: the game's own icon from its repository, at the commit
+# the port is built from, whole
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/Neverball/neverball/16945b8abe77fdaf0d3b6728f7cd25819bb0a707/dist/neverball_512.png"
+fit = "contain"
+
+[game.catalogue]
+linked = true
+description = """
+[Neverball](https://github.com/Neverball/neverball) 1.6.0 (tag `neverball-1.6.0`), its OpenGL ES 1.1 build; on the ES2
+profile's core
+"""
+prerequisites = "free: its data comes with the build"
+
+[documents]
+guide-entry = """
+- Neverball (Neverball 1.6.0, drawn by Pinedra GPU's OpenGL ES 2 core)
+"""
+guide = """
+Neverball is a free game of skill: tilt the floor to roll a ball through each
+level to its goal, and collect enough coins on the way before the clock runs
+out. It needs no files of yours: open its page in Pinedra Collection and choose
+Install (118 MB). The left stick or the D-pad tilts the floor, the right stick
+turns the camera, B confirms, A goes back and Start pauses. To leave, choose
+Quit in the game's menu, or open the OSD and choose Quit to Pinedra Collection.
+The game's site: https://neverball.org
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Neverball"
+work = "Neverball 1.6.0, with SDL2_ttf, FreeType and libjpeg-turbo linked in"
+from = "github.com/Neverball/neverball"
+licence = "GPL 2 or later; the data's pieces under their own free licences (in the package, `licenses-Neverball/`). SDL2_ttf: zlib; FreeType: its own licence; libjpeg-turbo: BSD"
