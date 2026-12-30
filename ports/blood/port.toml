@@ -1,0 +1,236 @@
+#:schema ../config/ports/port.schema.json
+id = "blood"
+programs = ["nblood"]
+
+[port]
+engine = "NBlood (WindyCityJess's port)"
+authors = ["WindyCityJess"]
+repo = ["https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection"]
+installed-file = "nblood"
+delivery = "download"
+
+# Blood and its add-on Cryptic Passage: NBlood (nukeykt's port of the game to EDuke32's engine) with Polymost on
+# fixed-function OpenGL 1.x, WindyCityJess's port for the Pinedra GPU, laid out as Power Stone 2: the package's
+# folder holds the start scripts and the pin of the port's release (source.txt), pinedra_engine.py fetches the
+# program and unpacks it beside. No setup of the port's, no main of its own, no MiSTer.ini section. The add-on's
+# files go into a folder of their own beside the game's (cryptic/), as Hexen's expansion's
+[[game]]
+title = "Blood"
+platform = ["PC"]
+developers = ["Monolith Productions"]
+publishers = ["GT Interactive"]
+year = 1997
+blurb = """
+Monolith's 1997 horror shooter on the Build engine: the undead gunslinger Caleb against the cult that betrayed
+him, with a pitchfork, flare gun, dynamite and voodoo doll, through four episodes and the Plasma Pak's fifth.
+This is NBlood, drawn by the Pinedra GPU. It needs the files of your own One Unit Whole Blood (version 1.21),
+GOG's or the CD's. The left stick moves, the right one looks. R or R2 fires, L2 is the other fire, A jumps, B
+opens, L crouches, Y takes the next weapon, X uses the item (X held with left or right picks it), Select is the
+map, Start the menu, R3 turns around; the game sets these at every start. To leave, open the OSD and choose Quit
+to Pinedra Collection. WindyCityJess's port:
+https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection
+"""
+size-mb = 95
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Blood_(video_game)"
+note = "GT Interactive; Eidos Interactive published it in Europe"
+
+[game.data]
+missing-msg = "BLOOD.RFF and the other files of One Unit Whole Blood"
+editions = [{ edition = "Full game", file = "BLOOD.RFF" }]
+
+# One Unit Whole Blood, version 1.21 (the last DOS version, the one NBlood plays; GOG's and the CD's): the two
+# resource files, the two small ones the game opens at its start, the episode list and the art files. BLOOD.RFF is
+# told by its size: an older version's and the shareware's are others and stay in the install folder. The art
+# files have the names Duke Nukem 3D's and Shadow Warrior's have too: they are taken only from the folder that
+# holds BLOOD.RFF. In capitals, as the engine opens them
+[game.install]
+source = "gog-installed"
+prerequisites = """
+Blood: One Unit Whole Blood is on GOG. Its files and those of the CD work (version 1.21). The shareware and
+older versions don't.
+"""
+prerequisites-short = """
+BLOOD.RFF (9,570,681 bytes), SOUNDS.RFF, GUI.RFF, SURFACE.DAT, BLOOD.INI and TILES000.ART to TILES017.ART from
+the game's folder
+"""
+
+[[game.install.file]]
+match = "blood.rff"
+required = true
+case = "upper"
+releases = [{ size = 9570681 }]
+
+[[game.install.file]]
+match = "sounds.rff"
+beside = "blood.rff"
+required = true
+case = "upper"
+releases = [{ size = 28552775 }]
+
+[[game.install.file]]
+match = "gui.rff"
+beside = "blood.rff"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "surface.dat"
+beside = "blood.rff"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "blood.ini"
+beside = "blood.rff"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = "tiles0[01][0-9].art"
+beside = "blood.rff"
+required = true
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+# no mipmapped texture as it comes (nearest texels, as the game was drawn): Textures would do nothing
+[game.settings]
+row = "none"
+
+# Blood's own files give no picture that is read here (its art files): libretro-thumbnails' title screen
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Blood.png"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = "[WindyCityJess's port](https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection) of NBlood, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy (One Unit Whole Blood, version 1.21: GOG, the CD)"
+
+[[game]]
+id = "cryptic"
+title = "Blood Cryptic Passage"
+platform = ["PC"]
+developers = ["Sunstorm Interactive"]
+publishers = ["Sunstorm Interactive"]
+year = 1997
+blurb = """
+Blood's 1997 add-on by Sunstorm Interactive: Caleb goes after an ancient scroll through ten new levels, with
+four more for Bloodbath. It comes with One Unit Whole Blood and needs Blood's full game.
+"""
+expands = "blood"
+size-mb = 12
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Blood_(video_game)"
+note = "The page's section on the add-on names Sunstorm Interactive as its publisher; other pages have WizardWorks"
+
+[game.data]
+missing-msg = "cryptic/CRYPTIC.INI and the other files of Cryptic Passage"
+size-of = "cryptic"
+editions = [{ edition = "Add-on", file = "cryptic/CRYPTIC.INI" }]
+
+# Cryptic Passage as One Unit Whole Blood has it, in the game's folder: its episode list, its fourteen maps and its
+# two art files (CPART07.AR_ and CPART15.AR_, which the engine loads over the game's when the list is CRYPTIC.INI),
+# with the film and its sound where they are there. Into cryptic/, in capitals
+[game.install]
+source = "gog-installed"
+prerequisites = """
+Cryptic Passage comes with Blood: One Unit Whole Blood on GOG and on its CD. Needs Blood's full game.
+"""
+prerequisites-short = "CRYPTIC.INI, CP*.MAP, CPART07.AR_ and CPART15.AR_ (and CRYPTIC.SMK, CRYPTIC.WAV) from the game's folder"
+
+[[game.install.file]]
+match = "cryptic.ini"
+required = true
+target-folder = "cryptic"
+case = "upper"
+
+[[game.install.file]]
+match = "cpart07.ar_"
+beside = "cryptic.ini"
+required = true
+target-folder = "cryptic"
+case = "upper"
+releases = [{ size = 1170729 }]
+
+[[game.install.file]]
+match = "cpart15.ar_"
+beside = "cryptic.ini"
+required = true
+target-folder = "cryptic"
+case = "upper"
+releases = [{ size = 3335444 }]
+
+[[game.install.file]]
+match = "cp*.map"
+beside = "cryptic.ini"
+required = true
+target-folder = "cryptic"
+case = "upper"
+
+[[game.install.file]]
+match = "cryptic.smk"
+beside = "cryptic.ini"
+target-folder = "cryptic"
+case = "upper"
+
+[[game.install.file]]
+match = "cryptic.wav"
+beside = "cryptic.ini"
+target-folder = "cryptic"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+row = "none"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Blood.png"
+fit = "cover"
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (comes with One Unit Whole Blood)"
+
+[documents]
+guide-entry = """
+- Blood with Cryptic Passage (WindyCityJess's port of NBlood)
+"""
+guide = """
+Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
+of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
+(9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
+`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. The shareware's and older
+versions' files do not work, and the install leaves them where they are.
+Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
+files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you
+install the game, so the MiSTer has to be online then. The game plays its MIDI
+music; the CD's music is played from `blood02.ogg` to `blood09.ogg` in the
+game's folder where you put them there, with Redbook Audio switched on in the
+game's Options, Sound. The pad: the left stick moves, the right one looks; R or
+R2 fires, L2 is the other fire, A jumps, B opens, L crouches, Y takes the next
+weapon, X uses the item (X held with left or right picks it), Select is the
+map, Start the menu, R3 turns around. The game sets the buttons at every start,
+so a change in Options, Controls lasts until you leave; the picture's settings
+(texture filter, models) are set at every start too. To leave, open the OSD and
+choose Quit to Pinedra Collection. The port:
+https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Blood, Cryptic Passage"
+work = """
+WindyCityJess's port of NBlood (nukeykt's port of Blood, on EDuke32's engine) for the Pinedra GPU, on ItsDanik's
+MiSTer port of it, with NBlood's nblood.pk3
+"""
+from = "github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection"
+licence = "GPL 2 (the game code), and the Build engine's licence (buildlic.txt, Ken Silverman: free copies only)"
