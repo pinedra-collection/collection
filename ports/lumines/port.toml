@@ -15,6 +15,7 @@ delivery = "download"
 [[game]]
 title = "Lumines"
 platform = ["PSP"]
+categories = ["Puzzle & skill"]
 developers = ["Q Entertainment"]
 publishers = ["Bandai", "Ubisoft"]
 year = 2004

@@ -78,6 +78,7 @@ Add `own-main = true` only when the port brings its own MiSTer main program.
 [[game]]
 title = "My Game"
 platform = ["PC"]
+categories = ["Platformers"]
 developers = ["A Studio"]
 publishers = ["A Publisher"]
 year = 1997
@@ -90,6 +91,9 @@ size-mb = 40
 
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
+- `categories` is where players find the game in the Games page's menu: `"First-person shooters"`, `"Shoot 'em ups"`,
+  `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
+  `"Puzzle & skill"`, `"Arcade"` or `"Demos"`. One is enough. Name a second where players look for it in both.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
   page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
 - These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty (but `authors`): `[]`,
@@ -589,6 +593,7 @@ A game: one tile in Pinedra Collection.
 | `id` | text | Unique among all games. Left out for the package's main game, which has the package's id and is started by run.sh. Another one is started by ID.sh. Its settings are kept in settings/ID.cfg. |
 | **`title`** | text | The original game's title. |
 | **`platform`** | texts | What the original game came out on: "PC", "Arcade (NAOMI)", "GameCube". Of several, those whose version the port plays. [] where it is not known. |
+| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or a second where players look for it in both. |
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |

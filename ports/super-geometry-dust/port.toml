@@ -15,6 +15,7 @@ delivery = "setup"
 [[game]]
 title = "Super Geometry Dust"
 platform = ["OpenPandora"]
+categories = ["Shoot 'em ups"]
 developers = ["wermy"]
 publishers = []
 year = 2011

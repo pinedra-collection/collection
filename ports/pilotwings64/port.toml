@@ -11,6 +11,7 @@ delivery = "download"
 [[game]]
 title = "Pilotwings 64"
 platform = ["Nintendo 64"]
+categories = ["Racing, flying & sports"]
 developers = ["Nintendo", "Paradigm Simulation"]
 publishers = ["Nintendo"]
 year = 1996

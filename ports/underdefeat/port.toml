@@ -12,6 +12,7 @@ own-main = true
 [[game]]
 title = "Under Defeat"
 platform = ["Arcade (NAOMI)"]
+categories = ["Shoot 'em ups"]
 developers = ["G.rev"]
 publishers = ["Sega"]
 year = 2005

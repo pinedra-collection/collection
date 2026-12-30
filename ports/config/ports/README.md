@@ -31,8 +31,8 @@ programs, shares                    its processes, the folders it shares with ot
 [port]                              authors, repo, engine, how it gets onto the MiSTer
 [[window-modes]]                    an engine's numbered window sizes
 [[game]]                            one tile in Pinedra Collection
-                                    id, title, platform, developers, publishers, year, blurb,
-                                    expands, size-mb, cores
+                                    id, title, platform, categories, developers, publishers,
+                                    year, blurb, expands, size-mb, cores
   [[game.source]]                   the pages its credits are from
   [game.data]                       the files that show it is installed
   [game.install]                    the player's own files: which copy, which files to copy
@@ -53,8 +53,8 @@ programs, shares                    its processes, the folders it shares with ot
 ```
 
 Every file names the core attributes, empty where they are not known (`[]`, or `""` for the year and the blurb): the
-port's `authors` and `repo`, a game's `title`, `platform`, `developers`, `publishers`, `year` and `blurb`. Every game has a
-picture for its tile (`artwork`). Any other key is left out where a title has no use for it.
+port's `authors` and `repo`, a game's `title`, `platform`, `developers`, `publishers`, `year` and `blurb`. `authors` has
+at least one name. Every game has a category (`categories`) and a picture for its tile (`artwork`). Any other key is left out where a title has no use for it.
 
 A small one, with a file of the player's:
 
@@ -71,6 +71,7 @@ installed-file = "mygame"
 [[game]]
 title = "My Game"
 platform = ["PC"]
+categories = ["Platformers"]
 developers = ["A Studio"]
 publishers = ["A Publisher"]
 year = 1997

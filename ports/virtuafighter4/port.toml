@@ -15,6 +15,7 @@ delivery = "download"
 [[game]]
 title = "Virtua Fighter 4 FT (Pinedra Edition)"
 platform = ["Arcade (NAOMI 2)"]
+categories = ["Fighting"]
 developers = ["Sega"]
 publishers = ["Sega"]
 year = 2004

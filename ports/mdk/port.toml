@@ -11,6 +11,7 @@ installed-file = "mdk"
 [[game]]
 title = "MDK"
 platform = ["PC"]
+categories = ["Action & adventure"]
 developers = ["Shiny Entertainment"]
 publishers = ["Playmates Interactive Entertainment"]
 year = 1997

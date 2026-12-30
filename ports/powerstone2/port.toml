@@ -17,6 +17,7 @@ delivery = "download"
 [[game]]
 title = "Power Stone 2"
 platform = ["Dreamcast"]
+categories = ["Fighting"]
 developers = ["Capcom"]
 publishers = ["Capcom", "Eidos Interactive"]
 year = 2000

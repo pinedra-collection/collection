@@ -11,6 +11,7 @@ installed-file = "abuse-es2"
 [[game]]
 title = "Abuse"
 platform = ["PC"]
+categories = ["Action & adventure", "Platformers"]
 developers = ["Crack dot Com"]
 publishers = ["Electronic Arts", "Origin Systems"]
 year = 1996

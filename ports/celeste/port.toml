@@ -14,6 +14,7 @@ delivery = "download"
 [[game]]
 title = "Celeste"
 platform = ["PC"]
+categories = ["Platformers"]
 developers = ["Maddy Makes Games"]
 publishers = ["Maddy Makes Games"]
 year = 2018

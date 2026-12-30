@@ -15,6 +15,7 @@ installed-file = "mw2"
 [[game]]
 title = "MechWarrior 2"
 platform = ["PC"]
+categories = ["Strategy & simulation", "Action & adventure"]
 developers = ["Activision"]
 publishers = ["Activision"]
 year = 1995

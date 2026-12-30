@@ -13,6 +13,7 @@ installed-file = "noiz2sa"
 [[game]]
 title = "Noiz2sa"
 platform = ["PC"]
+categories = ["Shoot 'em ups"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2002

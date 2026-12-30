@@ -14,6 +14,7 @@ installed-file = "donutdodo"
 [[game]]
 title = "Donut Dodo"
 platform = ["RetroPie"]
+categories = ["Platformers", "Arcade"]
 developers = ["Zapposh"]
 publishers = ["pixel games SARL-S"]
 year = 2022

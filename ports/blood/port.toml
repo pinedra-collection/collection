@@ -17,6 +17,7 @@ delivery = "download"
 [[game]]
 title = "Blood"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["Monolith Productions"]
 publishers = ["GT Interactive"]
 year = 1997
@@ -115,6 +116,7 @@ prerequisites = "your copy (One Unit Whole Blood, version 1.21: GOG, the CD)"
 id = "cryptic"
 title = "Blood Cryptic Passage"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["Sunstorm Interactive"]
 publishers = ["Sunstorm Interactive"]
 year = 1997

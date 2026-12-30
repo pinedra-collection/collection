@@ -22,6 +22,7 @@ delivery = "download"
 [[game]]
 title = "Crazy Taxi"
 platform = ["Arcade (NAOMI)", "Dreamcast"]
+categories = ["Racing, flying & sports", "Arcade"]
 developers = ["Sega"]
 publishers = ["Sega"]
 year = 1999

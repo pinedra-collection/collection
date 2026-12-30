@@ -15,6 +15,7 @@ game() { cat <<END
 $1
 title = "Sample"
 platform = []
+categories = ["Arcade"]
 developers = []
 publishers = []
 year = ""

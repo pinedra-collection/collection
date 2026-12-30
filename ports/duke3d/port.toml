@@ -12,6 +12,7 @@ installed-file = "eduke32"
 [[game]]
 title = "Duke Nukem 3D"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["3D Realms"]
 publishers = ["3D Realms"]
 year = 1996

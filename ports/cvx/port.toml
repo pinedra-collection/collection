@@ -12,6 +12,7 @@ delivery = "download"
 # MiSTer limits core names to 31 characters ("p_" + title)
 title = "Resident Evil Code Veronica X"
 platform = ["PlayStation 2"]
+categories = ["Action & adventure"]
 developers = ["Capcom"]
 publishers = ["Capcom"]
 year = 2001

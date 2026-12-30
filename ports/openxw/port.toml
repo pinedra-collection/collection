@@ -15,6 +15,7 @@ sizes = ["640x480", "720x540", "800x600", "960x720", "1280x960", "1440x1080"]
 [[game]]
 title = "Star Wars - X-Wing"
 platform = ["PC"]
+categories = ["Racing, flying & sports", "Strategy & simulation"]
 developers = ["Totally Games"]
 publishers = ["LucasArts", "U.S. Gold"]
 year = 1993

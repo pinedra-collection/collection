@@ -216,7 +216,7 @@ static int vr2_two(int g)
 }
 static const char *core_of(int g)
 {
-    static char names[64][48];
+    static char names[sizeof GAMES / sizeof GAMES[0]][48];
     for (size_t i = 0; i < sizeof CORE_NAMES / sizeof CORE_NAMES[0]; i++)
         if (!strcmp(GAMES[g].id, CORE_NAMES[i].id))
             return CORE_NAMES[i].core;
@@ -4830,10 +4830,15 @@ static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn
  * /tmp: they last until the MiSTer is switched off, a game played meanwhile too. X makes the chosen game a favorite */
 enum { LM_SORT, LM_CAT, LM_SYS, LM_PORT, LM_SHOW, NLM };
 enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PS2, SYS_PSP, SYS_OTHER };
-enum { CAT_ALL, CAT_FAV, CAT_FPS };
+/* (the categories from CAT_FPS on: CATEGORIES in tools/titles.py, in its order) */
+enum { CAT_ALL, CAT_FAV, CAT_FPS, CAT_SHMUP, CAT_FIGHTING, CAT_PLATFORM, CAT_ACTION, CAT_RACING, CAT_STRATEGY, CAT_PUZZLE,
+       CAT_ARCADE, CAT_DEMO, NCAT };
 static const setting VSETTINGS[] = {
     { "Sort by", "sort", NULL, 3, 0, { "Most played", "A to Z", "Recently added" }, { "played", "name", "added" } },
-    { "Category", "category", NULL, 3, 0, { "All games", "Favorites", "First-person shooters" }, { "all", "favorites", "fps" } },
+    { "Category", "category", NULL, NCAT, 0, { "All games", "Favorites", "First-person shooters", "Shoot 'em ups", "Fighting",
+                                              "Platformers", "Action & adventure", "Racing, flying & sports",
+                                              "Strategy & simulation", "Puzzle & skill", "Arcade", "Demos" },
+      { "all", "favorites", "fps", "shmup", "fighting", "platform", "action", "racing", "strategy", "puzzle", "arcade", "demo" } },
     { "System", "system", NULL, 9, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PlayStation 2",
                                        "PSP", "Other" },
       { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "ps2", "psp", "other" } },
@@ -4926,19 +4931,18 @@ static int view_save(int r)
     return fclose(f) == 0;
 }
 
-/* the first-person shooters. Only this category so far, and here: the titles' port.toml has none yet */
-static int fps_game(int g)
+/* the categories a game is in (categories in ports/NAME/port.toml), a bit for each CAT_ */
+static unsigned categories_of(int g)
 {
-    static const char *const fps[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
-                                       "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d",
-                                       "darkforces", "blood", "cryptic",
+    static const struct { const char *id; unsigned cat; } CATEGORIES[] = {
+#include "gen/categories.inc"
 #ifdef PND_OVERLAY
-#include "overlay/config_fps.inc"
+#include "overlay/config_categories.inc"
 #endif
     };
-    for (size_t i = 0; i < sizeof fps / sizeof fps[0]; i++)
-        if (!strcmp(GAMES[g].id, fps[i]))
-            return 1;
+    for (size_t i = 0; i < sizeof CATEGORIES / sizeof CATEGORIES[0]; i++)
+        if (!strcmp(CATEGORIES[i].id, GAMES[g].id))
+            return CATEGORIES[i].cat;
     return 0;
 }
 
@@ -4960,7 +4964,7 @@ static unsigned systems_of(int g)
 static int in_view(int g)
 {
     return (!view_v[LM_SHOW] || ready(g)) && (view_v[LM_CAT] != CAT_FAV || gl[g].fav) &&
-           (view_v[LM_CAT] != CAT_FPS || fps_game(g)) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1) &&
+           (view_v[LM_CAT] < CAT_FPS || categories_of(g) >> view_v[LM_CAT] & 1) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1) &&
            (!view_v[LM_PORT] || ported_by(g, view_opt(LM_PORT)));
 }
 

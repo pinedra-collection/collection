@@ -237,7 +237,7 @@ Category, System, Ported by, Show), X makes the chosen game a favorite.
 
 The grid's list: the order and Show are kept in `settings/view.cfg`, Category, System and Ported by in `/tmp/pinedra_view`, so they
 end when the MiSTer is switched off. System comes from `platform`, Ported by from `authors` in the titles' `port.toml` (`SYSTEMS` in
-`tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
+`tools/titles.py`). Category comes from `categories` there (`CATEGORIES`, in the order of `config.c`'s `CAT_`). The playing time is counted by the
 daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 
 ## Source files

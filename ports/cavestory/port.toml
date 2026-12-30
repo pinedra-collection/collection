@@ -13,6 +13,7 @@ installed-file = "nxengine-evo"
 [[game]]
 title = "Cave Story"
 platform = ["PC"]
+categories = ["Platformers", "Action & adventure"]
 developers = ["Studio Pixel"]
 publishers = ["Studio Pixel"]
 year = 2004

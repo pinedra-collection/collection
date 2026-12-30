@@ -11,6 +11,7 @@ own-main = true
 [[game]]
 title = "Animal Crossing"
 platform = ["GameCube"]
+categories = ["Strategy & simulation"]
 developers = ["Nintendo"]
 publishers = ["Nintendo"]
 year = 2002

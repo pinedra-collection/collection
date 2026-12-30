@@ -13,6 +13,7 @@ installed-file = "pvz"
 [[game]]
 title = "Plants vs. Zombies"
 platform = ["PC"]
+categories = ["Strategy & simulation"]
 developers = ["PopCap Games"]
 publishers = ["PopCap Games"]
 year = 2009

@@ -38,7 +38,7 @@ DOCUMENTS = ('ports/README.md', 'NOTICE.md', 'release/README.md')
 CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
-TABLES = ('games core_names core_files descs systems porters settings resolutions own_setting vr2_settings flags vsync_game '
+TABLES = ('games core_names core_files descs systems categories porters settings resolutions own_setting vr2_settings flags vsync_game '
           'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes install_setup_folders '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
@@ -47,6 +47,10 @@ CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra 
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
+# ... and Category: what categories may name, in the menu's order (config.c, CAT_FPS and on)
+CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Fighting': 'CAT_FIGHTING',
+              'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION', 'Racing, flying & sports': 'CAT_RACING',
+              'Strategy & simulation': 'CAT_STRATEGY', 'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
 SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
@@ -273,6 +277,13 @@ class Package:
         name = g.need('title')
         systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
         out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
+        categories = g.need('categories', list)
+        for n in categories:
+            if n not in CATEGORIES:
+                g.fail('categories has "%s", which is none of: %s' % (n, '; '.join(CATEGORIES)))
+        if not categories or len(set(categories)) != len(categories):
+            g.fail('categories is empty or names one twice')
+        out.row('categories', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + CATEGORIES[n] for n in categories)))
         credits = {'developer': g.core('developers', list), 'publisher': g.core('publishers', list), 'year': g.core('year', int)}
         for n in g.tables('source'):
             for credit in n.need('reference', list):

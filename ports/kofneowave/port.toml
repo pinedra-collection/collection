@@ -13,6 +13,7 @@ delivery = "download"
 [[game]]
 title = "KOF Neowave"
 platform = ["Arcade (Atomiswave)"]
+categories = ["Fighting"]
 developers = ["Sammy", "SNK Playmore"]
 publishers = ["Sammy"]
 year = 2004

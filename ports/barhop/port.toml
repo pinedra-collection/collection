@@ -15,6 +15,7 @@ installed-file = "../gmloader/gmloader"
 [[game]]
 title = "Bar Hop"
 platform = ["PC"]
+categories = ["Arcade", "Platformers"]
 developers = ["Hypnotic Owl"]
 publishers = ["Hypnotic Owl"]
 year = 2022

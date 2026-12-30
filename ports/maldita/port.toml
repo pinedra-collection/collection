@@ -16,6 +16,7 @@ installed-file = "../gmloader/gmloader"
 [[game]]
 title = "Maldita Castilla"
 platform = ["PC"]
+categories = ["Platformers", "Action & adventure"]
 developers = ["Locomalito"]
 publishers = ["Locomalito"]
 year = 2012

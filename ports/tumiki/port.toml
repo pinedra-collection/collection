@@ -13,6 +13,7 @@ installed-file = "tumiki"
 [[game]]
 title = "TUMIKI Fighters"
 platform = ["PC"]
+categories = ["Shoot 'em ups"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2004

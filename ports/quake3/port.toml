@@ -19,6 +19,7 @@ sizes = [
 [[game]]
 title = "Quake III Arena"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["id Software"]
 publishers = ["Activision"]
 year = 1999
@@ -144,6 +145,7 @@ prerequisites = "your copy, or the demo: Get the demo downloads it"
 id = "teamarena"
 title = "Q3 Team Arena"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["id Software"]
 publishers = ["Activision"]
 year = 2000
