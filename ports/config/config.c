@@ -158,8 +158,6 @@ static const struct { const char *id, *core; } CORE_NAMES[] = {
  * (ports/launcher/shared.txt), so it comes with the first of them and not before */
 #define VR2_CORE "vr2core/Pinedra SPEC VR2"
 #define VR2_ADJUST_NAME "p_SPEC VR2 picture"    /* the name its adjust program is loaded under (cores.txt) */
-/* The Pinedra Hornet core: Konami's Hornet board, for that board's games (ports/hornet) */
-#define HORNET_CORE "hornetcore/Pinedra Hornet"
 static const struct { const char *id, *core; } CORE_FILES[] = {
 #include "gen/core_files.inc"
 #ifdef PND_OVERLAY
@@ -192,15 +190,6 @@ static int main_vr2(int g)
     const char *c = core_file_of(g);
     return c && !strcmp(c, VR2_CORE) && main_game(g);
 }
-/* a game on the Hornet core: none of a page's settings reaches that core, so its page has no rows */
-static int hornet_game(int g)
-{
-    const char *c = core_file_of(g);
-    return c && !strcmp(c, HORNET_CORE);
-}
-/* a game whose prepare.sh runs again once its files are installed again, with its program there already: those on
- * these two cores, and Celeste (its sound, its text and its textures made over) */
-static int prep_game(int g) { return vr2_game(g) || hornet_game(g) || !strcmp(GAMES[g].id, "celeste"); }
 /* A game on that core with two versions (0.44.1): one entry, each version's files in a folder of its own in the data
  * folder, and on its page the Version row of gibletto's ports (SET_VER_MVC2: Arcade, Dreamcast), which lists the
  * versions whose files are there. A row: the game, and for each of the row's values in its order up to two files of
@@ -3719,10 +3708,13 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
-/* what holds for some titles alone (low-resolution, paced, fixed-sizes in ports/NAME/port.toml) */
+/* what holds for some titles alone (low-resolution, paced, fixed-sizes, no-rows and the step "prepare" in
+ * ports/NAME/port.toml) */
 enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
        GF_PACED = 2,                    /* its logic takes one step a picture (paced_game) */
-       GF_FIXED = 4 };                  /* its engine takes its sizes alone, none made smaller for the visible area */
+       GF_FIXED = 4,                    /* its engine takes its sizes alone, none made smaller for the visible area */
+       GF_NO_ROWS = 8,                  /* its page has no settings */
+       GF_PREPARE = 16 };               /* it has a prepare.sh (prep_game) */
 static int game_flag(int g, int flag)
 {
     static const struct { const char *id; int flags; } FLAGS[] = {
@@ -3733,6 +3725,9 @@ static int game_flag(int g, int flag)
             return (FLAGS[i].flags & flag) != 0;
     return 0;
 }
+
+/* a game whose prepare.sh runs again once its files are installed again, with its program there already */
+static int prep_game(int g) { return vr2_game(g) || game_flag(g, GF_PREPARE); }
 
 /* a game whose own picture has 240 lines or fewer, drawn at 640 x 480 every line twice: at 640 x 240
  * every game line is one line of the framebuffer and nothing is lost. Every game's Resolution row
@@ -4163,7 +4158,7 @@ static int nset(int g)
     int rows[MAX_ROWS];
     if (pw_game(g))
         return pw_rows(g, rows);
-    if (hornet_game(g))
+    if (game_flag(g, GF_NO_ROWS))
         return 0;
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
            : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
@@ -4555,8 +4550,8 @@ static int save_game(int g)
                 v[s] = -1;
         return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }
-    if (hornet_game(g))
-        return 1;                       /* no rows, nothing to save */
+    if (game_flag(g, GF_NO_ROWS))
+        return 1;                       /* nothing to save */
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
     if (paced_game(g))
@@ -10180,10 +10175,6 @@ static const char *prep_text(int g, int from)
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
         { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
-        { "gradius4", "Unpacking the game's ROMs", "The files come from gradius4.zip" },
-        { "nbapbp", "Unpacking the game's ROMs", "The files come from nbapbp.zip" },
-        { "thrilldrive", "Unpacking the game's ROMs", "The files come from your ROM set" },
-        { "teraburst", "Unpacking the game's ROMs", "The files come from terabrst.zip" },
         { "celeste", "Converting the game's sound", "Done once, about an hour: the game runs faster with it" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
     };

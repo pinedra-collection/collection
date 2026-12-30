@@ -63,6 +63,9 @@ do = "place-files"
 [[game.install.step]]
 do = "prepare"
 
+[game.settings]
+no-rows = true
+
 # libretro-thumbnails: the arcade flyer's upper part, with the logo
 [game.artwork.thumbnail]
 url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Gradius%20IV_%20Fukkatsu%20%28ver%20JAC%29.png"

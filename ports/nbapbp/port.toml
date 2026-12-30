@@ -58,6 +58,9 @@ do = "place-files"
 [[game.install.step]]
 do = "prepare"
 
+[game.settings]
+no-rows = true
+
 # libretro-thumbnails: the title screen
 [game.artwork.thumbnail]
 url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Titles/NBA%20Play%20By%20Play.png"

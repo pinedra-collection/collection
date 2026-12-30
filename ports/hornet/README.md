@@ -20,8 +20,9 @@ its buttons' names.
 ## The start
 
 `start.sh` finds the game's data folder (`settings.sh`), makes the images where they are missing and sets the processor's
-clock to the player's choice, which it puts back at the end. The game's thread gets CPU 0 to itself in a cpuset
-partition, `/tmp/g4cg`. The port's own launcher uses the same one, so the two never run a game side by side.
+clock to the player's choice, which it puts back at the end. The program puts the game's thread on core 0 and its
+others on core 1. The port's own launcher also keeps every other program off core 0. `start.sh` does not: they would get
+next to no time beside MiSTer's main program, and ssh did not answer.
 
 | Pinedra Collection's setting | Here |
 |---|---|

@@ -26,42 +26,26 @@ EOF
 all=/media/fat/pinedra/settings/all.cfg
 grep -q '^overlay=[12]' $all 2> /dev/null && export PND_HUD="${PND_HUD-1}"
 
-# The game's thread has CPU 0 to itself, in a cpuset partition. Linux, MiSTer and the sound share CPU 1
-G=/tmp/g4cg game= was= stopped=
+game= was= stopped=
 before() {
     for p in $(pidof gradius4 2> /dev/null); do
         case "$(readlink "/proc/$p/exe")" in */gradius4 | *"/gradius4 (deleted)") echo "$p" ;; esac
     done
 }
-ungroup() {
-    [ -d $G/game ] || return 0
-    rmdir $G/game
-    echo -cpuset > $G/cgroup.subtree_control
-    umount $G
-    rmdir $G
-}
 back() {
-    ungroup 2> /dev/null
     [ -z "$was" ] || pnd_clock "$was" > /dev/null
     was=
 }
 # a game from before has lost its core and leaves by itself
 i=0; while [ -n "$(before)" ] && [ $i -lt 25 ]; do sleep 0.2; i=$((i + 1)); done
 [ -z "$(before)" ] || { kill $(before); sleep 1; }
-i=0; while [ -d $G/game ] && [ $i -lt 15 ]; do sleep 0.2; i=$((i + 1)); done
-ungroup 2> /dev/null
 trap back EXIT
 trap 'stopped=1; [ -z "$game" ] || kill "$game" 2> /dev/null' INT TERM HUP
 was=$(pnd_clock "${PND_CPU_FORCE-$(sed -n 's/^cpu_mhz=\([0-9]*\).*/\1/p' $all 2> /dev/null | tail -n 1)}")
-mkdir -p $G && mount -t cgroup2 none $G && echo +cpuset > $G/cgroup.subtree_control && mkdir $G/game &&
-    echo threaded > $G/game/cgroup.type
-echo 0 > $G/game/cpuset.cpus
-echo 0 > $G/game/cpuset.cpus.exclusive
-echo isolated > $G/game/cpuset.cpus.partition
 
 core=$(cat /tmp/CORENAME 2> /dev/null)
 [ -z "$stopped" ] || exit 0
-"$H/gradius4" "$1" "$D" -g $G/game &
+"$H/gradius4" "$1" "$D" &
 game=$!
 wait $game; s=$?
 while kill -0 $game 2> /dev/null; do wait $game; s=$?; done

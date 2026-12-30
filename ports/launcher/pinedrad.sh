@@ -287,12 +287,8 @@ others_idle() {
     fi
 }
 # a game's load: the daemons of HOLD_DAEMONS held, every other program at the lowest priority; any other
-# load: both undone (WAIT: this daemon's end, before it goes). A Hornet game has core 0 to itself and MiSTer's main
-# program fills core 1: at the lowest priority the other programs would not run at all, so they keep theirs
-background_hold() {
-    others_hold
-    case "$(cat "${RBFNAME_FILE:-/tmp/RBFNAME}" 2> /dev/null)" in KonamiHornet) others_idle go ;; *) others_idle hold ;; esac
-}
+# load: both undone (WAIT: this daemon's end, before it goes)
+background_hold() { others_hold; others_idle hold; }
 background_go() { others_go; others_idle go "${1:-}"; usb_irq_home; }
 # The USB controller's interrupt back where the system has it. The kernel allows it on both cores (mask 3)
 # and delivers it to the first. The driver (0.5.82 on) moves it to core 1 while a game's own thread fills

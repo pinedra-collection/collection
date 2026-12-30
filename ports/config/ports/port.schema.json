@@ -1108,6 +1108,11 @@
           "type": "boolean",
           "default": false
         },
+        "no-rows": {
+          "description": "None of the page's settings reaches the game's core, so the page has none.",
+          "type": "boolean",
+          "default": false
+        },
         "vsync": {
           "description": "Vertical sync without a choice of the player's.\n- on: for every new title\n- game: the engine decides. Older titles only: launcher/settings.sh lists them too",
           "enum": [

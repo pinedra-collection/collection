@@ -99,9 +99,7 @@ polling); at every core load it looks the core's name up in `cores.txt` and star
   bluetoothd, wpa_supplicant and dhcpcd (controllers plugged in or connecting, the network). At the
   next load of Pinedra Collection or another core, and at the daemon's end, `pinedra_idle.py go` puts
   them back, each thread it changed into its own class, with the threads and programs they started
-  meanwhile. `all.cfg`'s `bg_idle=0` (Settings, CPU Activity, Other programs) leaves them as they are. So do the Hornet games:
-  they keep core 0 to themselves and MiSTer's main program fills core 1, so that sshd in `SCHED_IDLE` did not
-  answer during a game. In the benchmark of a game that keeps both cores busy, with a shell daemon
+  meanwhile. `all.cfg`'s `bg_idle=0` (Settings, CPU Activity, Other programs) leaves them as they are. In the benchmark of a game that keeps both cores busy, with a shell daemon
   that takes 15 to 19 % of a core, the frames over 33 ms in 30 seconds went from 138 to 1.
 - **The USB interrupt back on its core.** The MiSTer's USB controller interrupts the processor about
   8,200 times a second while an input device is plugged in, all on core 0, where a game's own thread

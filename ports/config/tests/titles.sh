@@ -111,6 +111,26 @@ End" ] || no "the guide: $(cat "$T/release/README.md")"
 | Zebra Two (\`two\`) | \`zebra\` | b | d |
 <!-- /titles -->" ] || no "the catalogue: $(cat "$T/ports/README.md")"
 
+# the flags: the settings' own, and the step "prepare"
+touch "$D/beta/prepare.sh"
+beta '' "$get
+[game.install]
+source = \"copy-only\"
+prerequisites = \"p\"
+prerequisites-short = \"p\"
+[[game.install.file]]
+match = \"f\"
+[[game.install.step]]
+do = \"place-files\"
+[[game.install.step]]
+do = \"prepare\"
+[game.settings]
+no-rows = true"
+make || no "$(cat "$T/err")"
+grep -qx '    { "beta", GF_PREPARE | GF_NO_ROWS },' "$T/ports/config/gen/flags.inc" || no "the flags: $(cat "$T/ports/config/gen/flags.inc")"
+rm "$D/beta/prepare.sh"
+beta
+
 # what may be left out: the port's engine, made from its one author, and the id of the package's own game
 sed -i '/^engine = "P"$/d; s/^authors = \[\]$/authors = ["Ann"]/; /^\[\[game\]\]$/{n;d}' "$D/beta/port.toml"
 make || no "$(cat "$T/err")"

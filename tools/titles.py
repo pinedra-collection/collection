@@ -337,16 +337,19 @@ class Package:
         size = g.get('size-mb', int)
         if size:
             out.row('install_sizes', '        { %s, %s },' % (c(key), size))
+        flags = []
         if install:
-            self.install(out, key, install)
+            flags += ['GF_PREPARE'] if self.install(out, key, install) else []
             install.done()
         for i, n in enumerate(g.tables('download')):
             self.download(out, key, name, i, n)
             n.done()
         settings = g.table('settings', False)
         if settings:
-            self.settings(out, key, settings)
+            flags += self.settings(out, key, settings)
             settings.done()
+        if flags:
+            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         artwork = g.table('artwork', False)
         if not artwork:
             g.fail('no picture for its tile: [[game.artwork.picture]] or [game.artwork.thumbnail]')
@@ -465,6 +468,7 @@ class Package:
             node.fail('the step "prepare" and ports/%s/prepare.sh go together: one is missing' % self.folder.name)
         for n in sum(steps.values(), []):
             n.done()
+        return 'prepare' in steps
 
     @staticmethod
     def files(node):
@@ -663,11 +667,11 @@ class Package:
         if sizes:
             out.row('resolutions', '    { %s, %s },' % (c(key), c(' '.join(sizes))))
         flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced')),
-                                    ('GF_FIXED', node.flag('fixed-sizes'))) if on]
+                                    ('GF_FIXED', node.flag('fixed-sizes')), ('GF_NO_ROWS', node.flag('no-rows'))) if on]
         if 'GF_FIXED' in flags and not sizes:
             node.fail('fixed-sizes without sizes')
-        if flags:
-            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
+        if 'GF_NO_ROWS' in flags and rows:
+            node.fail('no-rows with a setting of its own')
         if node.pick('vsync', {'on': 0, 'game': 1}, 'on'):
             out.vsync.append(key)
         row, vr2 = node.get('row'), [number(r) for r in node.list('vr2-rows')]
@@ -705,6 +709,7 @@ class Package:
                 c(height), c(mode), table, 'N(%s)' % table if modes else '0',
                 '%s, %s_FIRST, %d' % (c(group), table, self.mode_groups[modes]) if group else 'NULL, NULL, 0'))
             n.done()
+        return flags
 
     @staticmethod
     def placement(n):
