@@ -4,7 +4,7 @@ programs = ["glexcess"]
 
 [port]
 engine = "GLExcess 1.0"
-authors = []
+authors = ["catallo"]
 repo = ["https://www.glexcess.com"]
 installed-file = "glexcess"
 

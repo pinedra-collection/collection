@@ -72,9 +72,9 @@
           "minLength": 1
         },
         "authors": {
-          "description": "Who made the MiSTer port, by the names they go by. [] where it is not known, and for an upstream engine built here.",
+          "description": "Who made the MiSTer port, by the names they go by. At least one, also for an upstream engine built here: who built it for the MiSTer.",
           "type": "array",
-          "minItems": 0,
+          "minItems": 1,
           "items": {
             "type": "string",
             "minLength": 1

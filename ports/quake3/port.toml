@@ -4,7 +4,7 @@ programs = ["ioquake3"]
 
 [port]
 engine = "ioquake3"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/ioquake/ioq3"]
 installed-file = "ioquake3"
 

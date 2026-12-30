@@ -4,7 +4,7 @@ programs = ["OpenLara"]
 
 [port]
 engine = "OpenLara"
-authors = []
+authors = ["Turbochop"]
 repo = ["https://github.com/XProger/OpenLara"]
 installed-file = "OpenLara"
 

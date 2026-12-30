@@ -4,7 +4,7 @@ programs = ["quake2"]
 
 [port]
 engine = "Yamagi Quake II 8.60"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/yquake2"]
 installed-file = "quake2"
 

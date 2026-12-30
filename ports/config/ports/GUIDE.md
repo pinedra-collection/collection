@@ -55,10 +55,11 @@ installed-file = "mygame"
 
 - `id` is the folder's name, and `build.sh` makes `<id>-mister`. Titles are sorted by it.
 - `programs` are the processes `run.sh` starts, by their file names.
-- `authors` are the people who made the MiSTer port, not the game. For an upstream engine that is built here it is `[]`,
-  and `repo` has the upstream's address.
+- `authors` are the people who made the MiSTer port, not the game. There is at least one: Ported by in the Games page's
+  menu lists the games by them. For an upstream engine that is built here they are those who built it for the MiSTer, and
+  `repo` has the upstream's address.
 - The game's page shows the port as "somebody's port", made from the author. Add `engine` where that doesn't fit: an engine
-  (`engine = "QuakeSpasm 0.97.0"`), or a port with no author or several.
+  (`engine = "QuakeSpasm 0.97.0"`), or a port with several authors.
 - `installed-file` is a file in `/media/fat/pinedra/<id>/` that is there once the port is.
 
 `delivery` says how the program gets onto the MiSTer. `tools/titles.py` compares it with the port's `build.sh`:
@@ -91,7 +92,7 @@ size-mb = 40
   version the port plays.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
   page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
-- These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty: `[]`,
+- These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty (but `authors`): `[]`,
   or `""` for the year and the blurb. Don't guess.
 - `blurb` is the text on the game's page: what the game is, who ported it, the controls a player has to know, the
   port's address. Line breaks count as spaces.
@@ -562,7 +563,7 @@ The program that plays the package's games: who made it, where to reach them, ho
 | Key | Value | What |
 |---|---|---|
 | `engine` | text | What plays the games, as their page shows it: "QuakeSpasm 0.97.0". Without it, "AUTHOR's port", which needs exactly one author. |
-| **`authors`** | texts | Who made the MiSTer port, by the names they go by. [] where it is not known, and for an upstream engine built here. |
+| **`authors`** | texts | Who made the MiSTer port, by the names they go by. At least one, also for an upstream engine built here: who built it for the MiSTer. |
 | **`repo`** | texts | The port's repository, or its release page where it has none. For an upstream engine built here, the upstream. [] where there is none. |
 | **`installed-file`** | text | The file in the package's folder that shows the port is installed. |
 | `delivery` | `"bundled"`, `"download"`, `"setup"` | How the program gets onto the MiSTer. Checked against ports/FOLDER/build.sh, which writes source.txt for the last two.<br>bundled: in Pinedra's own package<br>download: a pinned release, fetched and unpacked when a game is installed<br>setup: a pinned release whose own setup installs it |

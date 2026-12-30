@@ -3,7 +3,7 @@ id = "tyrian"
 
 [port]
 engine = "OpenTyrian"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/opentyrian/opentyrian"]
 installed-file = "opentyrian"
 

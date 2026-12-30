@@ -4,7 +4,7 @@ programs = ["nxengine-evo"]
 
 [port]
 engine = "NXEngine-evo 2.6.5"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/nxengine/nxengine-evo"]
 installed-file = "nxengine-evo"
 

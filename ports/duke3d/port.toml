@@ -5,7 +5,7 @@ shares = ["timidity"]
 
 [port]
 engine = "EDuke32 2018-02-15"
-authors = []
+authors = ["catallo"]
 repo = ["https://voidpoint.io/terminx/eduke32"]
 installed-file = "eduke32"
 

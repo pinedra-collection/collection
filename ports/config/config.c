@@ -4845,14 +4845,12 @@ static int view_v[NLM];
 static gl_game gl[NGAMES];              /* the games as the list sorts them (gamelist.c) */
 #define VIEW_TMP "/tmp/pinedra_view"    /* "CATEGORY SYSTEM PORTER": the first two by their places above, the last by name */
 
-/* who ported the games (authors in ports/NAME/port.toml), a line for each game and name. A game without one, an
- * engine of others built here, is Pinedra's */
+/* who ported the games (authors in ports/NAME/port.toml), a line for each game and name */
 static const struct { const char *id, *name; } PORTERS[] = {
 #include "gen/porters.inc"
 };
-#define PORTER_OURS "Pinedra"
 #define NPORTERS ((int)(sizeof PORTERS / sizeof PORTERS[0]))
-static const char *porter[NPORTERS + 1];        /* each once, by name; view_v[LM_PORT] counts from 1, 0 all */
+static const char *porter[NPORTERS];            /* each once, by name; view_v[LM_PORT] counts from 1, 0 all */
 static int nporter;
 
 static int by_porter(const void *a, const void *b) { return strcasecmp(*(const char *const *)a, *(const char *const *)b); }
@@ -4860,7 +4858,6 @@ static int by_porter(const void *a, const void *b) { return strcasecmp(*(const c
 static void porters_build(void)
 {
     nporter = 0;
-    porter[nporter++] = PORTER_OURS;
     for (int i = 0; i < NPORTERS; i++) {
         int k = 0;
         while (k < nporter && strcmp(porter[k], PORTERS[i].name))
@@ -4873,14 +4870,10 @@ static void porters_build(void)
 
 static int ported_by(int g, const char *name)
 {
-    int named = 0;
     for (int i = 0; i < NPORTERS; i++)
-        if (!strcmp(PORTERS[i].id, GAMES[g].id)) {
-            named = 1;
-            if (!strcmp(PORTERS[i].name, name))
-                return 1;
-        }
-    return !named && !strcmp(name, PORTER_OURS);
+        if (!strcmp(PORTERS[i].id, GAMES[g].id) && !strcmp(PORTERS[i].name, name))
+            return 1;
+    return 0;
 }
 
 /* what row r of the menu says */

@@ -4,7 +4,7 @@ programs = ["quakespasm"]
 
 [port]
 engine = "QuakeSpasm 0.97.0"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/sezero/quakespasm"]
 installed-file = "quakespasm"
 
