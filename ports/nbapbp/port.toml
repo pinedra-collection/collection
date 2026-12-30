@@ -4,7 +4,7 @@ programs = ["gradius4"]
 shares = ["hornet"]
 
 [port]
-authors = ["ppriest"]
+authors = ["Tourniquet"]
 repo = ["https://github.com/ppriest/konamihornet-pinedra"]
 installed-file = "../hornet/gradius4"
 
@@ -21,7 +21,7 @@ blurb = """
 Konami's basketball game of 1998 for its Hornet board, with the teams and players of the NBA. This is the
 arcade game itself. Two of the cabinet's four players can play. It needs MAME's nbapbp set: nbapbp.zip. If it
 asks for the clock at its first start, choose Service Mode in the OSD twice, then go up to Game mode in the
-menu that follows and press Start. To leave, open the OSD and choose Quit to Pinedra Collection. ppriest's
+menu that follows and press Start. To leave, open the OSD and choose Quit to Pinedra Collection. Tourniquet's
 port: https://github.com/ppriest/konamihornet-pinedra
 """
 size-mb = 75
@@ -73,17 +73,17 @@ unreadable = "NBA Play By Play"
 [game.catalogue]
 linked = true
 description = """
-ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
 """
 prerequisites = "your copy: the arcade's ROM set (MAME's `nbapbp`)"
 
 [documents]
 guide-entry = """
-- NBA Play By Play (ppriest's port: the arcade game's own program, on
+- NBA Play By Play (Tourniquet's port: the arcade game's own program, on
   the Pinedra Hornet core)
 """
 guide = """
-NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
+NBA Play By Play is Tourniquet's port of Konami's arcade game, on the Pinedra
 Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
 arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
 start, choose Service Mode in the OSD twice, then go up to Game mode in the
@@ -96,6 +96,6 @@ to Pinedra Collection.
 [[documents.notice]]
 table = "port"
 for = "NBA Play By Play"
-work = "ppriest's port for the Hornet core"
+work = "Tourniquet's port for the Hornet core"
 from = "github.com/ppriest/konamihornet-pinedra"
 licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

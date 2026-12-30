@@ -1,4 +1,4 @@
-# NBA Play By Play (ppriest's port)
+# NBA Play By Play (Tourniquet's port)
 
 Konami's basketball game for its Hornet board (GX778), first released in 1998: the arcade game's own program,
 run on the MiSTer's ARM, with the [Pinedra Hornet core](../hornetcore/) as the board's graphics hardware. The

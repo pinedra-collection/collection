@@ -1,4 +1,4 @@
-# Beast Busters - Second Nightmare (ppriest's port)
+# Beast Busters - Second Nightmare (Tourniquet's port)
 
 SNK's and ADK's gun game for its Hyper Neo Geo 64, first released in 1998: the arcade game's own program, run on the
 MiSTer's ARM, with the [Pinedra HyperNG64 core](../hng64core/) as the board's graphics hardware. The program and how

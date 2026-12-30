@@ -1,4 +1,4 @@
-# Roads Edge (ppriest's port)
+# Roads Edge (Tourniquet's port)
 
 SNK's off-road racing game for its Hyper Neo Geo 64, first released in 1997: the arcade game's own program, run on the
 MiSTer's ARM, with the [Pinedra HyperNG64 core](../hng64core/) as the board's graphics hardware. The program and how

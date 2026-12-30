@@ -1,4 +1,4 @@
-# Samurai Shodown 64 - Warriors Rage (ppriest's port)
+# Samurai Shodown 64 - Warriors Rage (Tourniquet's port)
 
 SNK's second 3D Samurai Shodown for its Hyper Neo Geo 64, first released in 1998: the arcade game's own program, run
 on the MiSTer's ARM, with the [Pinedra HyperNG64 core](../hng64core/) as the board's graphics hardware. The program

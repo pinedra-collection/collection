@@ -1,4 +1,4 @@
-# Thrill Drive (ppriest's port)
+# Thrill Drive (Tourniquet's port)
 
 Konami's racing game for its Hornet board (GE713UF), first released in 1998: the arcade game's own program,
 run on the MiSTer's ARM, with the [Pinedra Hornet core](../hornetcore/) as the board's graphics hardware. The

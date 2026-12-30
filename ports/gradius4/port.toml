@@ -4,7 +4,7 @@ programs = ["gradius4"]
 shares = ["hornet"]
 
 [port]
-authors = ["ppriest"]
+authors = ["Tourniquet"]
 repo = ["https://github.com/ppriest/konamihornet-pinedra"]
 installed-file = "../hornet/gradius4"
 
@@ -22,7 +22,7 @@ Konami's shoot 'em up of 1999 for its Hornet board, the fourth Gradius, known as
 Japan. This is the arcade game itself, for one or two players. It needs MAME's gradius4 set: gradius4.zip. If
 it says RTC checksum error at its first start, choose Service Mode in the OSD, then go up to the last line and
 press Start on each of the three pages that follow. The second asks: choose Yes. To leave, open the OSD and
-choose Quit to Pinedra Collection. ppriest's port: https://github.com/ppriest/konamihornet-pinedra
+choose Quit to Pinedra Collection. Tourniquet's port: https://github.com/ppriest/konamihornet-pinedra
 """
 size-mb = 60
 cores = [{ gpu = "hornet" }]
@@ -79,17 +79,17 @@ unreadable = "Gradius IV"
 [game.catalogue]
 linked = true
 description = """
-ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
 """
 prerequisites = "your copy: the arcade's ROM set (MAME's `gradius4`)"
 
 [documents]
 guide-entry = """
-- Gradius IV (ppriest's port: the arcade game's own program, on the
+- Gradius IV (Tourniquet's port: the arcade game's own program, on the
   Pinedra Hornet core)
 """
 guide = """
-Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+Gradius IV is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
 game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
 start, choose Service Mode in the OSD, then go up to the last line and press
@@ -103,6 +103,6 @@ Pinedra Collection.
 [[documents.notice]]
 table = "port"
 for = "Gradius IV"
-work = "ppriest's port for the Hornet core"
+work = "Tourniquet's port for the Hornet core"
 from = "github.com/ppriest/konamihornet-pinedra"
 licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"
