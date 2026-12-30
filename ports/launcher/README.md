@@ -13,7 +13,7 @@ update_all, install the games' engines on demand, and collect bug reports and sc
 | `bugreport.sh` | `/media/fat/pinedra/bugreport.sh` | One text file with what a bug report needs |
 | `pinedra_shot.py` | `/media/fat/pinedra/pinedra_shot.py` | MiSTer's screenshot replaced by the core's own picture |
 | `pinedra_idle.py` | `/media/fat/pinedra/pinedra_idle.py` | Every other program at the lowest priority while a game runs, and back |
-| `pinedra_osd.py` | `/media/fat/pinedra/pinedra_osd.py` | A title's own lines in MiSTer's OSD: the Pinedra SDK's tool (`standalone/pinedra_osd.py` there), copied as it is |
+| `pinedra_osd.py` | `/media/fat/pinedra/pinedra_osd.py` | A title's own lines in MiSTer's OSD: the Pinedra SDK's tool (`standalone/pinedra_osd.py` there), with options at a bit the core has fixed (`@BIT`) added here |
 | `cacert.pem` | `/media/fat/pinedra/cacert.pem` | The certificate list for HTTPS when update_all's (`Scripts/.config/downloader/cacert.pem`) is not there: the MiSTer's Linux has none of its own. Mozilla's list as the curl project extracts it (https://curl.se/ca/cacert.pem, checked against its `.sha256`), MPL 2.0; renewed with a release |
 | `loading.bgra.gz` | `/media/fat/pinedra/loading.bgra.gz` | The picture a core shows while its program starts (640 x 480, 0xAARRGGBB words, gzip): `assets/branding/png/pinedra-banner.png` trimmed, 400 wide, centred on black (ImageMagick: `convert -size 640x480 xc:black \( pinedra-banner.png -trim +repage -resize 400x \) -gravity center -composite -alpha off -depth 8 bgra:loading.bgra`, then `gzip -9`) |
 | `cores.txt` | `/media/fat/pinedra/cores.txt` | Which core name starts which script (made by `tools/titles.py` from `cores.in.txt` and the titles' `port.toml`) |

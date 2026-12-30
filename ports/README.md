@@ -178,6 +178,12 @@ reverb = Reverb: Off, Room, Hall, Cave
 - `name = Label` without a colon is an action. Choosing it closes the OSD and tells the game once.
 - `name = Label: *.iso, *.zip` is a file: MiSTer's file browser opens, and the player picks one with these
   extensions (up to three letters or digits each). For engines that play many games. Up to four in a title.
+- `name @77 = Label: Choice, Choice` is an option at a bit the core has fixed: one the core reads itself, such as a
+  white border for a light gun. The core's document names the bit, from 64 to 127. More than two choices take the bits
+  from there up. The program does not see those bits: it gets no variable for the option, the driver's calls give -1
+  for it, and `pinedra_osd.py wait` does not report it. The option takes none of the 38 bits below, and the other
+  lines keep theirs. Actions and files cannot have a bit of their own. Bits 66, 67, 121 and 122 are refused: the SPEC
+  VR2 core has its GPU clock and the Hornet core its aspect ratio there.
 - `[Name]` starts a page. The lines after it are on that page, and the OSD shows the page as an entry.
   Up to eight pages.
 - `-` is an empty line between entries, and a line that starts with `#` is a comment.
