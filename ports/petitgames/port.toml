@@ -5,7 +5,7 @@ programs = ["petitgames"]
 [port]
 authors = ["sukoshi1507"]
 engine = "Petit Games (SDL2)"
-repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/0881fd47b02b525a4693b9eeeb33ee3492ae82df/petitgames", "https://github.com/pinedra-collection/collection/tree/main/ports/petitgames"]
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/d2f15feb9e2965e141618ac0973fd1daa1b8c139/petitgames", "https://github.com/pinedra-collection/collection/tree/main/ports/petitgames"]
 installed-file = "petitgames"
 
 [[game]]
@@ -27,6 +27,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/sinecircus.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -52,6 +53,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/maztic.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -77,6 +79,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/skizone.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -102,6 +105,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/darumatron/22d23079a7e6f963a0f1bef104702f5231141eff/docs/screenshot.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true

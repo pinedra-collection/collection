@@ -1,5 +1,5 @@
 A       Play / Action
-B       Left shot (Darumatron)
+B       Left shot
 X       -
 Y       -
 L       -
@@ -10,4 +10,3 @@ L2      -
 R2      -
 L3      -
 R3      -
-D-Pad   Move / Shoot
