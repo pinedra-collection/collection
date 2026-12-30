@@ -39,17 +39,19 @@ url = "https://en.wikipedia.org/wiki/Resident_Evil_%E2%80%93_Code:_Veronica"
 note = "The PS2 version, first in Japan in March, in North America in August"
 
 [game.data]
-missing-msg = "US PS2 disc image (SLUS-20184), .iso or .bin"
+missing-msg = "US PS2 disc image (SLUS-20184), .iso, .bin or .chd"
 editions = [
   { edition = "USA", file = "cvx.iso" },
   { edition = "USA", file = "cvx.bin" },
+  { edition = "USA", file = "cvx.chd" },
 ]
 
-# identified by size: a DVD .bin has the same size as the .iso
+# identified by size: a DVD .bin has the same size as the .iso. A .chd by its name, with the X (without it, Code:
+# Veronica is the Dreamcast game): the game checks the disc when it starts
 [game.install]
 source = "copy-only"
 prerequisites = "Code: Veronica X needs a US PS2 disc image (SLUS-20184)."
-prerequisites-short = "US disc image (.iso or .bin, 1,883,996,160 bytes)"
+prerequisites-short = "US disc image (.iso or .bin, 1,883,996,160 bytes, or .chd with Veronica X in its name)"
 
 [[game.install.file]]
 match = "*.iso"
@@ -60,6 +62,10 @@ releases = [{ size = 1883996160 }]
 match = "*.bin"
 target = "cvx.bin"
 releases = [{ size = 1883996160 }]
+
+[[game.install.file]]
+match = "*veronica*x*.chd"
+target = "cvx.chd"
 
 [[game.install.step]]
 do = "place-files"
@@ -75,15 +81,16 @@ fit = "cover"
 [game.catalogue]
 linked = true
 description = "gibletto's port, release pinned in `build.sh`"
-prerequisites = "your copy: US PS2 disc image (SLUS-20184), .iso or .bin"
+prerequisites = "your copy: US PS2 disc image (SLUS-20184), .iso, .bin or .chd"
 
 [documents]
 guide-entry = """
 - Resident Evil Code Veronica X (gibletto's port of the PS2 version)
 """
 guide = """
-Code Veronica X needs a US PlayStation 2 disc image (SLUS-20184), `.iso` or
-`.bin`, 1,883,996,160 bytes, with any file name. Other releases don't work.
+Code Veronica X needs a US PlayStation 2 disc image (SLUS-20184): an `.iso` or
+`.bin`, 1,883,996,160 bytes, with any file name, or a `.chd` with Veronica X in
+its name. Other releases don't work. A `.chd` loads slower.
 The program is downloaded during the install, so the MiSTer has to be online.
 To leave, open the OSD and choose Quit to Pinedra Collection.
 https://github.com/gibletto/recvx-decomp
