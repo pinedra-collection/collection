@@ -44,7 +44,7 @@ TABLES = ('games core_names core_files descs systems categories porters settings
           'music_tables gamecfg_defs gamecfg').split()
 
 CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2',
-              'hornet': 'hornetcore/Pinedra Hornet'}
+              'hornet': 'hornetcore/Pinedra Hornet', 'hng64': 'hng64core/Pinedra HyperNG64'}
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}

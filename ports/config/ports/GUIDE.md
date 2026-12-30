@@ -120,6 +120,7 @@ note = "The PC version"
 | It needs OpenGL ES 2 | `cores = [{ gpu = "es2" }]` |
 | It is a Dreamcast or NAOMI program for the SPEC VR2 core | `cores = [{ gpu = "vr2" }]` |
 | It is a game of Konami's Hornet board | `cores = [{ gpu = "hornet" }]` |
+| It is a game of SNK's Hyper Neo Geo 64 | `cores = [{ gpu = "hng64" }]` |
 | The port expects another core name | `cores = [{ name = "ACGC" }]` |
 
 ## 4. What shows that it is installed
@@ -628,7 +629,7 @@ An entry.
 | Key | Value | What |
 |---|---|---|
 | `name` | text | The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, "p_" and the title. |
-| `gpu` | `"gl"`, `"es2"`, `"vr2"`, `"hornet"` | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs<br>hornet: Pinedra Hornet, for the games of Konami's Hornet board |
+| `gpu` | one of the names listed | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs<br>hornet: Pinedra Hornet, for the games of Konami's Hornet board<br>hng64: Pinedra HyperNG64, for the games of SNK's Hyper Neo Geo 64 |
 
 ### `[game.data]`
 

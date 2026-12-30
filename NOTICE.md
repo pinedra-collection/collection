@@ -79,6 +79,10 @@ in `ports/vr2core`), under that repository's terms.
 The Pinedra Hornet core comes the same way (github.com/pinedra-collection/pinedra-gpu-hornet, `ports/hornetcore`), under
 GPL 3, with its licences beside it.
 
+So does the Pinedra HyperNG64 core (github.com/pinedra-collection/pinedra-gpu-hng64, `ports/hng64core`), under GPL 3 but
+for its triangle setup, span walker and span rasteriser, which come from SpinalVoodoo
+(github.com/fayalalebrun/SpinalVoodoo) and are under CERN-OHL-W-2.0. Its licences lie beside it.
+
 Pinedra GPU's core with the OpenGL ES 2 profile, which some others run on, comes with its driver as a release of its
 own (pinned by SHA-256 in `ports/es2core`): the core under GPL 3, the driver under LGPL 3, Mesa 21.3.9 around it mostly
 under MIT. Source: github.com/catallo/pinedra-gpu.
