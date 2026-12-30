@@ -72,6 +72,20 @@ So please don't set up a title to fetch its author's latest version, and leave a
 is. A fix is a new version: open a pull request with the new version number and checksum, or just tell us
 and we do it. It is a change of two lines, and we try to be quick with it.
 
+**How an update reaches a player.** An update of Pinedra Collection brings the new `source.txt`, `run.sh` and
+`prepare.sh`. The next time the player opens Pinedra Collection with the MiSTer online, it downloads the new program
+by itself, in the background, and the game waits until that is done. Three things follow for a port:
+
+- **`prepare.sh` does not run again after an update.** If a new version needs one more file made from the player's
+  files, let `run.sh` call `prepare.sh` when the game starts, and let `prepare.sh` make only what is missing, as
+  `ports/borderdown/` does. Check for each file by itself, so that a small new one does not start the whole conversion
+  again. The screen stays black meanwhile, so this is for work of a few seconds. If your new version needs a longer
+  conversion, tell us first: Pinedra Collection should then do it and show the progress.
+- **Your new scripts can run with your old program for a while**, because the scripts arrive first: when the MiSTer is
+  offline, or when the player starts the game from MiSTer's menu before opening Pinedra Collection. The game has to
+  start then too, even if a new file can't be made yet.
+- **The player's files stay as they are.** Saves and files made by an earlier version have to work with the new one.
+
 `ports/pilotwings64/` is a short example, `ports/crazytaxi/README.md` describes the pattern in full.
 
 ### How a game behaves

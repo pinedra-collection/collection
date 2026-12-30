@@ -1,0 +1,180 @@
+#:schema ../config/ports/port.schema.json
+id = "openxw"
+programs = ["openxw"]
+
+[port]
+engine = "OpenXW"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/openxw-mister"]
+installed-file = "openxw"
+
+[[window-modes]]
+id = "openxw"
+sizes = ["640x480", "720x540", "800x600", "960x720", "1280x960", "1440x1080"]
+
+[[game]]
+title = "Star Wars - X-Wing"
+platform = ["PC"]
+developers = ["Totally Games"]
+publishers = ["LucasArts", "U.S. Gold"]
+year = 1993
+blurb = """
+Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. Use a keyboard to register your first pilot.
+Select or F11 opens settings. Choose the flight engine and renderer on Game.
+OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. https://github.com/asturur/openxw-mister
+"""
+size-mb = 262
+cores = [{ name = "p_X-Wing" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Star_Wars%3A_X-Wing_%28video_game%29"
+note = "DOS"
+
+[game.data]
+missing-msg = "one or more X-Wing folders named 1993 (B-Wing), 1994 (CD) or 1998 (Windows)"
+side-by-side = true
+editions = [
+  { id = "1998", edition = "1998" },
+  { id = "1994", edition = "1994 CD" },
+  { id = "1993", edition = "1993" },
+]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_star_warstm_x-wing_(1998)_1.0_(46351).exe"
+prerequisites = "X-Wing Special Edition on GOG and Steam includes three editions."
+prerequisites-short = "the 1994 game.gog or folders named 1993 (B-Wing), 1994 (CD files) or 1998 (Windows)"
+
+# GOG's 1998 setup has the edition's folders at its top
+[[game.install.setup-folders]]
+holds = "X-Wing Data"
+in = "1998"
+
+[[game.install.file]]
+edition = "1994"
+match = "game.gog"
+complete = true
+target-folder = "1994"
+case = "lower"
+releases = [{ size = 89526528 }]
+
+[[game.install.file]]
+edition = "1993"
+match = [
+  "TINY.FNT", "MICRO.FNT", "VGA.PAC", "RESOURCE/SPECIES.LFD", "RESOURCE/BWING.CFT", "RESOURCE/ADLIB.LFD",
+  "CP/XWING.INT", "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
+  "CP/AWINGP.PNL", "CP/BWINGP.PNL", "CP/PARTS.PNL", "CP/CAMERAP.PNL", "CP/CAMERA.LFD", "CP/FILM.LFD",
+  "MISSION/*.*", "SHIP1.XID", "SHIP2.XID", "SHIP3.XID", "SHIP4.XID", "TOUR1.XID", "TOUR2.XID", "TOUR3.XID",
+  "RESOURCE/BMISSION.LFD", "TOUR5.XID",
+]
+in = "1993"
+required = true
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+edition = "1993"
+match = [
+  "*.XID", "RESOURCE/*.LFD", "CP/*.LFD", "CP/*.PNL", "SMALL.FNT",
+]
+in = "1993"
+target-folder = "1993"
+case = "upper"
+
+[[game.install.file]]
+edition = "1994"
+match = [
+  "TINY.FNT", "MICRO.FNT", "VGA.PAC", "RESOURCE/SPECIES.LFD", "RESOURCE/BWING.CFT", "RESOURCE/ADLIB.LFD",
+  "CP/XWING.INT", "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
+  "CP/AWINGP.PNL", "CP/BWINGP.PNL", "CP/PARTS.PNL", "CP/CAMERAP.PNL", "CP/CAMERA.LFD", "CP/FILM.LFD",
+  "MISSION/*.*", "RESOURCE/BLAST.LFD", "RESOURCE/SFX.LFD", "RESOURCE/SPEECH.LFD", "RESOURCE/XWING.LFD",
+  "RESOURCE/ROLAND.LFD", "RESOURCE/GMIDI.LFD", "RESOURCE/LGMUSIC.LFD", "RESOURCE/TLMUSIC.LFD",
+  "RESOURCE/INMUSIC.LFD", "RESOURCE/MISSIONS.LFD", "RESOURCE/MAINMENU.LFD", "CLASSIC/*.*",
+]
+in = "1994"
+required = true
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+edition = "1994"
+match = [
+  "*.XID", "RESOURCE/*.LFD", "CP/*.LFD", "CP/*.PNL",
+]
+in = "1994"
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
+edition = "1998"
+match = [
+  "IVFiles/XWING.OPT", "IVFiles/SPEC320.LST", "IVFiles/SPEC640.LST", "IVFiles/SPEC2320.LST",
+  "IVFiles/SPEC2640.LST", "IVFiles/SPEC3320.LST", "IVFiles/SPEC3640.LST", "IVFiles/DSTAR320.LST",
+  "IVFiles/DSTAR640.LST", "X-Wing Data/*.XID", "X-Wing Data/*.FNT", "X-Wing Data/VGA.PAC",
+  "X-Wing Data/CP640/XWINGP.PNL", "X-Wing Data/CP640/YWINGP.PNL", "X-Wing Data/CP640/AWINGP.PNL",
+  "X-Wing Data/CP640/BWINGP.PNL", "X-Wing Data/CP640/PARTS.PNL", "X-Wing Data/RESOURCE/MAINMENU.LFD",
+  "X-Wing Data/RESOURCE/XWING.LFD", "X-Wing Data/RESOURCE/BLAST.LFD", "X-Wing Data/MISSION/*.*",
+  "X-Wing Data/CLASSIC/*.*", "XWINGCD/MUSIC/MAINMENU.WAV", "XWINGCD/TALK/ACKBAR/ACKBAR.P02",
+]
+in = "1998"
+required = true
+target-folder = "1998"
+case = "upper"
+
+[[game.install.file]]
+edition = "1998"
+match = [
+  "IVFiles/*.OPT", "IVFiles/*.ACT", "IVFiles/*.LST", "X-Wing Data/CP640/*.PNL", "X-Wing Data/CP640/*.LFD",
+  "X-Wing Data/CP640/*.INT", "X-Wing Data/RESOURCE/*.ICO", "X-Wing Data/RESOURCE/*.LFD",
+  "XWINGCD/MUSIC/*.WAV", "XWINGCD/TALK/ACKBAR/*.*", "XWINGCD/TALK/DODONNA/*.*",
+  "XWINGCD/X-WING DATA/RESOURCE/*.LFD",
+]
+in = "1998"
+target-folder = "1998"
+case = "upper"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480", "720x540", "800x600", "960x720", "1440x1080"]
+fixed-sizes = true
+row = "none"
+
+[game.settings.window-size]
+files = ["user/config.yaml"]
+format = "yaml"
+height = "pinedra.output_height"
+modes = "openxw"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Star%20Wars%20X-Wing%20%28Collector%27s%20CD-ROM%29.png"
+
+[game.catalogue]
+name = "Star Wars: X-Wing"
+linked = true
+description = "[OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL"
+prerequisites = "1993 with B-Wing, 1994 CD or 1998 Windows, separately or together"
+
+[documents]
+guide-entry = """
+- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
+"""
+guide = """
+X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
+setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
+For extracted files, X-Wing accepts one or more editions in year folders
+in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
+for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
+`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
+Select or F11 opens the settings panel.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "X-Wing"
+work = "OpenXW with the MiSTer port"
+from = "github.com/elyosh/OpenXW and github.com/asturur/openxw-mister"
+licence = "GPL 3"

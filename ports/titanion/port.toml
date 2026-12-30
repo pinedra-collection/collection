@@ -52,6 +52,7 @@ folder = "data"
 size = 5098457
 
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 
 [[game.artwork.picture]]

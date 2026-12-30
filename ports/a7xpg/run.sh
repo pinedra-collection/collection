@@ -20,10 +20,6 @@ done
 mkdir -p "$D/replay" || { echo "A7Xpg: $D can't be written" >&2; exit 1; }
 export PND_VSYNC="${PND_VSYNC:-1}"
 export PND_MODE="${PND_MODE:-${pnd_w:-640}x${pnd_h:-480}}"
-case "$PND_MODE" in
-    480x360|640x360|640x480|720x540|960x540) ;;
-    *) PND_MODE=640x480 ;;
-esac
 # Pinedra Collection's Show FPS: the driver's counter (the game has none)
 [ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
 # the program reads its files from the folder it starts in

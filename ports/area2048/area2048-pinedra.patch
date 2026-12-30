@@ -1,21 +1,22 @@
 diff --git a/a2k_src/src/gctrl.d b/a2k_src/src/gctrl.d
-index c1d8ad4..38780f5 100644
+index c1d8ad4..797ca85 100644
 --- a/a2k_src/src/gctrl.d
 +++ b/a2k_src/src/gctrl.d
-@@ -73,2 +73,79 @@ private	float rank_min;
+@@ -73,2 +73,93 @@ private	float rank_min;
 
 +// A replay stores the seed, difficulty, bonus timer phase and both input
 +// masks per simulation tick. The original loop can execute several ticks
 +// with the same trigger mask, so button edges cannot be inferred later.
 +private enum replayFile = "replay/last.rpl";
-+private enum magic = 0x314B3241u;
++private enum magic = 0x324B3241u;
++private enum voiceBit = 0x40u; // Between the two six-bit input masks.
 +private enum maxTicks = 60 * 60 * 60; // One hour, twice the longest time limit.
 +private uint[] recording;
 +private size_t cursor;
 +bool playback, runActive;
 +int runPads, runTrgs;
 +
-+bool loadReplay()
++bool loadReplay(bool start = true)
 +{
 +	import std.file : read;
 +	try {
@@ -25,8 +26,9 @@ index c1d8ad4..38780f5 100644
 +		if(data.length <= 4 || data[0] != magic || data[2] >= GLEVEL_MAX || data[3] >= 30)
 +			return false;
 +		foreach(input; data[4..$]){
-+			if(input & ~0x3f3fu) return false;
++			if(input & ~(0x3f3fu | voiceBit)) return false;
 +		}
++		if(!start) return true;
 +		recording = data;
 +		game_level = data[2];
 +		playback = true;
@@ -58,10 +60,22 @@ index c1d8ad4..38780f5 100644
 +	}else{
 +		runPads = pads & 63;
 +		runTrgs = trgs & 63;
-+		if(recording.length < maxTicks + 4)
++		if(cursor++ < maxTicks + 4)
 +			recording ~= cast(uint)(runPads | (runTrgs << 8));
 +	}
 +	return true;
++}
++
++// Sample the mixer only when the stage actually checks it. During
++// playback the recorded wait determines when the next wave starts.
++bool stageVoicePlaying()
++{
++    if(playback && runActive)
++        return cursor > 4 && (recording[cursor - 1] & voiceBit) != 0;
++    bool waiting = checkSNDse(7) == 1;
++    if(waiting && runActive && cursor > 4 && cursor <= recording.length)
++        recording[cursor - 1] |= voiceBit;
++    return waiting;
 +}
 +
 +void finishRun()
@@ -82,11 +96,11 @@ index c1d8ad4..38780f5 100644
 +}
 +
  void    TSKgctrl(int id)
-@@ -114,2 +191,3 @@ void	TSKgctrl(int id)
+@@ -114,2 +205,3 @@ void	TSKgctrl(int id)
          case    4:
 +			beginRun();
              bomb = BOMB_ONE;
-@@ -162,18 +240,4 @@ void	TSKgctrl(int id)
+@@ -162,18 +254,4 @@ void	TSKgctrl(int id)
              }
 -			//if((pause == 1 && (pads & PAD_BUTTON4) && (trgs & PAD_BUTTON6)) || g_step == GSTEP_CLEAR){
 -			if(g_step == GSTEP_CLEAR){
@@ -371,10 +385,20 @@ index d417424..9aa129b 100644
 +				if(TskBuf[id].wait < 180 && (runTrgs & PAD_BUTTON1)){
                      TskBuf[id].step = -1;
 diff --git a/a2k_src/src/title.d b/a2k_src/src/title.d
-index 9734719..5c0ebec 100644
+index 9734719..bdeb9e2 100644
 --- a/a2k_src/src/title.d
 +++ b/a2k_src/src/title.d
-@@ -65,3 +65,6 @@ void	TSKtitle(int id)
+@@ -38,2 +38,3 @@ version (PANDORA_OR_PYRA) {
+
++private bool replayAvailable;
+ bool ignorekeys = false;
+@@ -51,3 +52,4 @@ void	TSKtitle(int id)
+         case    0:
+-			str_buf.length = 256;
++			replayAvailable = loadReplay(false);
++            str_buf.length = 256;
+             TskBuf[id].fp_int = null;
+@@ -65,3 +67,6 @@ void	TSKtitle(int id)
              }
 -			if((trgs & PAD_BUTTON1)){
 +			if((trgs & PAD_BUTTON2) && loadReplay()){
@@ -382,9 +406,9 @@ index 9734719..5c0ebec 100644
 +				TskBuf[id].step = -1;
 +			}else if((trgs & PAD_BUTTON1)){
                  playSNDse(SND_SE_CORRECT);
-@@ -184,2 +187,3 @@ version (PANDORA) {
+@@ -184,2 +189,3 @@ version (PANDORA) {
          case    1:
-+			drawASCII("WIDE SHOT FOR REPLAY", -getWidthASCII("WIDE SHOT FOR REPLAY", 0.5f) / 2, -88, 0.5f);
++			if(replayAvailable) drawASCII("WIDE SHOT FOR REPLAY", -getWidthASCII("WIDE SHOT FOR REPLAY", 0.5f) / 2, -88, 0.5f);
              if(!(TskBuf[id].cnt & 0x20)){
 diff --git a/a2k_src/src/util_pad.d b/a2k_src/src/util_pad.d
 index 397f5e4..a423220 100644
@@ -434,3 +458,18 @@ index 36d0cee..7bdccb1 100644
 +	SDL_GL_SetSwapInterval(sync && *sync == '0' ? 0 : 1);
 +
      offscreen.length = SURFACE_MAX;
+diff --git a/a2k_src/src/stg.d b/a2k_src/src/stg.d
+index ffc3848..8853cb0 100644
+--- a/a2k_src/src/stg.d
++++ b/a2k_src/src/stg.d
+@@ -386,3 +386,3 @@ int		SEQexec(int seq_pnt)
+             case    SEQ_CHKVOICE:
+-				if(checkSNDse(7) == 1){
++				if(stageVoicePlaying()){
+                     seq_flag = 1;
+@@ -410,3 +410,4 @@ int		SEQexec(int seq_pnt)
+                 break;
+-			case	SEQ_TIMERESUME:
++			case	SEQ_TIMERESUME:
++                if(g_step != GSTEP_DEMO) pause_flag = 1;
+                 time_flag = 1;

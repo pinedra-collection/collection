@@ -75,8 +75,13 @@ Mix_Music *__wrap_Mix_LoadMUS(const char *path) {
     if (music) return music;
     fprintf(stderr, "%s: %s, trying libvorbisfile\n", path, Mix_GetError());
     Track *t = SDL_calloc(1, sizeof(*t));
-    if (!t) return NULL;
-    if (ov_fopen(path, &t->vf)) {
+    if (!t) {
+        fprintf(stderr, "%s: cannot allocate Vorbis track\n", path);
+        return NULL;
+    }
+    int error = ov_fopen(path, &t->vf);
+    if (error) {
+        fprintf(stderr, "%s: ov_fopen failed (%d)\n", path, error);
         SDL_free(t);
         return NULL;
     }
@@ -84,12 +89,17 @@ Mix_Music *__wrap_Mix_LoadMUS(const char *path) {
     ogg_int64_t frames = ov_pcm_total(&t->vf, -1);
     if (!info || info->rate != 44100 || info->channels < 1 || info->channels > 2 ||
         frames <= 0 || frames > (INT32_MAX - 44) / 4 || ov_streams(&t->vf) != 1) {
+        fprintf(stderr, "%s: unsupported Vorbis track (%ld Hz, %d channels, %lld frames, %ld streams), "
+                        "expected one nonempty 44100 Hz mono or stereo stream fitting a WAV file\n",
+                path, info ? info->rate : 0L, info ? info->channels : 0,
+                (long long)frames, ov_streams(&t->vf));
         ov_clear(&t->vf);
         SDL_free(t);
         return NULL;
     }
     SDL_RWops *rw = SDL_AllocRW();
     if (!rw) {
+        fprintf(stderr, "%s: SDL_AllocRW failed (%s)\n", path, SDL_GetError());
         ov_clear(&t->vf);
         SDL_free(t);
         return NULL;

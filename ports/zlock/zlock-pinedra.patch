@@ -1,0 +1,610 @@
+diff --git a/sources/src/gctrl.d b/sources/src/gctrl.d
+index 74a8d4d..21a7f94 100644
+--- a/sources/src/gctrl.d
++++ b/sources/src/gctrl.d
+@@ -97,6 +97,9 @@ int[] replay_data;
+ int replay_flag;
+ int replay_cnt;
+ string[] replay_file;
++private bool recording;
++private int savedInit;
++enum MAX_REPLAY = 4 * 1024 * 1024; // int entries, including the header
+ 
+ 
+ void TSKgctrl(int id)
+@@ -116,21 +119,8 @@ void TSKgctrl(int id)
+ 			debug{
+ 				pause_flag = 1;
+ 			}
+-			int fcnt = 0;
+-			auto fpath = dirEntries(".", SpanMode.shallow);
+-			foreach (string filename; fpath) {
+-				string filebasename = baseName(filename);
+-				if(globMatch(filebasename, "rep*.rep")){
+-					replay_file.length = fcnt + 1;
+-					replay_file[fcnt] = filebasename;
+-					fcnt++;
+-				}
+-			}
+-			debug{
+-				for(int i = 0; i < replay_file.length; i++){
+-					writefln("%s", replay_file[i]);
+-				}
+-			}
++			if(replay_flag == 2) initialized = savedInit;
++			replay_flag = 0;
+ 			setTSK(GROUP_01,&TSKbg00);
+ 			setTSK(GROUP_08,&TSKbgFrame);
+ 			setTSK(GROUP_08,&TSKtitle);
+@@ -166,12 +156,13 @@ void TSKgctrl(int id)
+ 				replay[3] = 0;				/* time */
+ 				replay[4] = stg_num + 1;	/* start sector */
+ 				replay[5] = stg_num + 1;	/* end sector */
++				replay[7] = initialized; // affects random calls when selecting music
++				recording = true;
+ 				replay[6] = ship_type;		/* ship type */
+ 			}else if(replay_flag == 2){
+-				replay.length = replay_data.length;
+-				for(int i = 0; i < replay.length; i++){
+-					replay[i] = replay_data[i];
+-				}
++				savedInit = initialized;
++				if(!attract_flag) initialized = replay_data[7];
++				replay[0..16] = replay_data[0..16];
+ 				stg_num = replay[4] - 1;
+ 				game_mode = replay[0];
+ 				ship_type = replay[6];
+@@ -218,7 +209,7 @@ void TSKgctrl(int id)
+ 
+ 		case	5:
+ 			if(replay_flag == 2){
+-				if((trgs & PAD_BUTTON1)){
++				if((trgs & PAD_BUTTON1) || replay_cnt >= replay_data.length){
+ 					stopSNDall();
+ 					TSKclrAll();
+ 					pause_flag = 0;
+@@ -255,6 +246,8 @@ void TSKgctrl(int id)
+ 					break;
+ 				}
+ 			}
++			if(g_step == GSTEP_GAMEOVER || g_step == GSTEP_CLEAR || g_step == GSTEP_QUIT)
++				finishRun();
+ 			if(g_step == GSTEP_GAMEOVER){
+ 				pause_flag = 0;
+ 				pause = 0;
+@@ -310,51 +303,6 @@ void TSKgctrl(int id)
+ 			if(TskBuf[id].wait){
+ 				TskBuf[id].wait--;
+ 			}else{
+-				if(game_mode == GMODE_NORMAL){
+-					if((stg_num-1) > normal_max){
+-						normal_max = stg_num - 1;
+-						normal_stg = normal_max;
+-					}
+-					if(high_score[0][game_level] < score){
+-						high_score[0][game_level] = score;
+-						replaySave();
+-					}
+-				}else if(game_mode == GMODE_CONCEPT){
+-					if((stg_num-1) > concept_max){
+-						concept_max = stg_num - 1;
+-						concept_stg = concept_max;
+-					}
+-					if(high_score[1][game_level] < score){
+-						high_score[1][game_level] = score;
+-						replaySave();
+-					}
+-				}else if(game_mode == GMODE_SCORE){
+-					if(high_score[2][attack_mode] < score){
+-						high_score[2][attack_mode] = score;
+-						replaySave();
+-					}
+-				}else if(game_mode == GMODE_TIME){
+-					if(high_score[3][time_mode] > time){
+-						high_score[3][time_mode] = time;
+-						replaySave();
+-					}
+-				}else if(game_mode == GMODE_ORIGINAL){
+-					if((stg_num-1) > original_max){
+-						original_max = stg_num - 1;
+-						original_stg = original_max;
+-					}
+-					if(high_score[4][game_level] < score){
+-						high_score[4][game_level] = score;
+-						replaySave();
+-					}
+-				}else if(game_mode == GMODE_HIDDEN){
+-					if(high_score[5][game_level] > time){
+-						high_score[5][game_level] = time;
+-						replaySave();
+-					}
+-				}
+-				configSAVE();
+-				scoreSAVE();
+ 				stopSNDall();
+ 				TSKclrAll();
+ 				game_exec = 1;
+@@ -470,62 +418,52 @@ void ctrlRank(int stg)
+ 	if(enemy_max > 16) enemy_max = 16;
+ }
+ 
+-void replaySave()
++// Only a live player can update progress. An unfinished Time Attack
++// must never count as a faster clear.
++void finishRun()
+ {
+-/++
+-	if(replay_flag == 1){
+-		replay[2] = score;
+-		replay[3] = time;
+-		replay[5] = stg_num;
+-		replay_data.length = replay.length;
+-		for(int i = 0; i < replay.length; i++){
+-			replay_data[i] = replay[i];
+-		}
+-		char[] fname;
+-		switch(game_mode){
+-			case GMODE_NORMAL:
+-				fname = "rep_normal.rep";
+-				break;
+-			case GMODE_CONCEPT:
+-				fname = "rep_concept.rep";
+-				break;
+-			case GMODE_ORIGINAL:
+-				fname = "rep_original.rep";
+-				break;
+-			case GMODE_SCORE:
+-				switch(ship_type){
+-					case	SHIP_TYPE01:
+-						fname = "rep_score_nrm.rep";
+-						break;
+-					case	SHIP_TYPE02:
+-						fname = "rep_score_con.rep";
+-						break;
+-					case	SHIP_TYPE03:
+-						fname = "rep_score_org.rep";
+-						break;
+-					default:
+-						assert(false);
+-				}
+-				break;
+-			case GMODE_TIME:
+-				switch(ship_type){
+-					case	SHIP_TYPE01:
+-						fname = "rep_time_nrm.rep";
+-						break;
+-					case	SHIP_TYPE02:
+-						fname = "rep_time_con.rep";
+-						break;
+-					case	SHIP_TYPE03:
+-						fname = "rep_time_org.rep";
+-						break;
+-					default:
+-						assert(false);
+-				}
+-				break;
+-			default:
+-				assert(false);
+-		}
+-		write(fname, cast(void[])replay_data);
++	if(!recording) return;
++	recording = false;
++	if(replay_cnt <= 16) return;
++	import std.algorithm : max, min;
++	if(game_mode == GMODE_NORMAL && stg_num - 1 > normal_max) normal_stg = normal_max = stg_num - 1;
++	if(game_mode == GMODE_CONCEPT && stg_num - 1 > concept_max) concept_stg = concept_max = stg_num - 1;
++	if(game_mode == GMODE_ORIGINAL && stg_num - 1 > original_max) original_stg = original_max = stg_num - 1;
++	if(game_mode == GMODE_TIME){
++		if(g_step == GSTEP_CLEAR && time > 0)
++			high_score[3][time_mode] = min(high_score[3][time_mode], time);
++	}else{
++		immutable int[5] rows = [0, 1, 4, 5, 2];
++		auto index = game_mode == GMODE_SCORE ? attack_mode : game_level;
++		auto row = rows[game_mode];
++		high_score[row][index] = max(high_score[row][index], score);
++	}
++	configSAVE();
++	scoreSAVE();
++	if(replay_cnt > MAX_REPLAY) return;
++	replay[2] = score;
++	replay[3] = time;
++	replay[5] = stg_num;
++	replay[8] = replay_cnt;
++	saveFile("last.rep", replay[0..replay_cnt]);
++}
++
++bool loadReplay(string path)
++{
++	try {
++		auto bytes = std.file.read(path, MAX_REPLAY * int.sizeof + 1);
++		if(bytes.length < 18 * int.sizeof || bytes.length % (2 * int.sizeof)) return false;
++		auto data = cast(int[])bytes;
++		if(data[0] < GMODE_NORMAL || data[0] > GMODE_TIME ||
++		   data[4] < 1 || data[4] > 10000 ||
++		   data[6] < SHIP_TYPE01 || data[6] > SHIP_TYPE03) return false;
++		if(path == "last.rep" && (data[7] < 0 || data[7] > 1 || data[8] != data.length))
++			return false;
++		foreach(input; data[16..$])
++			if(input & ~(PAD_DIR | PAD_BUTTON1 | PAD_BUTTON2)) return false;
++		replay_data = data;
++		return true;
++	} catch(Exception e) {
++		return false;
+ 	}
+-++/
+ }
+diff --git a/sources/src/init.d b/sources/src/init.d
+index e803194..3c763da 100644
+--- a/sources/src/init.d
++++ b/sources/src/init.d
+@@ -78,30 +78,26 @@ void configINIT()
+ 	repatk_mode = 0;
+ 	reptime_mode = 0;
+ 
+-	scope File fd;
+ 	try {
+-		fd.open("config.dat");
+-		int[6] read_data1;
+-		int[1] read_data2;
+-		int[2] read_data3;
+-		fd.rawRead(read_data1);
+-		if(read_data1[0] > 0x0010) fd.rawRead(read_data2);
+-		fd.rawRead(read_data3);
++		auto data = cast(int[])readProfile("config.dat", 9 * int.sizeof);
++		if(data[0] != GAME_NOWVER || data[1] < 0 || data[1] >= GLEVEL_MAX ||
++		   data[2] < 0 || data[2] > 100 || data[3] < 0 || data[3] > 100 ||
++		   data[7] < 0 || data[7] > 2 || data[8] < 0 || data[8] > 2)
++			throw new Exception("Invalid settings");
++		foreach(stage; data[4..7])
++			if(stage < 0 || stage > 9999) throw new Exception("Invalid sector");
+ 		initialized = 0;
+-		game_ver = read_data1[0];
+-		game_level = read_data1[1];
+-		vol_se = read_data1[2];
+-		vol_music = read_data1[3];
+-		normal_max = read_data1[4];
+-		concept_max = read_data1[5];
+-		if(game_ver > 0x0010) original_max = read_data2[0];
+-		time_mode = read_data3[0];
+-		attack_mode = read_data3[1];
++		game_level = data[1];
++		vol_se = data[2];
++		vol_music = data[3];
++		normal_max = data[4];
++		concept_max = data[5];
++		original_max = data[6];
++		time_mode = data[7];
++		attack_mode = data[8];
+ 	} catch (Exception e) {
+ 		initialized = 1;
+ 		configSAVE();
+-	} finally {
+-		fd.close();
+ 	}
+ 
+ 	normal_stg   = normal_max;
+@@ -130,33 +126,40 @@ void configINIT()
+ 		high_score[5][i] = 100000;
+ 	}
+ 
+-	int[] score_tmp;
++	try {
++		auto bytes = readProfile("score.dat", high_score.sizeof);
++		(cast(void[])high_score)[] = bytes[];
++	} catch(Exception e) {
++		scoreSAVE();
++	}
++}
+ 
+-	if(exists("score.dat")){
+-		score_tmp = cast(int[])std.file.read("score.dat");
+-		for(int i = 0; i < high_score.length; i++){
+-			for(int j = 0; j < high_score[i].length; j++){
+-				high_score[i][j] = score_tmp[i*high_score[i].length+j];
+-			}
+-		}
+-	}else{
+-		std.file.write("score.dat", cast(void[])high_score);
++private void[] readProfile(string path, size_t size)
++{
++	auto bytes = std.file.read(path, size + 1);
++	if(bytes.length != size) throw new Exception("Invalid profile size");
++	return bytes;
++}
++
++void saveFile(string path, const(void)[] bytes)
++{
++	auto tmp = path ~ ".tmp";
++	try {
++		std.file.write(tmp, bytes);
++		std.file.rename(tmp, path);
++	} catch(Exception e) {
++		stderr.writeln("Cannot save ", path, ": ", e.msg);
+ 	}
+ }
+ 
+ void configSAVE()
+ {
+-	scope File fd;
+-	try {
+-		fd.open("config.dat", "wb");
+-		int[9] write_data = [game_ver, game_level, vol_se, vol_music, normal_max, concept_max, original_max, time_mode, attack_mode];
+-		fd.rawWrite(write_data);
+-	} finally {
+-		fd.close();
+-	}
++	int[9] data = [GAME_NOWVER, game_level, vol_se, vol_music, normal_max,
++	               concept_max, original_max, time_mode, attack_mode];
++	saveFile("config.dat", data[]);
+ }
+ 
+ void scoreSAVE()
+ {
+-	std.file.write("score.dat", cast(void[])high_score);
++	saveFile("score.dat", cast(void[])high_score);
+ }
+diff --git a/sources/src/main.d b/sources/src/main.d
+index 305acdd..c4ff888 100644
+--- a/sources/src/main.d
++++ b/sources/src/main.d
+@@ -101,37 +101,26 @@ int		boot()
+ 
+ 	if(!initSDL()){
+ 		writefln("SDL initialize failed.");
+-		return	0;
++		return 1;
+ 	}
+ 	if(!initPAD()){
+ 		writefln("PAD initialize failed.");
+ 		closeSDL();
+-		return	0;
+-	}
+-
+-	/* 起動用パッドを取得 */
+-	version(FORCE_FULLSCREEN) {
+-	} else {
+-		writefln("press c button - full screen");
+-		for(int i1 = 0; i1 < 60; i1++){
+-			SDL_Delay(16);
+-			while (SDL_PollEvent(&event)){}
+-			getPAD();
+-		}
++		return 1;
+ 	}
+ 
+ 	if(!initVIDEO()){
+ 		writefln("VIDEO initialize failed.");
+ 		closeSDL();
+ 		closePAD();
+-		return	0;
++		return 1;
+ 	}
+ 	if(!initSND(SND_BGMMAX,SND_SEMAX)){
+ 		writefln("SOUND initialize failed.");
+ 		closePAD();
+ 		closeVIDEO();
+ 		closeSDL();
+-		return	0;
++		return 1;
+ 	}
+ 
+ 	grpINIT();
+@@ -159,7 +148,13 @@ int		boot()
+ 		if(game_exec == 1 && (trgs & PAD_BUTTON9)){
+ 			game_exec = 0;
+ 		}
+-		if(!pause && game_exec == 2 && (trgs & PAD_BUTTON9)){
++		if(!game_exec) break;
++		if(pause_flag && game_exec == 2 && (trgs & PAD_BUTTON9)){
++			if(pause){
++				pauseSNDmusic(0);
++				pauseSNDse(0);
++				pause = 0;
++			}
+ 			game_exec--;
+ 			g_step = GSTEP_QUIT;
+ 		}
+@@ -224,6 +219,8 @@ int		boot()
+ 		flipSDL();
+ 	}
+ 
++	finishRun();
++	configSAVE();
+ 	releaseBulletcommandParser();
+ 
+ 	clrTSKall();
+@@ -233,7 +230,7 @@ int		boot()
+ 	closeVIDEO();
+ 	closeSDL();
+ 
+-	return	1;
++	return 0;
+ }
+ 
+ void collision()
+diff --git a/sources/src/ship.d b/sources/src/ship.d
+index c4b97ff..4529290 100644
+--- a/sources/src/ship.d
++++ b/sources/src/ship.d
+@@ -187,7 +187,7 @@ void TSKship(int id)
+ 	}
+ 
+ 	/* replay */
+-	if(replay_flag == 1){
++	if(replay_flag == 1 && replay_cnt < MAX_REPLAY){
+ 		if(replay_cnt >= replay.length){
+ 			int ret = cast(int)(replay.length);
+ 			ret *= 2;
+@@ -198,6 +198,7 @@ void TSKship(int id)
+ 		replay[replay_cnt+0] = ship_pad;
+ 		replay[replay_cnt+1] = ship_trg;
+ 	}else if(replay_flag == 2){
++		if(replay_cnt + 1 >= replay_data.length) return;
+ 		ship_pad = replay_data[replay_cnt+0];
+ 		ship_trg = replay_data[replay_cnt+1];
+ 	}else{
+diff --git a/sources/src/sysinfo.d b/sources/src/sysinfo.d
+index 9395ab8..5d33c00 100644
+--- a/sources/src/sysinfo.d
++++ b/sources/src/sysinfo.d
+@@ -97,6 +97,16 @@ void TSKsysinfoDraw(int id)
+ 	float px,py;
+ 	float z;
+ 
++	if(pause){
++		enum label = "PAUSE";
++		glColor3f(1.0f, 0.9f, 0.3f);
++		glbfPrintBegin();
++		glbfTranslate(-glbfGetWidth(font, label, 0.9f) / 2, -8);
++		glbfScale(0.9f, 0.9f);
++		glbfPrint(font, label);
++		glbfPrintEnd();
++	}
++
+ 	/* score */
+ 	str_buf  = "SCORE ".dup;
+ 	if(score < 100000000) str_buf ~= "0";
+diff --git a/sources/src/title.d b/sources/src/title.d
+index c7ec44c..b29b255 100644
+--- a/sources/src/title.d
++++ b/sources/src/title.d
+@@ -29,6 +29,7 @@ private	import	ship;
+ private	import	sysinfo;
+ 
+ private	char[] str_buf;
++private bool hasReplay;
+ private int menu_culumn;
+ private int menu_culumn_bak;
+ private int menu_ofs;
+@@ -48,6 +49,7 @@ void TSKtitle(int id)
+ 	switch(TskBuf[id].step){
+ 		case	0:
+ 			str_buf.length = 256;
++			hasReplay = exists("last.rep");
+ 			TskBuf[id].fp_int = null;
+ 			TskBuf[id].fp_draw = &TSKtitleDraw;
+ 			TskBuf[id].fp_exit = null;
+@@ -91,17 +93,17 @@ void TSKtitle(int id)
+ 			TskBuf[id].step++;
+ 			break;
+ 		case	1:
+-			if(TskBuf[id].wait){
+-				TskBuf[id].wait--;
+-			}else{
+-				attract_flag = 1;
++			bool personal = (trgs & PAD_BUTTON2) && loadReplay("last.rep");
++			if(personal || (!TskBuf[id].wait && loadReplay("attract01.dat"))){
++				attract_flag = personal ? 0 : 1;
+ 				stopSNDmusic();
+ 				g_step = GSTEP_GAME;
+-				replay_data = cast(int[])read("attract01.dat");
+ 				replay_flag = 2;
+ 				TskBuf[id].step = -1;
+ 				break;
+ 			}
++			if(TskBuf[id].wait) TskBuf[id].wait--;
++			else TskBuf[id].wait = ONE_SEC * 30;
+ 			TskBuf[id].cnt++;
+ 			if((trgs & PAD_BUTTON1)){
+ 				TskBuf[id].wait = 60;
+@@ -619,7 +621,7 @@ void TSKtitleDraw(int id)
+ 		case	1:
+ 			if(!(TskBuf[id].cnt & 0x20)){
+ 				glbfPrintBegin();
+-				str_buf = "PRESS SHOT BUTTON".dup;
++				str_buf = (hasReplay ? "A - PLAY   B - REPLAY" : "PRESS SHOT BUTTON").dup;
+ 				pos[X]  = -glbfGetWidth(font, str_buf, 0.75f);
+ 				pos[X] /= 2.0f;
+ 				pos[Y]  = -80.0f;
+@@ -634,7 +636,7 @@ void TSKtitleDraw(int id)
+ 		case	2:
+ 			if(!(TskBuf[id].cnt & 0x01)){
+ 				glbfPrintBegin();
+-				str_buf = "PRESS SHOT BUTTON".dup;
++				str_buf = (hasReplay ? "A - PLAY   B - REPLAY" : "PRESS SHOT BUTTON").dup;
+ 				pos[X]  = -glbfGetWidth(font, str_buf, 0.75f);
+ 				pos[X] /= 2.0f;
+ 				pos[Y]  = -80.0f;
+@@ -861,7 +863,7 @@ void TSKtitleDraw(int id)
+ 					glbfPrintEnd();
+ 					break;
+ 				case	4:
+-					high = high_score[2][time_mode];
++					high = high_score[2][attack_mode];
+ 					str_buf  = "HIGH SCORE ".dup;
+ 					if(high < 100000000) str_buf ~= "0";
+ 					if(high < 10000000 ) str_buf ~= "0";
+@@ -880,7 +882,7 @@ void TSKtitleDraw(int id)
+ 					glbfPrintEnd();
+ 					break;
+ 				case	5:
+-					high = high_score[3][attack_mode];
++					high = high_score[3][time_mode];
+ 					int	tmin,tsec,tmsec;
+ 					tmin  = high / ONE_MIN;
+ 					tsec  = high / ONE_SEC % ONE_SEC;
+diff --git a/sources/src/util_pad.d b/sources/src/util_pad.d
+index 15f5508..fc303c9 100644
+--- a/sources/src/util_pad.d
++++ b/sources/src/util_pad.d
+@@ -98,7 +98,16 @@ int getPAD()
+
++    if(joys && !SDL_JoystickGetAttached(joys)) closePAD();
++    if(!joys && SDL_NumJoysticks() > 0) joys = SDL_JoystickOpen(0);
+ 	if(joys){
+ 		x = SDL_JoystickGetAxis(joys, 0);
+ 		y = SDL_JoystickGetAxis(joys, 1);
++		if(SDL_JoystickNumHats(joys) > 0){
++			int hat = SDL_JoystickGetHat(joys, 0);
++			if(hat & SDL_HAT_UP) pad |= PAD_UP;
++			if(hat & SDL_HAT_DOWN) pad |= PAD_DOWN;
++			if(hat & SDL_HAT_LEFT) pad |= PAD_LEFT;
++			if(hat & SDL_HAT_RIGHT) pad |= PAD_RIGHT;
++		}
+ 	}
+ 	if(keys[SDL_SCANCODE_RIGHT] == SDL_PRESSED || keys[SDL_SCANCODE_KP_6] == SDL_PRESSED || keys[SDL_SCANCODE_D] == SDL_PRESSED || x > JOYSTICK_AXIS){
+ 		pad |= PAD_RIGHT;
+@@ -118,9 +127,9 @@ int getPAD()
+ 	version(PYRA){
+ 	}else{
+ 		if(joys){
+-			btn1 = SDL_JoystickGetButton(joys, 0);
+-			btn2 = SDL_JoystickGetButton(joys, 1);
+-			btn3 = SDL_JoystickGetButton(joys, 2);
++			btn1 = SDL_JoystickGetButton(joys, 0) || SDL_JoystickGetButton(joys, 3);
++			btn2 = SDL_JoystickGetButton(joys, 1) || SDL_JoystickGetButton(joys, 2);
++			btn3 = SDL_JoystickGetButton(joys, 7);
+ 			debug{
+ 				btn4 = SDL_JoystickGetButton(joys, 3);
+ 				btn5 = SDL_JoystickGetButton(joys, 4);
+@@ -145,7 +154,7 @@ int getPAD()
+ 			pad |= PAD_BUTTON2;
+ 		}
+ 	}
+-	if(keys[SDLK_p] == SDL_PRESSED || btn3){
++	if(keys[SDL_SCANCODE_P] == SDL_PRESSED || btn3){
+ 		pad |= PAD_BUTTON3;
+ 	}
+ 	debug{
+@@ -165,6 +174,8 @@ int getPAD()
+ 			pad |= PAD_BUTTON8;
+ 		}
+ 	}
++	import main : pause;
++	if(pause && joys) btn9 = SDL_JoystickGetButton(joys, 6);
+ 	if(keys[SDL_SCANCODE_ESCAPE] == SDL_PRESSED || btn9){
+ 		pad |= PAD_BUTTON9;
+ 	}
+diff --git a/sources/src/util_sdl.d b/sources/src/util_sdl.d
+index 93fe2b6..afaf2be 100644
+--- a/sources/src/util_sdl.d
++++ b/sources/src/util_sdl.d
+@@ -105,6 +105,8 @@ int initVIDEO()
+ 		return	0;
+ 	}
+ 
++	import std.process : environment;
++	SDL_GL_SetSwapInterval(environment.get("PND_VSYNC", "1") != "0");
+ 	offscreen.length = SURFACE_MAX;
+ 	tex_bank.length  = SURFACE_MAX;
+ 	for(int i = 0; i < SURFACE_MAX; i++){
