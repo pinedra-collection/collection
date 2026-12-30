@@ -32,7 +32,7 @@ All of it is the player's own, from the European PlayStation 2 disc (SLES-53998,
 
 | In `games/pinedra/outrun2` | What |
 |---|---|
-| `disc/` | The disc image that ArkRetro's converter makes: `disc.gdi`, `track01.iso`, `track02.raw`, `track03.iso` (1 GB) |
+| `disc/` | The disc image that ArkRetro's converter makes: `disc.gdi`, `track01.iso`, `track02.raw`, `track03.iso` (1 GB). Made with its Rev 3.9.17 to 3.9.30 |
 | `prepared` | `prepare.sh`'s note: where the data track is, and its language |
 | `ps2/*.iso` | Optional: the PS2 disc's image (1.8 GB). The game plays its music, voices and films from it |
 | `EXTRAS.DAT`, `UVPLACES.DAT`, `CAMPCARS.DAT`, `REFLECT.DAT` | Made from that image: scenery, cars, endings, reflections and texture places that the converted disc lacks (102 MB) |
@@ -44,8 +44,12 @@ the game's Options have a row for the texts and one for the voices. Making those
 If that was cut short, the game's next start makes them, with a black screen meanwhile. If they can't be made, for example with
 no room on the card, the game starts as the Dreamcast version and tries again at the next start.
 
-**Why `install_code.inc`.** The converter's other game, RetroCars, has the same product number and version in its header, so
-`dreamcast-disc` takes both. Only the header's title tells them apart. The PS2 disc's image has no name that players agree on, so
+An update of the program makes nothing again. What a later version needs besides is in `MORE.DAT`, a few KB, which `prepare.sh`
+makes at the game's next start.
+
+**Why `install_code.inc`.** Up to 3.9.29 the converter's other game, RetroCars, has the same product number and version in its
+header, so `dreamcast-disc` would take both, and only the header's title tells them apart. Since 3.9.30 the product numbers are
+`ORC2CDC-C` and `ORC2CDC-R`. The rules take the old discs and the new ones. The PS2 disc's image has no name that players agree on, so
 it is known by its volume's name and by the program on it, `SLES_539.98`, which only the European disc has.
 
 **The PS2 disc's image later.** Pinedra Collection offers "Install game files" only while a game has no files, so the image has to be
@@ -57,5 +61,6 @@ there at the first install. The game's page and the guide say so.
 - The processor runs at the clock chosen in Settings, General while the game runs. 1000 MHz is best.
 - The performance overlay is the port kit's and reads the setting itself.
 - Quit to Pinedra Collection, or Start and Select together, saves what the game had not saved yet, then ends the program.
+- In a race the right stick changes the song, left and right, and the list it is from, up and down. Locked songs are passed over. The D-pad steers.
 - Pads with motors vibrate, through Linux's force feedback. The game's Options set how strong, 0 to 10. Tested only with a DualSense by Bluetooth.
 - The program ends with 75 when another core was loaded, with 6 when its core stops answering, and with 7 when it did not start.

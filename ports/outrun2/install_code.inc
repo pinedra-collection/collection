@@ -6,7 +6,7 @@ static int outrun2_disc(const char *sheet)
     char p[PATHLEN], t[16] = "";
     const char *e = strrchr(sheet, '/');
     snprintf(p, sizeof p, "%.*s/track03.iso", e ? (int)(e - sheet) : 1, e ? sheet : ".");
-    FILE *f = dc_disc(sheet, "ORC2CDC", "") ? fopen(p, "rb") : NULL;
+    FILE *f = dc_disc(sheet, "ORC2CDC", "") || dc_disc(sheet, "ORC2CDC-C", "") ? fopen(p, "rb") : NULL;
     int ok = f && fseek(f, 0x80, SEEK_SET) == 0 && fread(t, 1, 9, f) == 9 && !strcmp(t, "OUTRUN DC");
     if (f)
         fclose(f);

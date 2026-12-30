@@ -10,11 +10,11 @@ ${CC:-cc} -O1 -w -o "$T/insttest" tests/insttest.c tr1psx.c -lpthread
 mkdir -p "$T/install" "$T/tools"
 plan() { "$T/insttest" "$T" outrun2 outrun2 "$T/tools" "$@" > "$T/plan"; }
 again() { rm -rf "$T/install"/* "$T/outrun2"; }
-disc() {                                # disc FOLDER TITLE
+disc() {                                # disc FOLDER TITLE [PRODUCT]
     mkdir -p "$T/install/$1"
     printf '3\r\n1 0 4 2048 track01.iso 0\r\n2 600 0 2352 track02.raw 0\r\n3 45000 4 2048 track03.iso 0\r\n' > "$T/install/$1/disc.gdi"
     touch "$T/install/$1/track01.iso" "$T/install/$1/track02.raw"
-    printf '%-64s%-64s%-128s' "SEGA SEGAKATANA" "ORC2CDC   V1.000" "$2" > "$T/install/$1/track03.iso"
+    printf '%-64s%-64s%-128s' "SEGA SEGAKATANA" "$(printf %-10s "${3:-ORC2CDC}")V1.000" "$2" > "$T/install/$1/track03.iso"
 }
 image() {                               # image FILE VOLUME PROGRAM
     { head -c 32768 /dev/zero; printf '\1CD001\1\0%-32s%-32s' PLAYSTATION "$2"; head -c 86 /dev/zero; printf '\21\0\0\0'
@@ -34,6 +34,19 @@ for name in OutRun2006_DC "New folder" .; do
     grep -q "^plan: 4 files, .*complete 1" "$T/plan" || fail "the disc in $name"
     for f in disc.gdi track01.iso track02.raw track03.iso; do [ -f "$T/outrun2/disc/$f" ] || fail "$name: no $f"; done
 done
+# since 3.9.30 each of the converter's games has a product number of its own
+again
+disc RetroCars "OUTRUN DC RETROCARS" ORC2CDC-R
+plan
+grep -q "^plan: 0 files, .*complete 0" "$T/plan" || fail "the other game's new disc"
+again
+disc Prueba "OUTRUN DC PRUEBA"
+plan install
+grep -q "^plan: 4 files, .*complete 1" "$T/plan" || fail "the disc of 3.9.29"
+again
+disc Clasica "OUTRUN DC CLASICA" ORC2CDC-C
+plan install
+grep -q "^plan: 4 files, .*complete 1" "$T/plan" || fail "the disc since 3.9.30"
 # two other discs whose files have the same names stay; the sheet may have another name
 for first in "OUTRUN RETROCARS REV 2.15.43" "OUTRUN DC REV 3.9.25"; do
     again

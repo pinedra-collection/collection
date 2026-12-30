@@ -24,11 +24,11 @@ This is ArkRetro's own engine for the Dreamcast, built to run natively on the Mi
 disc (PAL, five languages: SLES-53998, version 1.02): ArkRetro's converter makes a disc image from it on a PC. With
 the PS2 disc's image too, the game has its texts and voices in English, French, German, Italian and Spanish (in the
 game's Options), the disc's music and films, and the scenery the converted disc lacks. The install then takes about
-three minutes. The right trigger is the accelerator and the left trigger the brake. It runs best with the Processor
-clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection, or press Start and
-Select together. Pads with motors vibrate, as strong as the game's Options say (tested only with a DualSense by
-Bluetooth). No connection with SEGA or the owners of the trademarks. The engine: https://github.com/ArkRetro/ORC2CDC
-The port: https://github.com/albconde/ORC2CDC
+three minutes. The right trigger is the accelerator and the left trigger the brake; the right stick changes the song
+during a race. It runs best with the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and
+choose Quit to Pinedra Collection, or press Start and Select together. Pads with motors vibrate, as strong as the
+game's Options say (tested only with a DualSense by Bluetooth). No connection with SEGA or the owners of the
+trademarks. The engine: https://github.com/ArkRetro/ORC2CDC The port: https://github.com/albconde/ORC2CDC
 """
 size-mb = 3100
 cores = [{ name = "p_OutRun 2", gpu = "vr2" }]
@@ -53,7 +53,8 @@ editions = [
 source = "copy-only"
 prerequisites = """
 OutRun 2006 Coast 2 Coast needs the disc image that ArkRetro's converter makes on a PC from your own PS2 disc: the European one
-(PAL, five languages), SLES-53998, version 1.02. Other countries' discs will not do. For the five languages, the PS2 disc's music
+(PAL, five languages), SLES-53998, version 1.02. Other countries' discs will not do. Conversions made
+with its Rev 3.9.17 to 3.9.30 work. For the five languages, the PS2 disc's music
 and films and all of the scenery, put that PS2 disc's own image (.iso) beside it now.
 """
 prerequisites-short = """
@@ -119,15 +120,16 @@ guide = """
 OutRun 2006 Coast 2 Coast is ArkRetro's version for the Dreamcast, on the
 Pinedra SPEC VR2 core. It needs the disc image that ArkRetro's converter
 (https://www.patreon.com/posts/177994887) makes on a PC from your own European
-PS2 disc (PAL, SLES-53998, version 1.02): `disc.gdi`, `track01.iso`, `track02.raw`
-and `track03.iso`. Put the image of the PS2 disc (`.iso`, any name) beside them
-to have the texts and voices in five languages, which the game's Options
-choose, the disc's own music and films, and the scenery that the converted disc
-lacks. The install then takes about three minutes more, and the image stays on
-the card, because the game plays from it. Without it the game is in the
-converted disc's language. The program is downloaded when you install the game,
-so the MiSTer has to be online then. It runs best with the Processor clock at
-1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra
+PS2 disc (PAL, SLES-53998, version 1.02): `disc.gdi`, `track01.iso`,
+`track02.raw` and `track03.iso`. Put the image of the PS2 disc (`.iso`, any
+name) beside them to have the texts and voices in five languages, which the
+game's Options choose, the disc's own music and films, and the scenery that
+the converted disc lacks. The install then takes about three minutes more, and
+the image stays on the card, because the game plays from it. Without it the
+game is in the converted disc's language. The program is downloaded when you
+install the game, so the MiSTer has to be online then. The right stick changes
+the song during a race. It runs best with the Processor clock at 1000 MHz
+(Settings, General). To leave, open the OSD and choose Quit to Pinedra
 Collection, or press Start and Select together. Pads with motors vibrate, as
 strong as the game's Options say (tested only with a DualSense by Bluetooth).
 """
