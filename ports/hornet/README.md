@@ -15,7 +15,8 @@ its buttons' names.
 | `build.sh` | Compiles the program and lays this folder into `WORKDIR/hornet-mister/` |
 | `start.sh` | Starts the program for one game, by MAME's name of its set |
 | `prepare.sh`, `roms.py` | Make what the program reads from the player's ROM set, once |
-| `roms_test.sh` | `roms.py`'s test, on made-up ROMs |
+| `eeprom/` (in the build) | The boards' default settings memory, from the port's repository. Below |
+| `roms_test.sh` | `roms.py`'s test, on made-up files |
 
 ## The start
 
@@ -55,8 +56,13 @@ A core of a lower level keeps its own menu, and without `PND_OSD_MAP` the progra
 work, and says which one is missing. The names and checksums are those of MAME 0.289's `konami/hornet.cpp`. Every image
 is written under another name and then renamed, `prgrom.bin` last. Images that are there are left alone.
 
-`nvram.bin` is the set's dump of the board's battery-backed memory. The program writes `nvram.sav` beside it with the
-settings and scores.
+`nvram.bin`, the board's battery-backed memory, is not made from the zips: `roms.py` copies it from the build's `eeprom/`.
+These four files come from the port's repository. They were read from the port's saves after a first start, so they hold
+what the games wrote there, without the clock. MAME's sets have such files too, but with those each game stops at its
+first start, in MAME as well, until the test switch is pressed: they have the game's ID and no valid settings.
+
+The program writes `nvram.sav` beside `nvram.bin` with the settings and scores, and reads it first. `roms.py` never
+touches it.
 
 ## Limits
 

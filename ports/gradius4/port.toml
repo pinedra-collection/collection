@@ -19,8 +19,8 @@ publishers = ["Konami"]
 year = 1999
 blurb = """
 Konami's shoot 'em up of 1999 for its Hornet board, the fourth Gradius, known as Gradius IV: Fukkatsu in
-Japan. This is the arcade game itself, for one or two players. It needs MAME's gradius4 set: gradius4.zip. At
-its first start it says RTC checksum error. Choose Service Mode in the OSD, then go up to the last line and
+Japan. This is the arcade game itself, for one or two players. It needs MAME's gradius4 set: gradius4.zip. If
+it says RTC checksum error at its first start, choose Service Mode in the OSD, then go up to the last line and
 press Start on each of the three pages that follow. The second asks: choose Yes. To leave, open the OSD and
 choose Quit to Pinedra Collection. ppriest's port: https://github.com/ppriest/konamihornet-pinedra
 """
@@ -91,8 +91,8 @@ guide-entry = """
 guide = """
 Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
-game: gradius4.zip. No BIOS set. At its first start it says RTC checksum
-error. Choose Service Mode in the OSD, then go up to the last line and press
+game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
+start, choose Service Mode in the OSD, then go up to the last line and press
 Start on each of the three pages that follow. The second asks: choose Yes. The
 OSD has the game's own lines: Monitor Type, Skip Post and Invincibility.
 Aspect ratio, the analog video and the CRT settings are in Pinedra

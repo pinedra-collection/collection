@@ -20,8 +20,8 @@ year = 1998
 blurb = """
 Konami's racing game of 1998 for its Hornet board: a race through the traffic of Japan, Europe and the USA.
 This is the arcade game itself, for one player. The stick or left and right steer, up and down change gear
-too. It needs MAME's thrilldgeu set: thrilld.zip or thrilldgeu.zip. At its first start it says backup data
-error. Choose Service Mode in the OSD, then go down to Save and exit and press Start. To leave, open the OSD
+too. It needs MAME's thrilldgeu set: thrilld.zip or thrilldgeu.zip. If it says backup data error at its first
+start, choose Service Mode in the OSD, then go down to Save and exit and press Start. To leave, open the OSD
 and choose Quit to Pinedra Collection. ppriest's port: https://github.com/ppriest/konamihornet-pinedra
 """
 size-mb = 65
@@ -92,8 +92,8 @@ guide = """
 Thrill Drive is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
 arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
-set needs both. No BIOS set. At its first start it says backup data error.
-Choose Service Mode in the OSD, then go down to Save and exit and press Start.
+set needs both. No BIOS set. If it says backup data error at its first start,
+choose Service Mode in the OSD, then go down to Save and exit and press Start.
 The OSD has the game's own lines: Monitor Type, HDMI deinterlace and Skip
 Post. Aspect ratio, the analog video and the CRT settings are in Pinedra
 Collection's Settings, Display. To leave, open the OSD and choose Quit to

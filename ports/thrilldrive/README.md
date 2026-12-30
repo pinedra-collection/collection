@@ -27,8 +27,8 @@ The player's own: `thrilld.zip` of a merged set or `thrilldgeu.zip` of a full on
 game's data folder. The ROMs are known by their CRC-32 (`../hornet/roms.py` lists them). The images made from
 them lie beside it, and so does `nvram.sav`, the board's memory with the settings and scores.
 
-The set's `nvram.bin` has no settings yet, so the game stops at its first start until the test switch is pressed.
-At its first start it says backup data error. Choose Service Mode in the OSD, then go down to Save and exit
+The board's default memory, `nvram.bin`, comes from the program's folder and not from the zip ([`hornet`](../hornet/)).
+If it says backup data error at its first start, choose Service Mode in the OSD, then go down to Save and exit
 and press Start.
 
 ## The buttons

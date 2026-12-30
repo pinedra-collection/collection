@@ -27,9 +27,9 @@ The player's own: `gradius4.zip`, in the game's data folder. The ROMs are known 
 (`../hornet/roms.py` lists them). The images made from them lie beside it, and so does `nvram.sav`, the
 board's memory with the settings and scores.
 
-The set's `nvram.bin` has no settings yet, so the game stops at its first start until the test switch is pressed.
-At its first start it says RTC checksum error. Choose Service Mode in the OSD, then go up to the last line and
-press Start on each of the three pages that follow. The second asks: choose Yes.
+The board's default memory, `nvram.bin`, comes from the program's folder and not from the zip ([`hornet`](../hornet/)).
+If it says RTC checksum error at its first start, choose Service Mode in the OSD, then go up to the last line
+and press Start on each of the three pages that follow. The second asks: choose Yes.
 
 ## The buttons
 

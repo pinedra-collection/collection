@@ -19,10 +19,10 @@ publishers = ["Konami"]
 year = 1998
 blurb = """
 Konami's basketball game of 1998 for its Hornet board, with the teams and players of the NBA. This is the
-arcade game itself. Two of the cabinet's four players can play. It needs MAME's nbapbp set: nbapbp.zip. At its
-first start it asks for the clock. Choose Service Mode in the OSD twice, then go up to Game mode in the menu
-that follows and press Start. To leave, open the OSD and choose Quit to Pinedra Collection. ppriest's port:
-https://github.com/ppriest/konamihornet-pinedra
+arcade game itself. Two of the cabinet's four players can play. It needs MAME's nbapbp set: nbapbp.zip. If it
+asks for the clock at its first start, choose Service Mode in the OSD twice, then go up to Game mode in the
+menu that follows and press Start. To leave, open the OSD and choose Quit to Pinedra Collection. ppriest's
+port: https://github.com/ppriest/konamihornet-pinedra
 """
 size-mb = 75
 cores = [{ gpu = "hornet" }]
@@ -85,8 +85,8 @@ guide-entry = """
 guide = """
 NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
 Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
-arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
-clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
+arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
+start, choose Service Mode in the OSD twice, then go up to Game mode in the
 menu that follows and press Start. The OSD has the game's own lines: Monitor
 Type and Skip Post. Aspect ratio, the analog video and the CRT settings are in
 Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit

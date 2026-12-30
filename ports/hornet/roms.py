@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """roms.py SET FOLDER - The images the Hornet program reads, made in FOLDER from the ROM set in the zips there.
 
-SET is MAME's name. The ROMs are found by their CRC-32, so a merged, a split and a full set are all taken. Images that are
-there are not made again, and nvram.bin in particular stays: it holds the game's own settings.
+SET is MAME's name. The ROMs are found by their CRC-32, so a merged, a split and a full set are all taken. nvram.bin,
+the board's default memory, is a copy of a file in eeprom/ beside this script. Images that are there are not made again.
 """
 import glob
 import os
@@ -15,6 +15,7 @@ MB = 1 << 20
 #   words   16-bit ROMs with their bytes swapped, one after the other
 #   pairs   pairs of such ROMs, a 32-bit word's upper and lower half
 #   plain   as they are, one after the other
+#   eeprom  the file of that name in eeprom/
 SETS = {
     "gradius4": {
         "datarom.bin": (8 * MB, "pairs", (("837a04.16t", 0x18453b59), ("837a05.14t", 0x77178633))),
@@ -22,7 +23,7 @@ SETS = {
                                          ("837a15.24v", 0xe0620737), ("837a16.32v", 0xbb7a7558))),
         "audiocpu.bin": (0x80000, "plain", (("837a08.7s", 0xc3a7ff56),)),
         "rfsnd.bin": (8 * MB, "plain", (("837a09.16p", 0xfb8f3dc2), ("837a10.14p", 0x1419cad2))),
-        "nvram.bin": (0x2000, "plain", (("m48t58y-70pc1_jac", 0x935f9d05),)),
+        "nvram.bin": (0x2000, "eeprom", "gradius4.eeprom"),
         "prgrom.bin": (2 * MB, "words", (("837c01.27p", 0xce003123),)),
     },
     "nbapbp": {
@@ -33,7 +34,7 @@ SETS = {
         "rfsnd.bin": (16 * MB, "plain", (("778a09.16p", 0xe8c6fd93), ("778a10.14p", 0xc6a0857b),
                                          ("778a11.12p", 0x40199382), ("778a12.9p", 0x27d0c724))),
         "security.bin": (548, "plain", (("security_eeprom_uab", 0xbdef9a1f),)),
-        "nvram.bin": (0x2000, "plain", (("m48t58y-70pc1", 0x3cff1b1d),)),
+        "nvram.bin": (0x2000, "eeprom", "nbapbp.eeprom"),
         "prgrom.bin": (2 * MB, "words", (("778b01.27p", 0x8dca96b5),)),
     },
     "thrilldgeu": {
@@ -41,7 +42,7 @@ SETS = {
         "cgrom.bin": (16 * MB, "pairs", (("713a13.24u", 0xb795c66b), ("713a14.32u", 0x5275a629))),
         "audiocpu.bin": (0x80000, "plain", (("713a08.7s", 0x6a72a825),)),
         "rfsnd.bin": (8 * MB, "plain", (("713a09.16p", 0x058f250a), ("713a10.14p", 0x27f9833e))),
-        "nvram.bin": (0x2000, "plain", (("ge713uf_m48t58y.35d", 0x39f521d4),)),
+        "nvram.bin": (0x2000, "eeprom", "thrilldgeu.eeprom"),
         "prgrom.bin": (2 * MB, "words", (("713ab01.27p", 0xa005d728),)),
     },
     "terabrst": {
@@ -49,7 +50,7 @@ SETS = {
         "cgrom.bin": (16 * MB, "pairs", (("715a13.24u", 0xdbff58a1), ("715a14.32u", 0xbbb36be3))),
         "audiocpu.bin": (0x80000, "plain", (("715a08.7s", 0x3aa2f4a5),)),
         "rfsnd.bin": (8 * MB, "plain", (("715a09.16p", 0x65845866), ("715a10.14p", 0x294fe71b))),
-        "nvram.bin": (0x2000, "plain", (("715uel_m48t58y.35d", 0x57322db4),)),
+        "nvram.bin": (0x2000, "eeprom", "terabrst.eeprom"),
         "prgrom.bin": (4 * MB, "pairs", (("715l02.25p", 0x79586f19), ("715l03.22p", 0xc193021e))),
     },
 }
@@ -64,6 +65,21 @@ def swapped(data):
     words = array("H", data)
     words.byteswap()
     return words
+
+
+EEPROM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eeprom")
+
+
+def default(name, size):
+    path = os.path.join(EEPROM, name)
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except OSError as e:
+        fail("%s cannot be read (%s): install the game again" % (path, e.strerror))
+    if len(data) != size:
+        fail("%s is damaged (%d bytes, not %d): install the game again" % (path, len(data), size))
+    return data
 
 
 def make(how, roms):
@@ -96,16 +112,17 @@ def main():
             continue
         for i in z.infolist():
             found.setdefault(i.CRC, (z, i))
-    missing = [rom for n in wanted for rom, crc in images[n][2] if crc not in found]
+    missing = [rom for n in wanted if images[n][1] != "eeprom" for rom, crc in images[n][2] if crc not in found]
     if missing:
         fail("MAME's %s set is not complete: %s missing%s" % (
             name, ", ".join(missing[:3]) + (" and %d more" % (len(missing) - 3) if len(missing) > 3 else ""),
             " (%s cannot be read)" % ", ".join(broken) if broken else ""))
+    defaults = {n: default(images[n][2], images[n][0]) for n in wanted if images[n][1] == "eeprom"}
     for n in wanted:
         size, how, roms = images[n]
         path = os.path.join(folder, n)
         try:
-            data = make(how, [found[crc][0].read(found[crc][1]) for _, crc in roms])
+            data = defaults[n] if n in defaults else make(how, [found[crc][0].read(found[crc][1]) for _, crc in roms])
             with open(path + ".new", "wb") as f:
                 f.write(data.ljust(size, b"\0"))
                 f.flush()
