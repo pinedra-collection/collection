@@ -16,8 +16,8 @@ out=$(sh "$PKG/prepare.sh") || { echo "$out" | tail -n 1; exit 1; }
 
 # The processor's clock while the game runs: the player's choice in Pinedra Collection (settings/all.cfg's
 # cpu_mhz=; this game's own line wins, settings.sh's PND_CPU_FORCE), set through Pinedra's library and
-# put back when the game ends, as crazytaxi/run.sh does. Prints the clock found. A fight needs 1000 MHz
-# for 30 frames a second.
+# put back when the game ends, as crazytaxi/run.sh does. Prints the clock found. Fights need 1000 MHz
+# to come near 60 frames a second.
 pnd_clock() {
     python3 - "$1" 2> /dev/null << 'EOF'
 import ctypes, sys
