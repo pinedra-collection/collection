@@ -1,5 +1,5 @@
 #!/bin/bash
-# Images are matched by size, any file name
+# An .iso or .bin is matched by size, any file name, a .chd by its name
 set -eu
 cd "$(dirname "$0")/../config"
 T=$(mktemp -d "${TMPDIR:-/tmp}/cvx.XXXXXX")
@@ -20,4 +20,13 @@ rm -rf "$T/cvx"
 truncate -s 1883996160 "$T/install/disc.bin"
 plan install
 test -f "$T/cvx/cvx.bin" && test -f "$T/install/cvx.bin"
+rm -rf "$T/cvx" "$T/install/cvx.bin"
+truncate -s 5000 "$T/install/Resident Evil - Code - Veronica (USA) (Disc 1).chd" "$T/install/cvx.chd"
+plan install
+grep -q "plan: 0 files, .*complete 0" "$T/plan"
+test ! -e "$T/cvx/cvx.chd"
+truncate -s 5000 "$T/install/Resident Evil - Code - Veronica X (USA).chd"
+plan install
+grep -q "plan: 1 files, .*complete 1" "$T/plan"
+test -f "$T/cvx/cvx.chd" && test -f "$T/install/Resident Evil - Code - Veronica (USA) (Disc 1).chd" && test -f "$T/install/cvx.chd"
 echo "cvx_install: ok"

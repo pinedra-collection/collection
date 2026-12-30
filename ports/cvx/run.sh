@@ -10,8 +10,8 @@ D=${pnd_data:-$PKG/data}
 [ "${pnd_data_ok-1}" ] || exit 1
 [ -x "$PKG/port/cvx" ] || { echo "run.sh: the program is not installed ($PKG/port/cvx)"; exit 1; }
 disc=
-for f in "$D"/*.[iI][sS][oO] "$D"/*.[cC][uU][eE] "$D"/*.[bB][iI][nN]; do [ -f "$f" ] && { disc=$f; break; }; done
-[ -n "$disc" ] || { echo "run.sh: no disc image of Code: Veronica X (SLUS-20184), .iso or .bin, in $D"; exit 1; }
+for f in "$D"/*.[iI][sS][oO] "$D"/*.[cC][uU][eE] "$D"/*.[bB][iI][nN] "$D"/*.[cC][hH][dD]; do [ -f "$f" ] && { disc=$f; break; }; done
+[ -n "$disc" ] || { echo "run.sh: no disc image of Code: Veronica X (SLUS-20184), .iso, .bin or .chd, in $D"; exit 1; }
 [ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
 export PND_MSAA="${PND_MSAA-0}" PND_FRAMES_AHEAD="${PND_FRAMES_AHEAD-1}" PND_AUDIO_CORE="${PND_AUDIO_CORE-1}" PND_SCAN_HZ="${PND_SCAN_HZ-59.94}"
 export CVX_DISC="$disc" CVX_VIS="$PKG/port/vis.bin" CVX_SAVE="$D/save"
