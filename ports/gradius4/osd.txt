@@ -4,3 +4,4 @@ monitor = Monitor Type: 15KHz, 24KHz
 post = Skip Post: On, Off
 -
 service = Service Mode
+invincible = Invincibility: Off, On

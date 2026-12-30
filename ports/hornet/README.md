@@ -36,7 +36,8 @@ next to no time beside MiSTer's main program, and ssh did not answer.
 | Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page does not have them |
 
 With Monitor Type at 24KHz and Analog video at Auto, the 15 kHz lines and refresh, the flicker filter and the visible area
-do nothing. VSync follows decides only whether HDMI waits for frames. By the core's notes, not tried here.
+do nothing. With Analog video at 31 kHz a game draws its 24 kHz picture whatever Monitor Type says, for HDMI too, from its
+next start or reset. VSync follows decides only whether HDMI waits for frames. By the core's notes, not tried here.
 
 It ends with 75 when another core was loaded.
 

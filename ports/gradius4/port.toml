@@ -93,9 +93,10 @@ core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
 game: gradius4.zip. No BIOS set. At its first start it says RTC checksum
 error. Choose Service Mode in the OSD, then go up to the last line and press
 Start on each of the three pages that follow. The second asks: choose Yes. The
-OSD has the game's own lines: Monitor Type and Skip Post. Aspect ratio, the
-analog video and the CRT settings are in Pinedra Collection's Settings,
-Display. To leave, open the OSD and choose Quit to Pinedra Collection.
+OSD has the game's own lines: Monitor Type, Skip Post and Invincibility.
+Aspect ratio, the analog video and the CRT settings are in Pinedra
+Collection's Settings, Display. To leave, open the OSD and choose Quit to
+Pinedra Collection.
 """
 
 [[documents.notice]]

@@ -17,5 +17,4 @@ A title names the core as `cores = [{ gpu = "hornet" }]`.
 - Its tag is `PHNT` and its interface level 22: the OSD has Quit to Pinedra Collection and the lines of a title's `osd.txt`.
 - It stands on Pinedra GPU's framework, so Pinedra Collection's display settings reach it (0x48, 0x68, and the visible
   area at 0x8018 from the program): [`hornet`](../hornet/) has the list.
-- By its release notes this file ran all four games on a MiSTer, Thrill Drive at 24 kHz only. Picture and sound were not
-  judged by eye and ear, and no monitor was tried on the analog output.
+- Of the games, Gradius IV alone has been run on a MiSTer with this release. Analog video at 31 kHz has not been tried.
