@@ -619,7 +619,7 @@ A game: one tile in Pinedra Collection.
 | `id` | text | Unique among all games. Left out for the package's main game, which has the package's id and is started by run.sh. Another one is started by ID.sh. Its settings are kept in settings/ID.cfg. |
 | **`title`** | text | The original game's title. |
 | **`platform`** | texts | What the original game came out on: "PC", "Arcade (NAOMI)", "GameCube". Of several, those whose version the port plays. [] where it is not known. |
-| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or a second where players look for it in both. |
+| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or more where players look for it in each. Doujin is for the free or small games of hobby developers in Japan, beside the kind of game. |
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |
