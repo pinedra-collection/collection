@@ -25,9 +25,10 @@ disc (PAL, five languages: SLES-53998, version 1.02): ArkRetro's converter makes
 the PS2 disc's image too, the game has its texts and voices in English, French, German, Italian and Spanish (in the
 game's Options), the disc's music and films, and the scenery the converted disc lacks. The install then takes about
 three minutes. The right trigger is the accelerator and the left trigger the brake. It runs best with the Processor
-clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection. No connection
-with SEGA or the owners of the trademarks. The engine: https://github.com/ArkRetro/ORC2CDC The port:
-https://github.com/albconde/ORC2CDC
+clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection, or press Start and
+Select together. Pads with motors vibrate, as strong as the game's Options say (tested only with a DualSense by
+Bluetooth). No connection with SEGA or the owners of the trademarks. The engine: https://github.com/ArkRetro/ORC2CDC
+The port: https://github.com/albconde/ORC2CDC
 """
 size-mb = 3100
 cores = [{ name = "p_OutRun 2", gpu = "vr2" }]
@@ -127,7 +128,8 @@ the card, because the game plays from it. Without it the game is in the
 converted disc's language. The program is downloaded when you install the game,
 so the MiSTer has to be online then. It runs best with the Processor clock at
 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra
-Collection.
+Collection, or press Start and Select together. Pads with motors vibrate, as
+strong as the game's Options say (tested only with a DualSense by Bluetooth).
 """
 
 [[documents.notice]]

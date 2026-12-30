@@ -23,8 +23,8 @@ pin() {
     echo "$4  $W/$3" | sha256sum -c --quiet
     echo "$url $4 $(wc -c < "$W/$3") unpack $1" >> "$O/source.txt"
 }
-pin port pinedra-0.1.3 outrun2-mister-0.1.3.tar.gz \
-    e72e3e6133987855face92bc5055b726cb2c8be18000a8e0979403efecefd022
+pin port pinedra-0.1.4 outrun2-mister-0.1.4.tar.gz \
+    13b040d9740987a4fa0f7636e80da9c404f349834e62c5749fe78956261bba8d
 cp "$HERE/VERSION" "$O/VERSION"
 install -m 755 "$HERE/run.sh" "$O/run.sh"
 install -m 755 "$HERE/prepare.sh" "$O/prepare.sh"

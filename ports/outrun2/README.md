@@ -56,5 +56,6 @@ there at the first install. The game's page and the guide say so.
 - The picture is 640 x 480, 4:3.
 - The processor runs at the clock chosen in Settings, General while the game runs. 1000 MHz is best.
 - The performance overlay is the port kit's and reads the setting itself.
-- Quit to Pinedra Collection saves what the game had not saved yet, then ends the program.
+- Quit to Pinedra Collection, or Start and Select together, saves what the game had not saved yet, then ends the program.
+- Pads with motors vibrate, through Linux's force feedback. The game's Options set how strong, 0 to 10. Tested only with a DualSense by Bluetooth.
 - The program ends with 75 when another core was loaded, with 6 when its core stops answering, and with 7 when it did not start.
