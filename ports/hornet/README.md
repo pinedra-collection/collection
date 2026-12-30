@@ -29,7 +29,8 @@ partition, `/tmp/g4cg`. The port's own launcher uses the same one, so the two ne
 | Performance overlay | On with Compact and with Detailed, the same overlay for both. F9 switches it |
 | Start animation | The program plays it, once after a core load. Off with the setting |
 | Quit to Pinedra Collection | The program ends by itself. `start.sh` waits for the daemon to load Pinedra Collection |
-| Display settings, Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page has no rows |
+| Aspect ratio (Settings, Display) | The core takes it |
+| The other display settings, Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page has no rows |
 
 It ends with 75 when another core was loaded.
 

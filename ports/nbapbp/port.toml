@@ -84,8 +84,8 @@ Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
 arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
 clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
 menu that follows and press Start. The OSD has the game's own lines: Monitor
-Type and the flips. To leave, open the OSD and choose Quit to Pinedra
-Collection.
+Type and the flips. Aspect ratio is in Pinedra Collection's Settings, Display.
+To leave, open the OSD and choose Quit to Pinedra Collection.
 """
 
 [[documents.notice]]
@@ -93,4 +93,4 @@ table = "port"
 for = "NBA Play By Play"
 work = "ppriest's port for the Hornet core"
 from = "github.com/ppriest/konamihornet-pinedra"
-licence = "GPL 3 or later, with parts under BSD 3-Clause and Musashi's licence"
+licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

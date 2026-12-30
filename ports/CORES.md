@@ -87,8 +87,8 @@ name later than 0.3 s after it was written.
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
 for every core. The start script hands variables to a driver (`ports/launcher/settings.sh`), which
 works only for a program that draws through that driver. The table leaves out the Hornet core, which is a beta:
-of these, Quit to Pinedra Collection, Performance overlay, Start animation and Processor clock work for its games
-(`ports/hornet/README.md`). It does not read 0x48 and does not use the bits of 0x68.
+of these, Quit to Pinedra Collection, Aspect ratio, Performance overlay, Start animation and Processor clock work for its games
+(`ports/hornet/README.md`). It does not read 0x48, and of 0x68 it uses bit 7 alone.
 
 | Setting | How it travels | GL core | ES2 profile's core | SPEC VR2 core |
 |---|---|---|---|---|
