@@ -59,7 +59,7 @@ do = "place-files"
 do = "prepare"
 
 [game.settings]
-no-rows = true
+no-video-settings = true
 
 # libretro-thumbnails: the title screen
 [game.artwork.thumbnail]

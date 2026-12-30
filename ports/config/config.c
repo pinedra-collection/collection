@@ -3708,12 +3708,12 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
-/* what holds for some titles alone (low-resolution, paced, fixed-sizes, no-rows and the step "prepare" in
+/* what holds for some titles alone (low-resolution, paced, fixed-sizes, no-video-settings and the step "prepare" in
  * ports/NAME/port.toml) */
 enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
        GF_PACED = 2,                    /* its logic takes one step a picture (paced_game) */
        GF_FIXED = 4,                    /* its engine takes its sizes alone, none made smaller for the visible area */
-       GF_NO_ROWS = 8,                  /* its page has no settings */
+       GF_NO_VIDEO = 8,                 /* its page has no video settings: they do not reach its core */
        GF_PREPARE = 16 };               /* it has a prepare.sh (prep_game) */
 static int game_flag(int g, int flag)
 {
@@ -4158,7 +4158,7 @@ static int nset(int g)
     int rows[MAX_ROWS];
     if (pw_game(g))
         return pw_rows(g, rows);
-    if (game_flag(g, GF_NO_ROWS))
+    if (game_flag(g, GF_NO_VIDEO))
         return 0;
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
            : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
@@ -4550,7 +4550,7 @@ static int save_game(int g)
                 v[s] = -1;
         return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }
-    if (game_flag(g, GF_NO_ROWS))
+    if (game_flag(g, GF_NO_VIDEO))
         return 1;                       /* nothing to save */
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
