@@ -11,7 +11,7 @@ installed-file = "area2048"
 [[game]]
 title = "AREA2048"
 platform = ["PC"]
-categories = ["Shoot 'em ups"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Jumpei Isshiki"]
 publishers = []
 year = 2004

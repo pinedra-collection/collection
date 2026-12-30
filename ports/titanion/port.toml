@@ -11,7 +11,7 @@ installed-file = "titanion"
 [[game]]
 title = "Titanion"
 platform = ["PC"]
-categories = ["Shoot 'em ups"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2006

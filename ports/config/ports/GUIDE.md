@@ -93,7 +93,8 @@ size-mb = 40
   version the port plays.
 - `categories` is where players find the game in the Games page's menu: `"First-person shooters"`, `"Shoot 'em ups"`,
   `"Lightgun"`, `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
-  `"Puzzle & skill"`, `"Arcade"` or `"Demos"`. One is enough. Name a second where players look for it in both.
+  `"Puzzle & skill"`, `"Arcade"`, `"Doujin"` or `"Demos"`. One is enough. Name more where players look for it in each.
+  `"Doujin"` is for the games of hobby developers in Japan, and stands beside the kind of game.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
   page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
 - These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty (but `authors`): `[]`,
