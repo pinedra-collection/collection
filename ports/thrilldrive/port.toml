@@ -13,6 +13,7 @@ installed-file = "../hornet/gradius4"
 [[game]]
 title = "Thrill Drive"
 platform = ["Arcade (Konami Hornet)"]
+categories = ["Racing, flying & sports"]
 developers = ["Konami"]
 publishers = ["Konami"]
 year = 1998

@@ -13,6 +13,7 @@ installed-file = "../hornet/gradius4"
 [[game]]
 title = "Teraburst"
 platform = ["Arcade (Konami Hornet)"]
+categories = ["Arcade"]
 developers = ["Konami"]
 publishers = ["Konami"]
 year = 1998

@@ -11,7 +11,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 REPO=https://github.com/ppriest/konamihornet-pinedra.git
-COMMIT=a1231a47e1506bc3db3298b4e7cd03bff6d8b4a3
+COMMIT=ac12b44d25ce17acb36561a5195969e6b244a65e
 S=$W/hornet-src
 [ -d "$S/.git" ] || git clone -q "$REPO" "$S"
 git -C "$S" cat-file -e "$COMMIT^{commit}" 2> /dev/null || git -C "$S" fetch -q origin

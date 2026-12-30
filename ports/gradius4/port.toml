@@ -13,6 +13,7 @@ installed-file = "../hornet/gradius4"
 [[game]]
 title = "Gradius IV"
 platform = ["Arcade (Konami Hornet)"]
+categories = ["Shoot 'em ups"]
 developers = ["Konami"]
 publishers = ["Konami"]
 year = 1999

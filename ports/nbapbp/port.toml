@@ -13,6 +13,7 @@ installed-file = "../hornet/gradius4"
 [[game]]
 title = "NBA Play By Play"
 platform = ["Arcade (Konami Hornet)"]
+categories = ["Racing, flying & sports"]
 developers = ["Konami"]
 publishers = ["Konami"]
 year = 1998
