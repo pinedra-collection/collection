@@ -1,0 +1,126 @@
+#:schema ../config/ports/port.schema.json
+id = "onebutton"
+programs = ["onebutton"]
+
+[port]
+authors = ["sukoshi1507"]
+engine = "One Button for All (SDL2)"
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/d2f15feb9e2965e141618ac0973fd1daa1b8c139/onebutton", "https://github.com/pinedra-collection/collection/tree/main/ports/onebutton"]
+installed-file = "onebutton"
+
+[[game]]
+id = "ropes"
+title = "ROPES"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2017
+blurb = """
+Jump over the red ropes. Stay on the floor to bank more points. Hold A to float.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/onebutton
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/ropes/screenshot.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "One Button for All, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "invorb"
+title = "INVORB"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2017
+blurb = """
+Defend Earth. Tap A to fire and hold to orbit faster.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/onebutton
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/invorb/screenshot.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "One Button for All, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "imball"
+title = "IMBALL"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2017
+blurb = """
+Clear the descending blocks. Tap A to reverse horizontally and hold to speed up.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/onebutton
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/imball/screenshot.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "One Button for All, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "refrev"
+title = "REFREV"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2017
+blurb = """
+Collect weapons and clear enemy waves. Tap A to shoot and hold to move faster.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/onebutton
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/refrev/screenshot.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "One Button for All, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[documents]
+guide-entry = "- ROPES, INVORB, IMBALL and REFREV (One Button for All)"
+guide = """
+ROPES, INVORB, IMBALL and REFREV are included with One Button for All. Choose a game directly in Collection.
+A starts, Start pauses and Select returns to the title. Press Select there to exit.
+"""
+[[documents.notice]]
+table = "engine"
+for = "ROPES, INVORB, IMBALL and REFREV"
+work = "One Button for All, SDL2 adaptation by sukoshi1507"
+from = "github.com/abagames/one-button-for-all"
+licence = "MIT"
