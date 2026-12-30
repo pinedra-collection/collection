@@ -488,8 +488,8 @@ https://gitlab.com/DecompRecomp/gigawing2-recomp
 
 Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
-game: gradius4.zip. No BIOS set. At its first start it says RTC checksum
-error. Choose Service Mode in the OSD, then go up to the last line and press
+game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
+start, choose Service Mode in the OSD, then go up to the last line and press
 Start on each of the three pages that follow. The second asks: choose Yes. The
 OSD has the game's own lines: Monitor Type, Skip Post and Invincibility.
 Aspect ratio, the analog video and the CRT settings are in Pinedra
@@ -594,8 +594,8 @@ Collection. The engine: https://github.com/BatMahn/MW2-Port
 
 NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
 Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
-arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
-clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
+arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
+start, choose Service Mode in the OSD twice, then go up to Game mode in the
 menu that follows and press Start. The OSD has the game's own lines: Monitor
 Type and Skip Post. Aspect ratio, the analog video and the CRT settings are in
 Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
@@ -731,8 +731,8 @@ from the port's release instead.
 
 Teraburst is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
-game: terabrst.zip. No BIOS set. At its first start it says RTC data error.
-Choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
+game: terabrst.zip. No BIOS set. If it says RTC data error at its first start,
+choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
 Type, what aims, and a white border for a Sinden light gun. The D-pad, the
 left stick or a mouse aims. Light guns are untested. Aspect ratio, the analog
 video and the CRT settings are in Pinedra Collection's Settings, Display. To
@@ -752,8 +752,8 @@ https://github.com/kimchiman52/animal-crossing-mister
 Thrill Drive is ppriest's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
 arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
-set needs both. No BIOS set. At its first start it says backup data error.
-Choose Service Mode in the OSD, then go down to Save and exit and press Start.
+set needs both. No BIOS set. If it says backup data error at its first start,
+choose Service Mode in the OSD, then go down to Save and exit and press Start.
 The OSD has the game's own lines: Monitor Type, HDMI deinterlace and Skip
 Post. Aspect ratio, the analog video and the CRT settings are in Pinedra
 Collection's Settings, Display. To leave, open the OSD and choose Quit to
