@@ -356,8 +356,31 @@ asks to go along with the files.
 
 ## 6. Settings
 
-Every game has the common rows, such as Resolution and Vertical sync, without an entry. Write `[game.settings]` for what
-differs:
+Every game on the shared core has the common rows without an entry. `run.sh` gets the player's choices from one line,
+before it starts the game:
+
+```sh
+. /media/fat/pinedra/settings.sh "${PND_GAME:-mygame}"      # the game's id
+```
+
+| Row | What `settings.sh` sets | What is left for the port |
+|---|---|---|
+| Resolution | `pnd_w` and `pnd_h` (neither: 640 x 480), `PND_240P=1` for 640 x 240 | Open the window at that size |
+| Vertical sync | `PND_VSYNC` | Nothing: the driver does it |
+| Show FPS | `pnd_fps`, 0 or 1 | Turn on the game's own counter, or set `PND_HUD=1` for the driver's (`ports/a7xpg/run.sh`) |
+| Frame rate | `PND_HZ`, only when the player picked a rate | Nothing: the driver does it, see below |
+| Textures | `PND_TEX16` | Nothing: the driver does it |
+| Analog video | Nothing: the daemon sets it in the core | Nothing |
+
+**A locked frame rate, 30 for example, needs no limiter in the game.** With `PND_HZ=30` the driver shows every frame for
+two refreshes at 60 Hz, and the game's swap waits for them. With Vertical sync Off it doesn't wait. The game takes its
+speed from the clock, not from the number of frames. If it has a limiter of its own, `run.sh` turns that off when `PND_HZ`
+is set. A game that can't do this is `paced`, below, and has neither the Vertical sync nor the Frame rate row.
+
+The ES2 core's driver takes these too, but for Textures. On the SPEC VR2 core only Analog video is there. Which setting
+reaches which core is in [`ports/CORES.md`](../../CORES.md).
+
+Write `[game.settings]` for what differs:
 
 | The game | Write |
 |---|---|
