@@ -1,0 +1,132 @@
+#:schema ../config/ports/port.schema.json
+id = "petitgames"
+programs = ["petitgames"]
+
+[port]
+authors = ["sukoshi1507"]
+engine = "Petit Games (SDL2)"
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/d2f15feb9e2965e141618ac0973fd1daa1b8c139/petitgames", "https://github.com/pinedra-collection/collection/tree/main/ports/petitgames"]
+installed-file = "petitgames"
+
+[[game]]
+id = "sinecircus"
+title = "SINE CIRCUS"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2019
+blurb = """
+Use left and right to narrow or widen the wave and avoid the flames.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/petitgames
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/sinecircus.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "Petit Games, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "maztic"
+title = "MAZTIC"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2019
+blurb = """
+Switch the mirrors with A. Hold to retry. Keep every ball on a goal at the end.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/petitgames
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/maztic.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "Petit Games, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "skizone"
+title = "SKI ZONE"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2019
+blurb = """
+Steer with the D-pad or stick. Follow gates upwards for more points. Avoid the posts.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/petitgames
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/petit-game-lib/98e7cc1bea8634d9f02ecd79a307f90f6ea6c215/docs/screenshots/skizone.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "Petit Games, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[[game]]
+id = "darumatron"
+title = "DARUMATRON"
+platform = ["PC"]
+developers = ["ABA Games"]
+publishers = []
+year = 2017
+blurb = """
+Tap left or right to shoot from that side. Collect green items and avoid overhangs.
+A starts, Start pauses and Select returns to the title.
+Fan port by sukoshi1507. https://github.com/pinedra-collection/collection/tree/main/ports/petitgames
+"""
+[game.data]
+built-in = true
+editions = [{ edition = "Built-in" }]
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/abagames/darumatron/22d23079a7e6f963a0f1bef104702f5231141eff/docs/screenshot.gif"
+fit = "contain"
+[game.settings]
+row = "none"
+sizes = ["640x480"]
+[game.catalogue]
+linked = true
+description = "Petit Games, SDL2 fan port by sukoshi1507"
+prerequisites = "included"
+
+[documents]
+guide-entry = "- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON"
+guide = """
+Choose each game directly in Collection. A starts, Start pauses and Select returns to the title.
+Press Select again to exit. MAZTIC saves the latest unlocked level.
+"""
+[[documents.notice]]
+table = "engine"
+for = "SINE CIRCUS, MAZTIC and SKI ZONE"
+work = "Petit Games, SDL2 adaptation by sukoshi1507"
+from = "github.com/abagames/petit-game-lib"
+licence = "MIT"
+[[documents.notice]]
+table = "engine"
+for = "DARUMATRON"
+work = "Petit Games, SDL2 adaptation by sukoshi1507"
+from = "github.com/abagames/darumatron"
+licence = "MIT"
