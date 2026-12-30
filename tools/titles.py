@@ -46,7 +46,7 @@ TABLES = ('games core_names core_files descs systems porters settings resolution
 CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2'}
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
-           'Nintendo 64': 'SYS_N64', 'PSP': 'SYS_PSP'}
+           'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
 SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',

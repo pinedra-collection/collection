@@ -4829,13 +4829,14 @@ static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn
  * ported it, all games or the installed ones. The order and the last are kept in settings/view.cfg, the others in
  * /tmp: they last until the MiSTer is switched off, a game played meanwhile too. X makes the chosen game a favorite */
 enum { LM_SORT, LM_CAT, LM_SYS, LM_PORT, LM_SHOW, NLM };
-enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PSP, SYS_OTHER };
+enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PS2, SYS_PSP, SYS_OTHER };
 enum { CAT_ALL, CAT_FAV, CAT_FPS };
 static const setting VSETTINGS[] = {
     { "Sort by", "sort", NULL, 3, 0, { "Most played", "A to Z", "Recently added" }, { "played", "name", "added" } },
     { "Category", "category", NULL, 3, 0, { "All games", "Favorites", "First-person shooters" }, { "all", "favorites", "fps" } },
-    { "System", "system", NULL, 8, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PSP", "Other" },
-      { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "psp", "other" } },
+    { "System", "system", NULL, 9, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PlayStation 2",
+                                       "PSP", "Other" },
+      { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "ps2", "psp", "other" } },
     { "Ported by", "porter", NULL, 1, 0, { "Everyone" }, { "all" } },      /* (and those of PORTERS, below) */
     { "Show", "games", NULL, 2, 0, { "All", "Installed only" }, { "all", "installed" } },
 };
@@ -4937,7 +4938,7 @@ static int fps_game(int g)
 {
     static const char *const fps[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
                                        "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d",
-                                       "darkforces",
+                                       "darkforces", "blood", "cryptic",
 #ifdef PND_OVERLAY
 #include "overlay/config_fps.inc"
 #endif
