@@ -47,7 +47,7 @@ fi
 # here because the shared settings.sh knows no title's own rows. What is not in it is as the program has it.
 option() { sed -n "s/^$1=\([0-9]\).*/\1/p" "/media/fat/pinedra/settings/${PND_GAME:-virtuafighter4}.cfg" 2> /dev/null | tail -n 1; }
 if [ "$(option full_detail)" = 1 ]; then export VF4_LESS_FILE=0; else export VF4_LESS_FILE="$D/models.less"; fi
-[ "$(option fight_60)" = 1 ] && export VF4_30FPS=0
+[ "$(option fight_30)" = 1 ] && export VF4_30FPS=1
 [ "$(option reverb_off)" = 1 ] && export VF4_SOUND_FX=0
 [ "$(option freeplay)" = 1 ] && export VF4_FREEPLAY=1
 
