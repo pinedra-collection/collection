@@ -53,6 +53,7 @@ run pinned bash tests/pinned.sh
 run sgd_storage bash tests/sgd_storage.sh
 run pins bash tests/pins.sh
 run played bash tests/played.sh
+run background bash tests/background.sh
 run prepare bash tests/prepare.sh
 run gog_language bash tests/gog_language.sh
 run core_interface bash tests/core_interface.sh
