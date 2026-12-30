@@ -11,10 +11,10 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
-TAG=beta-20261230
-ZIP=Pinedra_Hornet_beta_20261230.zip
-SHA=19327f1816357ac898beacc316138dba8bc153f97bd2cb169ea8e17c7cb3c197
-RBF=Pinedra_Hornet_20261230.rbf
+TAG=beta-20261230-2
+ZIP=Pinedra_Hornet_beta_20261230_2.zip
+SHA=401fa8db1d138e82facd1e263991ddae54fcf7b7a8301c10d3e7b87fbe8c4f69
+RBF=Pinedra_Hornet_20261230_2.rbf
 URL=https://github.com/pinedra-collection/pinedra-gpu-hornet/releases/download/$TAG/$ZIP
 [ -f "$W/$ZIP" ] || curl -fsSL -m 300 -o "$W/$ZIP" "$URL"
 echo "$SHA  $W/$ZIP" | sha256sum -c --quiet

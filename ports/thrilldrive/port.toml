@@ -64,7 +64,7 @@ do = "place-files"
 do = "prepare"
 
 [game.settings]
-no-video-settings = true
+analog-video-only = true
 
 # libretro-thumbnails: the arcade flyer's upper part, with the logo
 [game.artwork.thumbnail]
@@ -93,9 +93,9 @@ core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
 arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
 set needs both. No BIOS set. At its first start it says backup data error.
 Choose Service Mode in the OSD, then go down to Save and exit and press Start.
-The OSD has the game's own lines: Monitor Type and the flips. Aspect ratio is
-in Pinedra Collection's Settings, Display. To leave, open the OSD and choose
-Quit to Pinedra Collection.
+The OSD has the game's own lines: Monitor Type and the flips. Aspect ratio,
+the analog video and the CRT settings are in Pinedra Collection's Settings,
+Display. To leave, open the OSD and choose Quit to Pinedra Collection.
 """
 
 [[documents.notice]]

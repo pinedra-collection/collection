@@ -86,9 +86,9 @@ name later than 0.3 s after it was written.
 
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
 for every core. The start script hands variables to a driver (`ports/launcher/settings.sh`), which
-works only for a program that draws through that driver. The table leaves out the Hornet core, which is a beta:
-of these, Quit to Pinedra Collection, Aspect ratio, Performance overlay, Start animation and Processor clock work for its games
-(`ports/hornet/README.md`). It does not read 0x48, and of 0x68 it uses bit 7 alone.
+works only for a program that draws through that driver. The table leaves out the Hornet core, a beta that has not run on
+a MiSTer yet: by its notes it takes what the daemon writes, and the visible area from its program. `ports/hornet/README.md`
+has the list.
 
 | Setting | How it travels | GL core | ES2 profile's core | SPEC VR2 core |
 |---|---|---|---|---|
@@ -122,7 +122,7 @@ program reads (Chaos Field's and Border Down's NAOMI BIOS, Virtua Fighter 4 FT's
 reach it. Ikaruga and Under Defeat, on the same core with a main program of their own, have the rows
 of `main_rows`.
 
-A game on the Hornet core has no rows (`hornet_game`).
+A game on the Hornet core has Analog video alone (`analog-video-only` in its `port.toml`).
 
 A title on another core needs such a rule too: the rows its driver honours, and no others. Without one
 it is taken for a game on the shared core and shows rows that do nothing.

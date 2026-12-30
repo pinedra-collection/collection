@@ -30,8 +30,13 @@ next to no time beside MiSTer's main program, and ssh did not answer.
 | Performance overlay | On with Compact and with Detailed, the same overlay for both. F9 switches it |
 | Start animation | The program plays it, once after a core load. Off with the setting |
 | Quit to Pinedra Collection | The program ends by itself. `start.sh` waits for the daemon to load Pinedra Collection |
-| Aspect ratio (Settings, Display) | The core takes it |
-| The other display settings, Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page has no rows |
+| Aspect ratio, Analog video, 15 kHz lines, 15 kHz refresh, VSync follows, CRT picture position, CRT flicker filter | The core takes them from the daemon |
+| CRT visible area | `settings.sh`'s `PND_SAFE`, which the program gives to the core |
+| Analog video on a game's page | The core takes it from the daemon |
+| Resolution, Vertical sync, Frame rate, Textures | Do not reach the core: a game's page does not have them |
+
+With Monitor Type at 24KHz and Analog video at Auto, the 15 kHz lines and refresh, the flicker filter and the visible area
+do nothing. VSync follows decides only whether HDMI waits for frames. By the core's notes, not tried here.
 
 It ends with 75 when another core was loaded.
 

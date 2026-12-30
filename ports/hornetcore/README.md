@@ -15,5 +15,7 @@ A title names the core as `cores = [{ gpu = "hornet" }]`.
 
 - It needs an SDRAM module.
 - Its tag is `PHNT` and its interface level 22: the OSD has Quit to Pinedra Collection and the lines of a title's `osd.txt`.
-- Of Pinedra Collection's display settings only Aspect ratio reaches it, by bit 7 of the held word (0x68). It does not
-  read the picture's position and flicker filter (0x48) and does not use the analog video bits of 0x68.
+- It stands on Pinedra GPU's framework, so Pinedra Collection's display settings reach it (0x48, 0x68, and the visible
+  area at 0x8018 from the program): [`hornet`](../hornet/) has the list.
+- This release has not run on a MiSTer yet: its makers checked it in simulation.
+- Known fault of this release: when a row of the 3D picture comes late from memory, that picture can freeze until a reset.

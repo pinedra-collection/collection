@@ -1108,8 +1108,8 @@
           "type": "boolean",
           "default": false
         },
-        "no-video-settings": {
-          "description": "None of the page's video settings reaches the game's core, so the page has none of them.",
+        "analog-video-only": {
+          "description": "The game draws through its core and not through Pinedra's driver: of the page's video settings only Analog video reaches it.",
           "type": "boolean",
           "default": false
         },

@@ -857,7 +857,7 @@ The rows of the game's settings page beyond the ones every game has, and what ho
 | `low-resolution` | true or false | The game's own picture has 240 lines or fewer, so nothing is lost at 640 x 240. |
 | `fixed-sizes` | true or false | Its engine takes those sizes and no other, so the window is not made smaller for a TV's visible area: the driver scales the picture. |
 | `paced` | true or false | Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row. |
-| `no-video-settings` | true or false | None of the page's video settings reaches the game's core, so the page has none of them. |
+| `analog-video-only` | true or false | The game draws through its core and not through Pinedra's driver: of the page's video settings only Analog video reaches it. |
 | `vsync` | `"on"`, `"game"` | Vertical sync without a choice of the player's.<br>on: for every new title<br>game: the engine decides. Older titles only: launcher/settings.sh lists them too |
 | `row` | text | The row after the common ones: the id of a setting below, or of a row of config.c: mips (Mipmaps), dl (Auto download), bios (NAOMI BIOS). Without it, Textures. "none" where no texture is mipmapped or converted. |
 | `vr2-rows` | texts | The same on the vr2 core, two at most. Without it, none. |

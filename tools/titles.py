@@ -667,11 +667,9 @@ class Package:
         if sizes:
             out.row('resolutions', '    { %s, %s },' % (c(key), c(' '.join(sizes))))
         flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced')),
-                                    ('GF_FIXED', node.flag('fixed-sizes')), ('GF_NO_VIDEO', node.flag('no-video-settings'))) if on]
+                                    ('GF_FIXED', node.flag('fixed-sizes')), ('GF_ANALOG_ONLY', node.flag('analog-video-only'))) if on]
         if 'GF_FIXED' in flags and not sizes:
             node.fail('fixed-sizes without sizes')
-        if 'GF_NO_VIDEO' in flags and rows:
-            node.fail('no-video-settings with a setting of its own')
         if node.pick('vsync', {'on': 0, 'game': 1}, 'on'):
             out.vsync.append(key)
         row, vr2 = node.get('row'), [number(r) for r in node.list('vr2-rows')]

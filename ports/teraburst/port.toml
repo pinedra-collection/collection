@@ -59,7 +59,7 @@ do = "place-files"
 do = "prepare"
 
 [game.settings]
-no-video-settings = true
+analog-video-only = true
 
 # libretro-thumbnails: the title screen
 [game.artwork.thumbnail]
@@ -87,8 +87,9 @@ core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
 game: terabrst.zip. No BIOS set. At its first start it says RTC data error.
 Choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
 Type, the flips, and what aims. The D-pad, the left stick or a mouse aims.
-Light guns are untested. Aspect ratio is in Pinedra Collection's Settings,
-Display. To leave, open the OSD and choose Quit to Pinedra Collection.
+Light guns are untested. Aspect ratio, the analog video and the CRT settings
+are in Pinedra Collection's Settings, Display. To leave, open the OSD and
+choose Quit to Pinedra Collection.
 """
 
 [[documents.notice]]

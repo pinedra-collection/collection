@@ -59,7 +59,7 @@ do = "place-files"
 do = "prepare"
 
 [game.settings]
-no-video-settings = true
+analog-video-only = true
 
 # libretro-thumbnails: the title screen
 [game.artwork.thumbnail]
@@ -87,8 +87,9 @@ Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
 arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
 clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
 menu that follows and press Start. The OSD has the game's own lines: Monitor
-Type and the flips. Aspect ratio is in Pinedra Collection's Settings, Display.
-To leave, open the OSD and choose Quit to Pinedra Collection.
+Type and the flips. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
 """
 
 [[documents.notice]]

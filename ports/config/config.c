@@ -3708,12 +3708,12 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
-/* what holds for some titles alone (low-resolution, paced, fixed-sizes, no-video-settings and the step "prepare" in
+/* what holds for some titles alone (low-resolution, paced, fixed-sizes, analog-video-only and the step "prepare" in
  * ports/NAME/port.toml) */
 enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
        GF_PACED = 2,                    /* its logic takes one step a picture (paced_game) */
        GF_FIXED = 4,                    /* its engine takes its sizes alone, none made smaller for the visible area */
-       GF_NO_VIDEO = 8,                 /* its page has no video settings: they do not reach its core */
+       GF_ANALOG_ONLY = 8,              /* of the page's video settings its core takes Analog video alone */
        GF_PREPARE = 16 };               /* it has a prepare.sh (prep_game) */
 static int game_flag(int g, int flag)
 {
@@ -4153,15 +4153,17 @@ static int paced_game(int g)
     return game_flag(g, GF_PACED);
 }
 
+/* a game that draws through its core and not through the driver: Analog video, and Version and the rows of its own
+ * (vr2_set, vr2_own) where it has them */
+static int core_page(int g) { return vr2_game(g) || game_flag(g, GF_ANALOG_ONLY); }
+
 static int nset(int g)
 {
     int rows[MAX_ROWS];
     if (pw_game(g))
         return pw_rows(g, rows);
-    if (game_flag(g, GF_NO_VIDEO))
-        return 0;
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
+           : core_page(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
              + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
@@ -4173,7 +4175,7 @@ static int set_at(int g, int r)
         pw_rows(g, rows);
         return rows[r];
     }
-    if (vr2_game(g))                    /* a game on the SPEC VR2 core: its Version where it has two, Analog video */
+    if (core_page(g))                   /* its Version where it has two, Analog video */
         return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : r == (vr2_set(g) >= 0) ? SET_SCAN
                : r == (vr2_set(g) >= 0) + 1 ? vr2_own(g) : vr2_own2(g);
     if (main_game(g)) {
@@ -4544,14 +4546,12 @@ static int save_game(int g)
             ok = main_rate_files(g);
         return ok && main_file_put(g);
     }
-    if (vr2_game(g)) {                  /* a game on the SPEC VR2 core: version= where it has two, and Analog video */
+    if (core_page(g)) {                 /* version= where it has two, and Analog video */
         for (int s = 0; s < NSET; s++)
             if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0) && !((s == vr2_own(g) || s == vr2_own2(g)) && v[s] > 0))
                 v[s] = -1;
         return save_file_x(GAMES[g].id, GAMES[g].name, SETTINGS, NSET, v, NULL);
     }
-    if (game_flag(g, GF_NO_VIDEO))
-        return 1;                       /* nothing to save */
     if (gsz[g].game || ext_game(g))
         v[0] = -1;
     if (paced_game(g))

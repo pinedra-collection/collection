@@ -125,9 +125,9 @@ do = \"place-files\"
 [[game.install.step]]
 do = \"prepare\"
 [game.settings]
-no-video-settings = true"
+analog-video-only = true"
 make || no "$(cat "$T/err")"
-grep -qx '    { "beta", GF_PREPARE | GF_NO_VIDEO },' "$T/ports/config/gen/flags.inc" || no "the flags: $(cat "$T/ports/config/gen/flags.inc")"
+grep -qx '    { "beta", GF_PREPARE | GF_ANALOG_ONLY },' "$T/ports/config/gen/flags.inc" || no "the flags: $(cat "$T/ports/config/gen/flags.inc")"
 rm "$D/beta/prepare.sh"
 beta
 
