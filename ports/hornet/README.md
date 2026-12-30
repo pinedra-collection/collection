@@ -45,9 +45,7 @@ It ends with 75 when another core was loaded.
 Each title has its lines in its `osd.txt`. The daemon puts them into a core of interface level 22 and exports
 `PND_OSD_MAP`, by which the program finds each line's bits: a line's name is the same there and in the program's
 `src/port/input.c`. The core reads one line itself, Monitor Type, at the first line's bit, 25, so that line stays first.
-Teraburst has a line more, Sinden border, whose bit the core has fixed (77). The daemon's tool gives bits from 25 to 62, in
-the file's order, so that line is in `osd_fixed.txt`, and `start.sh` puts the menu once more with it, on a core that draws
-the border.
+Teraburst's Sinden border is the core's too, at a bit it has fixed (`border @77`): the program does not get that line.
 A core of a lower level keeps its own menu, and without `PND_OSD_MAP` the program reads that menu's bits.
 
 ## The images

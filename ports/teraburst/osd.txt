@@ -9,5 +9,7 @@ post = Skip Post: On, Off
 stick1 = P1 stick: Auto, Aim, D-pad
 stick2 = P2 stick: Auto, Aim, D-pad
 mouse = Mouse aims: P1, P2, Off
+# A white border for a Sinden light gun's camera. The core reads this bit itself
+border @77 = Sinden border: Off, On
 -
 service = Service Mode

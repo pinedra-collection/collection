@@ -6,19 +6,6 @@ H=$(cd "$(dirname "$0")" && pwd)
 D=${pnd_data:-$PWD/data}
 [ "${pnd_data_ok-1}" ] || exit 1
 [ -x "$H/gradius4" ] || { echo "start.sh: the program is not installed ($H/gradius4)"; exit 1; }
-
-# A game's line at a bit the core has fixed (osd_fixed.txt): the daemon's menu text once more, with that line behind the
-# game's own. Only for the Hornet core with bit 5 at 0x8014, and where the daemon has put the game's lines
-osd_fixed() {
-    [ -f osd_fixed.txt ] && [ -n "$PND_OSD_MAP" ] && [ -s "$OSD_REST" ] || return 0
-    [ $(($(devmem 0x31000010 32 2> /dev/null || echo 0))) = $((0x544E4850)) ] || return 0
-    [ $(($(devmem 0x31008014 32 2> /dev/null || echo 0) & 32)) != 0 ] || return 0
-    cat osd_fixed.txt "$OSD_REST" > "$OSD_REST.fixed" &&
-        python3 -B "$H/../pinedra_osd.py" put osd.txt --rest "$OSD_REST.fixed" > /dev/null || echo "start.sh: no line of osd_fixed.txt in the OSD"
-}
-OSD_REST=/tmp/pinedra_osd_rest
-osd_fixed
-
 out=$(sh "$H/prepare.sh" "$1") || { echo "$out" | tail -n 1; exit 1; }
 
 # The processor's clock while the game runs, the player's choice in Pinedra Collection, as virtuatennis2/run.sh does
