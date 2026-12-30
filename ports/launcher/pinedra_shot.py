@@ -52,7 +52,8 @@ def capture(mem="/dev/mem"):
         shown = struct.unpack_from("<Q", ctl, 0x2008)[0] >> 32
         if ident == PES2:
             # its driver draws every picture as a render target, so the descriptor below is hardly ever
-            # that of the screen. It notes the size in its own page (0x1020, after the GL driver's words): "SHOW", size, stride
+            # that of the screen. It notes the size in its own page (0x1020, after the GL driver's words): "SHOW", size, stride,
+            # and at 0x102C the pictures so far
             for _ in range(60):
                 tag, size, stride = struct.unpack_from("<3I", ctl, 0x1020)
                 if tag == SHOW and shown:
@@ -82,19 +83,19 @@ def capture(mem="/dev/mem"):
         page = mmap.PAGESIZE
         if ident == PES2:
             # A slow copy may be of two pictures: the buffer is drawn again two pictures later. The
-            # driver counts them at 0x101C; a copy during which the count stood still is of one picture
+            # driver counts them at 0x102C; a copy during which the count stood still is of one picture
             try:
                 wc = os.open("/dev/mem_wc", os.O_RDONLY)        # three times as fast
             except OSError:
                 wc = fd
             best = None
             for _ in range(12):
-                count = struct.unpack_from("<I", ctl, 0x101C)[0]
+                count = struct.unpack_from("<I", ctl, 0x102C)[0]
                 base = struct.unpack_from("<I", ctl, 0x200C)[0]
                 if not (WINDOW[0] <= base and base + stride * height <= WINDOW[1]):
                     continue
                 data = copy(wc, base, stride * height, page)
-                count = (struct.unpack_from("<I", ctl, 0x101C)[0] - count) & 0xFFFFFFFF
+                count = (struct.unpack_from("<I", ctl, 0x102C)[0] - count) & 0xFFFFFFFF
                 if best is None or count < best[0]:
                     best = count, data
                 if count == 0:
