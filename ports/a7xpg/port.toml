@@ -22,6 +22,16 @@ Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
 https://github.com/pinedra-collection/collection/tree/main/ports/a7xpg
 """
 
+[[game.source]]
+reference = ["developer"]
+url = "https://github.com/M-HT/a7xpg"
+note = "Author credit"
+
+[[game.source]]
+reference = ["year"]
+url = "https://github.com/M-HT/a7xpg/blob/df72844f69fe519f9edc5d864ab7abffede11a89/readme_e.txt"
+note = "First release in the version history"
+
 [game.data]
 missing-msg = "the images and sounds from Get the game"
 editions = [{ edition = "Free download", file = "sounds/bgm1.ogg" }]

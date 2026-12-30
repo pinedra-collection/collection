@@ -22,6 +22,16 @@ Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
 https://github.com/pinedra-collection/collection/tree/main/ports/titanion
 """
 
+[[game.source]]
+reference = ["developer"]
+url = "https://github.com/M-HT/titanion/blob/f286b876a9ae03a0bc7f0553aa9ac8c1dfc88a8c/readme_e.txt"
+note = "Author credit"
+
+[[game.source]]
+reference = ["year"]
+url = "https://github.com/M-HT/titanion/blob/f286b876a9ae03a0bc7f0553aa9ac8c1dfc88a8c/readme_e.txt"
+note = "First release in the version history"
+
 [game.data]
 missing-msg = "the images and sounds from Get the game"
 editions = [{ edition = "Free download", file = "sounds/musics/ttn1.ogg" }]

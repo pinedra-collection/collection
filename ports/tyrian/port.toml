@@ -22,6 +22,10 @@ so a Frame rate of 70 fps scrolls smoothest if your screen takes it.
 """
 size-mb = 12
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Tyrian_(video_game)"
+
 [game.data]
 missing-msg = "tyrian1.lvl and the rest of the freeware's folder tyrian21"
 editions = [{ edition = "Freeware game", file = "tyrian1.lvl" }]

@@ -89,13 +89,24 @@ size-mb = 40
 
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
-- `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and add a
-  line for each to [SOURCES.md](SOURCES.md) with the page.
+- `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
+  page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
 - These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty: `[]`,
   or `""` for the year and the blurb. Don't guess.
 - `blurb` is the text on the game's page: what the game is, who ported it, the controls a player has to know, the
   port's address. Line breaks count as spaces.
 - `size-mb` is the space the installed files take.
+
+The page for the credits goes behind the keys above, one table for each page:
+
+```toml
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/My_Game"
+note = "The PC version"
+```
+
+`note` is for what the page leaves open: which release or region it is about, or what other pages say.
 
 `cores` is only for a game that doesn't run on the shared core as "p_" and its title:
 
@@ -116,6 +127,32 @@ editions = [{ edition = "Full game", file = "mygame.dat" }]
 Paths are relative to the game's data folder, `/media/fat/games/pinedra/<id>/`. The first edition whose file is there
 counts, so put the full game before its demo. `missing-msg` completes "Data missing: put ... into
 the data folder", so it has no full stop.
+
+Editions that lie beside each other, each playable alone, have no `file` but an `id`, and each file in section 5 names
+the one it belongs to:
+
+```toml
+[game.data]
+missing-msg = "one or both folders named 1995 and 1998"
+side-by-side = true
+editions = [
+  { id = "1998", edition = "1998" },
+  { id = "1995", edition = "1995 CD" },
+]
+```
+
+An edition is there once all its `required` files are. The page names those that are there, Install game files stays
+until all are, and one that is incomplete doesn't stop another.
+
+If a bundled program contains the complete game, set `built-in = true` in `[game.data]` and give one
+edition without a file. Collection can then launch the game before its first save. Leave out `missing-msg`
+and the install and download sections. The data folder still holds the player's files:
+
+```toml
+[game.data]
+built-in = true
+editions = [{ edition = "Free game" }]
+```
 
 ## 5. How the files get there
 
@@ -172,6 +209,23 @@ common name needs more: `in`, the folder it lies in, or `beside`, a file next to
 The size is enough in most cases. The others read the file, so they don't take one that is still inside a setup file
 or a `.7z`.
 
+**Many files.** `match` takes a list where the other keys are the same. A folder in front of a name is looked for below `in`
+and made below `target-folder`:
+
+```toml
+[[game.install.file]]
+edition = "1998"
+match = ["VGA.PAC", "RESOURCE/TITLE.LFD", "MISSION/*.TIE"]
+in = "1998"
+target-folder = "1998"
+required = true
+case = "upper"
+```
+
+`edition` is for editions side by side alone. There, `complete = true` instead of `required` marks a file that is the whole
+edition, such as a CD's image beside the same files copied one by one. Where GOG's setup file has an edition's folders at
+its top, without the folder that `in` names, `setup-folders` says so.
+
 `install_code.inc` is the exception: a normal new title is data only. Only `cursedcastilla`, `cvs2`,
 `cvspro` and `pvz` have one. If none of the keys above can tell the right file, explain why in the pull request that adds
 the code.
@@ -226,6 +280,8 @@ releases = [
 folder-with = "*capcom*snk*/*.gdi"
 target-folder = "disc"
 ```
+
+With `folder = "VOICE"` it is only the folder `VOICE` beside that file.
 
 **The steps**, in this order. `place-files` is always there:
 
@@ -297,6 +353,7 @@ differs:
 | The game | Write |
 |---|---|
 | Draws only some sizes | `sizes = ["640x480", "960x720"]` |
+| Can't draw a size between them, which a TV's visible area may ask for | `fixed-sizes = true` with `sizes` |
 | Has a picture of 240 lines or fewer | `low-resolution = true` |
 | Takes one step of its logic a picture | `paced = true` |
 | Has no mipmapped texture, so the row Textures does nothing | `row = "none"` |
@@ -329,12 +386,24 @@ value is the line `crt_layout=1` in `/media/fat/pinedra/settings/<id>.cfg`. `set
 rows, so `run.sh` reads the line itself (`ports/donutdodo/run.sh`).
 
 `window-size` is for an engine that keeps the window's size in its own configuration file, as the Quakes do (`quake`,
-`q2`).
+`q2`). For one that keeps the height alone, in YAML:
+
+```toml
+[[window-modes]]                    # above the first [[game]]
+id = "mygame"
+sizes = ["640x480", "960x720"]
+
+[game.settings.window-size]
+files = ["user/config.yaml"]
+format = "yaml"
+height = "video.output_height"      # output_height below "video:"
+modes = "mygame"
+```
 
 ## 7. The picture
 
-The tile is 4:3. It comes from the game's own files if one of them has a picture that can be read. No picture goes into
-Git.
+Every game needs one. The tile is 4:3. It comes from the game's own files if one of them has a picture that can be read. No
+picture goes into Git.
 
 ```toml
 [[game.artwork.picture]]
@@ -351,7 +420,7 @@ fit = "contain"
   a logo over a darkened scene (`super-geometry-dust`).
 
 Where the files have none, take one that is downloaded, usually from libretro-thumbnails, with the spaces in its address
-as `%20`:
+as `%20`. `crop` takes a part of it, as `noiz2sa` does with its port's screenshot:
 
 ```toml
 # animalcrossing
@@ -377,6 +446,8 @@ tracks = [
 - `tracks` is for files without titles of their own. `file` is the name without its ending. Say in a comment where the
   titles come from.
 - `tracks-only = true` where the folder holds sounds too: only the listed pieces are shown.
+- `{ format = "pcm", at = "media", rate = 48000 }` for a folder of `.pcm` files: 16-bit stereo sound without a header, which
+  is why the rate is needed.
 - `unreadable = "My Game"` instead of `sources` where the music is in a format that can't be played.
 
 ## 9. The documents
@@ -503,6 +574,7 @@ An engine's window sizes in the order of its mode number. A game's window-size r
 | **`id`** | text | Its name in this file. |
 | `c-name` | text | The C array's name, only where other code refers to it. |
 | **`sizes`** | texts | ["320x240", "400x300", ...] |
+| `groups` | numbers | Where the engine numbers them anew in each group, such as one for each aspect ratio: how many sizes each group has. |
 
 ### `[[game]]`
 
@@ -516,6 +588,7 @@ A game: one tile in Pinedra Collection.
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |
+| `source` | tables | Where the credits that were looked up are from. |
 | **`blurb`** | text | The description on the game's page: what it is, who ported it, the controls a player has to know, the port's address. "" for none. |
 | `expands` | text | The id of the game whose full version this expansion needs. |
 | `size-mb` | whole number | The space it takes on the card once installed, in MB. |
@@ -524,9 +597,19 @@ A game: one tile in Pinedra Collection.
 | `install` | table | Install game files: the player puts their own copy into the install folder. What the window tells them, which files are taken and what is done with them. |
 | `download` | tables | A second one is fetched in the same job. install.c's DEMO_WITH names the pair. |
 | `settings` | table | The rows of the game's settings page beyond the ones every game has, and what holds for its picture. |
-| `artwork` | table | The game's tile, 4:3. |
+| **`artwork`** | table | The game's tile, 4:3: at least one of the two. |
 | `music` | table | What the Music Player plays from the installed files. |
 | **`catalogue`** | table | The game's row in ports/README.md. Its id and folder are filled in. |
+
+### `[[game.source]]`
+
+A page, and the credits it gives.
+
+| Key | Value | What |
+|---|---|---|
+| **`reference`** | texts | The credits: "developer", "publisher", "year". |
+| `url` | text | The page's address. Without one, note says where the credit is from. |
+| `note` | text | Which release or region it is about, or what other pages say. |
 
 ### `[[game.cores]]`
 
@@ -543,9 +626,11 @@ What shows that the game's files are there.
 
 | Key | Value | What |
 |---|---|---|
-| **`missing-msg`** | text | What the page asks for when there is none. |
+| `built-in` | true or false | A bundled program includes all game data. Give one edition without a file, and no missing-msg, install or download. |
+| `missing-msg` | text | What the page asks for when there is none. Needed, but for built-in. |
 | `size-of` | text | The subfolder that counts as the game's size. Without it, the whole folder. |
-| **`editions`** | tables | The editions of the data. The first whose file is found counts. |
+| `side-by-side` | true or false | The editions lie beside each other, each with files of its own (edition in [[game.install.file]]). One is enough, and Install game files stays until all are there. |
+| **`editions`** | tables | The editions of the data. The first that is found counts. |
 
 ### `[[game.data.editions]]`
 
@@ -553,8 +638,9 @@ An edition.
 
 | Key | Value | What |
 |---|---|---|
+| `id` | text | With side-by-side: the name its files go by. |
 | **`edition`** | text | As the page shows it: "Full game", "Shareware episode". |
-| `file` | text | A file or folder that this edition has. Left out only for a port with its own main, which looks for itself. |
+| `file` | text | A file or folder that this edition has. Left out with side-by-side, with built-in, and for a port with its own main, which looks for itself. |
 
 ### `[game.install]`
 
@@ -566,9 +652,19 @@ Install game files: the player puts their own copy into the install folder. What
 | `setup-file` | text | With gog-setup: the setup file's name in the version tested. |
 | **`prerequisites`** | text | Instructions: which copy of the game is needed, where it is sold, which versions work. |
 | **`prerequisites-short`** | text | Instructions: the files to copy. It completes "Copy ... into the install folder", so it has no full stop. |
+| `setup-folders` | tables | With gog-setup: a setup file without the folder that the files' in names. |
 | `c-name` | text | The C array's name for the files, only where other code refers to it. |
 | **`file`** | tables | What is looked for in the install folder and where it goes. Tried in this order. |
 | **`step`** | tables | What is done, in the order it runs: place-files, rip-cd-music, extract-cd-folders, prepare. |
+
+### `[[game.install.setup-folders]]`
+
+A setup file.
+
+| Key | Value | What |
+|---|---|---|
+| **`holds`** | text | The folder at its top that it is known by. |
+| **`in`** | text | It is read as if all of it were in this folder. |
 
 ### `[[game.install.file]]`
 
@@ -576,12 +672,14 @@ One file, or every file its pattern matches. Which file: match, in, beside, hold
 
 | Key | Value | What |
 |---|---|---|
-| **`match`** | text | The file's name in any case, with \* ? and [..]. |
+| **`match`** | text or texts | The file's name in any case, with \* ? and [..]. Or a list of names for which the other keys are the same. "SUB/NAME": in a folder SUB below in, and the same below target-folder. |
+| `edition` | text | With side-by-side: the id of the edition it belongs to. |
 | `in` | text | The end of the path of the folder it must be in. Without it, any folder. |
 | `beside` | text | A file that must be in the same folder, with \* ? and [..]. "../X": X beside the folder. |
 | `holds` | text | For a .pak: an entry that identifies it in whatever folder it is. |
 | `pak` | `"quake"`, `"quake2"` | For a .pak: the engine it must be for. Quake's and Quake II's Rogue packs have the same name and folder.<br>quake: Quake<br>quake2: Quake II |
 | `required` | true or false | The game is complete only with it. Where no file is required, any one of them is enough. |
+| `complete` | true or false | With side-by-side: this file alone is the whole edition. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 | `target` | text | The name it is installed under, where the engine opens only one spelling. |
 | `prefix` | text | Put before its name: "0" makes 002.mp3 of 02.mp3. |
@@ -619,6 +717,9 @@ Every file of a folder, in its own layout.
 | Key | Value | What |
 |---|---|---|
 | **`folder-with`** | text | The file that marks the folder, with \* ? and [..]. "F\*/X": X in a folder F\*. |
+| `folder` | text | Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file. |
+| `edition` | text | With side-by-side: the id of the edition it belongs to. |
+| `required` | text | The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side. |
 | `check` | text | A look into that file: static int NAME(const char \*path) in install_code.inc beside this file. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 
@@ -744,6 +845,7 @@ The rows of the game's settings page beyond the ones every game has, and what ho
 |---|---|---|
 | `sizes` | numbers | The only resolutions it has, of those Pinedra Collection offers (config.c, RES). Without it, all. |
 | `low-resolution` | true or false | The game's own picture has 240 lines or fewer, so nothing is lost at 640 x 240. |
+| `fixed-sizes` | true or false | Its engine takes those sizes and no other, so the window is not made smaller for a TV's visible area: the driver scales the picture. |
 | `paced` | true or false | Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row. |
 | `vsync` | `"on"`, `"game"` | Vertical sync without a choice of the player's.<br>on: for every new title<br>game: the engine decides. Older titles only: launcher/settings.sh lists them too |
 | `row` | text | The row after the common ones: the id of a setting below, or of a row of config.c: mips (Mipmaps), dl (Auto download), bios (NAOMI BIOS). Without it, Textures. "none" where no texture is mipmapped or converted. |
@@ -779,16 +881,17 @@ The engine's configuration file that keeps the window's size, and its keys there
 | Key | Value | What |
 |---|---|---|
 | **`files`** | texts | The file, and the same file of the data's second edition, such as the demo. |
-| **`format`** | `"cvar"`, `"ini"` | The file's lines.<br>cvar: name "value", as the Quakes write it<br>ini: name=value |
+| **`format`** | `"cvar"`, `"ini"`, `"yaml"` | The file's lines.<br>cvar: name "value", as the Quakes write it<br>ini: name=value<br>yaml: name: value. "block.name" is the name below "block:". Only a value that is there is changed |
 | `command` | `"set"`, `"seta"` | With cvar: the word before a line that is added. |
 | `width` | text | The width's key. |
-| `height` | text | The height's key. |
+| `height` | text | The height's key. Without width: the width is that of the mode with this height. |
 | `mode` | text | The key that holds a number of the modes. |
+| `mode-group` | text | With groups in the window-modes: the key that holds the group's number. |
 | `modes` | text | The id of the package's window-modes. |
 
 ### `[game.artwork]`
 
-The game's tile, 4:3.
+The game's tile, 4:3: at least one of the two.
 
 | Key | Value | What |
 |---|---|---|
@@ -851,8 +954,9 @@ A place.
 
 | Key | Value | What |
 |---|---|---|
-| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
+| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
 | **`at`** | text | The folder or file. "A+B": A's music, with what is missing taken from B. |
+| `rate` | whole number | With pcm, and needed there: the sample rate in Hz. |
 
 ### `[[game.music.tracks]]`
 

@@ -16,9 +16,9 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
-TAG=es2-20261226
-ZIP=Pinedra_ES2_20261226.zip
-SHA=56b5c05507d789bc86e93b2fd9751920cc35079d3aa03b1ce994a315958953dc      # that zip
+TAG=es2-20261229
+ZIP=Pinedra_ES2_20261229.zip
+SHA=7a002eda07e44eb341236c9875356db50e3ca7f72ea52f2b2d66f5b135119449      # that zip
 URL=https://github.com/catallo/pinedra-gpu/releases/download/$TAG/$ZIP
 [ -f "$W/$ZIP" ] || curl -fsSL -m 300 -o "$W/$ZIP" "$URL"
 echo "$SHA  $W/$ZIP" | sha256sum -c --quiet

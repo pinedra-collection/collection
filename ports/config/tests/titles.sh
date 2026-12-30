@@ -19,7 +19,10 @@ developers = []
 publishers = []
 year = ""
 blurb = ""'
-game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; }
+game() { printf '[[game]]\nid = "%s"\ntitle = "%s"\n'"$credits"'\n%s\n[game.data]\nmissing-msg = "m"\neditions = [{ edition = "Full", file = "f" }]\n[game.catalogue]\ndescription = "b"\nprerequisites = "d"\n%s\n' "$@"; [ -n "${bare:-}" ] || echo "$art"; }
+art='[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "a.png"'
 get='[[game.download]]
 kind = "game"
 [[game.download.step]]
@@ -114,6 +117,22 @@ refused() { if make; then no "taken: $1"; fi; grep -qF -- "$1" "$T/err" || no "$
 echo > "$D/beta/game.inc"; refused 'beta/game.inc'; rm "$D/beta/game.inc"
 echo 'mkdir "$W/beto-mister"' > "$D/beta/build.sh"; refused 'makes no beta-mister'; rm "$D/beta/build.sh"
 mkdir "$D/gamma"; cp "$D/beta/port.toml" "$D/gamma/"; refused 'the id "beta" is in'; rm -r "$D/gamma"
+beta
+sed -i 's/, file = "f"//' "$D/beta/port.toml"
+refused 'an edition without file'
+# built_in "the port's lines" "the lines behind": beta with its data in its program
+built_in() { title beta '' "${1:-}" < <(game beta Beta '' "${2:-}"); sed -i 's/, file = "f"//; s/^missing-msg = .*/built-in = true/' "$D/beta/port.toml"; }
+built_in; make || no "$(cat "$T/err")"
+grep -Fq '{ NULL }, { "Full" }' "$D/config/gen/games.inc" || no "built-in edition"
+built_in 'own-main = true'; refused 'one edition without a file'
+built_in 'delivery = "download"'; refused 'one edition without a file'
+built_in; sed -i 's/^editions = .*/editions = [{ edition = "A" }, { edition = "B" }]/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/{ edition = "Full" }/{ edition = "Full", file = "f" }/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/^built-in = true/&\nmissing-msg = "m"/' "$D/beta/port.toml"; refused 'missing-msg is no key here'
+built_in '' "$get"; refused 'goes without [game.install]'
+built_in '' '[game.install]
+source = "pc"'; refused 'goes without [game.install]'
+beta; sed -i '/^missing-msg/d' "$D/beta/port.toml"; refused 'no missing-msg'
 beta 'blurp = "x"'; refused 'game "beta": blurp is no key here'
 credits=${credits/'year = ""'/'year = "1999"'}; beta; refused 'year is not a whole number'
 credits=${credits/'year = "1999"'/}; beta; refused 'no year: where it is not known, ""'
@@ -121,6 +140,17 @@ credits=${credits/'publishers = []'/'year = 1999'}; beta; refused 'no publishers
 credits=$credits$'\npublishers = ["Somebody"]'; beta; make || no "$(cat "$T/err")"
 beta '' $'[game.settings]\nrow = ""'; refused 'row is empty'
 sed -i '/^engine = "P"$/d' "$D/beta/port.toml"; refused 'no engine: only one author can stand for it'
+sourced() { beta "[[game.source]]
+$1"; }
+sourced 'reference = ["publisher"]
+url = "https://www.example.org/"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]
+note = "n"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]'; refused 'no url, and no note'
+sourced 'reference = ["developer"]
+note = "n"'; refused 'reference names "developer", which is empty'
+sourced 'reference = ["title"]
+note = "n"'; refused 'reference names "title", which is none of'
 beta 'cores = [{ gpu = "es3" }]'; refused 'gpu = "es3" is none of'
 beta 'expands = "gamma"'; refused 'expands = "gamma"'
 beta 'expands = "x'; refused 'beta/port.toml: '
@@ -131,6 +161,45 @@ do = \"skip\"
 bytes = 1"; refused '"skip" is out of order'
 beta '' '[game.settings]
 row = "beta-row"'; refused '"beta-row" is no setting'
+beta '' '[game.settings]
+fixed-sizes = true'; refused 'fixed-sizes without sizes'
+beta '' '[game.settings.window-size]
+files = ["f"]
+format = "yaml"
+height = "h"'; refused 'a height alone needs modes'
+install='[game.install]
+source = "pc"
+prerequisites = "p"
+prerequisites-short = "p"
+[[game.install.step]]
+do = "place-files"
+[[game.install.file]]
+match = ["a", "b"]'
+beta '' "$install"; make || no "$(cat "$T/err")"
+beta '' "$install
+edition = \"x\""; refused 'edition and complete go with side-by-side'
+beta '' "$install
+target = \"c\""; refused 'target is for one file'
+beta '' "$install"
+sed -i 's/^editions = .*/side-by-side = true\neditions = [{ id = "x", edition = "X" }]/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^match = .*/match = "a"\nrequired = true/' "$D/beta/port.toml"; refused 'the edition "x" has no file'
+sed -i 's/^required = true/&\nedition = "x"/' "$D/beta/port.toml"; make || no "$(cat "$T/err")"
+sed -i 's/^required = true/&\ncomplete = true/' "$D/beta/port.toml"; refused 'required and complete exclude each other'
+pcm() { beta '' "[game.music]
+sources = [{ $1 }]"; }
+pcm 'format = "pcm", at = "m", rate = 44100'; make || no "$(cat "$T/err")"
+grep -qF '{ "beta", "pcm:44100 m" }' "$T/ports/config/gen/music_sources.inc" || no "the rate of a pcm source"
+pcm 'format = "pcm", at = "m"'; refused 'no rate'
+pcm 'format = "pcm", at = "m", rate = 96000'; refused 'rate = 96000 is not from'
+pcm 'format = "folder", at = "m", rate = 48000'; refused 'rate is no key here'
+bare=1
+beta; refused 'no picture for its tile'
+beta '' "$get
+[game.artwork]"; refused 'artwork is empty'
+beta '' "$get
+[game.artwork.thumbnail]
+url = \"https://www.example.org/a.png\""; make || no "$(cat "$T/err")"
+bare=
 beta 'size-mb = "x"'; refused 'size-mb is not a whole number'
 title beta '' '' < <(game two Beta '' ''); refused 'the game id "two" is in'
 title beta '' '' < /dev/null; refused 'no [[game]]'

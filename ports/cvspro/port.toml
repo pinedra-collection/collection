@@ -27,6 +27,11 @@ gibletto's port: https://github.com/gibletto/cvs-naomi-dc
 """
 cores = [{ name = "CVSPRO Pinedra" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Capcom_vs._SNK:_Millennium_Fight_2000"
+note = "The page is the first game's, with Pro as its update"
+
 [game.data]
 missing-msg = "gdl-0004.chd with cvsgd.zip, capsnk.zip or your disc's image"
 editions = [{ edition = "Arcade or Dreamcast" }]

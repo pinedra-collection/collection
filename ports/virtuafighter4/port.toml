@@ -31,6 +31,10 @@ size-mb = 660
 # the title is longer than the name MiSTer keeps for a core
 cores = [{ name = "p_Virtua Fighter 4 FT", gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Virtua_Fighter_4"
+
 [game.data]
 missing-msg = "gds-0036f.chd and vf4tuned.zip, as MAME names them"
 editions = [

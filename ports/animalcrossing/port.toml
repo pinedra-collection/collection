@@ -23,6 +23,10 @@ kimchiman52's port: https://github.com/kimchiman52/animal-crossing-mister
 """
 cores = [{ name = "ACGC" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Animal_Crossing_(video_game)"
+
 [game.data]
 missing-msg = "your USA disc's image (GAFE01), .iso or .gcm"
 editions = [{ edition = "GameCube" }]

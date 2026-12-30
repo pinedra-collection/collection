@@ -21,6 +21,10 @@ game. Its frame rate stops at 70: the physics are tied to 72.
 """
 size-mb = 100
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Quake_(video_game)"
+
 [game.data]
 missing-msg = "id1/pak0.pak and pak1.pak"
 size-of = "id1"
@@ -149,6 +153,11 @@ game.
 expands = "quake"
 size-mb = 60
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://www.mobygames.com/game/4315/quake-mission-pack-no-i-scourge-of-armagon/releases/"
+note = "Activision distributed it, and some pages name it as the publisher. Read in a search result: the page itself refused the request"
+
 [game.data]
 missing-msg = "hipnotic/pak0.pak"
 size-of = "hipnotic"
@@ -219,6 +228,11 @@ for the old guns, from lava nails to multi-rockets and plasma. Needs Quake's ful
 """
 expands = "quake"
 size-mb = 60
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://www.computinghistory.org.uk/det/51917/Quake-Mission-Pack-No-2-Dissolution-of-Eternity/"
+note = "[Wikidata](https://www.wikidata.org/wiki/Q4047747) has Activision"
 
 [game.data]
 missing-msg = "rogue/pak0.pak"

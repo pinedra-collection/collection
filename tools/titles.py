@@ -14,6 +14,7 @@
 Python 3.11 or later, nothing else. A key nobody reads and a value of the wrong kind are errors, so a misspelt key does
 not pass even without a check against port.schema.json.
 """
+import copy
 import json
 import re
 import sys
@@ -37,7 +38,7 @@ CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
 TABLES = ('games core_names core_files descs systems settings resolutions own_setting vr2_settings flags vsync_game '
-          'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes '
+          'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes install_setup_folders '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
 
@@ -53,7 +54,7 @@ METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
 FITS = {'stretch': 'FIT_STRETCH', 'cover': 'FIT_COVER', 'contain': 'FIT_CONTAIN', 'tile': 'FIT_TILE'}
 MUSIC = {'folder': 'd', 'zip-folder': 'z', 'adx': 'a', 'afs': 'afs', 'doom-wad': 'wd', 'heretic-wad': 'wh',
          'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'gamemaker': 'gm', 'godot': 'pck',
-         'organya': 'org', 'mdk': 'sni', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
+         'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
 
 
 class Mistake(Exception):
@@ -215,13 +216,21 @@ class Package:
         port.core('repo', list)
         port.done()
 
-        self.modes = {}
+        self.modes, self.mode_sizes, self.mode_groups = {}, {}, {}
         for n in self.node.tables('window-modes'):
             key = n.need('id')
             self.modes[key] = n.get('c-name', str, c_id(key) + '_MODES')
-            sizes = [c_list(s.split('x')) for s in n.list('sizes')]
+            shown = n.list('sizes')
+            sizes = [c_list(s.split('x')) for s in shown]
+            groups = n.list('groups', int)
+            if groups and sum(groups) != len(sizes):
+                n.fail('groups counts %d sizes of %d' % (sum(groups), len(sizes)))
+            self.mode_sizes[key], self.mode_groups[key] = shown, len(groups)
             out.row('gamecfg_defs', 'static const short %s[][2] = {\n    %s\n};' % (
                 self.modes[key], '\n    '.join(textwrap.wrap(', '.join(sizes) + ',', 110))))
+            if groups:
+                out.row('gamecfg_defs', 'static const short %s_FIRST[] = %s;' % (
+                    self.modes[key], c_list(str(sum(groups[:i])) for i in range(len(groups) + 1))))
             n.done()
 
         self.sizes, self.functions = {}, []
@@ -262,9 +271,14 @@ class Package:
         name = g.need('title')
         systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
         out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
-        g.core('developers', list)
-        g.core('publishers', list)
-        g.core('year', int)
+        credits = {'developer': g.core('developers', list), 'publisher': g.core('publishers', list), 'year': g.core('year', int)}
+        for n in g.tables('source'):
+            for credit in n.need('reference', list):
+                if not credits.get(credit):
+                    n.fail('reference names "%s", which is %s' % (credit, 'empty' if credit in credits else 'none of: ' + ', '.join(credits)))
+            if [n.get('url'), n.get('note')] == [None, None]:
+                n.fail('no url, and no note that says why')
+            n.done()
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))
@@ -273,23 +287,38 @@ class Package:
         music = g.table('music', False)
         data = g.table('data')
         editions = data.tables('editions')
-        files, kinds = [e.get('file') for e in editions], [e.need('edition') for e in editions]
+        kinds = [e.need('edition') for e in editions]
         if not editions:
             data.fail('no editions')
-        if not self.own_main and None in files:
+        install = g.table('install', False)
+        self.editions = None
+        if data.flag('side-by-side'):
+            # (each is known by its files' rules, not by one file)
+            self.editions = [e.need('id') for e in editions]
+            if not install or len(set(self.editions)) < len(editions):
+                data.fail('side-by-side needs [game.install] and an id of its own for each edition')
+            files = self.edition_files(install)
+        else:
+            files = [e.get('file') for e in editions]
+        built_in = data.flag('built-in')
+        if built_in:
+            if self.own_main or self.delivery != 'bundled' or files != [None]:
+                data.fail('built-in data needs a bundled program and one edition without a file')
+            if install or 'download' in g.values:
+                data.fail('built-in data goes without [game.install] and [[game.download]]')
+        elif not self.own_main and None in files:
             data.fail('an edition without file')
         folders = ','.join(music.list('folders')) if music else ''
         out.row('games', '    { %s,\n      %s, %s, %s,\n      %s, %s, %s },' % (
             ', '.join(c(v) for v in (key, name, self.id, self.script(key), self.installed, self.port_name)),
             c_list([c(f) for f in files if f] or ['NULL']), c_list(map(c, kinds)), c(data.get('size-of', str, '')),
-            c(data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
+            c('' if built_in else data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
         for n in editions + [data]:
             n.done()
 
         size = g.get('size-mb', int)
         if size:
             out.row('install_sizes', '        { %s, %s },' % (c(key), size))
-        install = g.table('install', False)
         if install:
             self.install(out, key, install)
             install.done()
@@ -301,9 +330,10 @@ class Package:
             self.settings(out, key, settings)
             settings.done()
         artwork = g.table('artwork', False)
-        if artwork:
-            self.artwork(out, key, artwork)
-            artwork.done()
+        if not artwork:
+            g.fail('no picture for its tile: [[game.artwork.picture]] or [game.artwork.thumbnail]')
+        self.artwork(out, key, artwork)
+        artwork.done()
         if music:
             self.music(out, key, music)
             music.done()
@@ -359,7 +389,12 @@ class Package:
             'GS' if setup else 'G', c(key), rules, c(setup) if setup else source,
             c_long(node.prose('prerequisites'), 6), c_long(node.prose('prerequisites-short'), 6)))
 
-        files = node.tables('file')
+        for n in node.tables('setup-folders'):
+            if source != 1:
+                n.fail('it goes with source = "gog-setup"')
+            out.row('install_setup_folders', '    { %s, %s, %s },' % (c(key), c(n.need('holds')), c(n.need('in'))))
+            n.done()
+        files = self.files(node)
         if not files:
             node.fail('no [[game.install.file]]')
         rows, checks = [], []
@@ -369,7 +404,12 @@ class Package:
                 function = self.function(f)
                 if function:
                     out.row('install_folder_checks', '            if (r == %s && !%s)\n                continue;' % (place, function))
-                rows.append('R(NULL, NULL, %s, 0, 0, PAK_ANY, %s, "")' % (c(f.get('target-folder', str, '')), c(f.need('folder-with'))))
+                needed = f.get('required')
+                if needed and self.editions:
+                    f.fail('required for a folder does not go with side-by-side')
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s }' % (
+                    c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
+                    c(f.get('folder', str, '')), self.edition(f)))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()
@@ -408,6 +448,54 @@ class Package:
         for n in sum(steps.values(), []):
             n.done()
 
+    @staticmethod
+    def files(node):
+        """the rules' tables: one for each name of a match, a folder in front of it put behind in and target-folder"""
+        files = []
+        for f in node.tables('file'):
+            match = f.values.get('match')
+            names = f.list('match') if type(match) is list else [match]
+            if len(names) > 1:
+                for key in ('target', 'releases'):
+                    if key in f.values:
+                        f.fail('%s is for one file, and match names several' % key)
+            for name in names:
+                one = Table(copy.deepcopy(f.values), f.where, f.path)
+                if type(name) is str and 'folder-with' not in one.values:
+                    folder, _, one.values['match'] = name.rpartition('/')
+                    for key in ('in', 'target-folder') if folder else ():
+                        one.values[key] = '/'.join(filter(None, [one.values.get(key), folder]))
+                files.append(one)
+        return files
+
+    def edition_files(self, install):
+        """a needed file of each edition, where it is installed"""
+        found = {}
+        for f in self.files(Table(copy.deepcopy(install.values), install.where, install.path)):
+            v = f.values
+            edition, name = v.get('edition'), v.get('target') or v.get('match') or ''
+            if not (v.get('required') or v.get('complete')) or re.search(r'[*?[]', name):
+                continue
+            if 'target' not in v:
+                name = {'upper': name.upper(), 'lower': name.lower()}.get(v.get('case'), name)
+            if edition not in found or v.get('required') and not found[edition][0]:
+                found[edition] = bool(v.get('required')), '/'.join(filter(None, [v.get('target-folder'), name]))
+        for edition in self.editions:
+            if edition not in found:
+                install.fail('the edition "%s" has no file that is required or complete, by its whole name' % edition)
+        return [found[e][1] for e in self.editions]
+
+    def edition(self, f):
+        """the end of a rule's row: the edition the file belongs to"""
+        name, alone = f.get('edition'), f.flag('complete')
+        if not self.editions:
+            if name or alone:
+                f.fail('edition and complete go with side-by-side in [game.data]')
+            return ''
+        if name not in self.editions:
+            f.fail('its edition is none of: %s' % ', '.join(self.editions))
+        return ', .edition = %d%s' % (self.editions.index(name) + 1, ', .alone = 1' if alone else '')
+
     def file(self, out, key, f, place, checks):
         """a rule's row; the looks into the file go to CHECKS"""
         releases = [(r, r.get('name'), r.need('size', int), r.get('sha256')) for r in f.tables('releases')]
@@ -438,11 +526,14 @@ class Package:
             checks.append((place, (True, '!' + function)))
         if f.flag('multi-disc'):
             checks.append((place, (False, 'tracks_taken(p, fl[i].path, parent, ddir)')))
-        first = [c(f.get('in', str, '')), c(f.need('match')), c(f.get('target-folder', str, '')), str(int(f.flag('required'))),
+        need, edition = f.flag('required'), self.edition(f)
+        if need and '.alone' in edition:
+            f.fail('required and complete exclude each other')
+        first = [c(f.get('in', str, '')), c(f.need('match')), c(f.get('target-folder', str, '')), str(int(need)),
                  str(f.pick('case', {'keep': 0, 'lower': 1, 'upper': 2}, 'keep')),
                  f.pick('pak', {'': 'PAK_ANY', 'quake': 'PAK_Q1', 'quake2': 'PAK_Q2'}, ''), c(f.get('beside')), 'NULL']
         rest = [c(f.get('prefix')), c(f.get('holds')), sizes, c(f.get('target'))]
-        return c_list(first + rest + (['1'] if f.flag('shared') else []))
+        return c_list(first + rest + (['1'] if f.flag('shared') else [])).removesuffix(' }') + edition + ' }'
 
     def function(self, f):
         """the call of the title's own look into a file"""
@@ -553,7 +644,10 @@ class Package:
         sizes = node.list('sizes')
         if sizes:
             out.row('resolutions', '    { %s, %s },' % (c(key), c(' '.join(sizes))))
-        flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced'))) if on]
+        flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced')),
+                                    ('GF_FIXED', node.flag('fixed-sizes'))) if on]
+        if 'GF_FIXED' in flags and not sizes:
+            node.fail('fixed-sizes without sizes')
         if flags:
             out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         if node.pick('vsync', {'on': 0, 'game': 1}, 'on'):
@@ -576,14 +670,22 @@ class Package:
                 n.done()
         n = node.table('window-size', False)
         if n:
-            files, kind = n.need('files', list), n.pick('format', {'cvar': 'CVAR', 'ini': 'INI'})
-            command, modes = n.get('command'), n.get('modes')
+            files, kind = n.need('files', list), n.pick('format', {'cvar': 'CVAR', 'ini': 'INI', 'yaml': 'YAML'})
+            command, modes, group = n.get('command'), n.get('modes'), n.get('mode-group')
+            width, height, mode = n.get('width'), n.get('height'), n.get('mode')
             if modes and modes not in self.modes:
                 n.fail('no [[window-modes]] with id = "%s"' % modes)
             table = self.modes[modes] if modes else 'NULL'
-            out.row('gamecfg', '    { %s, %s, %s, %s, %s, %s, %s, %s, %s, 0 },' % (
-                c(key), c_list(map(c, files)), kind, c(command + ' ' if command else ''), c(n.get('width')),
-                c(n.get('height')), c(n.get('mode')), table, 'N(%s)' % table if modes else '0'))
+            if height and not width:
+                heights = [s.split('x')[1] for s in self.mode_sizes.get(modes, [])]
+                if mode or not heights or len(set(heights)) < len(heights):
+                    n.fail('a height alone needs modes, each of another height, and no mode')
+            if bool(group) != bool(modes and self.mode_groups[modes]) or group and not mode:
+                n.fail('mode-group goes with mode, and with groups in the [[window-modes]]')
+            out.row('gamecfg', '    { %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, %s },' % (
+                c(key), c_list(map(c, files)), kind, c(command + ' ' if command else ''), c(width),
+                c(height), c(mode), table, 'N(%s)' % table if modes else '0',
+                '%s, %s_FIRST, %d' % (c(group), table, self.mode_groups[modes]) if group else 'NULL, NULL, 0'))
             n.done()
 
     @staticmethod
@@ -615,11 +717,21 @@ class Package:
                 c(key + '@thumb'), c(key + '.png'), self.placement(n)))
             n.done()
 
+    @staticmethod
+    def music_format(n):
+        kind = n.pick('format', MUSIC)
+        if kind != 'pcm':
+            return kind
+        rate = n.need('rate', int)
+        if not 8000 <= rate <= 48000:
+            n.fail('rate = %d is not from 8000 to 48000' % rate)
+        return 'pcm:%d' % rate
+
     def music(self, out, key, node):
         sources = node.tables('sources')
         if sources:
             out.row('music_sources', '    { %s, %s },' % (
-                c(key), c(';'.join('%s %s' % (n.pick('format', MUSIC), n.need('at')) for n in sources))))
+                c(key), c(';'.join('%s %s' % (self.music_format(n), n.need('at')) for n in sources))))
         tracks = node.tables('tracks')
         if tracks:
             rows = ['    { %s, %s },' % (c(t.need('file')), c(t.need('title'))) for t in tracks]

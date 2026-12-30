@@ -24,6 +24,11 @@ Hexen. The left stick moves and strafes with its tilt.
 """
 size-mb = 25
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Hexen:_Beyond_Heretic"
+note = "GT Interactive distributed it"
+
 [game.data]
 missing-msg = "hexen.wad"
 editions = [{ edition = "Full game", file = "hexen.wad" }]
@@ -86,6 +91,10 @@ and Steam's Heretic + Hexen and needs Hexen's full game.
 expands = "hexen"
 size-mb = 10
 
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://store.steampowered.com/app/2370/"
+
 [game.data]
 missing-msg = "deathkings/hexdd.wad"
 size-of = "deathkings"
@@ -140,6 +149,11 @@ inventory of magic artifacts, flight and looking up and down. Get the demo downl
 full game, Shadow of the Serpent Riders, comes from GOG's or Steam's Heretic + Hexen.
 """
 size-mb = 20
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Heretic_(video_game)"
+note = "GT Interactive distributed it"
 
 [game.data]
 missing-msg = "heretic/heretic.wad"

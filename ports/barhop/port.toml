@@ -28,6 +28,11 @@ Free: Get the game downloads it from PortMaster's port. https://hypnoticowl.itch
 size-mb = 14
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://hypnoticowl.itch.io/bar-hop"
+note = "Released on the author's own page"
+
 [game.data]
 missing-msg = "game.droid and the folder lib (Get the game downloads them)"
 editions = [{ edition = "Free game", file = "game.droid" }]
