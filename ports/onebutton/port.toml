@@ -5,7 +5,7 @@ programs = ["onebutton"]
 [port]
 authors = ["sukoshi1507"]
 engine = "One Button for All (SDL2)"
-repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/0881fd47b02b525a4693b9eeeb33ee3492ae82df/onebutton", "https://github.com/pinedra-collection/collection/tree/main/ports/onebutton"]
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/d2f15feb9e2965e141618ac0973fd1daa1b8c139/onebutton", "https://github.com/pinedra-collection/collection/tree/main/ports/onebutton"]
 installed-file = "onebutton"
 
 [[game]]
@@ -27,6 +27,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/ropes/screenshot.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -52,6 +53,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/invorb/screenshot.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -77,6 +79,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/imball/screenshot.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true
@@ -102,6 +105,7 @@ editions = [{ edition = "Built-in" }]
 url = "https://raw.githubusercontent.com/abagames/one-button-for-all/d96c1f6badeb750e0bf53362126b1b8a19c89601/docs/refrev/screenshot.gif"
 fit = "contain"
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 [game.catalogue]
 linked = true

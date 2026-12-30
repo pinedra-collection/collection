@@ -5,7 +5,7 @@ mkdir -p "$1"
 w=$(cd "$1" && pwd)
 out="$w/onebutton-mister"
 mkdir -p "$out"
-pin=0881fd47b02b525a4693b9eeeb33ee3492ae82df
+pin=d2f15feb9e2965e141618ac0973fd1daa1b8c139
 repo=https://github.com/sukoshi1507/aba-sdl2.git
 cache="$w/onebutton-src"
 [ -d "$cache/.git" ] || git init -q "$cache"
@@ -17,4 +17,4 @@ docker run --network none --rm -u "$(id -u):$(id -g)" -v "$src:/src:ro" -v "$w/r
     arm-linux-gnueabihf-g++ -std=c++17 -O3 -Wall -Wextra -Werror -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard \
     -static-libstdc++ -static-libgcc -I/r/include -I/r/sdl2/include/SDL2 /src/main.cpp \
     -L/r/lib -Wl,-rpath-link,/r/lib -lSDL2 -lm -s -o /out/onebutton
-cp "$here/"{ropes.sh,invorb.sh,imball.sh,refrev.sh,run.sh,LICENSE.txt,VERSION,buttons.txt} "$out/"
+cp "$here/"{ropes.sh,invorb.sh,imball.sh,refrev.sh,run.sh,LICENSE.txt,LICENSE-libstdc++.txt,VERSION,buttons.txt} "$out/"
