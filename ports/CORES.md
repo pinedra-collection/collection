@@ -86,8 +86,8 @@ name later than 0.3 s after it was written.
 
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
 for every core. The start script hands variables to a driver (`ports/launcher/settings.sh`), which
-works only for a program that draws through that driver. The table leaves out the Hornet core, a beta that has not run on
-a MiSTer yet: by its notes it takes what the daemon writes, and the visible area from its program. `ports/hornet/README.md`
+works only for a program that draws through that driver. The table leaves out the Hornet core, a beta: by its
+notes it takes what the daemon writes, and the visible area from its program. `ports/hornet/README.md`
 has the list.
 
 | Setting | How it travels | GL core | ES2 profile's core | SPEC VR2 core |

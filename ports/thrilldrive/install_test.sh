@@ -23,4 +23,4 @@ test -f "$T/thrilldrive/thrilldgeu.zip"
 # the OSD's lines, by the names and bits the program and the core know
 head -c 20480 /dev/zero > "$T/mem"          # stands in for the core's memory
 PND_OSD_MEM=$T/mem PND_OSD_FORCE=1 python3 -B ../launcher/pinedra_osd.py put ../thrilldrive/osd.txt > "$T/env"
-grep -qx 'PND_OSD_MAP=monitor:25:1:2,weave:26:1:2,flipv:27:1:2,fliph:28:1:2,post:29:1:2,service:30:0:0' "$T/env"
+grep -qx 'PND_OSD_MAP=monitor:25:1:2,weave:26:1:2,post:27:1:2,service:28:0:0' "$T/env"

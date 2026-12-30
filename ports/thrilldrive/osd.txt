@@ -3,8 +3,6 @@
 monitor = Monitor Type: 15KHz, 24KHz
 # These games have no 15 kHz picture of their own: it is sent interlaced
 weave = HDMI deinterlace: Bob, Weave
-flipv = Screen Flip (V): Off, On
-fliph = Screen Flip (H): Off, On
 post = Skip Post: On, Off
 -
 service = Service Mode

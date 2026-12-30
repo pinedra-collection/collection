@@ -87,7 +87,7 @@ Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
 arcade game: nbapbp.zip. No BIOS set. At its first start it asks for the
 clock. Choose Service Mode in the OSD twice, then go up to Game mode in the
 menu that follows and press Start. The OSD has the game's own lines: Monitor
-Type and the flips. Aspect ratio, the analog video and the CRT settings are in
+Type and Skip Post. Aspect ratio, the analog video and the CRT settings are in
 Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
 to Pinedra Collection.
 """

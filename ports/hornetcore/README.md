@@ -17,5 +17,5 @@ A title names the core as `cores = [{ gpu = "hornet" }]`.
 - Its tag is `PHNT` and its interface level 22: the OSD has Quit to Pinedra Collection and the lines of a title's `osd.txt`.
 - It stands on Pinedra GPU's framework, so Pinedra Collection's display settings reach it (0x48, 0x68, and the visible
   area at 0x8018 from the program): [`hornet`](../hornet/) has the list.
-- This release has not run on a MiSTer yet: its makers checked it in simulation.
-- Known fault of this release: when a row of the 3D picture comes late from memory, that picture can freeze until a reset.
+- By its release notes this file ran all four games on a MiSTer, Thrill Drive at 24 kHz only. Picture and sound were not
+  judged by eye and ear, and no monitor was tried on the analog output.

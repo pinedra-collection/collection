@@ -1,0 +1,3 @@
+# The line whose bit the core has fixed, which osd.txt cannot say: a white border for a Sinden light gun's camera.
+# ports/hornet/start.sh puts it behind osd.txt's lines, on a core that draws it
+O[77],Sinden border,Off,On;

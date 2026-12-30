@@ -9,5 +9,5 @@ O=$W/teraburst-mister
 rm -rf "$O"
 mkdir -p "$O"
 install -m 755 "$HERE/run.sh" "$HERE/prepare.sh" "$O/"
-cp "$HERE/buttons.txt" "$HERE/osd.txt" "$HERE/VERSION" "$O/"
+cp "$HERE/buttons.txt" "$HERE/osd.txt" "$HERE/osd_fixed.txt" "$HERE/VERSION" "$O/"
 ls -l "$O"
