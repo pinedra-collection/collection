@@ -11,7 +11,7 @@ installed-file = "a7xpg"
 [[game]]
 title = "A7Xpg"
 platform = ["PC"]
-categories = ["Arcade"]
+categories = ["Arcade", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2003

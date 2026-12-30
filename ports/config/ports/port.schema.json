@@ -186,7 +186,7 @@
           }
         },
         "categories": {
-          "description": "Where the game is found in the Games page's menu, Category: one, or a second where players look for it in both.",
+          "description": "Where the game is found in the Games page's menu, Category: one, or more where players look for it in each. Doujin is for the free or small games of hobby developers in Japan, beside the kind of game.",
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
@@ -203,6 +203,7 @@
               "Strategy & simulation",
               "Puzzle & skill",
               "Arcade",
+              "Doujin",
               "Demos"
             ]
           }

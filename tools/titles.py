@@ -52,7 +52,7 @@ SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC',
 CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Lightgun': 'CAT_LIGHTGUN',
               'Fighting': 'CAT_FIGHTING', 'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION',
               'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
-              'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Demos': 'CAT_DEMO'}
+              'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
 SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',

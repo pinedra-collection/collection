@@ -13,7 +13,7 @@ installed-file = "gunroar"
 [[game]]
 title = "Gunroar"
 platform = ["PC"]
-categories = ["Shoot 'em ups"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2005

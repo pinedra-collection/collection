@@ -11,7 +11,7 @@ installed-file = "zlock"
 [[game]]
 title = "Z-LOCK"
 platform = ["PC"]
-categories = ["Shoot 'em ups"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Jumpei Isshiki"]
 publishers = []
 year = 2005

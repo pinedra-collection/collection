@@ -24,12 +24,21 @@ its scripts) are open source.
 This release has:
 
 <!-- titles: guide_list -->
+- A7Xpg (Kenta Cho, 2003)
 - Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
+- AREA2048 (Jumpei Isshiki, 2004)
 - Bar Hop (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
+- Beast Busters - Second Nightmare (ppriest's port: the arcade game's
+  own program, on the Pinedra HyperNG64 core)
+- Blood with Cryptic Passage (WindyCityJess's port of NBlood)
 - Border Down (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
+- Buriki One (ppriest's port: the arcade game's own program, on the
+  Pinedra HyperNG64 core)
 - Cash Cow DX (gmcnaught's port through Godot 4.3)
 - Cave Story (NXEngine-evo)
+- Celeste (the game's own Linux version on Mono 6.12, gmcnaught's port, drawn by
+  Pinedra GPU's OpenGL ES 2 core)
 - Chaos Field (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
@@ -38,16 +47,21 @@ This release has:
   Pinedra GPU's OpenGL ES 2 core)
 - Capcom vs. SNK Pro (gibletto's port, which Pinedra Collection installs from
   his GitHub)
+- Resident Evil Code Veronica X (gibletto's port of the PS2 version)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
 - Donut Dodo (gmcnaught's port through Godot 3.5.2, drawn by Pinedra GPU's
   OpenGL ES 2 core)
 - Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
   TNT: Evilution)
 - Duke Nukem 3D (EDuke32)
+- Fatal Fury - Wild Ambition (ppriest's port: the arcade game's own
+  program, on the Pinedra HyperNG64 core)
 - Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
 - GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
   3dfx's Voodoo from 1997
+- Gradius IV (ppriest's port: the arcade game's own program, on the
+  Pinedra Hornet core)
 - Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
 - Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
 - Homeworld (Gardens of Kadesh, ported by jschulbach)
@@ -62,10 +76,14 @@ This release has:
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 - MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
+- NBA Play By Play (ppriest's port: the arcade game's own program, on
+  the Pinedra Hornet core)
+- Neverball (Neverball 1.6.0, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
-- Tomb Raider (OpenLara)
+- ROPES, INVORB, IMBALL and REFREV (One Button for All)- Tomb Raider (OpenLara)
+- Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
 - PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
-- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
   their GitHub)
 - Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
   by the Pinedra SPEC VR2 core)
@@ -75,12 +93,23 @@ This release has:
   Quake II demo
 - Quake III Arena (ioquake3) with Team Arena
 - Quake (QuakeSpasm) with Scourge of Armagon and Dissolution of Eternity
+- Roads Edge (ppriest's port: the arcade game's own program, on the
+  Pinedra HyperNG64 core)
 - rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
+- Samurai Shodown 64 (ppriest's port: the arcade game's own program, on
+  the Pinedra HyperNG64 core)
+- Samurai Shodown 64 - Warriors Rage (ppriest's port: the arcade game's
+  own program, on the Pinedra HyperNG64 core)
 - Sunstreak (sukoshi1507's own racing game, in their port)
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
+- Teraburst (ppriest's port: the arcade game's own program, on the
+  Pinedra Hornet core)
 - Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
   Pinedra Collection installs from their GitHub)
+- Thrill Drive (ppriest's port: the arcade game's own program, on the
+  Pinedra Hornet core)
+- Titanion (Kenta Cho, 2006)
 - Torus Trooper (Kenta Cho's shooter of 2004, sukoshi1507's port)
 - TUMIKI Fighters (Kenta Cho's shooter of 2004, sukoshi1507's port)
 - Tyrian (OpenTyrian)
@@ -89,8 +118,11 @@ This release has:
   port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
+- Xtreme Rally (ppriest's port: the arcade game's own program, on the
+  Pinedra HyperNG64 core)
 - Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
+- Z-LOCK (Jumpei Isshiki, 2005)
 <!-- /titles -->
 
 Pinedra Collection downloads the demo or the shareware episode of these games
@@ -104,9 +136,9 @@ Doom, Duke Nukem 3D, Heretic, Quake III Arena and Quake.
 it needs beside its port:
 
 <!-- titles: names get_game -->
-Abuse, Bar Hop, Cave Story, GLExcess, Gunroar, Maldita Castilla, Noiz2sa,
-PARSEC47, rRootage, Sunstreak, Super Geometry Dust, Torus Trooper, TUMIKI
-Fighters, Tyrian and Voodoo Lights.
+A7Xpg, Abuse, AREA2048, Bar Hop, Cave Story, GLExcess, Gunroar, Maldita
+Castilla, Noiz2sa, PARSEC47, rRootage, Sunstreak, Super Geometry Dust,
+Titanion, Torus Trooper, TUMIKI Fighters, Tyrian, Voodoo Lights and Z-LOCK.
 <!-- /titles -->
 
 More games are coming in later releases.
@@ -256,12 +288,56 @@ Mission packs need the full version of their game.
 What each game needs, and what to know about it:
 
 <!-- titles: guide -->
+A7Xpg is a free PC game by Kenta Cho (ABA Games). Get the game downloads
+`a7xpg-data-df72844f-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/a7xpg/`.
+Collect gold to become invincible, then chase enemies. A or Y starts. Any face button boosts. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `a7xpg.prf` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+
+AREA2048 is a free PC game by Jumpei Isshiki (HELLO WORLD PROJECT). Get the game downloads
+`area2048-data-6778f62c-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/area2048/`.
+Clear five areas before time runs out. A or Y confirms and fires. B or X fires a wide shot. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `score.dat`, `config.dat` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+
 Bar Hop is Hypnotic Owl's free rhythm game of 2022 after Frogger: hop to the
 bar and back home on seven days, in time with the music. "Get the game"
 downloads it from PortMaster's port (17 MB), so the MiSTer has to be online for
 it. The D-pad or the left stick hops, and A, B or Start confirms. Select goes
 from a game back to the title, and from the title out of the game. The game's
 site: https://hypnoticowl.itch.io/bar-hop
+
+Beast Busters - Second Nightmare is ppriest's port of the arcade game, on the
+Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's bbust2
+set and the board's BIOS set: bbust2.zip and hng64.zip, as MAME 0.289 has
+them. A stick, the D-pad or a mouse aims. Light guns are untested. The OSD has
+Service Mode, what aims, and a white border for Sinden light guns. Aspect
+ratio, the analog video and the CRT settings are in Pinedra Collection's
+Settings, Display. To leave, open the OSD and choose Quit to Pinedra
+Collection.
+
+Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
+of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
+(9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
+`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. The shareware's and older
+versions' files do not work, and the install leaves them where they are.
+Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
+files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you
+install the game, so the MiSTer has to be online then. The game plays its MIDI
+music; the CD's music is played from `blood02.ogg` to `blood09.ogg` in the
+game's folder where you put them there, with Redbook Audio switched on in the
+game's Options, Sound. The pad: the left stick moves, the right one looks; R or
+R2 fires, L2 is the other fire, A jumps, B opens, L crouches, Y takes the next
+weapon, X uses the item (X held with left or right picks it), Select is the
+map, Start the menu, R3 turns around. The game sets the buttons at every start,
+so a change in Options, Controls lasts until you leave; the picture's settings
+(texture filter, models) are set at every start too. To leave, open the OSD and
+choose Quit to Pinedra Collection. The port:
+https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection
 
 Border Down is hust's port of G.rev's arcade game, on the Pinedra SPEC VR2
 core. It needs the arcade's GD-ROM as MAME's bdrdown set has it (Rev A):
@@ -273,6 +349,13 @@ puts in a coin. NAOMI BIOS on the game's Settings starts it through the arcade
 board's own start screens; it needs the BIOS, which is in MAME's bdrdown.zip
 or in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
 hust's port: https://archive.org/details/borderdown-mister
+
+Buriki One is ppriest's port of the arcade game, on the Pinedra HyperNG64
+core, which needs an SDRAM module. It needs MAME's buriki set and the board's
+BIOS set: buriki.zip and hng64.zip, as MAME 0.289 has them. The OSD has
+Service Mode. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
 
 Cash Cow DX needs `CashCowDX.pck` from your own copy, from GOG or from Steam.
 In GOG's Linux installer it is `data/noarch/game/CashCowDX.pck` (24,861,488
@@ -291,6 +374,14 @@ https://github.com/gmcnaught/cash.cow.dx-mister
 
 Cave Story is freeware: "Get the game" downloads all of it, with Aeon Genesis'
 English translation.
+
+Celeste needs your own copy of itch.io's Linux download (DRM-free). Put its game
+folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, into the
+install folder. Steam's copy can't be used: it starts only with the Steam client
+running. The program is downloaded when you install the game, so the MiSTer has
+to be online then. After that the game's sound is converted once, which takes
+about an hour. To leave, open the OSD and choose Quit to Pinedra
+Collection. gmcnaught's port: https://github.com/gmcnaught/celeste-mister
 
 Chaos Field is hust's port of MileStone's arcade game, on the Pinedra SPEC VR2
 core. It needs the arcade's GD-ROM as MAME's cfield set has it: `gdl-0025.chd`
@@ -343,6 +434,13 @@ disc's files at its next start, which takes a few seconds once. The rest of its
 options (region, volume, custom colours, netplay) are in its OSD. gibletto's
 port: https://github.com/gibletto/cvs-naomi-dc
 
+Code Veronica X needs a US PlayStation 2 disc image (SLUS-20184): an `.iso` or
+`.bin`, 1,883,996,160 bytes, with any file name, or a `.chd` with Veronica X in
+its name. Other releases don't work. A `.chd` loads slower.
+The program is downloaded during the install, so the MiSTer has to be online.
+To leave, open the OSD and choose Quit to Pinedra Collection.
+https://github.com/gibletto/recvx-decomp
+
 Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
 TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
 
@@ -374,12 +472,29 @@ into the install folder or at the top of a USB drive again: the game's settings
 then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
 mods made only for GZDoom don't.
 
+Fatal Fury - Wild Ambition is ppriest's port of the arcade game, on the
+Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's fatfurwa
+set and the board's BIOS set: fatfurwa.zip and hng64.zip, as MAME 0.289 has
+them. The OSD has Service Mode. Aspect ratio, the analog video and the CRT
+settings are in Pinedra Collection's Settings, Display. To leave, open the OSD
+and choose Quit to Pinedra Collection.
+
 Giga Wing 2 is Tourniquet's port of Takumi's arcade game, on the Pinedra SPEC
 VR2 core. It needs MAME's `gwing2.zip` and no BIOS set. Its program is
 downloaded when you install the game, so the MiSTer has to be online then, and
 the install checks the ROM set in a few seconds. To leave, open the OSD and
 choose Quit to Pinedra Collection. Tourniquet's port:
 https://gitlab.com/DecompRecomp/gigawing2-recomp
+
+Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
+game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
+start, choose Service Mode in the OSD, then go up to the last line and press
+Start on each of the three pages that follow. The second asks: choose Yes. The
+OSD has the game's own lines: Monitor Type, Skip Post and Invincibility.
+Aspect ratio, the analog video and the CRT settings are in Pinedra
+Collection's Settings, Display. To leave, open the OSD and choose Quit to
+Pinedra Collection.
 
 Gunroar is Kenta Cho's (ABA Games) free shooter of 2005, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
@@ -477,6 +592,23 @@ need a mouse, and a keyboard for the pilot's name. In a mission Ctrl+Q goes
 back to the menus. To leave, open the OSD and choose Quit to Pinedra
 Collection. The engine: https://github.com/BatMahn/MW2-Port
 
+NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
+Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
+arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
+start, choose Service Mode in the OSD twice, then go up to Game mode in the
+menu that follows and press Start. The OSD has the game's own lines: Monitor
+Type and Skip Post. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
+
+Neverball is a free game of skill: tilt the floor to roll a ball through each
+level to its goal, and collect enough coins on the way before the clock runs
+out. It needs no files of yours: open its page in Pinedra Collection and choose
+Install (118 MB). The left stick or the D-pad tilts the floor, the right stick
+turns the camera, B confirms, A goes back and Start pauses. To leave, choose
+Quit in the game's menu, or open the OSD and choose Quit to Pinedra Collection.
+The game's site: https://neverball.org
+
 Noiz2sa is Kenta Cho's (ABA Games) free shooter of 2002, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.3 (13
 MB), so the MiSTer has to be online for it. You need no files of your own. The
@@ -485,6 +617,18 @@ ship down, and Start or Select pauses. Level 10 runs at 59 to 60
 pictures a second with the processor at 800 MHz and at 1000 MHz. The
 scores (noiz2sa.prf) are in `games/pinedra/noiz2sa/`. The port:
 https://github.com/sukoshi1507/noiz2sa-pinedra
+
+ROPES, INVORB, IMBALL and REFREV are included with One Button for All. Choose a game directly in Collection.
+A starts, Start pauses and Select returns to the title. Press Select there to exit.
+
+X-Wing needs a keyboard for pilot registration. Place GOG's 1998 Windows
+setup file or the 1994 CD's `game.gog` directly in `pinedra/install/`.
+For extracted files, X-Wing accepts one or more editions in year folders
+in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
+for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
+`1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
+Select or F11 opens the settings panel.
 
 PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
@@ -496,6 +640,9 @@ pictures a second at every size offered, with the processor at 800 MHz. Its
 Resolution goes up to 1280 x 720. The scores (p47.prf) are in
 `games/pinedra/parsec47/`. The port:
 https://github.com/sukoshi1507/parsec47-pinedra
+
+Choose each game directly in Collection. A starts, Start pauses and Select returns to the title.
+Press Select again to exit. MAZTIC saves the latest unlocked level.
 
 Pilotwings 64 is Turbochop's port of Nintendo's flight game. It needs an
 unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
@@ -536,6 +683,13 @@ The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
 installs it, and it plays the demo's three levels until you add the full game
 (with update_all it's there right away).
 
+Roads Edge is ppriest's port of the arcade game, on the Pinedra HyperNG64
+core, which needs an SDRAM module. It needs MAME's roadedge set and the
+board's BIOS set: roadedge.zip and hng64.zip, as MAME 0.289 has them. The OSD
+has Service Mode. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
+
 rRootage is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.4 (4 MB),
 so the MiSTer has to be online for it. You need no files of your own. The
@@ -544,6 +698,20 @@ of the mode you picked, and Start or Select pauses. In the menu, B or X picks
 the mode. The ship slows down while the laser fires. The scores are in
 `games/pinedra/rrootage/rr.prf`. The port:
 https://github.com/sukoshi1507/rrootage-pinedra
+
+Samurai Shodown 64 is ppriest's port of the arcade game, on the Pinedra
+HyperNG64 core, which needs an SDRAM module. It needs MAME's sams64 set and
+the board's BIOS set: sams64.zip and hng64.zip, as MAME 0.289 has them. The
+OSD has Service Mode. Aspect ratio, the analog video and the CRT settings are
+in Pinedra Collection's Settings, Display. To leave, open the OSD and choose
+Quit to Pinedra Collection.
+
+Samurai Shodown 64 - Warriors Rage is ppriest's port of the arcade game, on
+the Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's
+sams64_2 set and the board's BIOS set: sams64_2.zip and hng64.zip, as MAME
+0.289 has them. The OSD has Service Mode. Aspect ratio, the analog video and
+the CRT settings are in Pinedra Collection's Settings, Display. To leave, open
+the OSD and choose Quit to Pinedra Collection.
 
 Sunstreak is sukoshi1507's own arcade racer of 2026, free, in two editions
 under one entry. The Resolution in its Settings picks one: 640 x 480 is the
@@ -561,6 +729,15 @@ with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
 from the port's release instead.
 
+Teraburst is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
+game: terabrst.zip. No BIOS set. If it says RTC data error at its first start,
+choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
+Type, what aims, and a white border for a Sinden light gun. The D-pad, the
+left stick or a mouse aims. Light guns are untested. Aspect ratio, the analog
+video and the CRT settings are in Pinedra Collection's Settings, Display. To
+leave, open the OSD and choose Quit to Pinedra Collection.
+
 Touhou 6, Touhou 7 and Animal Crossing are kimchiman52's ports, which Pinedra
 Collection installs from their GitHub and starts through their own MiSTer main
 programs (as Marvel vs. Capcom 2, with their sections in `MiSTer.ini`). Touhou
@@ -571,6 +748,24 @@ of your own USA disc (GAFE01, revision 0) as a .iso or .gcm. Their options are
 in their OSD. kimchiman52's ports: https://github.com/kimchiman52/th06-mister,
 https://github.com/kimchiman52/th07-mister and
 https://github.com/kimchiman52/animal-crossing-mister
+
+Thrill Drive is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
+arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
+set needs both. No BIOS set. If it says backup data error at its first start,
+choose Service Mode in the OSD, then go down to Save and exit and press Start.
+The OSD has the game's own lines: Monitor Type, HDMI deinterlace and Skip
+Post. Aspect ratio, the analog video and the CRT settings are in Pinedra
+Collection's Settings, Display. To leave, open the OSD and choose Quit to
+Pinedra Collection.
+
+Titanion is a free PC game by Kenta Cho (ABA Games). Get the game downloads
+`titanion-data-f286b876-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/titanion/`.
+Choose Classic, Basic or Modern with Up or Down. A or Y starts and fires. B or X captures enemies or provokes them. The title plays the last run automatically.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `ttn.prf` and `replay/last.rpl` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
 
 Torus Trooper is Kenta Cho's (ABA Games) free shooter of 2004, in sukoshi1507's
 fan port. "Get the game" downloads its files from the port's release 0.1.2 (6
@@ -621,11 +816,12 @@ Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
 the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
 by djanice1980
 (https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
-for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
-locked 30fps mode, carefully reducing the detail of the character models,
-scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
-See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
-a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by carefully
+reducing the detail of the character models, scenes, lighting and deformation
+(snow, sand) to fit a strict polygon budget. Fights are drawn at up to 60 frames
+a second; Refresh rate on the OSD has a 30fps mode. See
+https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a
+few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
 
 Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the Pinedra
 SPEC VR2 core. It needs the arcade's GD-ROM as MAME's vtennis2 set has it:
@@ -636,10 +832,25 @@ match needs the Processor clock at 1000 MHz (Settings, General) for 60 frames
 a second. To leave, open the OSD and choose Quit to Pinedra Collection.
 Tourniquet's port: https://gitlab.com/DecompRecomp/vtennis2-recomp
 
+Xtreme Rally is ppriest's port of the arcade game, on the Pinedra HyperNG64
+core, which needs an SDRAM module. It needs MAME's xrally set and the board's
+BIOS set: xrally.zip and hng64.zip, as MAME 0.289 has them. The OSD has
+Service Mode. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
+
 Zero Gunner 2 is Tourniquet's port of Psikyo's arcade game, on the Pinedra
 SPEC VR2 core. It needs MAME's `zerogu2.zip` and no BIOS set, and installs as
 Giga Wing 2 does. Tourniquet's port:
 https://gitlab.com/DecompRecomp/zerogunner2-recomp
+
+Z-LOCK is a free PC game by Jumpei Isshiki (HELLO WORLD PROJECT). Get the game downloads
+`zlock-data-2b0cac32-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/zlock/`.
+Let enemies lock on to power up your shots. A or Y confirms and fires. B or X triggers the special attack. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `score.dat`, `config.dat` and `last.rep` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
 <!-- /titles -->
 
 ## Playing
@@ -684,9 +895,12 @@ Cow DX list their levels' music, without the jingles.
 Some games keep their music in a form the Music Player cannot read:
 
 <!-- titles: names no_music -->
-Animal Crossing, the arcade version of Crazy Taxi, Giga Wing 2, KOF Neowave,
-Lumines, Lumines II, Pilotwings 64, Plants vs. Zombies, Virtua Fighter 4 FT,
-Virtua Tennis 2 and Zero Gunner 2.
+Animal Crossing, AREA2048, Beast Busters - Second Nightmare, Buriki One, the
+arcade version of Crazy Taxi, Fatal Fury - Wild Ambition, Giga Wing 2,
+Gradius IV, KOF Neowave, Lumines, Lumines II, NBA Play By Play, Pilotwings
+64, Plants vs. Zombies, Roads Edge, Samurai Shodown 64, Samurai Shodown 64 -
+Warriors Rage, Teraburst, Thrill Drive, Virtua Fighter 4 FT, Virtua Tennis
+2, Xtreme Rally, Zero Gunner 2 and Z-LOCK.
 <!-- /titles -->
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
