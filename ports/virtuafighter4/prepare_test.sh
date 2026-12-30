@@ -24,6 +24,9 @@ cmp -s "$T"/MiSTer.ini.virtuafighter4-* "$T/before"
 echo newer > "$G/port/MiSTer_VIRTUAFIGHTER4"
 run 0 > /dev/null                                       # an update: the program again, the section once
 grep -qx newer "$T/MiSTer_VIRTUAFIGHTER4" && [ "$(grep -c 'Virtua Fighter' "$T/MiSTer.ini")" = 1 ]
+grep -qx program "$T/MiSTer_VIRTUAFIGHTER4.old"           # the one before, which may be running, until the next start
+run 0 > /dev/null
+[ ! -e "$T/MiSTer_VIRTUAFIGHTER4.old" ] && grep -qx newer "$T/MiSTer_VIRTUAFIGHTER4"
 printf '[other]\nmain=MiSTer_X\n' >> "$T/MiSTer.ini"
 PND_FAT=$T sh "$G/main.sh" --remove
 [ ! -e "$T/MiSTer_VIRTUAFIGHTER4" ] && ! grep -q 'Virtua' "$T/MiSTer.ini" && grep -qx 'main=MiSTer_X' "$T/MiSTer.ini"

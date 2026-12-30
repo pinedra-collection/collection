@@ -3,10 +3,10 @@
 Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for the NAOMI 2 board, the last version of
 Virtua Fighter 4. Originally decompiled by djanice1980
 (https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised for the DE10-Nano and the Pinedra SPEC
-VR2 core. This was achieved by having a locked 30fps mode, carefully reducing the detail of the character models,
-scenes, lighting and deformation (snow, sand) to fit a strict polygon budget. See
-https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a few minutes. It needs the Processor clock
-at 1000 MHz (Settings, General).
+VR2 core. This was achieved by carefully reducing the detail of the character models, scenes, lighting and deformation
+(snow, sand) to fit a strict polygon budget. Fights are drawn at up to 60 frames a second; Refresh rate on the OSD has a
+30fps mode. See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a few minutes. It needs the
+Processor clock at 1000 MHz (Settings, General).
 
 ## Upstream
 
@@ -50,7 +50,8 @@ against the pinned SHA-256. Out: `WORKDIR/virtuafighter4-mister/` with the scrip
 - **The core** is `pinedra/vr2core/Pinedra SPEC VR2.rbf` (`ports/vr2core`), shared with the other SPEC VR2 titles.
 - **Launch.** The shortcut loads the core as "p_Virtua Fighter 4 FT" (`cores.txt`'s fourth field). MiSTer changes to the
   port's main program, which adds the options' page and a page for each player's card to the OSD; the daemon starts `run.sh`. The game
-  runs with the processor at the clock chosen in Settings. Fights are drawn at 30 frames a second and need 1000 MHz.
+  runs with the processor at the clock chosen in Settings. Fights are drawn at up to 60 frames a
+  second, or at 30 with the OSD's Refresh rate, and need 1000 MHz.
 - **Settings.** The OSD's page has Detail, Refresh rate, Reverb and Free play; the game's page in Pinedra
   Collection has Detail too, and VF.NET. All are lines of `settings/virtuafighter4.cfg`, which `run.sh` reads at the start.
 - **VF.NET** is off until the player turns it on. Then the program reports the cards' records and matches to

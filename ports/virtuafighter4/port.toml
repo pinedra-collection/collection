@@ -23,10 +23,10 @@ blurb = """
 Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for the NAOMI 2 board, the last
 version of Virtua Fighter 4. Originally decompiled by djanice1980
 (https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised for the DE10-Nano and the
-Pinedra SPEC VR2 core. This was achieved by having a locked 30fps mode, carefully reducing the detail of the
-character models, scenes, lighting and deformation (snow, sand) to fit a strict polygon budget. See
-https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a few minutes. It needs the
-Processor clock at 1000 MHz (Settings, General).
+Pinedra SPEC VR2 core. This was achieved by carefully reducing the detail of the character models, scenes,
+lighting and deformation (snow, sand) to fit a strict polygon budget. Fights are drawn at up to 60 frames a
+second; Refresh rate on the OSD has a 30fps mode. See https://gitlab.com/DecompRecomp/vf4ft-recomp. The
+install process will take a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
 """
 size-mb = 660
 # the title is longer than the name MiSTer keeps for a core
@@ -79,8 +79,8 @@ id = "detail"
 key = "full_detail"
 label = "Detail"
 help = """
-Reduced: fighters and stages with fewer triangles, a thinner crowd. Full: every model as originally, will not
-hit a solid 30fps.
+Reduced: fighters and stages with fewer triangles, a thinner crowd. Full: every model as originally, with
+fewer frames a second.
 """
 options = [
   { value = "0", label = "Reduced" },
@@ -126,11 +126,12 @@ Virtua Fighter 4 - Final Tuned (Pinedra Edition): Sega's 2004 fighting game for
 the NAOMI 2 board, the last version of Virtua Fighter 4. Originally decompiled
 by djanice1980
 (https://github.com/djanice1980/VF4-Final-Tuned-Rev-B-Decomp-Source). Optimised
-for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by having a
-locked 30fps mode, carefully reducing the detail of the character models,
-scenes, lighting and deformation (snow, sand) to fit a strict polygon budget.
-See https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take
-a few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+for the DE10-Nano and the Pinedra SPEC VR2 core. This was achieved by carefully
+reducing the detail of the character models, scenes, lighting and deformation
+(snow, sand) to fit a strict polygon budget. Fights are drawn at up to 60 frames
+a second; Refresh rate on the OSD has a 30fps mode. See
+https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a
+few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
 """
 
 [[documents.notice]]
