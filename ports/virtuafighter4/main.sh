@@ -15,15 +15,22 @@ if [ "$1" = --remove ]; then
         keep && awk -v s="$SECTION" '/^\[/ { h = $0; sub(/[ \t\r]+$/, "", h); skip = h == s } !skip' "$INI" > "$INI.new" &&
             cat "$INI.new" > "$INI" && rm -f "$INI.new" || exit 1
     fi
-    rm -f "$FAT/$MAIN"
+    rm -f "$FAT/$MAIN" "$FAT/$MAIN.old"
     exit 0
 fi
 
 [ -f "port/$MAIN" ] || exit 0
 has || [ "$PND_INI_YES" = 1 ] || exit 0
-if ! cmp -s "port/$MAIN" "$FAT/$MAIN"; then     # (renamed into place: the one there may be running)
-    cp "port/$MAIN" "$FAT/$MAIN.new" && chmod 755 "$FAT/$MAIN.new" && mv -f "$FAT/$MAIN.new" "$FAT/$MAIN" ||
-        { echo "$MAIN could not be written to $FAT"; exit 1; }
+# An update's program comes at the game's start, when the one before runs: MiSTer leaves a game by starting its own file
+# again, by its name, and restarts the whole device when that is gone. So that one is renamed, not replaced, and goes at
+# the next start.
+if ! cmp -s "port/$MAIN" "$FAT/$MAIN"; then
+    cp "port/$MAIN" "$FAT/$MAIN.new" && chmod 755 "$FAT/$MAIN.new" &&
+        { [ ! -f "$FAT/$MAIN" ] || mv -f "$FAT/$MAIN" "$FAT/$MAIN.old"; } && mv -f "$FAT/$MAIN.new" "$FAT/$MAIN" ||
+        { [ -f "$FAT/$MAIN" ] || mv -f "$FAT/$MAIN.old" "$FAT/$MAIN" 2> /dev/null
+          echo "$MAIN could not be written to $FAT"; exit 1; }
+else
+    rm -f "$FAT/$MAIN.old"
 fi
 if ! has; then
     keep || { echo "MiSTer.ini could not be copied"; exit 1; }
