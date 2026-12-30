@@ -1,12 +1,12 @@
 diff --git a/sources/src/abagames/a7xpg/A7xGameManager.d b/sources/src/abagames/a7xpg/A7xGameManager.d
-index 0342220..be3ec2f 100644
+index 0342220..22521db 100644
 --- a/sources/src/abagames/a7xpg/A7xGameManager.d
 +++ b/sources/src/abagames/a7xpg/A7xGameManager.d
 @@ -174,2 +174,3 @@ public class A7xGameManager: GameManager {
    public override void close() {
 +    saveRun();
      titleTexture.deleteTexture();
-@@ -310,13 +311,70 @@ public class A7xGameManager: GameManager {
+@@ -310,13 +311,72 @@ public class A7xGameManager: GameManager {
 
 -  private void startInGameContinue() {
 +  // Replay v1: version, seed, starting stage, tick count, one byte per tick.
@@ -15,7 +15,7 @@ index 0342220..be3ec2f 100644
 +  private int firstStage;
 +  private ubyte[] ticks;
 +  private size_t cursor;
-+  private bool watching, recording;
++  private bool watching, recording, replayAvailable;
 +
 +  private void startRun(int level, bool replay = false) {
 +    import std.random : unpredictableSeed;
@@ -65,37 +65,40 @@ index 0342220..be3ec2f 100644
 +    }
 +  }
 +
-+  private void watchLast() {
++  private bool readLast(bool start) {
 +    import std.stdio : File;
 +    try {
 +      auto fd = File(replayPath, "rb");
 +      uint[4] header;
 +      if (fd.rawRead(header).length != 4 || header[0] != 1 ||
 +          header[2] >= STAGE_NUM || !header[3] || header[3] > 16000000 ||
-+          fd.size != 16 + header[3]) return;
++          fd.size != 16 + header[3]) return false;
 +      auto data = new ubyte[header[3]];
-+      if (fd.rawRead(data).length != data.length) return;
-+      foreach (v; data) if (v > 63) return;
++      if (fd.rawRead(data).length != data.length) return false;
++      foreach (v; data) if (v > 63) return false;
++      if (!start) return true;
 +      ticks = data;
 +      runSeed = header[1];
 +      firstStage = cast(int)header[2];
 +    } catch (Exception e) {
-+      return;
++      return false;
 +    }
 +    startRun(firstStage, true);
++    return true;
    }
-@@ -344,2 +402,4 @@ public class A7xGameManager: GameManager {
+@@ -344,2 +404,5 @@ public class A7xGameManager: GameManager {
    private void startTitle() {
++    replayAvailable = readLast(false);
 +    watching = false;
 +    input.sample = -1;
      state = TITLE;
-@@ -354,4 +414,3 @@ public class A7xGameManager: GameManager {
+@@ -354,4 +417,3 @@ public class A7xGameManager: GameManager {
      cnt = 0;
 -    if (score > prefManager.hiScore)
 -      prefManager.hiScore = score;
 +    saveRun();
      if (score > CONTINUE_ENABLE_SCORE && stage < STAGE_NUM) {
-@@ -419,6 +478,6 @@ public class A7xGameManager: GameManager {
+@@ -419,6 +481,6 @@ public class A7xGameManager: GameManager {
      bonuses.move();
 -    if (input.keys[SDL_SCANCODE_P] == SDL_PRESSED) {
 -      if (!pPrsd) {
@@ -106,12 +109,12 @@ index 0342220..be3ec2f 100644
 +        pPrsd = true;
 +        startPause();
        }
-@@ -440,3 +499,3 @@ public class A7xGameManager: GameManager {
+@@ -440,3 +502,3 @@ public class A7xGameManager: GameManager {
        } else {
 -	btnPrsd = false;
 +        btnPrsd = false;
        }
-@@ -469,6 +528,12 @@ public class A7xGameManager: GameManager {
+@@ -469,6 +531,12 @@ public class A7xGameManager: GameManager {
        if (input.getButtonState() & (Input.PAD_BUTTON1 | Input.PAD_BUTTON2)) {
 -	if (!btnPrsd)
 -	  startInGame();
@@ -120,19 +123,19 @@ index 0342220..be3ec2f 100644
 +          if (input.getButtonState() & Input.PAD_BUTTON1)
 +            startRun(0);
 +          else
-+            watchLast();
++            replayAvailable = readLast(true);
 +          return;
 +        }
        } else {
 -	btnPrsd = false;
 +        btnPrsd = false;
        }
-@@ -491,3 +556,3 @@ public class A7xGameManager: GameManager {
+@@ -491,3 +559,3 @@ public class A7xGameManager: GameManager {
        } else {
 -	btnPrsd = false;
 +        btnPrsd = false;
        }
-@@ -505,8 +570,9 @@ public class A7xGameManager: GameManager {
+@@ -505,8 +573,9 @@ public class A7xGameManager: GameManager {
      if (cnt > 64 && gotoNextState) {
 -      if (continueEnable && contCy == 0)
 -	startInGameContinue();
@@ -147,7 +150,7 @@ index 0342220..be3ec2f 100644
 -	startTitle();
 +        startTitle();
      }
-@@ -520,6 +586,6 @@ public class A7xGameManager: GameManager {
+@@ -520,6 +589,6 @@ public class A7xGameManager: GameManager {
      pauseCnt++;
 -    if (input.keys[SDL_SCANCODE_P] == SDL_PRESSED) {
 +    if (input.keys[SDL_SCANCODE_P] == SDL_PRESSED || input.startPressed()) {
@@ -157,7 +160,7 @@ index 0342220..be3ec2f 100644
 +        pPrsd = true;
 +        resumePause();
        }
-@@ -531,2 +597,17 @@ public class A7xGameManager: GameManager {
+@@ -531,2 +600,17 @@ public class A7xGameManager: GameManager {
    public override void move() {
 +    if ((watching && (cursor >= ticks.length || state == GAMEOVER)) ||
 +        (input.selectPressed() && (watching || state == PAUSE || state == GAMEOVER))) {
@@ -175,14 +178,14 @@ index 0342220..be3ec2f 100644
 +    }
 +    scope(exit) input.sample = -1;
      switch (state) {
-@@ -636,2 +717,3 @@ public class A7xGameManager: GameManager {
+@@ -636,2 +720,3 @@ public class A7xGameManager: GameManager {
    private void inGameDrawStatus() {
 +    if (watching) LetterRender.drawString("REPLAY", 280, 450, 6);
      if (state == IN_GAME && cnt < 120) {
-@@ -676,3 +758,3 @@ public class A7xGameManager: GameManager {
+@@ -676,3 +761,3 @@ public class A7xGameManager: GameManager {
      if ((cnt % 120) < 60)
 -      LetterRender.drawString("PUSH BUTTON TO START", 320, 400, 8);
-+      LetterRender.drawString("A START   B REPLAY", 310, 400, 8);
++      LetterRender.drawString(replayAvailable ? "A START   B REPLAY" : "A START", 310, 400, 8);
      drawScore();
 diff --git a/sources/src/abagames/a7xpg/A7xPrefManager.d b/sources/src/abagames/a7xpg/A7xPrefManager.d
 index 8f75ccf..f90baa3 100644

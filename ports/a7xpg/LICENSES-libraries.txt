@@ -25,3 +25,8 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 Phobos and the D runtime come from GCC 10 (gdc), whose runtime library exception applies.
+
+== D headers credited in the original readme_e.txt
+
+DedicateD (OpenGL and SDL) http://int19h.tamb.ru/files.html
+D - porting (SDL_mixer) http://user.ecc.u-tokyo.ac.jp/~s31552/wp/d/porting.html

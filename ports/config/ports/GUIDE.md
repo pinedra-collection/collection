@@ -292,6 +292,9 @@ With `folder = "VOICE"` it is only the folder `VOICE` beside that file.
 | `"extract-cd-folders"` | The files are in a CD image's data track | `openlara` |
 | `"prepare"` | `ports/<id>/prepare.sh` makes what the program reads. Write it exactly when that script exists | `borderdown` |
 
+`prepare.sh` runs after an install, not after an update of the port. What a new version has to do when it needs one more
+file is in [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), "How an update reaches a player".
+
 ### Free files
 
 `kind = "game"` gives the page the button "Get the game", `kind = "demo"` the button "Get the demo". Only link to files

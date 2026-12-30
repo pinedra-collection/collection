@@ -233,10 +233,10 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
 
 Controls: the arrows or the d-pad move, Enter or A chooses, Escape or B goes back, Page Up/Down, Q/E or
 the shoulder buttons change the page, P or Start plays the chosen game, F or Y opens the grid's menu (Sort by,
-Category, System, Show), X makes the chosen game a favorite.
+Category, System, Ported by, Show), X makes the chosen game a favorite.
 
-The grid's list: the order and Show are kept in `settings/view.cfg`, Category and System in `/tmp/pinedra_view`, so they
-end when the MiSTer is switched off. System comes from `platform` in the titles' `port.toml` (`SYSTEMS` in
+The grid's list: the order and Show are kept in `settings/view.cfg`, Category, System and Ported by in `/tmp/pinedra_view`, so they
+end when the MiSTer is switched off. System comes from `platform`, Ported by from `authors` in the titles' `port.toml` (`SYSTEMS` in
 `tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
 daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 

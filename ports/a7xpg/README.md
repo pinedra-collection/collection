@@ -2,7 +2,7 @@
 
 Collect gold at speed to fill the power gauge. Once invincible, chase enemies for bonus points.
 
-This is an unofficial fan port (portage de fan) by sukoshi1507 for Pinedra Collection.
+This is an unofficial fan port by sukoshi1507 for Pinedra Collection.
 Kenta Cho (ABA Games) created the original game. M-HT ported it to D 2 and SDL2.
 
 ## Build

@@ -118,7 +118,7 @@ index d779c98..8293f4b 100644
      Vector3 cp = new Vector3;
      cp.y = 0;
 diff --git a/sources/src/abagames/ttn/frame.d b/sources/src/abagames/ttn/frame.d
-index 4f1dd10..9850f54 100644
+index 4f1dd10..98b7e22 100644
 --- a/sources/src/abagames/ttn/frame.d
 +++ b/sources/src/abagames/ttn/frame.d
 @@ -62,6 +62,7 @@ public class Frame: abagames.util.sdl.frame.Frame {
@@ -162,7 +162,7 @@ index 4f1dd10..9850f54 100644
        if (gameState.isTitle)
          title.draw();
        player.drawState();
-@@ -263,14 +268,25 @@ public class Frame: abagames.util.sdl.frame.Frame {
+@@ -263,14 +268,28 @@ public class Frame: abagames.util.sdl.frame.Frame {
      return pad.keys;
    }
 
@@ -172,8 +172,11 @@ index 4f1dd10..9850f54 100644
 +    if (!gameState.isInGameAndNotGameOver) return;
 +    preference.recordResult(gameState.score, gameState.mode);
 +    preference.save();
-+    if (replayData.inputRecord.hasNext()) saveLastReplay();
-+    else loadLastReplay();
++    if (replayData.inputRecord.hasNext()) {
++      gameState.lastGameScore = gameState.score;
++      gameState.lastGameMode = gameState.mode;
++      saveLastReplay();
++    } else loadLastReplay();
 +  }
 +
    public void saveLastReplay() {
@@ -190,7 +193,7 @@ index 4f1dd10..9850f54 100644
    }
 
    public void loadLastReplay() {
-@@ -407,7 +423,7 @@ public class GameState {
+@@ -407,7 +426,7 @@ public class GameState {
      _lastGameMode = mode;
      preference.recordResult(score, _mode);
      preference.save();
@@ -199,7 +202,7 @@ index 4f1dd10..9850f54 100644
      version (PANDORA) {
        if (mode == Mode.CLASSIC)
          system(escapeShellCommand("fusilli", "--cache", "push", "titanion_classic", to!string(score), "0") ~ " >/dev/null 2>&1");
-@@ -432,7 +448,6 @@ public class GameState {
+@@ -432,7 +451,6 @@ public class GameState {
        return;
      }
      if (gameOverCnt > 120) {
@@ -207,7 +210,7 @@ index 4f1dd10..9850f54 100644
        frame.startTitle();
      }
    }
-@@ -472,11 +487,12 @@ public class GameState {
+@@ -472,11 +490,12 @@ public class GameState {
    }
 
    private void handleEscKey() {
@@ -222,7 +225,7 @@ index 4f1dd10..9850f54 100644
            frame.startTitle();
          } else {
            frame.breakLoop();
-@@ -488,7 +504,7 @@ public class GameState {
+@@ -488,7 +507,7 @@ public class GameState {
    }
 
    private void handlePauseKey() {

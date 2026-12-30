@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import textwrap
+import unicodedata
 from pathlib import Path
 
 try:
@@ -37,7 +38,7 @@ DOCUMENTS = ('ports/README.md', 'NOTICE.md', 'release/README.md')
 CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
-TABLES = ('games core_names core_files descs systems settings resolutions own_setting vr2_settings flags vsync_game '
+TABLES = ('games core_names core_files descs systems porters settings resolutions own_setting vr2_settings flags vsync_game '
           'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes install_setup_folders '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
@@ -210,6 +211,7 @@ class Package:
         self.delivery = port.get('delivery', str, 'bundled')
         self.check_delivery(port)
         authors, engine = port.core('authors', list), port.get('engine')
+        self.authors = authors
         if not engine and len(authors) != 1:
             port.fail('no engine: only one author can stand for it, as "AUTHOR\'s port"')
         self.port_name = engine or authors[0] + "'s port"
@@ -279,6 +281,10 @@ class Package:
             if [n.get('url'), n.get('note')] == [None, None]:
                 n.fail('no url, and no note that says why')
             n.done()
+        for who in self.authors:
+            # (Collection's letters are ASCII's: an accent is left out)
+            plain = unicodedata.normalize('NFKD', who).encode('ascii', 'ignore').decode()
+            out.row('porters', '    { %s, %s },' % (c(key), c(plain)))
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))

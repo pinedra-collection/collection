@@ -1,0 +1,12 @@
+A       Start / Fire
+B       Special / Replay
+X       Special 2
+Y       Start / Fire 2
+L       -
+R       -
+Select  Back to title
+Start   Pause
+L2      -
+R2      -
+L3      -
+R3      -

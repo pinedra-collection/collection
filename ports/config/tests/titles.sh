@@ -52,6 +52,7 @@ guide-entry = \"\"\"
 guide = \"\"\"
 Alpha text.
 \"\"\"" | title alpha '' 'own-main = true'
+sed -i 's/^authors = .*/authors = ["S\\u00e9rgio", "B Studio"]/' "$D/alpha/port.toml"
 printf '# head\n@titles@\n# tail\n' > "$T/ports/launcher/cores.in.txt"
 echo '# head' > "$T/ports/launcher/shared.in.txt"
 printf 'Top\n<!-- titles: guide_list -->\nold\n<!-- /titles -->\n<!-- titles: names get_game -->\n<!-- /titles -->\n<!-- titles: guide -->\n<!-- /titles -->\nEnd\n' > "$T/release/README.md"
@@ -61,6 +62,8 @@ make() { python3 "$T/tools/titles.py" "$@" 2> "$T/err"; }
 
 make || no "$(cat "$T/err")"
 [ "$(sed -n 's/^    { "\([a-z]*\)", .*/\1/p' "$T/ports/config/gen/games.inc" | tr '\n' ' ')" = "alpha beta zebra two " ] || no "the order"
+grep -q '"alpha", "Alpha"' "$T/ports/config/gen/games.inc" || no "a game's title"
+[ "$(sed -n 's/^    { \(.*\) },$/\1/p' "$T/ports/config/gen/porters.inc" | tr '\n' ' ')" = '"alpha", "Sergio" "alpha", "B Studio" ' ] || no "who ported it"
 [ "$(cat "$T/ports/launcher/cores.txt")" = "# head
 p_Alpha|alpha|main|pinedra/vr2core/Pinedra SPEC VR2
 p_Alpha Old|alpha|main
