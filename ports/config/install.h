@@ -105,6 +105,13 @@ int install_editions(const char *game_id, const char *gdir, unsigned *there);
 int install_addons(const char *game_id);
 /* the plan for a game: root is Pinedra's directory, dir the game's below it */
 void install_scan(const char *root, const char *game_id, const char *dir, inst_plan *plan);
+/* the scans and adds between these two read the install folder once, at the first of them (0.60.2): for many games
+ * in a row, while nothing changes the folder */
+void install_hold(void);
+/* whether the install folder or the USB drives' folders changed since they were read last (or were not read yet): their
+ * folders' times alone, without reading them again */
+int install_changed(const char *root);
+void install_release(void);
 /* adds what the plan's setup files hold for another game, and with whole (a game and its mission
  * packs: installed together) its files from anywhere in the install folder when they make it whole;
  * its name goes into plan->also */

@@ -5203,13 +5203,33 @@ static double secs(const struct timespec *a)
     return (b.tv_sec - a->tv_sec) + (b.tv_nsec - a->tv_nsec) / 1e9;
 }
 
+/* the order the thread takes the games in: the page's, from the chosen one outwards, so that the tiles in view come
+ * first (until 0.60.2 it was GAMES'), then the games the page does not show. art_kick makes it, while no thread runs */
+static int ar_order[NGAMES];
+
+static void art_order(void)
+{
+    char in[NGAMES] = { 0 };
+    int k = 0;
+    for (int d = 0; d < nshown; d++)
+        for (int s = 0; s < (d ? 2 : 1); s++) {
+            int n = s ? sel - d : sel + d;
+            if (n >= 0 && n < nshown && !in[shown[n]])
+                in[shown[n]] = 1, ar_order[k++] = shown[n];
+        }
+    for (int g = 0; g < NGAMES; g++)
+        if (!in[g])
+            ar_order[k++] = g;
+}
+
 static void *art_thread(void *arg)
 {
     (void)arg;
     char cache[1100];
     snprintf(cache, sizeof cache, "%s/settings/art", root);
-    /* the grid's size first, from the Games page's first frame (2 s at most: without it, each is made again then) */
-    for (int i = 0; i < 200 && !atomic_load(&gt_size); i++)
+    /* the grid's size first, from the Games page's first frame (30 s at most: without it, each is made again then). At
+     * 2 s a start that took longer read every large picture first, and the grid's copies after them (until 0.60.2) */
+    for (int i = 0; i < 3000 && !atomic_load(&gt_size); i++)
         usleep(10000);
     for (;;) {
         int mine[NGAMES] = { 0 }, fetch[NGAMES] = { 0 }, nfetch = 0, nmine = 0, quick = 0, made = 0;
@@ -5218,8 +5238,8 @@ static void *art_thread(void *arg)
         double t_quick = 0, t_dec = 0, t_src = 0, t_lv = 0;
         clock_gettime(CLOCK_MONOTONIC, &t0);
         /* the grid's copies first, kept beside their pictures: the Games page's pictures at once */
-        for (int g = 0; g < NGAMES; g++) {
-            int exp = AR_PENDING, w, h, sz;
+        for (int o = 0; o < NGAMES; o++) {
+            int g = ar_order[o], exp = AR_PENDING, w, h, sz;
             if (!atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
                 continue;
             mine[g] = 1, nmine++;
@@ -5238,7 +5258,8 @@ static void *art_thread(void *arg)
         }
         t_quick = secs(&t0);
         /* then the large ones (and a grid copy where none was kept, or of another picture) */
-        for (int g = 0; g < NGAMES; g++) {
+        for (int o = 0; o < NGAMES; o++) {
+            int g = ar_order[o];
             if (!mine[g])
                 continue;
             char dir[1100], pkg[1100];
@@ -5324,6 +5345,7 @@ static void art_kick(void)
     int exp = 0;
     if (!atomic_compare_exchange_strong(&ar_running, &exp, 1))
         return;
+    art_order();
     pthread_t th;
     pthread_attr_t at;
     pthread_attr_init(&at);
@@ -5664,8 +5686,12 @@ static int launch_has_ps1(int g)
     return found;
 }
 
+static double secs(const struct timespec *a);
 static void install_state(void)
 {
+    struct timespec t0;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    install_hold();
     for (int g = 0; g < NGAMES; g++) {
         /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
          * alone, no install folder */
@@ -5705,6 +5731,12 @@ static void install_state(void)
             install_free(&p);
         }
     }
+    install_release();
+    double t = secs(&t0);
+    if (t > 0.1) {
+        printf("the install folder looked through in %.2f s\n", t);
+        fflush(stdout);
+    }
 }
 
 /* the dialog's plan: the game's files, what its setup files hold for the other entries, and the
@@ -5715,11 +5747,13 @@ static void install_state(void)
 static void dlg_scan(void)
 {
     install_free(&plan);
+    install_hold();
     install_scan(root, GAMES[dlg].id, GAMES[dlg].dir, &plan);
     int whole = plan.complete && (plan.nfiles || *plan.ps1_image);
     for (int h = 0; h < NGAMES; h++)
         if (h != dlg && install_known(GAMES[h].id))
             install_add(root, GAMES[h].id, GAMES[h].dir, GAMES[h].name, &plan, whole && family(h) == family(dlg));
+    install_release();
 }
 
 /* the install window's text of how to get a game's files, where it is longer than the room above its button
@@ -6733,6 +6767,14 @@ static int row_install(int g) { return (ready(g) || demo_offer(g)) && can_inst[g
 /* the last row: where the game's files are, Move game files (A) */
 static int row_files(int g) { return nset(g) + (row_install(g) >= 0); }
 
+/* the install folder again where something in it changed: with many games and files that takes a second, and the page
+ * stood still for it at every return (until 0.60.2) */
+static void install_look(void)
+{
+    if (install_changed(root))
+        install_state();
+}
+
 static void say(const char *msg)
 {
     snprintf(toast, sizeof toast, "%s", msg);
@@ -6743,7 +6785,7 @@ static void set_page(int p)
 {
     page = (p + NPAGES) % NPAGES;
     if (page == PG_GAMES)
-        install_state();            /* files dropped into the install folder meanwhile */
+        install_look();             /* files dropped into the install folder meanwhile */
     t_page = now;
     pulse = 1;
     if (gmode != 0) {
@@ -14187,7 +14229,10 @@ int main(int argc, char **argv)
         install_tools(exe);
     }
     gd_choose(install_disc_own);
+    struct timespec t_start, t_step;
+    clock_gettime(CLOCK_MONOTONIC, &t_start);
     games_scan();
+    double t_games = secs(&t_start);
     if (!err_mode)
         main_sync();                    /* the rows gibletto's files hold (0.24.0) */
     if (!err_mode) {
@@ -14207,13 +14252,12 @@ int main(int argc, char **argv)
         osd_settle(all_held);   /* the analog video settings (0.14.0): the first start's, the files */
         osd_apply();
     }
-    art_init();                 /* (its tables before the threads) */
-    if (!err_mode)
-        art_kick();             /* the games' pictures, in a thread (art.c) */
     char moved[128];
     if (!err_mode && cores_sync(moved, sizeof moved))
         say(moved);
+    clock_gettime(CLOCK_MONOTONIC, &t_step);
     install_state();
+    double t_inst = secs(&t_step);
     sys_scan();
     if (!err_mode)
         filter_sync();
@@ -14239,6 +14283,12 @@ int main(int argc, char **argv)
             fclose(f);
         }
     }
+
+    art_init();                 /* (its tables before the threads) */
+    if (!err_mode)
+        art_kick();             /* the games' pictures, in a thread (art.c): the chosen game's surroundings first */
+    printf("start: %.2f s to the first frame (the games %.2f s, the install folder %.2f s)\n", secs(&t_start), t_games, t_inst);
+    fflush(stdout);
 
     /* what's new, by itself at the first start after an update; a demo opens it with "news" (its
      * keys are written for the pages) */
