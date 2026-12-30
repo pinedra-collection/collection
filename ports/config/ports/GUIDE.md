@@ -92,7 +92,7 @@ size-mb = 40
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
 - `categories` is where players find the game in the Games page's menu: `"First-person shooters"`, `"Shoot 'em ups"`,
-  `"Lightgun"`, `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
+  `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
   `"Puzzle & skill"`, `"Arcade"`, `"Doujin"` or `"Demos"`. One is enough. Name more where players look for it in each.
   `"Doujin"` is for the games of hobby developers in Japan, and stands beside the kind of game.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the

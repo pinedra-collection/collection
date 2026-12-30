@@ -49,7 +49,7 @@ CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra 
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
 # ... and Category: what categories may name, in the menu's order (config.c, CAT_FPS and on)
-CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Lightgun': 'CAT_LIGHTGUN',
+CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP',
               'Fighting': 'CAT_FIGHTING', 'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION',
               'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
               'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}

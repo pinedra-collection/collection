@@ -17,11 +17,9 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Animal Crossing (`animalcrossing`) | `animalcrossing` | kimchiman52's port, its release | your copy: the USA GameCube disc's image |
 | [AREA2048](area2048/) (`area2048`) | `area2048` | [M-HT/area2048](https://github.com/M-HT/area2048) at `6778f62c` with sukoshi1507's patch | free download via Get the game |
 | [Bar Hop](barhop/) (`barhop`) | `barhop` | gmloader-next ([`gmloader`](gmloader/), shared) with the game's own GameMaker runner; on the ES2 profile's core | free: Get the game takes the game and GameMaker's runner from PortMaster's port |
-| [Beast Busters - Second Nightmare](bbust2/) (`bbust2`) | `bbust2` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `bbust2` and `hng64`) |
 | [Blood](blood/) (`blood`) | `blood` | [WindyCityJess's port](https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection) of NBlood, its release (`VERSION`, SHA-256 in `build.sh`) | your copy (One Unit Whole Blood, version 1.21: GOG, the CD) |
 | Blood Cryptic Passage (`cryptic`) | `blood` | the same | your copy (comes with One Unit Whole Blood) |
 | [Border Down](borderdown/) (`borderdown`) | `borderdown` | hust's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `bdrdown` set) |
-| [Buriki One](buriki/) (`buriki`) | `buriki` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `buriki` and `hng64`) |
 | [Cash Cow DX](cashcowdx/) (`cashcowdx`) | `cashcowdx` | Godot 4.3 with [gmcnaught's port](https://github.com/gmcnaught/cash.cow.dx-mister)'s changes | your copy of the GOG release or of Steam's: `CashCowDX.pck`, one version (SHA-256 in `config/install.c`) |
 | Cave Story (`cavestory`) | `cavestory` | NXEngine-evo (commit `decfe24`) | freeware: Get the game downloads it |
 | [Celeste](celeste/) (`celeste`) | `celeste` | [gmcnaught's port](https://github.com/gmcnaught/celeste-mister), its release (SHA-256 in `build.sh`): the game's own FNA build on Mono 6.12; on the ES2 profile's core | your copy: itch.io's Linux download |
@@ -38,10 +36,8 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Doom Plutonia (`plutonia`) | `doom` | the same | your copy (Final Doom) |
 | Doom TNT (`tnt`) | `doom` | the same | your copy (Final Doom) |
 | Duke Nukem 3D (`duke3d`) | `duke3d` | EDuke32 (commit `d4bf1af2`) | your copy, or the shareware episode: Get the demo downloads it |
-| [Fatal Fury - Wild Ambition](fatfurwa/) (`fatfurwa`) | `fatfurwa` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `fatfurwa` and `hng64`) |
 | [Giga Wing 2](gigawing2/) (`gigawing2`) | `gigawing2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `gwing2.zip`) |
 | GLExcess (`glexcess`) | `glexcess` | GLExcess 1.0 (its source release) | free: Get the game downloads its textures and soundtrack |
-| [Gradius IV](gradius4/) (`gradius4`) | `gradius4` | ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/)) | your copy: the arcade's ROM set (MAME's `gradius4`) |
 | [Gunroar](gunroar/) (`gunroar`) | `gunroar` | [M-HT/gunroar](https://github.com/M-HT/gunroar) (commit `e9637628`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/gunroar-pinedra) | free: Get the game downloads its files from the port's release |
 | Hexen (`hexen`) | `hexen` | dsda-doom 0.25.6 (`v0.25.6`) | your copy (Heretic + Hexen: the DOS version's HEXEN.WAD) |
 | Hexen Deathkings (`deathkings`) | `hexen` | the same | your copy (comes with Hexen) |
@@ -55,7 +51,6 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [MDK](mdk/) (`mdk`) | `mdk` | [MDK SDL](https://github.com/nautilusbits/mdk-sdl) (`367cc6fc`) from [asturur's fork](https://github.com/asturur/mdk-sdl) with MiSTer patches | your copy (GOG setup or installed game folder) |
 | Marvel vs. Capcom 2 (`mvc2`) | `mvc2` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's ROM set or the USA Dreamcast disc |
 | [MechWarrior 2](mw2/) (`mw2`) | `mw2` | [MW2-Port](https://github.com/BatMahn/MW2-Port) (commit `d5483b1f`) with a renderer of ours for the SPEC VR2 core | your copy: the DOS CD's image, and the PowerVR edition's `MW2.PRJ` and `skygnd.par` |
-| [NBA Play By Play](nbapbp/) (`nbapbp`) | `nbapbp` | ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/)) | your copy: the arcade's ROM set (MAME's `nbapbp`) |
 | [Neverball](neverball/) (`neverball`) | `neverball` | [Neverball](https://github.com/Neverball/neverball) 1.6.0 (tag `neverball-1.6.0`), its OpenGL ES 1.1 build; on the ES2 profile's core | free: its data comes with the build |
 | [Noiz2sa](noiz2sa/) (`noiz2sa`) | `noiz2sa` | [ledyba/noiz2sa](https://github.com/ledyba/noiz2sa) (commit `15a73922`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/noiz2sa-pinedra) | free: Get the game downloads its files from the port's release |
 | [ROPES](onebutton/) (`ropes`) | `onebutton` | One Button for All, SDL2 fan port by sukoshi1507 | included |
@@ -80,16 +75,11 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Quake (`quake`) | `quake` | QuakeSpasm 0.97.0 (tag `quakespasm-0.97.0`) | your copy (GOG, Steam), or the shareware episode: Get the demo downloads it |
 | Quake Armagon (`armagon`) | `quake` | the same | your copy (comes with Quake on GOG and Steam) |
 | Quake Dissolution (`dissolution`) | `quake` | the same | your copy (comes with Quake) |
-| [Roads Edge](roadedge/) (`roadedge`) | `roadedge` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `roadedge` and `hng64`) |
 | [rRootage](rrootage/) (`rrootage`) | `rrootage` | [abagames/rrootage](https://github.com/abagames/rrootage) (commit `1a4e316f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/rrootage-pinedra) | free: Get the game downloads its files from the port's release |
-| [Samurai Shodown 64](sams64/) (`sams64`) | `sams64` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `sams64` and `hng64`) |
-| [Samurai Shodown 64 - Warriors Rage](sams64-2/) (`sams64-2`) | `sams64-2` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `sams64_2` and `hng64`) |
 | [Sunstreak](sunstreak/) (`sunstreak`) | `sunstreak` | [sukoshi1507's port](https://github.com/sukoshi1507/sunstreak-pinedra) 1.0.1 (commit `80bbc017`), with quickjs-ng (commit `f7a7f074`): two programs, drawn at 320 x 200 and at 640 x 360 | free: Get the game downloads both editions' files from the port's release |
 | Super Geometry Dust (`super-geometry-dust`) | `super-geometry-dust` | Turbochop's port, its release | free: comes with the port |
-| [Teraburst](teraburst/) (`teraburst`) | `teraburst` | ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/)) | your copy: the arcade's ROM set (MAME's `terabrst`) |
 | Touhou 6 (`th06`) | `th06` | kimchiman52's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the Windows game, version 1.02h |
 | Touhou 7 (`th07`) | `th07` | kimchiman52's port, its release | your copy: the Windows game, version 1.00b |
-| [Thrill Drive](thrilldrive/) (`thrilldrive`) | `thrilldrive` | ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/)) | your copy: the arcade's ROM set (MAME's `thrilldgeu`) |
 | [Titanion](titanion/) (`titanion`) | `titanion` | [M-HT/titanion](https://github.com/M-HT/titanion) at `f286b876` with sukoshi1507's patch | free download via Get the game |
 | [Torus Trooper](torustrooper/) (`torustrooper`) | `torustrooper` | [M-HT/torus_trooper](https://github.com/M-HT/torus_trooper) (commit `39269318`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/torustrooper-pinedra) | free: Get the game downloads its files from the port's release |
 | [TUMIKI Fighters](tumiki/) (`tumiki`) | `tumiki` | [M-HT/tumiki_fighters](https://github.com/M-HT/tumiki_fighters) (commit `e05fc53f`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/tumiki-pinedra) | free: Get the game downloads its files from the port's release |
@@ -99,7 +89,6 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [Virtua Fighter 4 - Final Tuned (Pinedra Edition)](virtuafighter4/) (`virtuafighter4`) | `virtuafighter4` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vf4tuned` set) |
 | [Virtua Tennis 2](virtuatennis2/) (`virtuatennis2`) | `virtuatennis2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vtennis2` set) |
 | Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
-| [Xtreme Rally](xrally/) (`xrally`) | `xrally` | ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `xrally` and `hng64`) |
 | [Zero Gunner 2](zerogunner2/) (`zerogunner2`) | `zerogunner2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (SHA-256 in `build.sh`) | your copy: the arcade's ROM set (MAME's `zerogu2.zip`) |
 | [Z-LOCK](zlock/) (`zlock`) | `zlock` | [M-HT/z-lock](https://github.com/M-HT/z-lock) at `2b0cac32` with sukoshi1507's patch | free download via Get the game |
 <!-- /titles -->
@@ -107,12 +96,10 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 The table's rows are the titles' own (`catalogue` in `ports/NAME/port.toml`), put in here for a release by
 `tools/titles.py docs`: a new title brings its row, and this file stays as it is.
 
-The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). Seven folders hold what several titles
+The music player's visualizer is in `projectm` (projectM 2.2.1, `v2.2.1`). Three folders hold what several titles
 share: [`vr2core`](vr2core/), the Pinedra SPEC VR2 core, its release pinned by SHA-256; [`es2core`](es2core/), Pinedra
-GPU with the OpenGL ES 2 profile and its driver, pinned the same way; [`gmloader`](gmloader/), gmloader-next
-(commit `c1ea1c1`) with GameMaker's Android runner from PortMaster's port of Cursed Castilla; [`hornetcore`](hornetcore/),
-the Pinedra Hornet core, pinned as the others; [`hornet`](hornet/), the program of that core's games; and
-[`hng64core`](hng64core/) and [`hng64`](hng64/), the Pinedra HyperNG64 core, pinned the same way, and the program of its games.
+GPU with the OpenGL ES 2 profile and its driver, pinned the same way; and [`gmloader`](gmloader/), gmloader-next
+(commit `c1ea1c1`) with GameMaker's Android runner from PortMaster's port of Cursed Castilla.
 Which titles use one is in their `port.toml`.
 
 A title on a core other than the shared one: [`CORES.md`](CORES.md) says how Pinedra Collection handles the

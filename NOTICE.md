@@ -60,10 +60,8 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 <!-- titles: notice_port -->
 | Title | Port | Where | Licence |
 |---|---|---|---|
-| Beast Busters - Second Nightmare | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Blood, Cryptic Passage | WindyCityJess's port of NBlood (nukeykt's port of Blood, on EDuke32's engine) for the Pinedra GPU, on ItsDanik's MiSTer port of it, with NBlood's nblood.pk3 | github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection | GPL 2 (the game code), and the Build engine's licence (buildlic.txt, Ken Silverman: free copies only) |
 | Border Down | hust's port for the SPEC VR2 core | archive.org/details/borderdown-mister | AGPL 3 |
-| Buriki One | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Celeste | gmcnaught's port: Mono 6.12, FNA3D 21.03, FAudio, FMOD_SDL, Harmony, fnapatches, LZ4 | github.com/gmcnaught/celeste-mister | downloaded at the install, not in Pinedra Collection's package. The port's code: MPL 2.0; the others MIT, zlib, BSD and Ms-PL. FMOD Studio 1.10.14's libraries (Firelight Technologies Pty Ltd) are not free software: FMOD's licence, non-commercial use |
 | Chaos Field | hust's port for the SPEC VR2 core | archive.org/details/chaosfield-mister | AGPL 3 |
 | Crazy Taxi, the arcade game | Pinedra's port for the SPEC VR2 core | gitlab.com/catallo/crazy-taxi-naomi-port | as stated there |
@@ -71,24 +69,15 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Capcom vs. SNK 2 | gibletto's | github.com/gibletto/cvs2-naomi-dc | AGPL 3 |
 | Capcom vs. SNK Pro | gibletto's | github.com/gibletto/cvs-naomi-dc | AGPL 3 |
 | Resident Evil Code Veronica X | gibletto's port, on the recvx-decomp decompilation by fmil95 and contributors | github.com/gibletto/recvx-decomp | MIT for the decompilation |
-| Fatal Fury - Wild Ambition | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Giga Wing 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/gigawing2-recomp | as stated there |
-| Gradius IV | ppriest's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
 | KOF Neowave | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/kofnw-recomp | as stated there |
 | Lumines and Lumines II | Tourniquet's ports of the PSP games, decompiled | gitlab.com/DecompRecomp/lumines-recomp | as stated there |
 | Marvel vs. Capcom 2 | gibletto's | github.com/gibletto/mvc2-naomi-dc | AGPL 3 |
-| NBA Play By Play | ppriest's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
 | Pilotwings 64 | Turbochop's port, on the pw64 decompilation by Garrett Smith and contributors | github.com/Turbochop/pilotwings64-pinedra | MIT for the decompilation |
 | Power Stone 2 | kimchiman52's port for the SPEC VR2 core, on Subarasheese's powerstone2-decomp and its native port; it holds the Sonic Adventure decompilation's SH-4 maths library (used with its author's permission to that project) and code made from the game's program file | github.com/kimchiman52/powerstone2-mister | no licence stated (the decompilation, the SPEC VR2 port kit it builds on) |
-| Roads Edge | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
-| Samurai Shodown 64 | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
-| Samurai Shodown 64 - Warriors Rage | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Super Geometry Dust | Turbochop's port of wermy's game | github.com/Turbochop/super-geometry-dust-pinedra | as stated there |
-| Teraburst | ppriest's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
-| Thrill Drive | ppriest's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
 | Virtua Fighter 4 - Final Tuned (Pinedra Edition) | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vf4ft-recomp | as stated there |
 | Virtua Tennis 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vtennis2-recomp | as stated there |
-| Xtreme Rally | ppriest's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Zero Gunner 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/zerogunner2-recomp | as stated there |
 <!-- /titles -->
 
@@ -98,13 +87,6 @@ repository when a player installs the game.
 The Pinedra SPEC VR2 core, which some of the titles run on (`ports/CORES.md`), comes with Pinedra Collection's release
 as its own repository releases it (github.com/pinedra-collection/pinedra-gpu-spec-vr2, the core file pinned by SHA-256
 in `ports/vr2core`), under that repository's terms.
-
-The Pinedra Hornet core comes the same way (github.com/pinedra-collection/pinedra-gpu-hornet, `ports/hornetcore`), under
-GPL 3, with its licences beside it.
-
-So does the Pinedra HyperNG64 core (github.com/pinedra-collection/pinedra-gpu-hng64, `ports/hng64core`), under GPL 3 but
-for its triangle setup, span walker and span rasteriser, which come from SpinalVoodoo
-(github.com/fayalalebrun/SpinalVoodoo) and are under CERN-OHL-W-2.0. Its licences lie beside it.
 
 Pinedra GPU's core with the OpenGL ES 2 profile, which some others run on, comes with its driver as a release of its
 own (pinned by SHA-256 in `ports/es2core`): the core under GPL 3, the driver under LGPL 3, Mesa 21.3.9 around it mostly
@@ -174,10 +156,6 @@ texts are in the bundle's `licenses/`. The bundle's libGL.so.1 is a link stub of
 <!-- /titles -->
 
 Commercial game data is never included or downloaded: it comes from the player's own copy.
-
-Beside that, the program of the Hornet board's games (`ports/hornet`) comes with four small files from its port's
-repository: the default contents of the four boards' settings memory (8192 bytes each), as the games wrote it at a
-first start. The games' ROMs come from the player's own copy.
 
 ## The logo and the name
 

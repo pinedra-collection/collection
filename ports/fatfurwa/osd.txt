@@ -1,4 +1,0 @@
-# The game's lines in the OSD. The program (ports/hng64) knows them by these names. New lines go at the end: the choices
-# players saved keep their meaning by their places
-service = Service Mode
--

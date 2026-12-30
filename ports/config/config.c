@@ -4838,14 +4838,14 @@ static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn
 enum { LM_SORT, LM_CAT, LM_SYS, LM_PORT, LM_SHOW, NLM };
 enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PS2, SYS_PSP, SYS_OTHER };
 /* (the categories from CAT_FPS on: CATEGORIES in tools/titles.py, in its order) */
-enum { CAT_ALL, CAT_FAV, CAT_FPS, CAT_SHMUP, CAT_LIGHTGUN, CAT_FIGHTING, CAT_PLATFORM, CAT_ACTION, CAT_RACING, CAT_STRATEGY,
+enum { CAT_ALL, CAT_FAV, CAT_FPS, CAT_SHMUP, CAT_FIGHTING, CAT_PLATFORM, CAT_ACTION, CAT_RACING, CAT_STRATEGY,
        CAT_PUZZLE, CAT_ARCADE, CAT_DOUJIN, CAT_DEMO, NCAT };
 static const setting VSETTINGS[] = {
     { "Sort by", "sort", NULL, 3, 0, { "Most played", "A to Z", "Recently added" }, { "played", "name", "added" } },
-    { "Category", "category", NULL, NCAT, 0, { "All games", "Favorites", "First-person shooters", "Shoot 'em ups", "Lightgun",
+    { "Category", "category", NULL, NCAT, 0, { "All games", "Favorites", "First-person shooters", "Shoot 'em ups",
                                               "Fighting", "Platformers", "Action & adventure", "Racing, flying & sports",
                                               "Strategy & simulation", "Puzzle & skill", "Arcade", "Doujin", "Demos" },
-      { "all", "favorites", "fps", "shmup", "lightgun", "fighting", "platform", "action", "racing", "strategy", "puzzle", "arcade",
+      { "all", "favorites", "fps", "shmup", "fighting", "platform", "action", "racing", "strategy", "puzzle", "arcade",
         "doujin", "demo" } },
     { "System", "system", NULL, 9, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PlayStation 2",
                                        "PSP", "Other" },
