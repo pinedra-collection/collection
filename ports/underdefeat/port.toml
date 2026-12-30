@@ -36,6 +36,11 @@ cores = [
   { name = "Under Defeat Pinedra" },
 ]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Under_Defeat"
+note = "The arcade game"
+
 [game.data]
 missing-msg = "gdl-0035.chd with undefeat.zip"
 editions = [{ edition = "Arcade" }]

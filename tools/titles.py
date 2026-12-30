@@ -271,9 +271,14 @@ class Package:
         name = g.need('title')
         systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
         out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
-        g.core('developers', list)
-        g.core('publishers', list)
-        g.core('year', int)
+        credits = {'developer': g.core('developers', list), 'publisher': g.core('publishers', list), 'year': g.core('year', int)}
+        for n in g.tables('source'):
+            for credit in n.need('reference', list):
+                if not credits.get(credit):
+                    n.fail('reference names "%s", which is %s' % (credit, 'empty' if credit in credits else 'none of: ' + ', '.join(credits)))
+            if [n.get('url'), n.get('note')] == [None, None]:
+                n.fail('no url, and no note that says why')
+            n.done()
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))
@@ -295,13 +300,19 @@ class Package:
             files = self.edition_files(install)
         else:
             files = [e.get('file') for e in editions]
-        if not self.own_main and None in files:
+        built_in = data.flag('built-in')
+        if built_in:
+            if self.own_main or self.delivery != 'bundled' or files != [None]:
+                data.fail('built-in data needs a bundled program and one edition without a file')
+            if install or 'download' in g.values:
+                data.fail('built-in data goes without [game.install] and [[game.download]]')
+        elif not self.own_main and None in files:
             data.fail('an edition without file')
         folders = ','.join(music.list('folders')) if music else ''
         out.row('games', '    { %s,\n      %s, %s, %s,\n      %s, %s, %s },' % (
             ', '.join(c(v) for v in (key, name, self.id, self.script(key), self.installed, self.port_name)),
             c_list([c(f) for f in files if f] or ['NULL']), c_list(map(c, kinds)), c(data.get('size-of', str, '')),
-            c(data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
+            c('' if built_in else data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
         for n in editions + [data]:
             n.done()
 
@@ -393,8 +404,12 @@ class Package:
                 function = self.function(f)
                 if function:
                     out.row('install_folder_checks', '            if (r == %s && !%s)\n                continue;' % (place, function))
-                rows.append('{ NULL, NULL, %s, 0, 0, PAK_ANY, %s, %s%s }' % (
-                    c(f.get('target-folder', str, '')), c(f.need('folder-with')), c(f.get('folder', str, '')), self.edition(f)))
+                needed = f.get('required')
+                if needed and self.editions:
+                    f.fail('required for a folder does not go with side-by-side')
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s }' % (
+                    c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
+                    c(f.get('folder', str, '')), self.edition(f)))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()

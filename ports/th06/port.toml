@@ -26,6 +26,10 @@ Restart. kimchiman52's port: https://github.com/kimchiman52/th06-mister
 # kimchiman52's ports: their shortcuts' setname, as their setups' MiSTer.ini sections name them
 cores = [{ name = "TH06" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Embodiment_of_Scarlet_Devil"
+
 [game.data]
 missing-msg = "the six .DAT files and the bgm folder of Touhou 6 v1.02h"
 editions = [{ edition = "PC" }]

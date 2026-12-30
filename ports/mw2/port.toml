@@ -29,6 +29,10 @@ joystick. Ctrl+Q ends the mission. The engine: https://github.com/BatMahn/MW2-Po
 size-mb = 1010
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://en.wikipedia.org/wiki/MechWarrior_2:_31st_Century_Combat"
+
 [game.data]
 missing-msg = "the DOS CD's image (.cue with its .bin) and the PowerVR edition's MW2.PRJ and skygnd.par"
 editions = [{ edition = "Full game", file = "disc" }, { edition = "Full game", file = "cd" }]

@@ -18,6 +18,14 @@ year = 1996
 blurb = ""
 size-mb = 50
 
+[[game.source]]
+reference = ["publisher"]
+note = "Given in review: 3D Realms developed and published it. [Wikipedia](https://en.wikipedia.org/wiki/Duke_Nukem_3D) has FormGen for the DOS version, other pages GT Interactive"
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/Duke_Nukem_3D"
+
 [game.data]
 missing-msg = "DUKE3D.GRP"
 editions = [

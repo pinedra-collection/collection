@@ -28,6 +28,11 @@ seconds. Port by Tourniquet: https://gitlab.com/DecompRecomp/kofnw-recomp
 size-mb = 230
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/The_King_of_Fighters_Neowave"
+note = "The arcade game"
+
 [game.data]
 missing-msg = "kofnw.zip, as MAME names it"
 editions = [{ edition = "Arcade (Atomiswave)", file = "kofnw.zip" }]

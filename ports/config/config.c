@@ -184,6 +184,9 @@ static int vr2_game(int g)
     const char *c = core_file_of(g);
     return c && !strcmp(c, VR2_CORE) && !main_game(g);
 }
+/* a game whose prepare.sh runs again once its files are installed again, with its program there already: those on
+ * that core, and Celeste (its sound, its text and its textures made over) */
+static int prep_game(int g) { return vr2_game(g) || !strcmp(GAMES[g].id, "celeste"); }
 /* ... and hust's Ikaruga and Under Defeat: that core, with their own MiSTer main */
 static int main_vr2(int g)
 {
@@ -514,8 +517,9 @@ static int data_free(int g)
 #ifdef PND_OVERLAY
 #include "overlay/config_data_free.inc"
 #endif
-    (void)g;
-    return 0;
+    /* A bundled game with one built-in edition has no external data probe.
+     * Ports with their own main check their versions separately. */
+    return !GAMES[g].data[0] && !main_game(g);
 }
 
 /* a mission pack's game, -1 none: the pack plays only with that game's full data (its first
@@ -2036,7 +2040,9 @@ static int data_in_folder(int h)
         if (access(p, F_OK) == 0)
             return 1;
     }
-    return 0;
+    /* a data-free title has no file to look for: anything it made there, hidden or not */
+    snprintf(p, sizeof p, "%.511s/%s", gdata[h], GAMES[h].size_dir);
+    return data_free(h) && dir_has(p, "[!.]*|.[!.]*");
 }
 
 static void del_open(int g)
@@ -6299,7 +6305,7 @@ static void eng_start(int g, int next)
     }
     eng_g = g, eng_next = next, t_eng = now;
     snprintf(eng_arg, sizeof eng_arg, "%s", eng_arg_next);
-    eng_prep = vr2_game(g) && gs[g].installed;
+    eng_prep = prep_game(g) && gs[g].installed;
     eng_ini = ini_yes[g];
     atomic_store(&eng_done, 0), atomic_store(&eng_total, 0);
     atomic_store(&eng_file, 0), atomic_store(&eng_files, 0);
@@ -9465,6 +9471,8 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     else if (gs[g].data < 0 && can_inst[g])
         snprintf(line, sizeof line, "Data: %s", !found_inst[g] ? "missing" : found_usb[g] ? "on a USB drive, ready to install"
                  : "in the install folder, ready to install");
+    else if (gs[g].data < 0 && data_free(g))
+        snprintf(line, sizeof line, "Data: none needed, the game comes whole with its package");
     else if (gs[g].data < 0)
         snprintf(line, sizeof line, "Data missing: put %s into %s", GAMES[g].needs, gdata[g]);
     else if (!base_ok(g))
@@ -10070,7 +10078,7 @@ static void error_screen(void)
  * program reads (eng_start), in the same window with the same ring. Whether that follows the files of game G */
 static int eng_follows(int g)
 {
-    return !dlg_addons && gs[g].avail && (!gs[g].installed || vr2_game(g));
+    return !dlg_addons && gs[g].avail && (!gs[g].installed || prep_game(g));
 }
 
 /* what a game's prepare.sh does with the player's files, for the install window: a heading, and under it from
@@ -10088,6 +10096,7 @@ static const char *prep_text(int g, int from)
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
         { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
+        { "celeste", "Converting the game's sound", "Done once, about an hour: the game runs faster with it" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
@@ -10105,7 +10114,7 @@ static float eng_part(int g, float w)
     static float of = -1;
     if (of != t_eng)
         of = t_eng, most = w;
-    int ph = atomic_load(&eng_phase), more = vr2_game(g) || main_game(g) || ext_game(g);
+    int ph = atomic_load(&eng_phase), more = prep_game(g) || main_game(g) || ext_game(g);
     long long dn = atomic_load(&eng_done), tot = atomic_load(&eng_total);
     float k = tot > 0 ? fminf(1, (float)((double)dn / (double)tot)) : 0, lo = 0, hi = 1;
     if (ph == 5)                        /* a step of its own: the ring starts again */
@@ -13724,10 +13733,10 @@ static void draw(float t, float dt)
         install_state();
         sizes_start();
         sys_scan();
-        /* the files are there: the game's program now, when it is not yet; for a game on the SPEC VR2 core always,
-         * so that what its program reads is made here and not at its first start, behind a black screen (0.44.1) */
+        /* the files are there: the game's program now, when it is not yet; for one whose files are made over (prep_game)
+         * always, so that what its program reads is made here and not at its first start, behind a black screen (0.44.1) */
         if (atomic_load(&iprog.state) == 2 && gs[dlg].data >= 0 && gs[dlg].avail &&
-            (!gs[dlg].installed || vr2_game(dlg)))
+            (!gs[dlg].installed || prep_game(dlg)))
             eng_start(dlg, ENG_NONE);
     }
     static int rep_seen;

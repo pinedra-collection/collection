@@ -29,6 +29,10 @@ the game's file from it. gmcnaught's port, through gmloader-next: github.com/gmc
 size-mb = 210
 cores = [{ gpu = "es2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://store.steampowered.com/app/534290/"
+
 [game.data]
 missing-msg = "data.win from your Steam copy (depot 534291, manifest 8142126060031850682)"
 editions = [

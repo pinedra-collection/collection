@@ -117,6 +117,22 @@ refused() { if make; then no "taken: $1"; fi; grep -qF -- "$1" "$T/err" || no "$
 echo > "$D/beta/game.inc"; refused 'beta/game.inc'; rm "$D/beta/game.inc"
 echo 'mkdir "$W/beto-mister"' > "$D/beta/build.sh"; refused 'makes no beta-mister'; rm "$D/beta/build.sh"
 mkdir "$D/gamma"; cp "$D/beta/port.toml" "$D/gamma/"; refused 'the id "beta" is in'; rm -r "$D/gamma"
+beta
+sed -i 's/, file = "f"//' "$D/beta/port.toml"
+refused 'an edition without file'
+# built_in "the port's lines" "the lines behind": beta with its data in its program
+built_in() { title beta '' "${1:-}" < <(game beta Beta '' "${2:-}"); sed -i 's/, file = "f"//; s/^missing-msg = .*/built-in = true/' "$D/beta/port.toml"; }
+built_in; make || no "$(cat "$T/err")"
+grep -Fq '{ NULL }, { "Full" }' "$D/config/gen/games.inc" || no "built-in edition"
+built_in 'own-main = true'; refused 'one edition without a file'
+built_in 'delivery = "download"'; refused 'one edition without a file'
+built_in; sed -i 's/^editions = .*/editions = [{ edition = "A" }, { edition = "B" }]/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/{ edition = "Full" }/{ edition = "Full", file = "f" }/' "$D/beta/port.toml"; refused 'one edition without a file'
+built_in; sed -i 's/^built-in = true/&\nmissing-msg = "m"/' "$D/beta/port.toml"; refused 'missing-msg is no key here'
+built_in '' "$get"; refused 'goes without [game.install]'
+built_in '' '[game.install]
+source = "pc"'; refused 'goes without [game.install]'
+beta; sed -i '/^missing-msg/d' "$D/beta/port.toml"; refused 'no missing-msg'
 beta 'blurp = "x"'; refused 'game "beta": blurp is no key here'
 credits=${credits/'year = ""'/'year = "1999"'}; beta; refused 'year is not a whole number'
 credits=${credits/'year = "1999"'/}; beta; refused 'no year: where it is not known, ""'
@@ -124,6 +140,17 @@ credits=${credits/'publishers = []'/'year = 1999'}; beta; refused 'no publishers
 credits=$credits$'\npublishers = ["Somebody"]'; beta; make || no "$(cat "$T/err")"
 beta '' $'[game.settings]\nrow = ""'; refused 'row is empty'
 sed -i '/^engine = "P"$/d' "$D/beta/port.toml"; refused 'no engine: only one author can stand for it'
+sourced() { beta "[[game.source]]
+$1"; }
+sourced 'reference = ["publisher"]
+url = "https://www.example.org/"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]
+note = "n"'; make || no "$(cat "$T/err")"
+sourced 'reference = ["publisher"]'; refused 'no url, and no note'
+sourced 'reference = ["developer"]
+note = "n"'; refused 'reference names "developer", which is empty'
+sourced 'reference = ["title"]
+note = "n"'; refused 'reference names "title", which is none of'
 beta 'cores = [{ gpu = "es3" }]'; refused 'gpu = "es3" is none of'
 beta 'expands = "gamma"'; refused 'expands = "gamma"'
 beta 'expands = "x'; refused 'beta/port.toml: '

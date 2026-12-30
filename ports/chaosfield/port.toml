@@ -34,6 +34,10 @@ https://archive.org/details/chaosfield-mister
 size-mb = 530
 cores = [{ gpu = "vr2" }]
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Chaos_Field"
+
 [game.data]
 missing-msg = "gdl-0025.chd and cfield.zip, as MAME names them"
 editions = [

@@ -22,6 +22,16 @@ Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
 https://github.com/pinedra-collection/collection/tree/main/ports/area2048
 """
 
+[[game.source]]
+reference = ["developer"]
+url = "https://github.com/M-HT/area2048/blob/6778f62cba29ca3c7568c453e7fb6bbcf382ad51/a2k/readme_e.txt"
+note = "Author credit"
+
+[[game.source]]
+reference = ["year"]
+url = "https://github.com/M-HT/area2048/blob/6778f62cba29ca3c7568c453e7fb6bbcf382ad51/a2k/readme_e.txt"
+note = "First release in the version history"
+
 [game.data]
 missing-msg = "the images and sounds from Get the game"
 editions = [{ edition = "Free download", file = "boss01.ogg" }]

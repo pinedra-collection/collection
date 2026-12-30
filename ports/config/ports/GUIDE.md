@@ -89,13 +89,24 @@ size-mb = 40
 
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
-- `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and add a
-  line for each to [SOURCES.md](SOURCES.md) with the page.
+- `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
+  page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
 - These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty: `[]`,
   or `""` for the year and the blurb. Don't guess.
 - `blurb` is the text on the game's page: what the game is, who ported it, the controls a player has to know, the
   port's address. Line breaks count as spaces.
 - `size-mb` is the space the installed files take.
+
+The page for the credits goes behind the keys above, one table for each page:
+
+```toml
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/My_Game"
+note = "The PC version"
+```
+
+`note` is for what the page leaves open: which release or region it is about, or what other pages say.
 
 `cores` is only for a game that doesn't run on the shared core as "p_" and its title:
 
@@ -132,6 +143,16 @@ editions = [
 
 An edition is there once all its `required` files are. The page names those that are there, Install game files stays
 until all are, and one that is incomplete doesn't stop another.
+
+If a bundled program contains the complete game, set `built-in = true` in `[game.data]` and give one
+edition without a file. Collection can then launch the game before its first save. Leave out `missing-msg`
+and the install and download sections. The data folder still holds the player's files:
+
+```toml
+[game.data]
+built-in = true
+editions = [{ edition = "Free game" }]
+```
 
 ## 5. How the files get there
 
@@ -567,6 +588,7 @@ A game: one tile in Pinedra Collection.
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |
+| `source` | tables | Where the credits that were looked up are from. |
 | **`blurb`** | text | The description on the game's page: what it is, who ported it, the controls a player has to know, the port's address. "" for none. |
 | `expands` | text | The id of the game whose full version this expansion needs. |
 | `size-mb` | whole number | The space it takes on the card once installed, in MB. |
@@ -578,6 +600,16 @@ A game: one tile in Pinedra Collection.
 | **`artwork`** | table | The game's tile, 4:3: at least one of the two. |
 | `music` | table | What the Music Player plays from the installed files. |
 | **`catalogue`** | table | The game's row in ports/README.md. Its id and folder are filled in. |
+
+### `[[game.source]]`
+
+A page, and the credits it gives.
+
+| Key | Value | What |
+|---|---|---|
+| **`reference`** | texts | The credits: "developer", "publisher", "year". |
+| `url` | text | The page's address. Without one, note says where the credit is from. |
+| `note` | text | Which release or region it is about, or what other pages say. |
 
 ### `[[game.cores]]`
 
@@ -594,7 +626,8 @@ What shows that the game's files are there.
 
 | Key | Value | What |
 |---|---|---|
-| **`missing-msg`** | text | What the page asks for when there is none. |
+| `built-in` | true or false | A bundled program includes all game data. Give one edition without a file, and no missing-msg, install or download. |
+| `missing-msg` | text | What the page asks for when there is none. Needed, but for built-in. |
 | `size-of` | text | The subfolder that counts as the game's size. Without it, the whole folder. |
 | `side-by-side` | true or false | The editions lie beside each other, each with files of its own (edition in [[game.install.file]]). One is enough, and Install game files stays until all are there. |
 | **`editions`** | tables | The editions of the data. The first that is found counts. |
@@ -607,7 +640,7 @@ An edition.
 |---|---|---|
 | `id` | text | With side-by-side: the name its files go by. |
 | **`edition`** | text | As the page shows it: "Full game", "Shareware episode". |
-| `file` | text | A file or folder that this edition has. Left out with side-by-side, and for a port with its own main, which looks for itself. |
+| `file` | text | A file or folder that this edition has. Left out with side-by-side, with built-in, and for a port with its own main, which looks for itself. |
 
 ### `[game.install]`
 
@@ -686,6 +719,7 @@ Every file of a folder, in its own layout.
 | **`folder-with`** | text | The file that marks the folder, with \* ? and [..]. "F\*/X": X in a folder F\*. |
 | `folder` | text | Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file. |
 | `edition` | text | With side-by-side: the id of the edition it belongs to. |
+| `required` | text | The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side. |
 | `check` | text | A look into that file: static int NAME(const char \*path) in install_code.inc beside this file. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 

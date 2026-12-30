@@ -1,0 +1,101 @@
+#:schema ../config/ports/port.schema.json
+id = "celeste"
+programs = ["mono-sgen", "fsbfad", "celfont", "celtex"]
+
+[port]
+engine = "Mono 6.12, FNA"
+authors = ["gmcnaught"]
+repo = ["https://github.com/gmcnaught/celeste-mister"]
+installed-file = "bin/mono-sgen"
+delivery = "download"
+
+# Maddy Makes Games' Celeste (ports/celeste), the game's own FNA build (its Linux version) on Mono 6.12, on Pinedra
+# GPU's core with the OpenGL ES 2 profile
+[[game]]
+title = "Celeste"
+platform = ["PC"]
+developers = ["Maddy Makes Games"]
+publishers = ["Maddy Makes Games"]
+year = 2018
+blurb = """
+Maddy Makes Games' platformer of 2018: Madeline climbs Celeste Mountain, one screen of jumps, dashes and climbing at a
+time, through eight chapters and their B- and C-sides. It needs your own copy of itch.io's Linux download. A confirms
+and jumps, B goes back, Start pauses. gmcnaught's port, on Mono. Its sound is converted once, which takes about an
+hour: https://github.com/gmcnaught/celeste-mister
+"""
+size-mb = 1150
+cores = [{ gpu = "es2" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Celeste_(video_game)"
+
+[game.data]
+missing-msg = "itch.io's Linux download: Celeste.exe, FNA.dll and Content/"
+editions = [{ edition = "Full game", file = "FNA.dll" }]
+
+[game.install]
+source = "pc"
+prerequisites = """
+Celeste's itch.io release is needed, its Linux download (DRM-free). Steam's copy starts only with the Steam client
+running, so it can't be used.
+"""
+prerequisites-short = "the itch.io Linux download's game folder (Celeste.exe, FNA.dll and Content/)"
+
+# Celeste.exe beside FNA.dll: the Windows version's own build is XNA's, without FNA.dll, which Mono does not run. Of
+# itch.io's size alone: Steam's Linux build (2573824 bytes) ends at its start without the Steam client ("Steam not
+# found!" in its error log), and the port's ahead-of-time code is built against itch.io's assemblies
+[[game.install.file]]
+match = "Celeste.exe"
+beside = "FNA.dll"
+required = true
+releases = [{ size = 2572800 }]
+
+# The folder whole, below the install folder (which other games share, so never that folder itself). Its Content is
+# needed, so the game's files lying loose in the install folder are not enough: Celeste.exe alone would be a game
+# without FNA.dll and Content
+[[game.install.file]]
+folder-with = "Celeste.exe"
+required = "Content"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+# Celeste: the picture its own start shows (1920 x 1080), cut to the tile
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "Content/Graphics/SplashScreen.png"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = """
+[gmcnaught's port](https://github.com/gmcnaught/celeste-mister), its release (SHA-256 in `build.sh`): the game's own FNA
+build on Mono 6.12; on the ES2 profile's core
+"""
+prerequisites = "your copy: itch.io's Linux download"
+
+[documents]
+guide-entry = """
+- Celeste (the game's own Linux version on Mono 6.12, gmcnaught's port, drawn by
+  Pinedra GPU's OpenGL ES 2 core)
+"""
+guide = """
+Celeste needs your own copy of itch.io's Linux download (DRM-free). Put its game
+folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, into the
+install folder. Steam's copy can't be used: it starts only with the Steam client
+running. The program is downloaded when you install the game, so the MiSTer has
+to be online then. After that the game's sound is converted once, which takes
+about an hour. To leave, open the OSD and choose Quit to Pinedra
+Collection. gmcnaught's port: https://github.com/gmcnaught/celeste-mister
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Celeste"
+work = "gmcnaught's port: Mono 6.12, FNA3D 21.03, FAudio, FMOD_SDL, Harmony, fnapatches, LZ4"
+from = "github.com/gmcnaught/celeste-mister"
+licence = "downloaded at the install, not in Pinedra Collection's package. The port's code: MPL 2.0; the others MIT, zlib, BSD and Ms-PL. FMOD Studio 1.10.14's libraries (Firelight Technologies Pty Ltd) are not free software: FMOD's licence, non-commercial use"

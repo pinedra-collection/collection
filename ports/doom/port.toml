@@ -24,6 +24,10 @@ settings. Classic, Boom and MBF map packs work, mods made only for GZDoom don't.
 """
 size-mb = 20
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Doom_(1993_video_game)"
+
 [game.data]
 missing-msg = "doom.wad"
 editions = [
@@ -164,6 +168,11 @@ Boom and MBF map packs work, mods made only for GZDoom don't.
 """
 size-mb = 20
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Doom_II"
+note = "GT Interactive distributed it, and some pages name it as the publisher"
+
 [game.data]
 missing-msg = "doom2/doom2.wad"
 size-of = "doom2"
@@ -276,6 +285,11 @@ in the settings.
 """
 size-mb = 25
 
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Final_Doom"
+note = "GT Interactive distributed it, and some pages name it as the publisher"
+
 [game.data]
 missing-msg = "plutonia/plutonia.wad"
 size-of = "plutonia"
@@ -359,6 +373,11 @@ addons folder in Doom's games folder (games/pinedra/doom/addons), then pick one 
 settings.
 """
 size-mb = 25
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://en.wikipedia.org/wiki/Final_Doom"
+note = "GT Interactive distributed it, and some pages name it as the publisher"
 
 [game.data]
 missing-msg = "tnt/tnt.wad"
