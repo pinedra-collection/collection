@@ -4,6 +4,14 @@ an ISO date and nothing else starts a release's entry, the newest first; the lin
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
 2026-12-31
+Fixes for Pilotwings 64, X-Wing and Dark Forces
+
+- Pilotwings 64 is now 0.1.3, by Turbochop. The shadows of the aircraft no longer jump ahead over steep ground, and the floating pads in the Rocket Belt tests are back. The picture stays steady when one screen fades into the next.
+- Star Wars - X-Wing is now 0.2.1, by Andrea Bogazzi. If copying the game's files stopped halfway, from a USB drive for example, choose Install game files again and it carries on. If a file of the 1993 edition is missing, Pinedra Collection now says so before the game starts. The game's page now says that music in flight needs the files of the 1993 or 1994 edition.
+- Dark Forces is now 0.1.2, by Andrea Bogazzi. Under Graphics, the crosshair can be set to Thin. With Pinedra 3D, the weapon and the status display can each be smoothed. Without a change in the settings, everything looks as before.
+- Blood's page now says how to get the files from the CD: install the game on a PC first and take them from that folder.
+
+2026-12-31
 Eighteen more games, and a menu to sort and find them
 
 - Y on the Games page now opens a menu. Sort the list by most played, by name or by what was added last. Show only one kind of game, one system, the games one person ported, or the installed ones.
