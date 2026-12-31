@@ -84,7 +84,7 @@ files = [
   { name = "maldita-castilla-readme.txt", size = 743 },
 ]
 
-# Maldita Castilla: drawn at 320 x 240 (its world is 288 x 216) whatever the setting, enlarged by the core
+# Maldita Castilla: its world is 288 x 216, drawn at 640 x 480, at 240p twice in the middle of it (run.sh)
 [game.settings]
 sizes = ["640x480"]
 paced = true
