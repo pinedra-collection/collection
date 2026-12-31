@@ -163,7 +163,7 @@ tracks = [
 
 [game.catalogue]
 linked = true
-description = "[The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fae9aa2a`)"
+description = "[The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fed01be9`)"
 prerequisites = "your installed PC game"
 
 [documents]
