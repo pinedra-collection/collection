@@ -13,6 +13,10 @@ An existing `user/config.yaml` keeps its previous choices.
 A keyboard is required to type your pilot name on first launch. Some
 flight commands also need a keyboard unless you rebind them to a pad.
 
+**Music in flight requires the 1993 or 1994 edition**, even when flying
+with the 1998 engine. The 1998 edition alone still has sound effects
+and menu audio.
+
 Collection can unpack GOG's 1998 Windows installer directly. Put
 `setup_star_warstm_x-wing_(1998)_1.0_(46351).exe` or the 1994 CD's
 `game.gog` (89,526,528 bytes) in `pinedra/install/`. For the 1993
@@ -31,6 +35,8 @@ files out of the staging area. Keep the year folders separate.
 Select **Star Wars - X-Wing → Install game files** in Collection. Repeat
 to add another edition. All three take about 262 MB together. For a manual
 installation, place the same year folders under `games/pinedra/openxw/`.
+If a USB copy stops early, reconnect the drive and repeat **Install game files**.
+A complete 1994 image can replace a truncated `game.gog` on retry.
 Keep pilots and settings in the shared `user/` folder there. Check detected
 editions with `bash /media/fat/pinedra/openxw/run.sh --check-installation`.
 
@@ -67,6 +73,9 @@ art separately. OpenXW Settings and pointers stay sharp in both modes.
   **Resolution → 640 × 480** in Collection before launching. The game
   and Collection share this setting. Choose 1280 × 960 in the game.
 * **Show FPS** in Collection turns on the Pinedra frame counter.
+  A stationary cursor can leave the counter near the room's animation
+  rate. OpenXW checks input between animation frames and skips identical
+  images. Moving the pointer reuses the room texture.
 * **Video → Renderer → Modern** unlocks six independent switches
   for cockpit smoothing, exhaust halos, weapon lighting, hull highlights,
   star halos and the hyperspace tunnel. They start on and save across
@@ -120,6 +129,11 @@ supply discovery and the single shortcut. The recipe exports the
 SDL 3.4.0 at the commits in [versions.sh](versions.sh). The ARM build runs
 offline. SDL3 supplies internal services with its symbols hidden from
 the runtime SDL2 library. The port sends stereo audio at 48 kHz.
+
+For menu diagnostics, launch with `XW_STATS=1`. Every three seconds
+the log reports input polls, room frames, texture uploads, cursor moves,
+swaps and idle ticks per second. Compare a stationary pointer with
+continuous motion in the same scene.
 
 The [port repository](https://github.com/asturur/openxw-mister/tree/codex/openxw-gl98)
 contains the standalone package, source backup, capture tests and board

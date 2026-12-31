@@ -124,11 +124,21 @@ void test_menu_input(AeronInputSnapshot *in)
     if(!strcmp(test,"pointer")) {
         // Wait until the room cursor is visible. Move for 24 frames in the
         // room, then 48 frames over two rows, then click the Video tab.
-        static unsigned rooms, cursors;
+        static unsigned rooms, cursors, warmup, uploads, moves;
+        // Hold still for a second of simulated time, then move every tick.
+        // Animation uploads may run much slower than cursor updates.
         if(!tick && !gl98_pointer_uploads) return;
         ++tick;
-        if(tick==1) cursors=gl98_pointer_uploads;
+        if(tick==1) {
+            if (!warmup) uploads=gl98_room_uploads;
+            if (++warmup<=60) { tick=0; return; }
+            fprintf(stderr, "Idle room: %u uploads in 60 ticks\n", gl98_room_uploads-uploads);
+            cursors=gl98_pointer_uploads;
+            moves=gl98_cursor_moves;
+        }
         if(tick==25) {
+            fprintf(stderr, "Room cursor: %u moves in 24 ticks\n", gl98_cursor_moves-moves);
+            check(gl98_cursor_moves-moves==24,"room cursor did not follow each input tick");
             check(gl98_pointer_uploads==cursors,"room pointer uploaded again");
             check(gl98_room_uploads<gl98_room_draws,"unchanged room uploaded again");
             rooms=gl98_room_draws;
@@ -386,7 +396,7 @@ void test_menu_frame(int ui)
 {
     const char *test=getenv("XW_MENU_TEST");
     if (test && !strcmp(test,"pointer")) {
-        if (tick>=26 && tick<=74) check(ui==GL98_UI_CHANGED,"cursor movement skipped");
+        if ((tick>=1 && tick<=24) || (tick>=26 && tick<=74)) check(ui==GL98_UI_CHANGED,"cursor movement skipped");
         if (tick==75) check(ui==GL98_UI_IDLE,"idle settings submitted again");
     }
 }

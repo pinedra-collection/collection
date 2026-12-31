@@ -9,7 +9,7 @@
  * pak: Quake's pak1.pak has no progs.dat, Quake II's pak2.pak neither), and where it goes; or a
  * whole tree below a directory found by a file in it (Marvel vs. Capcom 2's ROM files unzipped: the
  * folder with epr-23085a.ic11). A file that is in the game's
- * directory already stays (the ports' own files among them); the files are moved, which on the
+ * directory already stays unless it is a truncated single-file edition. Files are moved, which on the
  * same card is a rename: no second copy, and done at once.
  *
  * A GOG setup file (setup_*.exe, its -N.bin parts beside it) counts as a folder of its own: the
@@ -1015,6 +1015,7 @@ static void add(inst_plan *p, const found *f, const char *dst)
     inst_file *o = &p->files[p->nfiles++];
     snprintf(o->src, sizeof o->src, "%s", src);
     snprintf(o->dst, sizeof o->dst, "%s", dst);
+    o->repair = 0;
     o->size = f->size;
     o->inst = ii;
     o->keep = f->inst < 0 && install_on_usb(f->path);           /* a USB drive's file is copied */
@@ -1240,10 +1241,23 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             satisfied[k] = 1;
             if (!r->sub && fl[i].inst < 0 && is_sheet(name))
                 sheet_tracks(p, fl[i].path, parent, ddir);    /* the files it names, from beside it */
-            if (there && access(dst, F_OK) == 0)
+            int repair = 0;
+            if (there && r->alone && r->sizes && !r->sizes[1]) {
+                /* Only a truncated single-file edition of one known size.
+                 * Leave links, longer files and complete images alone. */
+                struct stat st;
+                if (!lstat(dst, &st)) {
+                    if (!S_ISREG(st.st_mode) || st.st_size >= r->sizes[0])
+                        continue;
+                    repair = 1;
+                } else if (errno != ENOENT)
+                    continue;
+            } else if (there && access(dst, F_OK) == 0)
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
+            if (p->nfiles > had)
+                p->files[had].repair = repair;
             if (several && p->nfiles > had)
                 brought |= 1u << (r->edition - 1);
             if (r->shared && p->nfiles > had && fl[i].inst < 0)
@@ -1825,9 +1839,19 @@ static void mkdirs(const char *path)
 /* SRC to DST; counted: its bytes into the progress (a loose file of the install folder: a file a setup
  * file unpacked was counted by the unpacking already, and counted again it took the progress past the
  * total, "91 of 64 MB" for Doom from GOG's setup file into a data folder on a USB drive) */
-static int copy(const char *src, const char *dst, int counted)
+static int copy(const char *src, const char *dst, int counted, long long repair_size)
 {
-    FILE *in = fopen(src, "rb"), *out = in ? fopen(dst, "wb") : NULL;
+    FILE *in = fopen(src, "rb"), *out = NULL;
+    char tmp[INST_PATH + 16];
+    if (in && repair_size) {
+        snprintf(tmp, sizeof tmp, "%s.XXXXXX", dst);
+        int fd = mkstemp(tmp);
+        if (fd >= 0 && !(out = fdopen(fd, "wb"))) {
+            close(fd);
+            unlink(tmp);
+        }
+    } else if (in)
+        out = fopen(dst, "wb");
     if (!out) {
         if (in)
             fclose(in);
@@ -1848,6 +1872,25 @@ static int copy(const char *src, const char *dst, int counted)
         ok = 0;
     fclose(in);
     ok = fclose(out) == 0 && ok;
+    if (repair_size) {
+        /* Recheck both ends after the copy. A failed read or a drive removed
+         * during the copy must leave the previous file available for retry. */
+        struct stat st;
+        if (ok && !stat(tmp, &st)) {
+            if (st.st_size != repair_size)
+                errno = EIO;
+            else if (!lstat(dst, &st)) {
+                if (!S_ISREG(st.st_mode) || st.st_size >= repair_size)
+                    errno = EEXIST;
+                else if (rename(tmp, dst) == 0)
+                    return 1;
+            }
+        }
+        int err = errno ? errno : EIO;
+        unlink(tmp);
+        errno = err;
+        return 0;
+    }
     if (!ok)
         unlink(dst);
     return ok;
@@ -2733,7 +2776,7 @@ static int tree_file(const char *path, const struct stat *sb, int type, struct F
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = sb->st_size;
     o->inst = tree_source;
-    o->keep = 0;
+    o->keep = o->repair = 0;
     return 0;
 }
 
@@ -2871,9 +2914,16 @@ static void *worker(void *arg)
             snprintf(src, sizeof src, "%s", f->src);
         }
         mkdirs(f->dst);
-        if (f->keep && f->inst == -1) {
+        if (f->repair) {
+            if (!copy(src, f->dst, f->inst == -1, f->size)) {
+                fail("Couldn't repair %s: %s", iprog.current);
+                goto out;
+            }
+            if (!f->keep)
+                unlink(src);
+        } else if (f->keep && f->inst == -1) {
             /* a file other games take too (the NAOMI's BIOS set), or a USB drive's: copied, the source stays */
-            if (!copy(src, f->dst, 1)) {
+            if (!copy(src, f->dst, 1, 0)) {
                 fail("Couldn't copy %s: %s", iprog.current);
                 goto out;
             }
@@ -2883,7 +2933,7 @@ static void *worker(void *arg)
         } else if (errno == EXDEV) {
             /* another file system (the game's data folder on a USB drive): copied, a file of the
              * install folder left where it is, one unpacked from a setup file removed */
-            if (!copy(src, f->dst, f->inst == -1)) {
+            if (!copy(src, f->dst, f->inst == -1, 0)) {
                 fail("Couldn't copy %s: %s", iprog.current);
                 goto out;
             }
@@ -3059,7 +3109,7 @@ void install_demo_start(inst_plan *p, const char *root, const char *game_id, con
             snprintf(o->dst, sizeof o->dst, "%s", dst);
             o->size = s->files[i].size;
             o->inst = -1;
-            o->keep = 0;
+            o->keep = o->repair = 0;
             p->total += o->size;
         }
     p->complete = 1;

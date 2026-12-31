@@ -9701,7 +9701,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         float bh = rh3 < 30 ? rh3 - 2 : 28, by = ry + (rh3 - bh) / 2;   /* as setting_row's boxes */
         ui_text(F_ROW, x + 14, ry + (rh3 - ui_line_height(F_ROW)) / 2 - 1,
                 music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons"
-                : vr2_stray[g] ? "Game files" : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
+                : vr2_stray[g] ? "Game files"
+                : main_game(g) || vr2_two(g) >= 0 || ed_more(g) ? "Other versions" : "Full game",
                 C(P_TEXT, a), 0);
         if (found_inst[g]) {
             ui_rect(x + iw - 34 - cw, by, cw, bh, C(P_ACCENT, a));

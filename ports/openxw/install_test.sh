@@ -43,12 +43,24 @@ plan
 grep -q "complete 0, missing '1993/SHIP1.XID" "$T/plan"
 grep -q "1993/TOUR3.XID" "$T/plan"
 touch "$T/install/1993/"{SHIP{1..4},TOUR{1..3}}.XID
+touch "$T/install/1993/CP/"{AUP.LFD,AWING12.LFD,AWING12H.LFD,AWING2.LFD,AWING2H.LFD,AWING3.LFD}
+touch "$T/install/1993/CP/"{AWING3H.LFD,AWING5.LFD,AWING5H.LFD,AWING6H.LFD,AWINGFL.LFD,B12HIGH.LFD}
+touch "$T/install/1993/CP/"{B2CLK.LFD,B2HIGH.LFD,B3CLK-B.LFD,B3HIGH.LFD,BFULL.LFD,BWING12.LFD}
+touch "$T/install/1993/CP/"{CRT.LFD,XUP.LFD,XWING12.LFD,XWING12H.LFD,XWING2.LFD,XWING2H.LFD}
+touch "$T/install/1993/CP/"{XWING3.LFD,XWING3H.LFD,XWING5.LFD,XWING5H.LFD,XWING6.LFD,XWING6H.LFD}
+touch "$T/install/1993/CP/"{XWINGFL.LFD,YWING12.LFD,YWING2.LFD,YWING3.LFD,YWING5.LFD,YWING6.LFD}
+touch "$T/install/1993/CP/YWINGFL.LFD"
+mv "$T/install/1993/CP/XWING2.LFD" "$T/held"
+plan
+grep -q "complete 0, missing '1993/CP/XWING2.LFD'" "$T/plan" || { cat "$T/plan"; exit 1; }
+mv "$T/held" "$T/install/1993/CP/XWING2.LFD"
 plan install
 versions 6
 mkdir -p "$T/install/1998/"{IVFiles,"X-Wing Data"/{RESOURCE,MISSION,CLASSIC,CP640},XWINGCD/{MUSIC,TALK/ACKBAR}}
 cd "$T/install/1998"
 touch IVFiles/{xwing.opt,spec640.lst} "X-Wing Data"/{tiny.fnt,ship1.xid,vga.pac,CP640/xwingp.pnl,RESOURCE/mainmenu.lfd,MISSION/m.xwi,CLASSIC/c.xwi}
 touch XWINGCD/{MUSIC/mainmenu.wav,TALK/ACKBAR/ackbar.p02}
+touch IVFiles/extra.opt XWINGCD/MUSIC/combat.wav XWINGCD/TALK/ACKBAR/ackbar.p03
 plan
 grep -q "complete 0, missing '1998/IVFiles/SPEC320.LST" "$T/plan"
 touch IVFiles/{spec,spec2,spec3,dstar}{320,640}.lst
@@ -81,9 +93,34 @@ grep -q "/openxw/1998/X-Wing Data/CP640/YWINGP.PNL" plan
 grep -qi '^  X-Wing Data/RESOURCE/mainmenu.lfd -> /openxw/1998/X-Wing Data/RESOURCE/MAINMENU.LFD' plan
 grep -q 'XWINGCD/X-WING DATA/RESOURCE/MAINMENU.LFD -> /openxw/1998/XWINGCD/' plan
 mv install/setup_xwing.exe .
-mv extracted install/1998
+# Replay a USB plan one file at a time. Even with the ship from the first
+# attempt already present, no prefix may enable 1998. Retry the final file.
+export INST_USB="$T/usb"
+mkdir usb1
+mv extracted usb1/1998
+echo pilot > openxw/user/pilot.plt
+plan
+grep -q '^from a USB drive:' plan
+sed -n 's#^  /usb1/\(.*\) -> /openxw/\(.*\)$#\1|\2#p' plan > order
+[ -s order ]
+while IFS='|' read -r src dst; do
+    versions 6
+    [ "$dst" != "1998/IVFiles/DSTAR640.LST" ] || break
+    mkdir -p "openxw/$(dirname "$dst")"
+    cp "usb1/$src" "openxw/$dst"
+done < order
+versions 6
 plan install
+grep -q '^plan: 1 files' plan
 versions 7
+grep -qx pilot openxw/user/pilot.plt
+test -f usb1/1998/IVFiles/dstar640.lst
+test -f openxw/1998/IVFiles/EXTRA.OPT
+test -f openxw/1998/XWINGCD/MUSIC/COMBAT.WAV
+test -f openxw/1998/XWINGCD/TALK/ACKBAR/ACKBAR.P03
+mv usb1 disconnected
+unset INST_USB
+mkdir -p install/1998/IVFiles
 mv openxw/1998/IVFiles/DSTAR640.LST install/1998/IVFiles/
 versions 6
 plan install
@@ -108,3 +145,11 @@ plan install
 versions 2
 grep -q "complete 1, missing ''" plan
 grep -q "/openxw/1994/game.gog" plan
+# A truncated CD can be repaired from USB without consuming the source.
+truncate -s 4096 openxw/1994/game.gog
+versions 0
+mkdir usb2
+truncate -s 89526528 usb2/game.gog
+INST_USB="$T/usb" plan install
+versions 2
+test -f usb2/game.gog
