@@ -70,10 +70,12 @@ This release has:
 - MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
 - Neverball (Neverball 1.6.0, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
-- ROPES, INVORB, IMBALL and REFREV (One Button for All)- Tomb Raider (OpenLara)
+- ROPES, INVORB, IMBALL and REFREV (One Button for All)
+- Tomb Raider (OpenLara)
 - Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
 - PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
-- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON
+- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
   their GitHub)
 - Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
   by the Pinedra SPEC VR2 core)
@@ -292,7 +294,9 @@ site: https://hypnoticowl.itch.io/bar-hop
 Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
 of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
 (9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
-`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. The shareware's and older
+`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. On the CD these files are
+packed inside its installer (`data.z`): install the game on a PC first and
+copy the folder it was installed to. The shareware's and older
 versions' files do not work, and the install leaves them where they are.
 Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
 files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you
@@ -563,6 +567,7 @@ For extracted files, X-Wing accepts one or more editions in year folders
 in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
 for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
 `1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
 Select or F11 opens the settings panel.
 

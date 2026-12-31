@@ -29,7 +29,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Capcom vs. SNK 2 (`cvs2`) | `cvs2` | gibletto's port, its release | your copy: the arcade's GD-ROM or the Japanese Dreamcast disc |
 | [Capcom vs. SNK Pro](cvspro/) (`cvspro`) | `cvspro` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M); or the first game's: MAME's `capsnk` set, or its Japanese, USA or European disc |
 | [Resident Evil Code Veronica X](cvx/) (`cvx`) | `cvx` | gibletto's port, release pinned in `build.sh` | your copy: US PS2 disc image (SLUS-20184), .iso, .bin or .chd |
-| [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fae9aa2a`) | your installed PC game |
+| [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fed01be9`) | your installed PC game |
 | [Donut Dodo](donutdodo/) (`donutdodo`) | `donutdodo` | Godot 3.5.2 with FRT 2.1.0, [gmcnaught's port](https://github.com/gmcnaught/donut.dodo-mister); on the ES2 profile's core | your copy of the RetroPie Edition (itch.io): `DonutDodo.pck`, one version (SHA-256 in `config/install.c`) |
 | Doom (`doom`) | `doom` | PrBoom+ 2.6.66 (`v2.6.66`) | your copy, or the shareware episode: Get the demo downloads it |
 | Doom II (`doom2`) | `doom` | the same | your copy |
@@ -64,7 +64,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [MAZTIC](petitgames/) (`maztic`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [SKI ZONE](petitgames/) (`skizone`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [DARUMATRON](petitgames/) (`darumatron`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
-| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
+| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.3 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
 | [Power Stone 2](powerstone2/) (`powerstone2`) | `powerstone2` | kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the USA Dreamcast disc's image (T-1211N, version 1.000) |
 | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
 | Quake II (`q2`) | `quake2` | Yamagi Quake II 8.60 (`QUAKE2_8_60`) | your copy, or the demo that comes with Pinedra GPU |
