@@ -173,7 +173,7 @@ fit = "cover"
 unreadable = "Pilotwings 64"
 
 [game.catalogue]
-description = "[Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2"
+description = "[Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.3"
 prerequisites = "your US Nintendo 64 cartridge dump (.z64, .v64 or .n64)"
 
 [documents]
