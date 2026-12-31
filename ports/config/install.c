@@ -101,6 +101,9 @@ typedef struct {
                              * stays for the next of them */
     int edition;            /* the edition it belongs to, of those that lie side by side, from 1; 0 the game has none */
     int alone;              /* this file is the whole edition */
+    const char *const *loose;   /* a tree whose marker lies in the install folder itself, which other games share: only
+                             * these files and folders there are taken, NULL at their end; NULL: such a tree is not
+                             * taken at all */
 } rule;
 
 typedef struct {
@@ -111,7 +114,7 @@ typedef struct {
     const char *folder;     /* what to copy from the installed game */
     int gog;                /* GOG sells it: its setup file as it is is the first way; -1 no PC game; 2 GOG
                              * sells it, and the way is the installed game's folder alone (its files are a
-                             * small part of a large setup file) */
+                             * small part of a large setup file); 3 itch.io's download, unpacked */
     const char *setup;      /* GOG's setup file's name as we know it (NULL: not known) */
 } game_rules;
 
@@ -402,6 +405,11 @@ int install_ways(const char *id, char *w1, size_t n1, char *w2, size_t n2)
     else if (g->gog == 1)
         snprintf(w[k], n[k], "GOG setup file: put setup_....exe (plus its .bin parts, if any) into the install "
                  "folder or at the top of a USB drive, as is. Pinedra Collection unpacks it right on the MiSTer."), k++;
+    if (g->gog == 3) {                  /* itch.io alone has it */
+        snprintf(w[k], n[k], "From itch.io, unpacked on a PC: copy %s into the install folder or to the top of a USB drive.",
+                 g->folder);
+        return k + 1;
+    }
     snprintf(w[k], n[k], "From an install on a PC (%s): copy %s into the install folder or to the top of a USB drive.",
              g->gog ? "GOG or Steam" : "Steam", g->folder);
     return k + 1;
@@ -1148,6 +1156,25 @@ static int tracks_taken(const inst_plan *p, const char *sheet, const char *from,
     return 0;
 }
 
+/* whether the first part of the path REL has that name (any case) */
+static int top_is(const char *rel, const char *name)
+{
+    size_t n = strcspn(rel, "/");
+    return strlen(name) == n && !strncasecmp(rel, name, n);
+}
+
+/* a tree's file whose marker lies in the install folder itself (or at a USB drive's top): whether the rule names it */
+static int loose_ok(const rule *r, const found *f, char *const *bases, int nb)
+{
+    int here = 0;
+    for (int j = 0; j < nb && !here; j++)
+        here = strlen(bases[j]) == f->top && !strncasecmp(bases[j], f->path, f->top);
+    for (const char *const *l = r->loose; here && *l; l++)
+        if (top_is(f->path + f->top + 1, *l))
+            return 1;
+    return 0;
+}
+
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
                       int keep)
 {
@@ -1188,6 +1215,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             if (only && (fl[i].inst < 0 || strcmp(setups[fl[i].inst].path, only)))
                 continue;
             char parent[PATHLEN], dst[2300];
+            int shows = 1;              /* the file shows that the rule has what it needs */
             snprintf(parent, sizeof parent, "%.*s", (int)fl[i].dl, fl[i].path);
             if (r->sub) {
                 /* a tree: the nearest directory above holding the marker is the base */
@@ -1200,6 +1228,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     if (!ok)
                         *strrchr(base, '/') = 0;
                 }
+                if (!ok && r->loose)
+                    ok = loose_ok(r, &fl[i], bases, nb);
                 if (!ok)
                     continue;
                 const char *rel = fl[i].path + strlen(base) + 1;
@@ -1210,6 +1240,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     rel += sl + 1;
                 }
                 snprintf(dst, sizeof dst, "%s/%s", ddir, rel);
+                shows = !r->need || top_is(rel, r->pattern);
             } else {
                 char as_in[2 * PATHLEN];        /* its folder as the rules see it */
                 const char *folder = parent;
@@ -1238,7 +1269,7 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 installed_name(r, name, nm, sizeof nm);
                 snprintf(dst, sizeof dst, "%s/%s%s", ddir, r->prefix ? r->prefix : "", nm);
             }
-            satisfied[k] = 1;
+            satisfied[k] |= shows;
             if (!r->sub && fl[i].inst < 0 && is_sheet(name))
                 sheet_tracks(p, fl[i].path, parent, ddir);    /* the files it names, from beside it */
             int repair = 0;

@@ -54,7 +54,7 @@ CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP',
               'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
               'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
-SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
+SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2, 'itch': 3}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
           'glexcess': 'K_GLXS', 'abuse': 'K_ABUSE', 'darkforces-wait': 'K_DF_WAIT'}
 METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
@@ -429,9 +429,14 @@ class Package:
                 needed = f.get('required')
                 if needed and self.editions:
                     f.fail('required for a folder does not go with side-by-side')
-                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s }' % (
+                loose = f.list('loose')
+                if loose:
+                    out.row('install_rules', 'static const char *const %s_LOOSE_%d[] = %s;' % (
+                        rules, i, c_list([c(name) for name in loose] + ['NULL'])))
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s%s }' % (
                     c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
-                    c(f.get('folder', str, '')), self.edition(f)))
+                    c(f.get('folder', str, '')), self.edition(f),
+                    ', .loose = %s_LOOSE_%d' % (rules, i) if loose else ''))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()

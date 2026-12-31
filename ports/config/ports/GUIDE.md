@@ -197,6 +197,7 @@ do = "place-files"
 | A ROM set, a disc's image, or a PC game's single file | `"copy-only"` | Copy ... into the install folder. |
 | A game installed from Steam | `"pc"` | From an install on a PC (Steam): copy ... |
 | A game installed from GOG or Steam | `"gog-installed"` | From an install on a PC (GOG or Steam): copy ... |
+| A game from itch.io, unpacked on a PC | `"itch"` | From itch.io, unpacked on a PC: copy ... |
 | The same, or GOG's setup file as it is | `"gog-setup"` | Both ways. `setup-file` names the setup file you tried |
 
 `prerequisites-short` is the "..." in those sentences, so it has no full stop.
@@ -683,7 +684,7 @@ Install game files: the player puts their own copy into the install folder. What
 
 | Key | Value | What |
 |---|---|---|
-| **`source`** | `"copy-only"`, `"pc"`, `"gog-setup"`, `"gog-installed"` | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked |
+| **`source`** | one of the names listed | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked<br>itch: itch.io's download, unpacked on a PC |
 | `setup-file` | text | With gog-setup: the setup file's name in the version tested. |
 | **`prerequisites`** | text | Instructions: which copy of the game is needed, where it is sold, which versions work. |
 | **`prerequisites-short`** | text | Instructions: the files to copy. It completes "Copy ... into the install folder", so it has no full stop. |
@@ -755,6 +756,7 @@ Every file of a folder, in its own layout.
 | `folder` | text | Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file. |
 | `edition` | text | With side-by-side: the id of the edition it belongs to. |
 | `required` | text | The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side. |
+| `loose` | texts | The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there. |
 | `check` | text | A look into that file: static int NAME(const char \*path) in install_code.inc beside this file. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 

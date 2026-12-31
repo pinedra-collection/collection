@@ -432,12 +432,13 @@
       "additionalProperties": false,
       "properties": {
         "source": {
-          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked",
+          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked\n- itch: itch.io's download, unpacked on a PC",
           "enum": [
             "copy-only",
             "pc",
             "gog-setup",
-            "gog-installed"
+            "gog-installed",
+            "itch"
           ]
         },
         "setup-file": {
@@ -801,6 +802,15 @@
           "description": "The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side.",
           "type": "string",
           "minLength": 1
+        },
+        "loose": {
+          "description": "The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[^/\\\\]+$"
+          }
         },
         "check": {
           "description": "A look into that file: static int NAME(const char *path) in install_code.inc beside this file.",
