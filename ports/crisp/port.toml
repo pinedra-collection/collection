@@ -10,6 +10,7 @@ installed-file = "crisp"
 [[game]]
 title = "Crisp Games"
 platform = ["PC", "Playdate"]
+categories = ["Arcade", "Doujin"]
 developers = ["ABA Games"]
 publishers = []
 year = ""
@@ -23,7 +24,10 @@ https://github.com/pinedra-collection/collection/tree/main/ports/crisp
 [game.data]
 built-in = true
 editions = [{ edition = "24 built-in games" }]
-missing-msg = "the included game package"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/crisp/title.png"
+fit = "cover"
 
 [game.settings]
 row = "none"
