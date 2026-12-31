@@ -28,12 +28,12 @@ This release has:
 - Abuse (Abuse 1.0.9, ported by Turbochop, drawn by Pinedra GPU's OpenGL ES 2 core)
 - AREA2048 (Jumpei Isshiki, 2004)
 - Bar Hop (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
-- Beast Busters - Second Nightmare (ppriest's port: the arcade game's
+- Beast Busters - Second Nightmare (Tourniquet's port: the arcade game's
   own program, on the Pinedra HyperNG64 core)
 - Blood with Cryptic Passage (WindyCityJess's port of NBlood)
 - Border Down (hust's port: the arcade game's own program, drawn by the
   Pinedra SPEC VR2 core)
-- Buriki One (ppriest's port: the arcade game's own program, on the
+- Buriki One (Tourniquet's port: the arcade game's own program, on the
   Pinedra HyperNG64 core)
 - Cash Cow DX (gmcnaught's port through Godot 4.3)
 - Cave Story (NXEngine-evo)
@@ -54,13 +54,13 @@ This release has:
 - Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
   TNT: Evilution)
 - Duke Nukem 3D (EDuke32)
-- Fatal Fury - Wild Ambition (ppriest's port: the arcade game's own
+- Fatal Fury - Wild Ambition (Tourniquet's port: the arcade game's own
   program, on the Pinedra HyperNG64 core)
 - Giga Wing 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
 - GLExcess, an OpenGL demo from 2001, and Voodoo Lights, a screensaver for
   3dfx's Voodoo from 1997
-- Gradius IV (ppriest's port: the arcade game's own program, on the
+- Gradius IV (Tourniquet's port: the arcade game's own program, on the
   Pinedra Hornet core)
 - Gunroar (Kenta Cho's shooter of 2005, sukoshi1507's port)
 - Hexen with Deathkings of the Dark Citadel, and Heretic (dsda-doom)
@@ -76,14 +76,16 @@ This release has:
 - Marvel vs. Capcom 2 and Capcom vs. SNK 2 (gibletto's ports, which Pinedra
   Collection installs from his GitHub)
 - MechWarrior 2 (MW2-Port, drawn by the Pinedra SPEC VR2 core)
-- NBA Play By Play (ppriest's port: the arcade game's own program, on
+- NBA Play By Play (Tourniquet's port: the arcade game's own program, on
   the Pinedra Hornet core)
 - Neverball (Neverball 1.6.0, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Noiz2sa (Kenta Cho's shooter of 2002, sukoshi1507's port)
-- ROPES, INVORB, IMBALL and REFREV (One Button for All)- Tomb Raider (OpenLara)
+- ROPES, INVORB, IMBALL and REFREV (One Button for All)
+- Tomb Raider (OpenLara)
 - Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
 - PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
-- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
+- SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON
+- Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
   their GitHub)
 - Power Stone 2 (kimchiman52's port: the Dreamcast game's own program, drawn
   by the Pinedra SPEC VR2 core)
@@ -93,21 +95,21 @@ This release has:
   Quake II demo
 - Quake III Arena (ioquake3) with Team Arena
 - Quake (QuakeSpasm) with Scourge of Armagon and Dissolution of Eternity
-- Roads Edge (ppriest's port: the arcade game's own program, on the
+- Roads Edge (Tourniquet's port: the arcade game's own program, on the
   Pinedra HyperNG64 core)
 - rRootage (Kenta Cho's shooter of 2003, sukoshi1507's port)
-- Samurai Shodown 64 (ppriest's port: the arcade game's own program, on
-  the Pinedra HyperNG64 core)
-- Samurai Shodown 64 - Warriors Rage (ppriest's port: the arcade game's
-  own program, on the Pinedra HyperNG64 core)
+- Samurai Shodown 64 (Tourniquet's port: the arcade game's own program,
+  on the Pinedra HyperNG64 core)
+- Samurai Shodown 64 - Warriors Rage (Tourniquet's port: the arcade
+  game's own program, on the Pinedra HyperNG64 core)
 - Sunstreak (sukoshi1507's own racing game, in their port)
 - Super Geometry Dust (Turbochop's port, which Pinedra Collection installs
   from their GitHub)
-- Teraburst (ppriest's port: the arcade game's own program, on the
+- Teraburst (Tourniquet's port: the arcade game's own program, on the
   Pinedra Hornet core)
 - Touhou 6, Touhou 7 and Animal Crossing (kimchiman52's ports, which
   Pinedra Collection installs from their GitHub)
-- Thrill Drive (ppriest's port: the arcade game's own program, on the
+- Thrill Drive (Tourniquet's port: the arcade game's own program, on the
   Pinedra Hornet core)
 - Titanion (Kenta Cho, 2006)
 - Torus Trooper (Kenta Cho's shooter of 2004, sukoshi1507's port)
@@ -118,7 +120,7 @@ This release has:
   port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
-- Xtreme Rally (ppriest's port: the arcade game's own program, on the
+- Xtreme Rally (Tourniquet's port: the arcade game's own program, on the
   Pinedra HyperNG64 core)
 - Zero Gunner 2 (Tourniquet's port: the arcade game's own program, drawn by
   the Pinedra SPEC VR2 core)
@@ -311,11 +313,11 @@ it. The D-pad or the left stick hops, and A, B or Start confirms. Select goes
 from a game back to the title, and from the title out of the game. The game's
 site: https://hypnoticowl.itch.io/bar-hop
 
-Beast Busters - Second Nightmare is ppriest's port of the arcade game, on the
-Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's bbust2
-set and the board's BIOS set: bbust2.zip and hng64.zip, as MAME 0.289 has
-them. A stick, the D-pad or a mouse aims. Light guns are untested. The OSD has
-Service Mode, what aims, and a white border for Sinden light guns. Aspect
+Beast Busters - Second Nightmare is Tourniquet's port of the arcade game, on
+the Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's
+bbust2 set and the board's BIOS set: bbust2.zip and hng64.zip, as MAME 0.289
+has them. A stick, the D-pad or a mouse aims. Light guns are untested. The OSD
+has Service Mode, what aims, and a white border for Sinden light guns. Aspect
 ratio, the analog video and the CRT settings are in Pinedra Collection's
 Settings, Display. To leave, open the OSD and choose Quit to Pinedra
 Collection.
@@ -323,7 +325,9 @@ Collection.
 Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
 of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
 (9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
-`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. The shareware's and older
+`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. On the CD these files are
+packed inside its installer (`data.z`): install the game on a PC first and
+copy the folder it was installed to. The shareware's and older
 versions' files do not work, and the install leaves them where they are.
 Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
 files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you
@@ -350,7 +354,7 @@ board's own start screens; it needs the BIOS, which is in MAME's bdrdown.zip
 or in naomi.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
 hust's port: https://archive.org/details/borderdown-mister
 
-Buriki One is ppriest's port of the arcade game, on the Pinedra HyperNG64
+Buriki One is Tourniquet's port of the arcade game, on the Pinedra HyperNG64
 core, which needs an SDRAM module. It needs MAME's buriki set and the board's
 BIOS set: buriki.zip and hng64.zip, as MAME 0.289 has them. The OSD has
 Service Mode. Aspect ratio, the analog video and the CRT settings are in
@@ -472,7 +476,7 @@ into the install folder or at the top of a USB drive again: the game's settings
 then show "Add-ons" with Install now. Classic, Boom and MBF map packs work,
 mods made only for GZDoom don't.
 
-Fatal Fury - Wild Ambition is ppriest's port of the arcade game, on the
+Fatal Fury - Wild Ambition is Tourniquet's port of the arcade game, on the
 Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's fatfurwa
 set and the board's BIOS set: fatfurwa.zip and hng64.zip, as MAME 0.289 has
 them. The OSD has Service Mode. Aspect ratio, the analog video and the CRT
@@ -486,7 +490,7 @@ the install checks the ROM set in a few seconds. To leave, open the OSD and
 choose Quit to Pinedra Collection. Tourniquet's port:
 https://gitlab.com/DecompRecomp/gigawing2-recomp
 
-Gradius IV is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+Gradius IV is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
 game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
 start, choose Service Mode in the OSD, then go up to the last line and press
@@ -592,7 +596,7 @@ need a mouse, and a keyboard for the pilot's name. In a mission Ctrl+Q goes
 back to the menus. To leave, open the OSD and choose Quit to Pinedra
 Collection. The engine: https://github.com/BatMahn/MW2-Port
 
-NBA Play By Play is ppriest's port of Konami's arcade game, on the Pinedra
+NBA Play By Play is Tourniquet's port of Konami's arcade game, on the Pinedra
 Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
 arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
 start, choose Service Mode in the OSD twice, then go up to Game mode in the
@@ -627,6 +631,7 @@ For extracted files, X-Wing accepts one or more editions in year folders
 in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
 for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
 `1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
 Select or F11 opens the settings panel.
 
@@ -683,7 +688,7 @@ The Quake II demo comes with Pinedra: "Get the demo" on Quake II's page
 installs it, and it plays the demo's three levels until you add the full game
 (with update_all it's there right away).
 
-Roads Edge is ppriest's port of the arcade game, on the Pinedra HyperNG64
+Roads Edge is Tourniquet's port of the arcade game, on the Pinedra HyperNG64
 core, which needs an SDRAM module. It needs MAME's roadedge set and the
 board's BIOS set: roadedge.zip and hng64.zip, as MAME 0.289 has them. The OSD
 has Service Mode. Aspect ratio, the analog video and the CRT settings are in
@@ -699,14 +704,14 @@ the mode. The ship slows down while the laser fires. The scores are in
 `games/pinedra/rrootage/rr.prf`. The port:
 https://github.com/sukoshi1507/rrootage-pinedra
 
-Samurai Shodown 64 is ppriest's port of the arcade game, on the Pinedra
+Samurai Shodown 64 is Tourniquet's port of the arcade game, on the Pinedra
 HyperNG64 core, which needs an SDRAM module. It needs MAME's sams64 set and
 the board's BIOS set: sams64.zip and hng64.zip, as MAME 0.289 has them. The
 OSD has Service Mode. Aspect ratio, the analog video and the CRT settings are
 in Pinedra Collection's Settings, Display. To leave, open the OSD and choose
 Quit to Pinedra Collection.
 
-Samurai Shodown 64 - Warriors Rage is ppriest's port of the arcade game, on
+Samurai Shodown 64 - Warriors Rage is Tourniquet's port of the arcade game, on
 the Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's
 sams64_2 set and the board's BIOS set: sams64_2.zip and hng64.zip, as MAME
 0.289 has them. The OSD has Service Mode. Aspect ratio, the analog video and
@@ -729,7 +734,7 @@ with the game. **Delete** removes them too. To keep them, use the
 [standalone uninstall script](https://github.com/Turbochop/super-geometry-dust-pinedra/releases/latest/download/uninstall_super_geometry_dust.sh)
 from the port's release instead.
 
-Teraburst is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+Teraburst is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
 game: terabrst.zip. No BIOS set. If it says RTC data error at its first start,
 choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
@@ -749,13 +754,13 @@ in their OSD. kimchiman52's ports: https://github.com/kimchiman52/th06-mister,
 https://github.com/kimchiman52/th07-mister and
 https://github.com/kimchiman52/animal-crossing-mister
 
-Thrill Drive is ppriest's port of Konami's arcade game, on the Pinedra Hornet
-core, which needs an SDRAM module. It needs MAME's thrilldgeu set of the
-arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A split
-set needs both. No BIOS set. If it says backup data error at its first start,
-choose Service Mode in the OSD, then go down to Save and exit and press Start.
-The OSD has the game's own lines: Monitor Type, HDMI deinterlace and Skip
-Post. Aspect ratio, the analog video and the CRT settings are in Pinedra
+Thrill Drive is Tourniquet's port of Konami's arcade game, on the Pinedra
+Hornet core, which needs an SDRAM module. It needs MAME's thrilldgeu set of
+the arcade game: thrilld.zip as a merged set has it, or thrilldgeu.zip. A
+split set needs both. No BIOS set. If it says backup data error at its first
+start, choose Service Mode in the OSD, then go down to Save and exit and press
+Start. The OSD has the game's own lines: Monitor Type, HDMI deinterlace and
+Skip Post. Aspect ratio, the analog video and the CRT settings are in Pinedra
 Collection's Settings, Display. To leave, open the OSD and choose Quit to
 Pinedra Collection.
 
@@ -832,7 +837,7 @@ match needs the Processor clock at 1000 MHz (Settings, General) for 60 frames
 a second. To leave, open the OSD and choose Quit to Pinedra Collection.
 Tourniquet's port: https://gitlab.com/DecompRecomp/vtennis2-recomp
 
-Xtreme Rally is ppriest's port of the arcade game, on the Pinedra HyperNG64
+Xtreme Rally is Tourniquet's port of the arcade game, on the Pinedra HyperNG64
 core, which needs an SDRAM module. It needs MAME's xrally set and the board's
 BIOS set: xrally.zip and hng64.zip, as MAME 0.289 has them. The OSD has
 Service Mode. Aspect ratio, the analog video and the CRT settings are in

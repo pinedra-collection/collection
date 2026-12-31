@@ -772,7 +772,7 @@ class Package:
         for key, block in (('guide-entry', 'guide_list'), ('guide', 'guide'), ('notice-data', 'notice_data')):
             text = node.get(key)
             if text:
-                out.blocks[block].append(text)
+                out.blocks[block].append(text if text.endswith('\n') else text + '\n')     # one written on one line
         for n in node.tables('notice'):
             block = n.pick('table', {'engine': 'notice_engine', 'port': 'notice_port'})
             cells = [n.prose(key) for key in ('for', 'work', 'from', 'licence')]
