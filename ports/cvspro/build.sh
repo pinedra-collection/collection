@@ -11,5 +11,5 @@ mkdir -p "$1"
 W=$(cd "$1" && pwd)
 NAME=cvspro REPO=gibletto/cvs-naomi-dc
 V=$(cat "$HERE/VERSION")
-SHA=ebe3ebedd080146143e02a4228faf8cafdc8dc323bb8c032b4d8eaa593722f59      # cvspro-mister-1.3.0.tar.gz
+SHA=f322b16047952e486645159857548b4a284351ad09ecb786cd4a665a57442d97      # cvspro-mister-1.3.1.tar.gz
 . "$HERE/../mvc2/fetch.sh"
