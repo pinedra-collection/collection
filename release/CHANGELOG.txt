@@ -3,6 +3,26 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2026-12-31
+Eighteen more games, and a menu to sort and find them
+
+- Y on the Games page now opens a menu. Sort the list by most played, by name or by what was added last. Show only one kind of game, one system, the games one person ported, or the installed ones.
+- X makes a game a favorite. It gets a star, and the menu can show your favorites alone.
+- One of the kinds is Doujin, with 19 games by hobby developers in Japan.
+- The pictures on the Games page appear within about a second after a start. With many games installed they came one by one. Coming back to the page from another tab no longer makes it stop for a moment.
+- Resident Evil Code: Veronica X, Capcom's survival horror game, ported by gibletto from the PlayStation 2 version, based on recvx-decomp. It runs at 60 or 30 fps. You need the image of your own US disc (SLUS-20184), as .iso, .bin or .chd.
+- Blood and its add-on Cryptic Passage, Monolith's horror shooter of 1997, ported by WindyCityJess. You need your own One Unit Whole Blood, from GOG or on CD.
+- Star Wars - X-Wing, ported by Andrea Bogazzi, based on OpenXW by elyosh and contributors. It plays the editions of 1993, 1994 and 1998, with classic or modern graphics. You need X-Wing Special Edition from GOG or Steam, and a keyboard to register your first pilot.
+- Celeste, the platformer by Maddy Makes Games, ported by gmcnaught. You need your own copy from itch.io, the Linux download. Steam's copy doesn't work. The install converts its sound once, which takes about an hour.
+- Neverball, the free game of skill, ported by gmcnaught. Tilt the floor and roll the ball through 183 levels. Nothing else is needed.
+- Four free arcade games, downloaded with Get the game and ported by sukoshi1507: A7Xpg and Titanion by Kenta Cho, AREA2048 and Z-LOCK by Jumpei Isshiki.
+- Eight small games by Kenta Cho's ABA Games, ported by sukoshi1507. They are free and need no download of their own: ROPES, INVORB, IMBALL, REFREV, SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON.
+- Virtua Fighter 4 - Final Tuned is now 0.12.0, by Tourniquet. Fights run at up to 60 fps instead of 30, and buttons answer sooner. New is online play against another MiSTer through gibletto's lobby. It is off until you choose Play Online in the OSD.
+- Capcom vs. SNK Pro is now 1.3.0, by gibletto. Matches in the lobby can be watched live or later as replays, if both players allow it. You need this version to play online.
+- The ES2 core is now 1.1.0, by gmcnaught. It takes work off the MiSTer's processor, so some of its games run a little faster. osd_rotate in MiSTer.ini now works on this core too.
+- Screenshots of the ES2 core's games no longer mix two pictures.
+- The Music Player has the music of A7Xpg and Titanion.
+
 2026-12-28
 Eighteen new games
 
