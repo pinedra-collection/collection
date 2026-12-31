@@ -4,7 +4,7 @@ programs = ["hng64"]
 shares = ["hng64"]
 
 [port]
-authors = ["ppriest"]
+authors = ["Tourniquet"]
 repo = ["https://github.com/ppriest/hng64-pinedra"]
 installed-file = "../hng64/hng64"
 
@@ -18,10 +18,10 @@ developers = ["SNK"]
 publishers = ["SNK"]
 year = 1999
 blurb = """
-SNK's 3D fighting game of 1999 for its Hyper Neo Geo 64 board, known as Garou Densetsu: Wild Ambition in Japan.
-This is the arcade game itself, for one or two players. Axis Shift steps to the side. It needs MAME's fatfurwa
-set and the board's BIOS set: fatfurwa.zip and hng64.zip. To leave, open the OSD and choose Quit to Pinedra
-Collection. ppriest's port: https://github.com/ppriest/hng64-pinedra
+SNK's 3D fighting game of 1999 for its Hyper Neo Geo 64 board, known as Garou Densetsu: Wild Ambition in
+Japan. This is the arcade game itself, for one or two players. Axis Shift steps to the side. It needs MAME's
+fatfurwa set and the board's BIOS set: fatfurwa.zip and hng64.zip. To leave, open the OSD and choose Quit to
+Pinedra Collection. Tourniquet's port: https://github.com/ppriest/hng64-pinedra
 """
 size-mb = 300
 cores = [{ gpu = "hng64" }]
@@ -79,17 +79,17 @@ unreadable = "Fatal Fury - Wild Ambition"
 [game.catalogue]
 linked = true
 description = """
-ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/))
+Tourniquet's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/))
 """
 prerequisites = "your copy: the arcade's ROM set and the board's BIOS set (MAME's `fatfurwa` and `hng64`)"
 
 [documents]
 guide-entry = """
-- Fatal Fury - Wild Ambition (ppriest's port: the arcade game's own
+- Fatal Fury - Wild Ambition (Tourniquet's port: the arcade game's own
   program, on the Pinedra HyperNG64 core)
 """
 guide = """
-Fatal Fury - Wild Ambition is ppriest's port of the arcade game, on the
+Fatal Fury - Wild Ambition is Tourniquet's port of the arcade game, on the
 Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's fatfurwa
 set and the board's BIOS set: fatfurwa.zip and hng64.zip, as MAME 0.289 has
 them. The OSD has Service Mode. Aspect ratio, the analog video and the CRT
@@ -100,6 +100,6 @@ and choose Quit to Pinedra Collection.
 [[documents.notice]]
 table = "port"
 for = "Fatal Fury - Wild Ambition"
-work = "ppriest's port for the HyperNG64 core"
+work = "Tourniquet's port for the HyperNG64 core"
 from = "github.com/ppriest/hng64-pinedra"
 licence = "GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause"

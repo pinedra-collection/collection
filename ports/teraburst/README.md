@@ -1,4 +1,4 @@
-# Teraburst (ppriest's port)
+# Teraburst (Tourniquet's port)
 
 Konami's gun shooter for its Hornet board (GX715), first released in 1998: the arcade game's own program, run
 on the MiSTer's ARM, with the [Pinedra Hornet core](../hornetcore/) as the board's graphics hardware. The

@@ -4,7 +4,7 @@ programs = ["hng64"]
 shares = ["hng64"]
 
 [port]
-authors = ["ppriest"]
+authors = ["Tourniquet"]
 repo = ["https://github.com/ppriest/hng64-pinedra"]
 installed-file = "../hng64/hng64"
 
@@ -19,10 +19,10 @@ publishers = ["SNK"]
 year = 1998
 blurb = """
 SNK's and ADK's gun game of 1998 for its Hyper Neo Geo 64 board. This is the arcade game itself, for one to
-three players. A stick, the D-pad or a mouse aims. Pump reloads. The OSD has a line a player for what the stick
-does, and one for whose gun the mouse is. Light guns are untested. It needs MAME's bbust2 set and the board's
-BIOS set: bbust2.zip and hng64.zip. To leave, open the OSD and choose Quit to Pinedra Collection. ppriest's
-port: https://github.com/ppriest/hng64-pinedra
+three players. A stick, the D-pad or a mouse aims. Pump reloads. The OSD has a line a player for what the
+stick does, and one for whose gun the mouse is. Light guns are untested. It needs MAME's bbust2 set and the
+board's BIOS set: bbust2.zip and hng64.zip. To leave, open the OSD and choose Quit to Pinedra Collection.
+Tourniquet's port: https://github.com/ppriest/hng64-pinedra
 """
 size-mb = 160
 cores = [{ gpu = "hng64" }]
@@ -80,21 +80,21 @@ unreadable = "Beast Busters - Second Nightmare"
 [game.catalogue]
 linked = true
 description = """
-ppriest's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/))
+Tourniquet's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/))
 """
 prerequisites = "your copy: the arcade's ROM set and the board's BIOS set (MAME's `bbust2` and `hng64`)"
 
 [documents]
 guide-entry = """
-- Beast Busters - Second Nightmare (ppriest's port: the arcade game's
+- Beast Busters - Second Nightmare (Tourniquet's port: the arcade game's
   own program, on the Pinedra HyperNG64 core)
 """
 guide = """
-Beast Busters - Second Nightmare is ppriest's port of the arcade game, on the
-Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's bbust2
-set and the board's BIOS set: bbust2.zip and hng64.zip, as MAME 0.289 has
-them. A stick, the D-pad or a mouse aims. Light guns are untested. The OSD has
-Service Mode, what aims, and a white border for Sinden light guns. Aspect
+Beast Busters - Second Nightmare is Tourniquet's port of the arcade game, on
+the Pinedra HyperNG64 core, which needs an SDRAM module. It needs MAME's
+bbust2 set and the board's BIOS set: bbust2.zip and hng64.zip, as MAME 0.289
+has them. A stick, the D-pad or a mouse aims. Light guns are untested. The OSD
+has Service Mode, what aims, and a white border for Sinden light guns. Aspect
 ratio, the analog video and the CRT settings are in Pinedra Collection's
 Settings, Display. To leave, open the OSD and choose Quit to Pinedra
 Collection.
@@ -103,6 +103,6 @@ Collection.
 [[documents.notice]]
 table = "port"
 for = "Beast Busters - Second Nightmare"
-work = "ppriest's port for the HyperNG64 core"
+work = "Tourniquet's port for the HyperNG64 core"
 from = "github.com/ppriest/hng64-pinedra"
 licence = "GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause"

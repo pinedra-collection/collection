@@ -1,4 +1,4 @@
-# Samurai Shodown 64 (ppriest's port)
+# Samurai Shodown 64 (Tourniquet's port)
 
 SNK's first 3D fighting game for its Hyper Neo Geo 64, first released in 1997: the arcade game's own program, run on
 the MiSTer's ARM, with the [Pinedra HyperNG64 core](../hng64core/) as the board's graphics hardware. The program and

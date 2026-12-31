@@ -4,7 +4,7 @@ programs = ["gradius4"]
 shares = ["hornet"]
 
 [port]
-authors = ["ppriest"]
+authors = ["Tourniquet"]
 repo = ["https://github.com/ppriest/konamihornet-pinedra"]
 installed-file = "../hornet/gradius4"
 
@@ -22,7 +22,7 @@ Konami's gun shooter of 1998 for its Hornet board: one or two players hold off a
 This is the arcade game itself. The D-pad, the left stick or a mouse aims: the mouse's left button is the
 trigger, its right one the bomb. Light guns are untested. It needs MAME's terabrst set: terabrst.zip. If it
 says RTC data error at its first start, choose Service Mode in the OSD once. To leave, open the OSD and choose
-Quit to Pinedra Collection. ppriest's port: https://github.com/ppriest/konamihornet-pinedra
+Quit to Pinedra Collection. Tourniquet's port: https://github.com/ppriest/konamihornet-pinedra
 """
 size-mb = 65
 cores = [{ gpu = "hornet" }]
@@ -73,17 +73,17 @@ unreadable = "Teraburst"
 [game.catalogue]
 linked = true
 description = """
-ppriest's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
 """
 prerequisites = "your copy: the arcade's ROM set (MAME's `terabrst`)"
 
 [documents]
 guide-entry = """
-- Teraburst (ppriest's port: the arcade game's own program, on the
+- Teraburst (Tourniquet's port: the arcade game's own program, on the
   Pinedra Hornet core)
 """
 guide = """
-Teraburst is ppriest's port of Konami's arcade game, on the Pinedra Hornet
+Teraburst is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
 core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
 game: terabrst.zip. No BIOS set. If it says RTC data error at its first start,
 choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
@@ -96,6 +96,6 @@ leave, open the OSD and choose Quit to Pinedra Collection.
 [[documents.notice]]
 table = "port"
 for = "Teraburst"
-work = "ppriest's port for the Hornet core"
+work = "Tourniquet's port for the Hornet core"
 from = "github.com/ppriest/konamihornet-pinedra"
 licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

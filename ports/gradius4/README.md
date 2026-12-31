@@ -1,4 +1,4 @@
-# Gradius IV (ppriest's port)
+# Gradius IV (Tourniquet's port)
 
 Konami's shoot 'em up for its Hornet board (GX837), first released in 1999: the arcade game's own program, run
 on the MiSTer's ARM, with the [Pinedra Hornet core](../hornetcore/) as the board's graphics hardware. The

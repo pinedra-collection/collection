@@ -1,4 +1,4 @@
-# Buriki One (ppriest's port)
+# Buriki One (Tourniquet's port)
 
 SNK's martial arts tournament for its Hyper Neo Geo 64, first released in 1999: the arcade game's own program, run on
 the MiSTer's ARM, with the [Pinedra HyperNG64 core](../hng64core/) as the board's graphics hardware. The program and
