@@ -50,8 +50,9 @@ editions = [{ edition = "Full game", file = "BLOOD.RFF" }]
 [game.install]
 source = "gog-installed"
 prerequisites = """
-Blood: One Unit Whole Blood is on GOG. Its files and those of the CD work (version 1.21). The shareware and
-older versions don't.
+Blood: One Unit Whole Blood is on GOG. Its files and those of the CD work (version 1.21). On the CD they are
+packed inside its installer: install the game on a PC first and take the files from that folder. The shareware
+and older versions don't.
 """
 prerequisites-short = """
 BLOOD.RFF (9,570,681 bytes), SOUNDS.RFF, GUI.RFF, SURFACE.DAT, BLOOD.INI and TILES000.ART to TILES017.ART from
@@ -210,7 +211,9 @@ guide = """
 Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
 of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
 (9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
-`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. The shareware's and older
+`BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. On the CD these files are
+packed inside its installer (`data.z`): install the game on a PC first and
+copy the folder it was installed to. The shareware's and older
 versions' files do not work, and the install leaves them where they are.
 Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
 files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you
