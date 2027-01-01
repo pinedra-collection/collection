@@ -64,7 +64,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [MAZTIC](petitgames/) (`maztic`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [SKI ZONE](petitgames/) (`skizone`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [DARUMATRON](petitgames/) (`darumatron`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
-| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.3 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
+| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.4 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
 | [Power Stone 2](powerstone2/) (`powerstone2`) | `powerstone2` | kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the USA Dreamcast disc's image (T-1211N, version 1.000) |
 | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
 | Quake II (`q2`) | `quake2` | Yamagi Quake II 8.60 (`QUAKE2_8_60`) | your copy, or the demo that comes with Pinedra GPU |
