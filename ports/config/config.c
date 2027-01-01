@@ -2919,6 +2919,8 @@ static int pw_rows(int g, int *rows)
         rows[n++] = SET_PW_PRESET;
         rows[n++] = SET_PW_RATE;
         rows[n++] = SET_PW_FILTER;
+        rows[n++] = SET_PW_CONTROLLER;
+        rows[n++] = SET_PW_CAMERA;
         if (setv[g][SET_PW_PRESET]) {
             rows[n++] = SET_PW_ASPECT;
             rows[n++] = SET_PW_PANEL;
@@ -8681,7 +8683,7 @@ static void action(int a)
             return;
         }
         if (a == A_OK && k == SET_PW_RESET) {
-            for (int s = SET_PW_SIZE; s <= SET_PW_CAMERA; s++)
+            for (int s = SET_PW_SIZE; s < SET_PW_RESET; s++)
                 setv[g][s] = SETTINGS[s].def;
             say(save_game(g) ? "Defaults restored" : "Couldn't save the settings");
             return;
@@ -9543,6 +9545,11 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     int tf = compact ? F_HEAD : F_TITLE;
     ui_text(tf, x, y, fit(tf, GAMES[g].name, iw), C(P_TEXT, a), 0);
     y += ui_line_height(tf) * 1.25f;
+    /* On the compact Pilotwings page the extra controls need the space below
+     * the title. Fade out the installation details as Settings slides in.
+     * In portrait mode the header already has a panel of its own. */
+    float title_end = y, fold = compact && !tate && pw_game(g) ? sm_set : 0;
+    a *= fmaxf(0, 1 - 3 * fold);
     /* the engine, and the version of Pinedra's changes to it (DIR/VERSION), "Engine: QuakeSpasm 0.97.0
      * (p-mod 0.2.0)": one line, in the small size where it does not fit (until 0.11.10 the version went
      * onto a line of its own) */
@@ -9639,7 +9646,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
         y += lstep;
     }
     *two_out = two;
-    return y;
+    return y + (title_end - y) * fold;
 }
 
 /* the game's settings in the right side, from y; the help at the panel's foot (bottom) */

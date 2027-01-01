@@ -1,7 +1,8 @@
 # Read only the choices offered by the Pilotwings page. No user text is run.
 pw64_settings() {
     # The driver reads the override at context creation. Default to bilinear on every launch.
-    unset PND_THREE_POINT
+    # The game checks the presence of PW64_KUN_N64, even when set to zero.
+    unset PND_THREE_POINT PW64_KUN_N64
     preset=normal
     size=auto
     PW64_ASPECT=4:3
@@ -19,6 +20,8 @@ pw64_settings() {
                 pw_rate=60|pw_rate=30) PW64_RENDER_HZ=${entry#*=} ;;
                 pw_filter=three) export PND_THREE_POINT=1 ;;
                 pw_filter=bilinear) unset PND_THREE_POINT ;;
+                pw_controller=n64) export PW64_KUN_N64=1 ;;
+                pw_controller=mister) unset PW64_KUN_N64 ;;
                 pw_aspect=4:3|pw_aspect=16:9) PW64_ASPECT=${entry#*=} ;;
                 pw_size=auto|pw_size=480) size=${entry#*=} ;;
                 pw_lod=125|pw_lod=100) PW64_LOD=${entry#*=} ;;
@@ -35,7 +38,6 @@ pw64_settings() {
         PW64_LOD=100
         PW64_MIPMAPS=1
         PW64_MSAA=1
-        PW64_ANALOG_CAMERA=1
     fi
     PW64_4X3_HEIGHT=768
     if [ "$size" = 480 ]; then
