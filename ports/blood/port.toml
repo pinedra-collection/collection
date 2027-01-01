@@ -1,6 +1,7 @@
 #:schema ../config/ports/port.schema.json
 id = "blood"
 programs = ["nblood"]
+shares = ["timidity"]
 
 [port]
 engine = "NBlood (WindyCityJess's port)"
@@ -108,6 +109,36 @@ row = "none"
 url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Blood.png"
 fit = "cover"
 
+[game.music]
+sources = [{ format = "folder", at = "." }, { format = "blood-rff", at = "SOUNDS.RFF" }]
+# Blood (Daniel Bernstein, Guy Whitmore): the CD's eight pieces where the player has put them into the folder as
+# blood02.ogg to blood09.ogg (GOG's copy has them), by the CD's titles (blood-wiki.org's Music page). Then the
+# twelve MIDI files of SOUNDS.RFF: PESTIS and UNHOLY go by the CD's first two, whose names they bear and which
+# the levels that play them name as their Track; the others have no titles, so each goes by the first level whose entry in BLOOD.INI names it as its Song
+tracks-ordered = true
+tracks = [
+  { file = "blood02", title = "Pestis Cruento" },
+  { file = "blood03", title = "Unholy Voices" },
+  { file = "blood04", title = "Dark Carnival" },
+  { file = "blood05", title = "Infuscomus" },
+  { file = "blood06", title = "Father Time" },
+  { file = "blood07", title = "Waiting for the End" },
+  { file = "blood08", title = "Fate of the Damned" },
+  { file = "blood09", title = "Double, Double, Toil and Trouble" },
+  { file = "PESTIS", title = "Pestis Cruento" },
+  { file = "UNHOLY", title = "Unholy Voices (E1M1: Cradle to Grave)" },
+  { file = "CBLOOD10", title = "E1M2: Wrong Side of the Tracks" },
+  { file = "CBLOOD4", title = "E1M4: Dark Carnival" },
+  { file = "CBLOOD5", title = "E1M6: The Great Temple" },
+  { file = "CBLOOD7", title = "E1M7: Altar of Stone" },
+  { file = "CBLOOD2", title = "E2M1: Shipwrecked" },
+  { file = "CBLOOD3", title = "E2M2: The Lumber Mill" },
+  { file = "CBLOOD1", title = "E2M4: The Overlooked Hotel" },
+  { file = "CBLOOD6", title = "E2M8: The Lair of Shial" },
+  { file = "CBLOOD8", title = "E3M1: Ghost Town" },
+  { file = "CBLOOD9", title = "E3M4: The Sick Ward" },
+]
+
 [game.catalogue]
 linked = true
 description = "[WindyCityJess's port](https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection) of NBlood, its release (`VERSION`, SHA-256 in `build.sh`)"
@@ -198,6 +229,24 @@ row = "none"
 [game.artwork.thumbnail]
 url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Blood.png"
 fit = "cover"
+
+[game.music]
+sources = [{ format = "blood-rff", at = "SOUNDS.RFF" }]
+# Cryptic Passage has no music of its own: its levels play nine of Blood's MIDI files (CRYPTIC.INI's Song lines),
+# each here under the first of its levels that plays it. The three it does not play are left out
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "CBLOOD8", title = "CP01: Boat Docks" },
+  { file = "PESTIS", title = "CP02: Old Opera House" },
+  { file = "CBLOOD10", title = "CP03: Gothic Library" },
+  { file = "CBLOOD9", title = "CP04: Lost Monastery" },
+  { file = "CBLOOD1", title = "CP05: Steamboat" },
+  { file = "CBLOOD3", title = "CP06: Graveyard" },
+  { file = "UNHOLY", title = "CP07: Mountain Pass" },
+  { file = "CBLOOD7", title = "CP08: Abysmal Mine" },
+  { file = "CBLOOD2", title = "CPBB02: Pits of Blood" },
+]
 
 [game.catalogue]
 description = "the same"

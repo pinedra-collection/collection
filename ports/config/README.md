@@ -178,7 +178,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   into the bug report.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
-  Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
+  Duke Nukem 3D's MIDI files, Blood's in its `SOUNDS.RFF`, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
   `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
   a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the ADX files among a disc's unpacked files

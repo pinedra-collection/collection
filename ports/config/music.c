@@ -856,6 +856,62 @@ static void scan_grp(const char *path, int midi_ok, ilist *L)
     fclose(f);
 }
 
+/* Blood's music: the .MID entries of its resource file (SOUNDS.RFF; Monolith's RFF, as NBlood's resource.cpp reads
+ * it). A header of 32 bytes: "RFF" 0x1A, the version (0x200, 0x300, 0x301), at 8 where the directory is, at 12 its
+ * entries' number. The directory: 48 bytes an entry, at 16 its offset, 20 its size, 32 its flags, 33 its type
+ * (3 letters), 36 its name (8). From version 3.0 the directory is enciphered: each byte XOR half a 16-bit key that
+ * grows by one a byte, begun at the directory's offset (3.0) or twice it (3.1). An entry with flag 0x10 has its
+ * first 256 bytes enciphered the same way from key 0 (mtrack.rff: open_track undoes it) */
+static void rff_crypt(uint8_t *p, size_t n, unsigned key)
+{
+    for (size_t i = 0; i < n; i++, key++)
+        p[i] ^= (uint8_t)((key & 0xffff) >> 1);
+}
+
+static void scan_rff(const char *path, ilist *L)
+{
+    FILE *f = fopen(path, "rb");
+    uint8_t h[32], *d = NULL;
+    struct stat st;
+    if (!f)
+        return;
+    if (!fstat(fileno(f), &st) && fread(h, 1, 32, f) == 32 && !memcmp(h, "RFF\x1a", 4) && rd32(h + 12) <= 65536 &&
+        (d = read_at(f, rd32(h + 8), rd32(h + 12) * 48u))) {
+        unsigned ver = rd16(h + 4), cnt = rd32(h + 12);
+        if (ver >= 0x300)
+            rff_crypt(d, cnt * 48u, rd32(h + 8) * (1 + (ver & 0xff)));
+        int first = L->n;
+        for (unsigned i = 0; i < cnt; i++) {
+            const uint8_t *e = d + 48 * i;
+            unsigned off = rd32(e + 16), len = rd32(e + 20);
+            uint8_t m[4];
+            if (strncasecmp((const char *)e + 33, "MID", 3) || len < 16 || (long long)off + len > st.st_size ||
+                fseek(f, off, SEEK_SET) || fread(m, 1, 4, f) != 4)
+                continue;
+            if (e[32] & 0x10)
+                rff_crypt(m, 4, 0);
+            if (memcmp(m, "MThd", 4))
+                continue;
+            item *it = push(L);
+            if (!it)
+                break;
+            char b[9];
+            snprintf(b, sizeof b, "%.8s", (const char *)e + 36);
+            title_case(b, it->t.label, sizeof it->t.label);
+            snprintf(it->t.path, sizeof it->t.path, "%s", path);
+            snprintf(it->key, sizeof it->key, "%s", b);
+            snprintf(it->nm, sizeof it->nm, "%s", b);
+            it->t.kind = MT_RANGE;
+            it->t.off = off, it->t.len = len;
+            it->t.midi = 1;
+            it->t.rff = (e[32] & 0x10) != 0;
+        }
+        qsort(L->v + first, (size_t)(L->n - first), sizeof *L->v, by_key);
+    }
+    free(d);
+    fclose(f);
+}
+
 /* Ikaruga (hust's port): its music is no audio file but sequences that the arcade's sound driver plays on its sound
  * chip (the AICA), so its port's ikaruga-music plays them, the driver on the chip emulated as in the game, beside it
  * in bin/. Its list ("-l": a line a piece, its number, length and fade in ms, its name) in the port's order.
@@ -1345,6 +1401,8 @@ static void scan_source(const char *kind, unsigned rate, const char *p, const ch
         scan_hexen(p, base, L);
     else if (!strcmp(kind, "g"))
         scan_grp(p, midi_ok, L);
+    else if (!strcmp(kind, "rff") && midi_ok)
+        scan_rff(p, L);
     else if (!strcmp(kind, "a"))
         scan_adx(p, id, L);
     else if (!strcmp(kind, "i"))
@@ -2300,6 +2358,8 @@ static Mix_Music *open_track(const mtrack *t, void **mem, char *err, size_t en)
         d = read_at(f, t->off, t->len);
         n = t->len;
         fclose(f);
+        if (t->rff && d)
+            rff_crypt(d, n < 256 ? n : 256, 0);
         unsigned ms = t->opl && opl_exe[0] && d ? mus_ms(d, n) : 0;
         if (ms) {
             free(d);

@@ -60,8 +60,8 @@ LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'r
 METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
 FITS = {'stretch': 'FIT_STRETCH', 'cover': 'FIT_COVER', 'contain': 'FIT_CONTAIN', 'tile': 'FIT_TILE'}
 MUSIC = {'folder': 'd', 'zip-folder': 'z', 'adx': 'a', 'afs': 'afs', 'doom-wad': 'wd', 'heretic-wad': 'wh',
-         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'gamemaker': 'gm', 'godot': 'pck',
-         'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
+         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'blood-rff': 'rff',
+         'gamemaker': 'gm', 'godot': 'pck', 'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
 
 
 class Mistake(Exception):
