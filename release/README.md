@@ -380,10 +380,10 @@ Cave Story is freeware: "Get the game" downloads all of it, with Aeon Genesis'
 English translation.
 
 Celeste needs your own copy of itch.io's Linux download (DRM-free). Put its game
-folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, into the
-install folder. Steam's copy can't be used: it starts only with the Steam client
-running. The program is downloaded when you install the game, so the MiSTer has
-to be online then. After that the game's sound is converted once, which takes
+folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, or those
+three alone, into the install folder. Steam's copy can't be used: it starts only
+with the Steam client running. The program is downloaded when you install the
+game, so the MiSTer has to be online then. After that the game's sound is converted once, which takes
 about an hour. To leave, open the OSD and choose Quit to Pinedra
 Collection. gmcnaught's port: https://github.com/gmcnaught/celeste-mister
 
@@ -655,10 +655,12 @@ unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
 downloaded when you install the game, so the MiSTer has to be online then. The
 left stick steers, the right stick looks around. Normal uses 640 x 480 with
 MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
-30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
-as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
-keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
-detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
+30 or 60 fps. Controller selects MiSTer or N64 artwork for demos, help and
+prompts. Analogue camera controls smooth camera movement and map zoom on
+either preset. Both presets offer Bilinear and Three-point texture filtering.
+Three-point needs core 1.7.0 or newer. Older cores keep Bilinear. In Enhanced,
+select Show advanced to change resolution, detail distances, mipmaps or MSAA.
+For more information, see Turbochop's port at
 https://github.com/Turbochop/pilotwings64-pinedra
 
 Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
