@@ -15,11 +15,13 @@ sizes = ["640x480", "720x540", "800x600", "960x720", "1280x960", "1440x1080"]
 [[game]]
 title = "Star Wars - X-Wing"
 platform = ["PC"]
+categories = ["Racing, flying & sports", "Strategy & simulation"]
 developers = ["Totally Games"]
 publishers = ["LucasArts", "U.S. Gold"]
 year = 1993
 blurb = """
 Fly the 1993, 1994 CD or 1998 edition with Classic or Modern graphics. Use a keyboard to register your first pilot.
+Music in flight requires the 1993 or 1994 edition, even when flying with the 1998 engine.
 Select or F11 opens settings. Choose the flight engine and renderer on Game.
 OpenXW by elyosh and contributors. MiSTer port by Andrea Bogazzi. https://github.com/asturur/openxw-mister
 """
@@ -59,20 +61,9 @@ target-folder = "1994"
 case = "lower"
 releases = [{ size = 89526528 }]
 
-[[game.install.file]]
-edition = "1993"
-match = [
-  "TINY.FNT", "MICRO.FNT", "VGA.PAC", "RESOURCE/SPECIES.LFD", "RESOURCE/BWING.CFT", "RESOURCE/ADLIB.LFD",
-  "CP/XWING.INT", "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
-  "CP/AWINGP.PNL", "CP/BWINGP.PNL", "CP/PARTS.PNL", "CP/CAMERAP.PNL", "CP/CAMERA.LFD", "CP/FILM.LFD",
-  "MISSION/*.*", "SHIP1.XID", "SHIP2.XID", "SHIP3.XID", "SHIP4.XID", "TOUR1.XID", "TOUR2.XID", "TOUR3.XID",
-  "RESOURCE/BMISSION.LFD", "TOUR5.XID",
-]
-in = "1993"
-required = true
-target-folder = "1993"
-case = "upper"
-
+# The installer keeps the first match for each destination. Copy optional
+# files first and finish with one exact file the engine checks, outside all
+# earlier wildcards. All eight Windows LST files are listed explicitly.
 [[game.install.file]]
 edition = "1993"
 match = [
@@ -83,18 +74,27 @@ target-folder = "1993"
 case = "upper"
 
 [[game.install.file]]
-edition = "1994"
+edition = "1993"
 match = [
   "TINY.FNT", "MICRO.FNT", "VGA.PAC", "RESOURCE/SPECIES.LFD", "RESOURCE/BWING.CFT", "RESOURCE/ADLIB.LFD",
-  "CP/XWING.INT", "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
+  "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
   "CP/AWINGP.PNL", "CP/BWINGP.PNL", "CP/PARTS.PNL", "CP/CAMERAP.PNL", "CP/CAMERA.LFD", "CP/FILM.LFD",
-  "MISSION/*.*", "RESOURCE/BLAST.LFD", "RESOURCE/SFX.LFD", "RESOURCE/SPEECH.LFD", "RESOURCE/XWING.LFD",
-  "RESOURCE/ROLAND.LFD", "RESOURCE/GMIDI.LFD", "RESOURCE/LGMUSIC.LFD", "RESOURCE/TLMUSIC.LFD",
-  "RESOURCE/INMUSIC.LFD", "RESOURCE/MISSIONS.LFD", "RESOURCE/MAINMENU.LFD", "CLASSIC/*.*",
+  "MISSION/*.*", "SHIP1.XID", "SHIP2.XID", "SHIP3.XID", "SHIP4.XID", "TOUR1.XID", "TOUR2.XID", "TOUR3.XID",
+  "RESOURCE/BMISSION.LFD", "TOUR5.XID",
+  # Views referenced by the four B-Wing edition cockpit definitions.
+  "CP/AUP.LFD", "CP/AWING12.LFD", "CP/AWING12H.LFD", "CP/AWING2.LFD", "CP/AWING2H.LFD",
+  "CP/AWING3.LFD", "CP/AWING3H.LFD", "CP/AWING5.LFD", "CP/AWING5H.LFD", "CP/AWING6H.LFD",
+  "CP/AWINGFL.LFD", "CP/B12HIGH.LFD", "CP/B2CLK.LFD", "CP/B2HIGH.LFD", "CP/B3CLK-B.LFD",
+  "CP/B3HIGH.LFD", "CP/BFULL.LFD", "CP/BWING12.LFD", "CP/CRT.LFD", "CP/XUP.LFD",
+  "CP/XWING12.LFD", "CP/XWING12H.LFD", "CP/XWING2.LFD", "CP/XWING2H.LFD", "CP/XWING3.LFD",
+  "CP/XWING3H.LFD", "CP/XWING5.LFD", "CP/XWING5H.LFD", "CP/XWING6.LFD", "CP/XWING6H.LFD",
+  "CP/XWINGFL.LFD", "CP/YWING12.LFD", "CP/YWING2.LFD", "CP/YWING3.LFD", "CP/YWING5.LFD",
+  "CP/YWING6.LFD", "CP/YWINGFL.LFD",
+  "CP/XWING.INT",
 ]
-in = "1994"
+in = "1993"
 required = true
-target-folder = "1994"
+target-folder = "1993"
 case = "upper"
 
 [[game.install.file]]
@@ -107,30 +107,47 @@ target-folder = "1994"
 case = "upper"
 
 [[game.install.file]]
+edition = "1994"
+match = [
+  "TINY.FNT", "MICRO.FNT", "VGA.PAC", "RESOURCE/SPECIES.LFD", "RESOURCE/BWING.CFT", "RESOURCE/ADLIB.LFD",
+  "CP/YWING.INT", "CP/AWING.INT", "CP/BWING.INT", "CP/XWINGP.PNL", "CP/YWINGP.PNL",
+  "CP/AWINGP.PNL", "CP/BWINGP.PNL", "CP/PARTS.PNL", "CP/CAMERAP.PNL", "CP/CAMERA.LFD", "CP/FILM.LFD",
+  "MISSION/*.*", "RESOURCE/BLAST.LFD", "RESOURCE/SFX.LFD", "RESOURCE/SPEECH.LFD", "RESOURCE/XWING.LFD",
+  "RESOURCE/ROLAND.LFD", "RESOURCE/GMIDI.LFD", "RESOURCE/LGMUSIC.LFD", "RESOURCE/TLMUSIC.LFD",
+  "RESOURCE/INMUSIC.LFD", "RESOURCE/MISSIONS.LFD", "RESOURCE/MAINMENU.LFD", "CLASSIC/*.*",
+  "CP/XWING.INT",
+]
+in = "1994"
+required = true
+target-folder = "1994"
+case = "upper"
+
+[[game.install.file]]
 edition = "1998"
 match = [
-  "IVFiles/XWING.OPT", "IVFiles/SPEC320.LST", "IVFiles/SPEC640.LST", "IVFiles/SPEC2320.LST",
-  "IVFiles/SPEC2640.LST", "IVFiles/SPEC3320.LST", "IVFiles/SPEC3640.LST", "IVFiles/DSTAR320.LST",
-  "IVFiles/DSTAR640.LST", "X-Wing Data/*.XID", "X-Wing Data/*.FNT", "X-Wing Data/VGA.PAC",
-  "X-Wing Data/CP640/XWINGP.PNL", "X-Wing Data/CP640/YWINGP.PNL", "X-Wing Data/CP640/AWINGP.PNL",
-  "X-Wing Data/CP640/BWINGP.PNL", "X-Wing Data/CP640/PARTS.PNL", "X-Wing Data/RESOURCE/MAINMENU.LFD",
-  "X-Wing Data/RESOURCE/XWING.LFD", "X-Wing Data/RESOURCE/BLAST.LFD", "X-Wing Data/MISSION/*.*",
-  "X-Wing Data/CLASSIC/*.*", "XWINGCD/MUSIC/MAINMENU.WAV", "XWINGCD/TALK/ACKBAR/ACKBAR.P02",
+  "IVFiles/*.OPT", "IVFiles/*.ACT", "X-Wing Data/CP640/*.PNL", "X-Wing Data/CP640/*.LFD",
+  "X-Wing Data/CP640/*.INT", "X-Wing Data/RESOURCE/*.ICO", "X-Wing Data/RESOURCE/*.LFD",
+  "XWINGCD/MUSIC/*.WAV", "XWINGCD/TALK/ACKBAR/*.*", "XWINGCD/TALK/DODONNA/*.*",
+  "XWINGCD/X-WING DATA/RESOURCE/*.LFD",
 ]
 in = "1998"
-required = true
 target-folder = "1998"
 case = "upper"
 
 [[game.install.file]]
 edition = "1998"
 match = [
-  "IVFiles/*.OPT", "IVFiles/*.ACT", "IVFiles/*.LST", "X-Wing Data/CP640/*.PNL", "X-Wing Data/CP640/*.LFD",
-  "X-Wing Data/CP640/*.INT", "X-Wing Data/RESOURCE/*.ICO", "X-Wing Data/RESOURCE/*.LFD",
-  "XWINGCD/MUSIC/*.WAV", "XWINGCD/TALK/ACKBAR/*.*", "XWINGCD/TALK/DODONNA/*.*",
-  "XWINGCD/X-WING DATA/RESOURCE/*.LFD",
+  "IVFiles/XWING.OPT", "IVFiles/SPEC320.LST", "IVFiles/SPEC640.LST", "IVFiles/SPEC2320.LST",
+  "IVFiles/SPEC2640.LST", "IVFiles/SPEC3320.LST", "IVFiles/SPEC3640.LST", "IVFiles/DSTAR320.LST",
+  "X-Wing Data/*.XID", "X-Wing Data/*.FNT", "X-Wing Data/VGA.PAC",
+  "X-Wing Data/CP640/XWINGP.PNL", "X-Wing Data/CP640/YWINGP.PNL", "X-Wing Data/CP640/AWINGP.PNL",
+  "X-Wing Data/CP640/BWINGP.PNL", "X-Wing Data/CP640/PARTS.PNL", "X-Wing Data/RESOURCE/MAINMENU.LFD",
+  "X-Wing Data/RESOURCE/XWING.LFD", "X-Wing Data/RESOURCE/BLAST.LFD", "X-Wing Data/MISSION/*.*",
+  "X-Wing Data/CLASSIC/*.*", "XWINGCD/MUSIC/MAINMENU.WAV", "XWINGCD/TALK/ACKBAR/ACKBAR.P02",
+  "IVFiles/DSTAR640.LST",
 ]
 in = "1998"
+required = true
 target-folder = "1998"
 case = "upper"
 
@@ -168,6 +185,7 @@ For extracted files, X-Wing accepts one or more editions in year folders
 in `pinedra/install/`. Use `1993/` for the DOS game with B-Wing, `1994/`
 for the Collector's CD files or GOG's game.gog (89,526,528 bytes), and
 `1998/` for the Windows game's IVFiles, X-Wing Data and XWINGCD folders.
+Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
 Select or F11 opens the settings panel.
 """

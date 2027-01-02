@@ -1,0 +1,108 @@
+#:schema ../config/ports/port.schema.json
+id = "gradius4"
+programs = ["gradius4"]
+shares = ["hornet"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://github.com/ppriest/konamihornet-pinedra"]
+installed-file = "../hornet/gradius4"
+
+# The arcade game's own program, run by the port's program, which all games of the board share (ports/hornet), on the
+# Hornet core. The folder's prepare.sh makes what that program reads from MAME's gradius4 set
+[[game]]
+title = "Gradius IV"
+platform = ["Arcade (Konami Hornet)"]
+categories = ["Shoot 'em ups"]
+developers = ["Konami"]
+publishers = ["Konami"]
+year = 1999
+blurb = """
+Konami's shoot 'em up of 1999 for its Hornet board, the fourth Gradius, known as Gradius IV: Fukkatsu in
+Japan. This is the arcade game itself, for one or two players. It needs MAME's gradius4 set: gradius4.zip. If
+it says RTC checksum error at its first start, choose Service Mode in the OSD, then go up to the last line and
+press Start on each of the three pages that follow. The second asks: choose Yes. To leave, open the OSD and
+choose Quit to Pinedra Collection. Tourniquet's port: https://github.com/ppriest/konamihornet-pinedra
+"""
+size-mb = 60
+cores = [{ gpu = "hornet" }]
+
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://en.wikipedia.org/wiki/Gradius_IV"
+note = "The arcade game"
+
+[[game.source]]
+reference = ["year"]
+url = "https://web.archive.org/web/20090416050323/http://www.konami.co.jp/press/1999/r.11.02.02.html"
+note = "Konami's press release, by way of Wikipedia: 4 February 1999. MAME has 1998"
+
+# prgrom.bin is the last image that is made
+[game.data]
+missing-msg = "gradius4.zip, MAME's gradius4 set"
+editions = [
+  { edition = "Arcade (Konami Hornet)", file = "prgrom.bin" },
+  { edition = "Arcade (Konami Hornet)", file = "gradius4.zip" },
+]
+
+# the set's zip, as it is
+[game.install]
+source = "copy-only"
+prerequisites = """
+Gradius IV needs MAME's gradius4 set of the arcade game: gradius4.zip. No BIOS set.
+"""
+prerequisites-short = "gradius4.zip"
+
+[[game.install.file]]
+match = "gradius4.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+analog-video-only = true
+
+# libretro-thumbnails: the arcade flyer's upper part, with the logo
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Gradius%20IV_%20Fukkatsu%20%28ver%20JAC%29.png"
+crop = [0.0, 0.0, 1.0, 0.493]
+fit = "cover"
+
+[game.music]
+unreadable = "Gradius IV"
+
+[game.catalogue]
+linked = true
+description = """
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+"""
+prerequisites = "your copy: the arcade's ROM set (MAME's `gradius4`)"
+
+[documents]
+guide-entry = """
+- Gradius IV (Tourniquet's port: the arcade game's own program, on the
+  Pinedra Hornet core)
+"""
+guide = """
+Gradius IV is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
+core, which needs an SDRAM module. It needs MAME's gradius4 set of the arcade
+game: gradius4.zip. No BIOS set. If it says RTC checksum error at its first
+start, choose Service Mode in the OSD, then go up to the last line and press
+Start on each of the three pages that follow. The second asks: choose Yes. The
+OSD has the game's own lines: Monitor Type, Skip Post and Invincibility.
+Aspect ratio, the analog video and the CRT settings are in Pinedra
+Collection's Settings, Display. To leave, open the OSD and choose Quit to
+Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Gradius IV"
+work = "Tourniquet's port for the Hornet core"
+from = "github.com/ppriest/konamihornet-pinedra"
+licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

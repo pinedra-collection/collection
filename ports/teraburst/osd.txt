@@ -1,0 +1,15 @@
+# The lines in the OSD. src/port/input.c has the same names. The core itself reads the first one. New lines go at the end:
+# the choices players saved keep their meaning by their places
+monitor = Monitor Type: 15KHz, 24KHz
+# These games have no 15 kHz picture of their own: it is sent interlaced
+weave = HDMI deinterlace: Bob, Weave
+post = Skip Post: On, Off
+-
+# Auto: a stick at its end is a d-pad, else it aims
+stick1 = P1 stick: Auto, Aim, D-pad
+stick2 = P2 stick: Auto, Aim, D-pad
+mouse = Mouse aims: P1, P2, Off
+# A white border for a Sinden light gun's camera. The core reads this bit itself
+border @77 = Sinden border: Off, On
+-
+service = Service Mode

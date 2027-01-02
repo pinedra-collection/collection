@@ -55,10 +55,11 @@ installed-file = "mygame"
 
 - `id` is the folder's name, and `build.sh` makes `<id>-mister`. Titles are sorted by it.
 - `programs` are the processes `run.sh` starts, by their file names.
-- `authors` are the people who made the MiSTer port, not the game. For an upstream engine that is built here it is `[]`,
-  and `repo` has the upstream's address.
+- `authors` are the people who made the MiSTer port, not the game. There is at least one: Ported by in the Games page's
+  menu lists the games by them. For an upstream engine that is built here they are those who built it for the MiSTer, and
+  `repo` has the upstream's address.
 - The game's page shows the port as "somebody's port", made from the author. Add `engine` where that doesn't fit: an engine
-  (`engine = "QuakeSpasm 0.97.0"`), or a port with no author or several.
+  (`engine = "QuakeSpasm 0.97.0"`), or a port with several authors.
 - `installed-file` is a file in `/media/fat/pinedra/<id>/` that is there once the port is.
 
 `delivery` says how the program gets onto the MiSTer. `tools/titles.py` compares it with the port's `build.sh`:
@@ -77,6 +78,7 @@ Add `own-main = true` only when the port brings its own MiSTer main program.
 [[game]]
 title = "My Game"
 platform = ["PC"]
+categories = ["Platformers"]
 developers = ["A Studio"]
 publishers = ["A Publisher"]
 year = 1997
@@ -89,9 +91,13 @@ size-mb = 40
 
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
+- `categories` is where players find the game in the Games page's menu: `"First-person shooters"`, `"Shoot 'em ups"`,
+  `"Lightgun"`, `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
+  `"Puzzle & skill"`, `"Arcade"`, `"Doujin"` or `"Demos"`. One is enough. Name more where players look for it in each.
+  `"Doujin"` is for the games of hobby developers in Japan, and stands beside the kind of game.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
   page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
-- These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty: `[]`,
+- These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty (but `authors`): `[]`,
   or `""` for the year and the blurb. Don't guess.
 - `blurb` is the text on the game's page: what the game is, who ported it, the controls a player has to know, the
   port's address. Line breaks count as spaces.
@@ -114,6 +120,8 @@ note = "The PC version"
 |---|---|
 | It needs OpenGL ES 2 | `cores = [{ gpu = "es2" }]` |
 | It is a Dreamcast or NAOMI program for the SPEC VR2 core | `cores = [{ gpu = "vr2" }]` |
+| It is a game of Konami's Hornet board | `cores = [{ gpu = "hornet" }]` |
+| It is a game of SNK's Hyper Neo Geo 64 | `cores = [{ gpu = "hng64" }]` |
 | The port expects another core name | `cores = [{ name = "ACGC" }]` |
 
 ## 4. What shows that it is installed
@@ -189,6 +197,7 @@ do = "place-files"
 | A ROM set, a disc's image, or a PC game's single file | `"copy-only"` | Copy ... into the install folder. |
 | A game installed from Steam | `"pc"` | From an install on a PC (Steam): copy ... |
 | A game installed from GOG or Steam | `"gog-installed"` | From an install on a PC (GOG or Steam): copy ... |
+| A game from itch.io, unpacked on a PC | `"itch"` | From itch.io, unpacked on a PC: copy ... |
 | The same, or GOG's setup file as it is | `"gog-setup"` | Both ways. `setup-file` names the setup file you tried |
 
 `prerequisites-short` is the "..." in those sentences, so it has no full stop.
@@ -350,8 +359,31 @@ asks to go along with the files.
 
 ## 6. Settings
 
-Every game has the common rows, such as Resolution and Vertical sync, without an entry. Write `[game.settings]` for what
-differs:
+Every game on the shared core has the common rows without an entry. `run.sh` gets the player's choices from one line,
+before it starts the game:
+
+```sh
+. /media/fat/pinedra/settings.sh "${PND_GAME:-mygame}"      # the game's id
+```
+
+| Row | What `settings.sh` sets | What is left for the port |
+|---|---|---|
+| Resolution | `pnd_w` and `pnd_h` (neither: 640 x 480), `PND_240P=1` for 640 x 240 | Open the window at that size |
+| Vertical sync | `PND_VSYNC` | Nothing: the driver does it |
+| Show FPS | `pnd_fps`, 0 or 1 | Turn on the game's own counter, or set `PND_HUD=1` for the driver's (`ports/a7xpg/run.sh`) |
+| Frame rate | `PND_HZ`, only when the player picked a rate | Nothing: the driver does it, see below |
+| Textures | `PND_TEX16` | Nothing: the driver does it |
+| Analog video | Nothing: the daemon sets it in the core | Nothing |
+
+**A locked frame rate, 30 for example, needs no limiter in the game.** With `PND_HZ=30` the driver shows every frame for
+two refreshes at 60 Hz, and the game's swap waits for them. With Vertical sync Off it doesn't wait. The game takes its
+speed from the clock, not from the number of frames. If it has a limiter of its own, `run.sh` turns that off when `PND_HZ`
+is set. A game that can't do this is `paced`, below, and has neither the Vertical sync nor the Frame rate row.
+
+The ES2 core's driver takes these too, but for Textures. On the SPEC VR2 core only Analog video is there. Which setting
+reaches which core is in [`ports/CORES.md`](../../CORES.md).
+
+Write `[game.settings]` for what differs:
 
 | The game | Write |
 |---|---|
@@ -562,7 +594,7 @@ The program that plays the package's games: who made it, where to reach them, ho
 | Key | Value | What |
 |---|---|---|
 | `engine` | text | What plays the games, as their page shows it: "QuakeSpasm 0.97.0". Without it, "AUTHOR's port", which needs exactly one author. |
-| **`authors`** | texts | Who made the MiSTer port, by the names they go by. [] where it is not known, and for an upstream engine built here. |
+| **`authors`** | texts | Who made the MiSTer port, by the names they go by. At least one, also for an upstream engine built here: who built it for the MiSTer. |
 | **`repo`** | texts | The port's repository, or its release page where it has none. For an upstream engine built here, the upstream. [] where there is none. |
 | **`installed-file`** | text | The file in the package's folder that shows the port is installed. |
 | `delivery` | `"bundled"`, `"download"`, `"setup"` | How the program gets onto the MiSTer. Checked against ports/FOLDER/build.sh, which writes source.txt for the last two.<br>bundled: in Pinedra's own package<br>download: a pinned release, fetched and unpacked when a game is installed<br>setup: a pinned release whose own setup installs it |
@@ -588,6 +620,7 @@ A game: one tile in Pinedra Collection.
 | `id` | text | Unique among all games. Left out for the package's main game, which has the package's id and is started by run.sh. Another one is started by ID.sh. Its settings are kept in settings/ID.cfg. |
 | **`title`** | text | The original game's title. |
 | **`platform`** | texts | What the original game came out on: "PC", "Arcade (NAOMI)", "GameCube". Of several, those whose version the port plays. [] where it is not known. |
+| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or more where players look for it in each. Doujin is for the free or small games of hobby developers in Japan, beside the kind of game. |
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |
@@ -621,7 +654,7 @@ An entry.
 | Key | Value | What |
 |---|---|---|
 | `name` | text | The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, "p_" and the title. |
-| `gpu` | `"gl"`, `"es2"`, `"vr2"` | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs |
+| `gpu` | one of the names listed | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs<br>hornet: Pinedra Hornet, for the games of Konami's Hornet board<br>hng64: Pinedra HyperNG64, for the games of SNK's Hyper Neo Geo 64 |
 
 ### `[game.data]`
 
@@ -651,7 +684,7 @@ Install game files: the player puts their own copy into the install folder. What
 
 | Key | Value | What |
 |---|---|---|
-| **`source`** | `"copy-only"`, `"pc"`, `"gog-setup"`, `"gog-installed"` | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked |
+| **`source`** | one of the names listed | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked<br>itch: itch.io's download, unpacked on a PC |
 | `setup-file` | text | With gog-setup: the setup file's name in the version tested. |
 | **`prerequisites`** | text | Instructions: which copy of the game is needed, where it is sold, which versions work. |
 | **`prerequisites-short`** | text | Instructions: the files to copy. It completes "Copy ... into the install folder", so it has no full stop. |
@@ -723,6 +756,7 @@ Every file of a folder, in its own layout.
 | `folder` | text | Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file. |
 | `edition` | text | With side-by-side: the id of the edition it belongs to. |
 | `required` | text | The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side. |
+| `loose` | texts | The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there. |
 | `check` | text | A look into that file: static int NAME(const char \*path) in install_code.inc beside this file. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 
@@ -850,6 +884,7 @@ The rows of the game's settings page beyond the ones every game has, and what ho
 | `low-resolution` | true or false | The game's own picture has 240 lines or fewer, so nothing is lost at 640 x 240. |
 | `fixed-sizes` | true or false | Its engine takes those sizes and no other, so the window is not made smaller for a TV's visible area: the driver scales the picture. |
 | `paced` | true or false | Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row. |
+| `analog-video-only` | true or false | The game draws through its core and not through Pinedra's driver: of the page's video settings only Analog video reaches it. |
 | `vsync` | `"on"`, `"game"` | Vertical sync without a choice of the player's.<br>on: for every new title<br>game: the engine decides. Older titles only: launcher/settings.sh lists them too |
 | `row` | text | The row after the common ones: the id of a setting below, or of a row of config.c: mips (Mipmaps), dl (Auto download), bios (NAOMI BIOS). Without it, Textures. "none" where no texture is mipmapped or converted. |
 | `vr2-rows` | texts | The same on the vr2 core, two at most. Without it, none. |
@@ -957,7 +992,7 @@ A place.
 
 | Key | Value | What |
 |---|---|---|
-| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
+| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>blood-rff: Blood's RFF<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
 | **`at`** | text | The folder or file. "A+B": A's music, with what is missing taken from B. |
 | `rate` | whole number | With pcm, and needed there: the sample rate in Hz. |
 

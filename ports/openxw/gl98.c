@@ -550,6 +550,7 @@ typedef struct {
 } UiFrame;
 static UiFrame ui, shown;
 static int ui_dirty;
+unsigned gl98_room_uploads, gl98_room_draws, gl98_cursor_moves;
 
 // Called while closing settings, between swaps. No frame has been
 // submitted yet, so the first resumed tick uses the new framebuffer.
@@ -581,9 +582,10 @@ int gl98_finish_ui(void)
     UiFrame frame=ui;
     ui=(UiFrame){0};
     int interactive=frame.background && (frame.background==settings_panel || frame.cursor);
+    int moved=memcmp(&frame.position,&shown.position,sizeof frame.position)!=0;
+    if (frame.cursor && frame.cursor==shown.cursor && moved) ++gl98_cursor_moves;
     int changed=ui_dirty || frame.background!=shown.background || frame.cursor!=shown.cursor ||
-                memcmp(&frame.area,&shown.area,sizeof frame.area) ||
-                memcmp(&frame.position,&shown.position,sizeof frame.position);
+                memcmp(&frame.area,&shown.area,sizeof frame.area) || moved;
     ui_dirty=0;
     shown=frame;
     if (!frame.background && !frame.cursor) return GL98_NORMAL;
@@ -613,7 +615,7 @@ void gl98_set_asset_filter(int enabled)
 }
 
 #ifdef XW_CAPTURE
-unsigned gl98_panel_uploads, gl98_pointer_uploads, gl98_room_uploads, gl98_room_draws;
+unsigned gl98_panel_uploads, gl98_pointer_uploads;
 #endif
 
 static void indexed_image(int w, int h, const uint8_t *data, const AeronPaletteEntry *colors)
@@ -643,8 +645,8 @@ static void menu_layer(MenuTexture *cache, const AeronPixelLayerDesc *l)
         cache->generation = f->generation;
         cache->width = f->width;
         cache->height = f->height;
-#ifdef XW_CAPTURE
         if (cache == &room) ++gl98_room_uploads;
+#ifdef XW_CAPTURE
         else ++gl98_pointer_uploads;
 #endif
     }
@@ -664,9 +666,7 @@ int gl98_layer(const AeronPixelLayerDesc *l)
         if (f->format == AERON_PIXEL_FORMAT_INDEX8 && f->palette && f->pitch == f->width &&
             ((f->width == 640 && f->height == 480) || (f->width == 320 && f->height == 200)) &&
             l->blend_mode == AERON_LAYER_BLEND_OPAQUE) {
-#ifdef XW_CAPTURE
             ++gl98_room_draws;
-#endif
             menu_layer(&room, l);
             return 1;
         }

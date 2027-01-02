@@ -3,7 +3,7 @@ id = "tyrian"
 
 [port]
 engine = "OpenTyrian"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/opentyrian/opentyrian"]
 installed-file = "opentyrian"
 
@@ -12,6 +12,7 @@ installed-file = "opentyrian"
 [[game]]
 title = "Tyrian"
 platform = ["PC"]
+categories = ["Shoot 'em ups"]
 developers = ["Eclipse Software"]
 publishers = ["Epic MegaGames"]
 year = 1995

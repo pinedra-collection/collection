@@ -3,8 +3,7 @@
 # itch.io's Linux download's game folder (Celeste.exe of 2572800 bytes beside FNA.dll, taken whole, in
 # its own layout), for Steam's Linux build (its Celeste.exe of 2573824 bytes: not taken, it starts only
 # with the Steam client), for the Windows version (no FNA.dll: XNA's build, which Mono does not run), for
-# the game's files loose in the install folder (not complete: the folder is taken whole, and the install
-# folder, which other games share, never is) and for a game directory that has the game; then the itch.io
+# the game's files loose in the install folder (which other games share: Celeste's own files alone are taken) and for a game directory that has the game; then the itch.io
 # folder's plan runs as Config runs it. The stand-in files are empty or sparse: no game data. Status 0
 # when every plan is as meant.
 cd "$(dirname "$0")/../config" || exit 1
@@ -44,9 +43,23 @@ mkdir -p "$T/windows/celeste" "$T/windows/install/Celeste/Content"
 truncate -s 2572800 "$T/windows/install/Celeste/Celeste.exe"; echo x > "$T/windows/install/Celeste/Content/x.xnb"
 plan windows; complete windows 0; missing windows "Celeste.exe"
 # 4 the game folder's files loose in the install folder (which other games share, so not taken whole): not
-#   complete, missing Content, rather than Celeste.exe alone
-mkdir -p "$T/loose/celeste"; game_folder "$T/loose/install" 2572800
-plan loose; complete loose 0; missing loose "Content"
+#   whole: the game's own files and Content are taken, another game's folder beside them is not
+mkdir -p "$T/loose/celeste" "$T/loose/install/id1" "$T/loose/install/Other/Content"; game_folder "$T/loose/install" 2572800
+echo x > "$T/loose/install/id1/pak0.pak"; echo x > "$T/loose/install/readme.txt"; echo x > "$T/loose/install/Other/Content/x"
+plan loose; complete loose 1
+has loose Celeste.exe Celeste.exe; has loose FNA.dll FNA.dll; has loose Content/Dialog/English.txt Content/Dialog/English.txt
+others() { ! grep -qE '^  /install/(id1|readme|Other|lib64)' "$T/$1.out" || { echo "FAILED: $1: takes others' files"; bad=1; }; }
+others loose
+#   the same three at the top of a USB drive
+mkdir -p "$T/usb/celeste" "$T/usb/install" "$T/media/usb0"; game_folder "$T/media/usb0" 2572800
+INST_USB=$T/media/usb plan usb; complete usb 1
+# 4b loose, without Content, and the folder without it: missing Content; loose Steam's: missing Celeste.exe
+mkdir -p "$T/part/celeste"; game_folder "$T/part/install" 2572800; rm -r "$T/part/install/Content"
+plan part; complete part 0; missing part "Content"
+mkdir -p "$T/part2/celeste"; game_folder "$T/part2/install/Celeste" 2572800; rm -r "$T/part2/install/Celeste/Content"
+plan part2; complete part2 0; missing part2 "Content"
+mkdir -p "$T/steam2/celeste"; game_folder "$T/steam2/install" 2573824
+plan steam2; complete steam2 0; missing steam2 "Celeste.exe"
 # 5 a game directory that has the game: complete, nothing to do
 mkdir -p "$T/there/celeste/Content" "$T/there/install"; truncate -s 2572800 "$T/there/celeste/Celeste.exe"
 plan there; complete there 1; none there
@@ -56,5 +69,12 @@ tail -1 "$T/itch.out" | grep -qx "state 2, error ''" || { echo "FAILED: the inst
 [ "$(stat -c %s "$T/itch/celeste/Celeste.exe" 2> /dev/null)" = 2572800 ] || { echo "FAILED: the install: Celeste.exe"; bad=1; }
 [ -f "$T/itch/celeste/Content/Dialog/English.txt" ] || { echo "FAILED: the install: Content/"; bad=1; }
 echo "install: $(tail -1 "$T/itch.out")"
+# 7 the loose files' plan run: in place, the other games' files still in the install folder
+plan loose install
+tail -1 "$T/loose.out" | grep -qx "state 2, error ''" || { echo "FAILED: the loose install: $(tail -1 "$T/loose.out")"; bad=1; }
+for f in celeste/Celeste.exe celeste/FNA.dll celeste/Content/Dialog/English.txt install/id1/pak0.pak install/readme.txt install/Other/Content/x; do
+    [ -f "$T/loose/$f" ] || { echo "FAILED: the loose install: no $f"; bad=1; }
+done
+[ ! -e "$T/loose/install/Content" ] || { echo "FAILED: the loose install: Content is still there"; bad=1; }
 [ $bad = 0 ] && echo "celeste_install: ok" || echo "celeste_install: FAILED"
 exit $bad

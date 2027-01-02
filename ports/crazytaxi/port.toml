@@ -4,7 +4,7 @@ programs = ["crzytaxi", "crazytaxi-dc"]
 
 [port]
 engine = "Crazy Taxi for the SPEC VR2 core"
-authors = ["Pinedra"]
+authors = ["catallo"]
 repo = [
   "https://gitlab.com/catallo/crazy-taxi-naomi-port", "https://gitlab.com/catallo/crazy-taxi-dreamcast-port",
 ]
@@ -22,6 +22,7 @@ delivery = "download"
 [[game]]
 title = "Crazy Taxi"
 platform = ["Arcade (NAOMI)", "Dreamcast"]
+categories = ["Racing, flying & sports", "Arcade"]
 developers = ["Sega"]
 publishers = ["Sega"]
 year = 1999

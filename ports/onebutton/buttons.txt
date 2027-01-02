@@ -1,0 +1,12 @@
+A       Play / Action
+B       -
+X       -
+Y       -
+L       -
+R       -
+Select  Title / Exit
+Start   Play / Pause
+L2      -
+R2      -
+L3      -
+R3      -

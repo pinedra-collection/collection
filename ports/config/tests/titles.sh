@@ -15,6 +15,7 @@ D=$T/ports
 title() { mkdir -p "$D/$1"; { printf 'id = "%s"\n%s\n[port]\nengine = "P"\nauthors = []\nrepo = []\ninstalled-file = "x"\n%s\n' "$1" "$2" "$3"; cat; } > "$D/$1/port.toml"; }
 # game ID "Title" "its lines" "the lines behind"
 credits='platform = []
+categories = ["Arcade", "Demos"]
 developers = []
 publishers = []
 year = ""
@@ -110,14 +111,51 @@ End" ] || no "the guide: $(cat "$T/release/README.md")"
 | Zebra Two (\`two\`) | \`zebra\` | b | d |
 <!-- /titles -->" ] || no "the catalogue: $(cat "$T/ports/README.md")"
 
+# the flags: the settings' own, and the step "prepare"
+touch "$D/beta/prepare.sh"
+beta '' "$get
+[game.install]
+source = \"copy-only\"
+prerequisites = \"p\"
+prerequisites-short = \"p\"
+[[game.install.file]]
+match = \"f\"
+[[game.install.step]]
+do = \"place-files\"
+[[game.install.step]]
+do = \"prepare\"
+[game.settings]
+analog-video-only = true"
+make || no "$(cat "$T/err")"
+grep -qx '    { "beta", GF_PREPARE | GF_ANALOG_ONLY },' "$T/ports/config/gen/flags.inc" || no "the flags: $(cat "$T/ports/config/gen/flags.inc")"
+rm "$D/beta/prepare.sh"
+beta
+
 # what may be left out: the port's engine, made from its one author, and the id of the package's own game
 sed -i '/^engine = "P"$/d; s/^authors = \[\]$/authors = ["Ann"]/; /^\[\[game\]\]$/{n;d}' "$D/beta/port.toml"
 make || no "$(cat "$T/err")"
 grep -A1 '^    { "beta", "Beta", "beta", "run", "x", "Ann.s port",$' "$T/ports/config/gen/games.inc" > /dev/null || no "a port without an engine, a game without an id"
 
+grep -qxF '    { "beta", 1u << CAT_ARCADE | 1u << CAT_DEMO },' "$T/ports/config/gen/categories.inc" || no "the categories"
+# the names are the same, in the same order, in config.c's menu and enum, titles.py and the schema
+python3 -B - << 'END' || no "the categories' names differ"
+import json, re, sys
+sys.path.insert(0, 'tools')
+from titles import CATEGORIES
+text = open('ports/config/config.c', encoding='utf-8').read()
+row = text[text.index('{ "Category", "category"') + 1:]
+menu = re.findall(r'"([^"]*)"', row[row.index('{'):row.index('}')])
+enum = re.split(r',\s*', re.search(r'enum \{ (CAT_ALL,.*?), NCAT \}', text, re.S)[1])
+schema = json.load(open('ports/config/ports/port.schema.json', encoding='utf-8'))
+names = schema['definitions']['game']['properties']['categories']['items']['enum']
+sys.exit(not (menu[2:] == names == list(CATEGORIES) and enum[2:] == list(CATEGORIES.values())))
+END
+
 # what it refuses, each named
 refused() { if make; then no "taken: $1"; fi; grep -qF -- "$1" "$T/err" || no "$1: $(cat "$T/err")"; }
 echo > "$D/beta/game.inc"; refused 'beta/game.inc'; rm "$D/beta/game.inc"
+sed -i 's/^categories = .*/categories = ["Racing"]/' "$D/beta/port.toml"; refused 'categories has "Racing"'
+sed -i '/^categories = /d' "$D/beta/port.toml"; refused 'categories'; beta
 echo 'mkdir "$W/beto-mister"' > "$D/beta/build.sh"; refused 'makes no beta-mister'; rm "$D/beta/build.sh"
 mkdir "$D/gamma"; cp "$D/beta/port.toml" "$D/gamma/"; refused 'the id "beta" is in'; rm -r "$D/gamma"
 beta

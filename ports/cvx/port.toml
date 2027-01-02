@@ -1,0 +1,104 @@
+#:schema ../config/ports/port.schema.json
+id = "cvx"
+programs = ["cvx"]
+
+[port]
+authors = ["gibletto"]
+repo = ["https://github.com/gibletto/recvx-decomp"]
+installed-file = "port/cvx"
+delivery = "download"
+
+[[game]]
+# MiSTer limits core names to 31 characters ("p_" + title)
+title = "Resident Evil Code Veronica X"
+platform = ["PlayStation 2"]
+categories = ["Action & adventure"]
+developers = ["Capcom"]
+publishers = ["Capcom"]
+year = 2001
+blurb = """
+Claire Redfield searches for her brother Chris on Rockfort Island in Capcom's survival horror game. Native port of the
+PS2 version by gibletto, based on recvx-decomp. 60 fps via interpolation, or 30. R aims, A fires and interacts, B runs,
+Start opens the inventory, Y the map. Frame rate, texture filtering and dithering are in the OSD.
+https://github.com/gibletto/recvx-decomp
+"""
+size-mb = 1803
+
+[[game.source]]
+reference = ["developer"]
+url = "https://psxdatacenter.com/psx2/games2/SLUS-20184.html"
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://psxdatacenter.com/psx2/games2/SLUS-20184.html"
+note = "The US PS2 version"
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/Resident_Evil_%E2%80%93_Code:_Veronica"
+note = "The PS2 version, first in Japan in March, in North America in August"
+
+[game.data]
+missing-msg = "US PS2 disc image (SLUS-20184), .iso, .bin or .chd"
+editions = [
+  { edition = "USA", file = "cvx.iso" },
+  { edition = "USA", file = "cvx.bin" },
+  { edition = "USA", file = "cvx.chd" },
+]
+
+# identified by size: a DVD .bin has the same size as the .iso. A .chd by its name, with the X (without it, Code:
+# Veronica is the Dreamcast game): the game checks the disc when it starts
+[game.install]
+source = "copy-only"
+prerequisites = "Code: Veronica X needs a US PS2 disc image (SLUS-20184)."
+prerequisites-short = "US disc image (.iso or .bin, 1,883,996,160 bytes, or .chd with Veronica X in its name)"
+
+[[game.install.file]]
+match = "*.iso"
+target = "cvx.iso"
+releases = [{ size = 1883996160 }]
+
+[[game.install.file]]
+match = "*.bin"
+target = "cvx.bin"
+releases = [{ size = 1883996160 }]
+
+[[game.install.file]]
+match = "*veronica*x*.chd"
+target = "cvx.chd"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480"]
+paced = true
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation_2/master/Named_Titles/Resident%20Evil%20-%20Code%20-%20Veronica%20X%20%28USA%29.png"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = "gibletto's port, release pinned in `build.sh`"
+prerequisites = "your copy: US PS2 disc image (SLUS-20184), .iso, .bin or .chd"
+
+[documents]
+guide-entry = """
+- Resident Evil Code Veronica X (gibletto's port of the PS2 version)
+"""
+guide = """
+Code Veronica X needs a US PlayStation 2 disc image (SLUS-20184): an `.iso` or
+`.bin`, 1,883,996,160 bytes, with any file name, or a `.chd` with Veronica X in
+its name. Other releases don't work. A `.chd` loads slower.
+The program is downloaded during the install, so the MiSTer has to be online.
+To leave, open the OSD and choose Quit to Pinedra Collection.
+https://github.com/gibletto/recvx-decomp
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Resident Evil Code Veronica X"
+work = "gibletto's port, on the recvx-decomp decompilation by fmil95 and contributors"
+from = "github.com/gibletto/recvx-decomp"
+licence = "MIT for the decompilation"

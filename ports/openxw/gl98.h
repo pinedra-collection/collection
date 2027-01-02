@@ -19,8 +19,9 @@ extern uint64_t gl98_times[5];
 extern unsigned gl98_pixels, gl98_updates, gl98_cockpits;
 void gl98_set_asset_filter(int enabled);
 void gl98_panel(const uint8_t *image, const AeronPaletteEntry *colors, const uint8_t *arrow, int x, int y);
+extern unsigned gl98_room_uploads, gl98_room_draws, gl98_cursor_moves;
 #ifdef XW_CAPTURE
-extern unsigned gl98_panel_uploads, gl98_pointer_uploads, gl98_room_uploads, gl98_room_draws;
+extern unsigned gl98_panel_uploads, gl98_pointer_uploads;
 #endif
 
 // Coordinates exposed to Landru and DirectDraw remain 640x480.

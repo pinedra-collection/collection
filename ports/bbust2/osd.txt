@@ -1,0 +1,11 @@
+# The game's lines in the OSD. The program (ports/hng64) knows them by these names. New lines go at the end: the choices
+# players saved keep their meaning by their places
+# Auto: a stick at its end is a d-pad, else it aims. Aim is for a light gun that is a stick
+stick1 = P1 stick: Auto, Aim, D-pad
+stick2 = P2 stick: Auto, Aim, D-pad
+stick3 = P3 stick: Auto, Aim, D-pad
+mouse = Mouse aims: P1, P2, P3, Off
+# A white border for a Sinden light gun's camera. The core reads this bit itself
+border @77 = Sinden border: Off, On
+service = Service Mode
+-

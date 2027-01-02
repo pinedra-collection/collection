@@ -5,13 +5,14 @@ shares = ["timidity"]
 
 [port]
 engine = "PrBoom+ 2.6.66"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/coelckers/prboom-plus"]
 installed-file = "prboom-plus"
 
 [[game]]
 title = "Doom"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["id Software"]
 publishers = ["id Software"]
 year = 1993
@@ -156,6 +157,7 @@ prerequisites = "your copy, or the shareware episode: Get the demo downloads it"
 id = "doom2"
 title = "Doom II"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["id Software"]
 publishers = ["id Software"]
 year = 1994
@@ -274,6 +276,7 @@ prerequisites = "your copy"
 id = "plutonia"
 title = "Doom Plutonia"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["Dario Casali", "Milo Casali"]
 publishers = ["id Software"]
 year = 1996
@@ -363,6 +366,7 @@ prerequisites = "your copy (Final Doom)"
 id = "tnt"
 title = "Doom TNT"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["TeamTNT"]
 publishers = ["id Software"]
 year = 1996

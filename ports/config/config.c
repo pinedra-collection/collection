@@ -184,9 +184,6 @@ static int vr2_game(int g)
     const char *c = core_file_of(g);
     return c && !strcmp(c, VR2_CORE) && !main_game(g);
 }
-/* a game whose prepare.sh runs again once its files are installed again, with its program there already: those on
- * that core, and Celeste (its sound, its text and its textures made over) */
-static int prep_game(int g) { return vr2_game(g) || !strcmp(GAMES[g].id, "celeste"); }
 /* ... and hust's Ikaruga and Under Defeat: that core, with their own MiSTer main */
 static int main_vr2(int g)
 {
@@ -201,11 +198,19 @@ static int main_vr2(int g)
 static const struct { const char *id; const char *file[2][2]; const char *name[2], *need[2]; } VR2_VERS[] = {
     /* (name, need: a version as the install window calls it, and its files as a player has them, for the window's
      * text when the other version is there already, vr2_other) */
+    { "daytonausa", { { "arcade/daytona.zip", NULL }, { "dc/disc", NULL } },
+      { "arcade", "Dreamcast" },
+      { "daytona.zip, as MAME names it",
+        "the image of your own US disc, a .gdi with its tracks" } },
     { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
       { "arcade", "Dreamcast" },
       { "crzytaxi.zip and naomi.zip, as MAME names them, both",
         "the image of your own European disc, as a .chd, a .gdi with its tracks or a .cue with its .bins, with "
         "Crazy Taxi in its name" } },
+    { "virtualon", { { "arcade/vonot.zip", NULL }, { "dc/disc", NULL } },
+      { "arcade", "Dreamcast" },
+      { "vonot.zip and naomi.zip, as MAME names them, both",
+        "the image of your own US disc, a .gdi with its tracks" } },
 };
 static int vr2_two(int g)
 {
@@ -216,7 +221,7 @@ static int vr2_two(int g)
 }
 static const char *core_of(int g)
 {
-    static char names[64][48];
+    static char names[sizeof GAMES / sizeof GAMES[0]][48];
     for (size_t i = 0; i < sizeof CORE_NAMES / sizeof CORE_NAMES[0]; i++)
         if (!strcmp(GAMES[g].id, CORE_NAMES[i].id))
             return CORE_NAMES[i].core;
@@ -2922,6 +2927,8 @@ static int pw_rows(int g, int *rows)
         rows[n++] = SET_PW_PRESET;
         rows[n++] = SET_PW_RATE;
         rows[n++] = SET_PW_FILTER;
+        rows[n++] = SET_PW_CONTROLLER;
+        rows[n++] = SET_PW_CAMERA;
         if (setv[g][SET_PW_PRESET]) {
             rows[n++] = SET_PW_ASPECT;
             rows[n++] = SET_PW_PANEL;
@@ -3711,10 +3718,13 @@ static void osd_settle(unsigned held)
     osd_files(1);
 }
 
-/* what holds for some titles alone (low-resolution, paced, fixed-sizes in ports/NAME/port.toml) */
+/* what holds for some titles alone (low-resolution, paced, fixed-sizes, analog-video-only and the step "prepare" in
+ * ports/NAME/port.toml) */
 enum { GF_OWN_240 = 1,                  /* its own picture has 240 lines or fewer (own_240) */
        GF_PACED = 2,                    /* its logic takes one step a picture (paced_game) */
-       GF_FIXED = 4 };                  /* its engine takes its sizes alone, none made smaller for the visible area */
+       GF_FIXED = 4,                    /* its engine takes its sizes alone, none made smaller for the visible area */
+       GF_ANALOG_ONLY = 8,              /* of the page's video settings its core takes Analog video alone */
+       GF_PREPARE = 16 };               /* it has a prepare.sh (prep_game) */
 static int game_flag(int g, int flag)
 {
     static const struct { const char *id; int flags; } FLAGS[] = {
@@ -3725,6 +3735,9 @@ static int game_flag(int g, int flag)
             return (FLAGS[i].flags & flag) != 0;
     return 0;
 }
+
+/* a game whose prepare.sh runs again once its files are installed again, with its program there already */
+static int prep_game(int g) { return vr2_game(g) || game_flag(g, GF_PREPARE); }
 
 /* a game whose own picture has 240 lines or fewer, drawn at 640 x 480 every line twice: at 640 x 240
  * every game line is one line of the framebuffer and nothing is lost. Every game's Resolution row
@@ -4021,8 +4034,8 @@ static const char *vr2_other(int g)
              "folder, then check again.", VR2_VERS[v].name[have], VR2_VERS[v].name[!have], VR2_VERS[v].need[!have]);
     return t;
 }
-/* that row's values as this game's page names them: the arcade game by its board */
-static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dreamcast"; }
+/* that row's values as this game's page names them: the arcade game by its board (its first edition in port.toml) */
+static const char *vr2_ver_name(int g, int k) { return k == 0 ? GAMES[g].kind[0] : "Dreamcast"; }
 
 /* the <file> path of that version for his main; NULL for every other game */
 static const char *main_path(int g)
@@ -4150,13 +4163,17 @@ static int paced_game(int g)
     return game_flag(g, GF_PACED);
 }
 
+/* a game that draws through its core and not through the driver: Analog video, and Version and the rows of its own
+ * (vr2_set, vr2_own) where it has them */
+static int core_page(int g) { return vr2_game(g) || game_flag(g, GF_ANALOG_ONLY); }
+
 static int nset(int g)
 {
     int rows[MAX_ROWS];
     if (pw_game(g))
         return pw_rows(g, rows);
     return main_game(g) ? (main_set(g) >= 0) + main_rows(g, rows) : ext_game(g) ? ext_rows(g, rows)
-           : vr2_game(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
+           : core_page(g) ? (vr2_set(g) >= 0) + 1 + (vr2_own(g) >= 0) + (vr2_own2(g) >= 0) : NCOMMON - 2 * paced_game(g) + 1 + (set_own(g) >= 0)
              + addon_row(g) + invert_row(g);
 }
 static int set_at(int g, int r)
@@ -4168,7 +4185,7 @@ static int set_at(int g, int r)
         pw_rows(g, rows);
         return rows[r];
     }
-    if (vr2_game(g))                    /* a game on the SPEC VR2 core: its Version where it has two, Analog video */
+    if (core_page(g))                   /* its Version where it has two, Analog video */
         return vr2_set(g) >= 0 && r == 0 ? vr2_set(g) : r == (vr2_set(g) >= 0) ? SET_SCAN
                : r == (vr2_set(g) >= 0) + 1 ? vr2_own(g) : vr2_own2(g);
     if (main_game(g)) {
@@ -4539,7 +4556,7 @@ static int save_game(int g)
             ok = main_rate_files(g);
         return ok && main_file_put(g);
     }
-    if (vr2_game(g)) {                  /* a game on the SPEC VR2 core: version= where it has two, and Analog video */
+    if (core_page(g)) {                 /* version= where it has two, and Analog video */
         for (int s = 0; s < NSET; s++)
             if (s != vr2_set(g) && !(s == SET_SCAN && v[s] > 0) && !((s == vr2_own(g) || s == vr2_own2(g)) && v[s] > 0))
                 v[s] = -1;
@@ -4829,13 +4846,20 @@ static int gmode, gbtn;                 /* 0 the pictures, 1 a game's page (gbtn
  * ported it, all games or the installed ones. The order and the last are kept in settings/view.cfg, the others in
  * /tmp: they last until the MiSTer is switched off, a game played meanwhile too. X makes the chosen game a favorite */
 enum { LM_SORT, LM_CAT, LM_SYS, LM_PORT, LM_SHOW, NLM };
-enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PSP, SYS_OTHER };
-enum { CAT_ALL, CAT_FAV, CAT_FPS };
+enum { SYS_ALL, SYS_ARCADE, SYS_DREAMCAST, SYS_PC, SYS_GAMECUBE, SYS_N64, SYS_PS2, SYS_PSP, SYS_OTHER };
+/* (the categories from CAT_FPS on: CATEGORIES in tools/titles.py, in its order) */
+enum { CAT_ALL, CAT_FAV, CAT_FPS, CAT_SHMUP, CAT_LIGHTGUN, CAT_FIGHTING, CAT_PLATFORM, CAT_ACTION, CAT_RACING, CAT_STRATEGY,
+       CAT_PUZZLE, CAT_ARCADE, CAT_DOUJIN, CAT_DEMO, NCAT };
 static const setting VSETTINGS[] = {
     { "Sort by", "sort", NULL, 3, 0, { "Most played", "A to Z", "Recently added" }, { "played", "name", "added" } },
-    { "Category", "category", NULL, 3, 0, { "All games", "Favorites", "First-person shooters" }, { "all", "favorites", "fps" } },
-    { "System", "system", NULL, 8, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PSP", "Other" },
-      { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "psp", "other" } },
+    { "Category", "category", NULL, NCAT, 0, { "All games", "Favorites", "First-person shooters", "Shoot 'em ups", "Lightgun",
+                                              "Fighting", "Platformers", "Action & adventure", "Racing, flying & sports",
+                                              "Strategy & simulation", "Puzzle & skill", "Arcade", "Doujin", "Demos" },
+      { "all", "favorites", "fps", "shmup", "lightgun", "fighting", "platform", "action", "racing", "strategy", "puzzle", "arcade",
+        "doujin", "demo" } },
+    { "System", "system", NULL, 9, 0, { "All systems", "Arcade", "Dreamcast", "PC", "GameCube", "Nintendo 64", "PlayStation 2",
+                                       "PSP", "Other" },
+      { "all", "arcade", "dreamcast", "pc", "gamecube", "n64", "ps2", "psp", "other" } },
     { "Ported by", "porter", NULL, 1, 0, { "Everyone" }, { "all" } },      /* (and those of PORTERS, below) */
     { "Show", "games", NULL, 2, 0, { "All", "Installed only" }, { "all", "installed" } },
 };
@@ -4844,14 +4868,12 @@ static int view_v[NLM];
 static gl_game gl[NGAMES];              /* the games as the list sorts them (gamelist.c) */
 #define VIEW_TMP "/tmp/pinedra_view"    /* "CATEGORY SYSTEM PORTER": the first two by their places above, the last by name */
 
-/* who ported the games (authors in ports/NAME/port.toml), a line for each game and name. A game without one, an
- * engine of others built here, is Pinedra's */
+/* who ported the games (authors in ports/NAME/port.toml), a line for each game and name */
 static const struct { const char *id, *name; } PORTERS[] = {
 #include "gen/porters.inc"
 };
-#define PORTER_OURS "Pinedra"
 #define NPORTERS ((int)(sizeof PORTERS / sizeof PORTERS[0]))
-static const char *porter[NPORTERS + 1];        /* each once, by name; view_v[LM_PORT] counts from 1, 0 all */
+static const char *porter[NPORTERS];            /* each once, by name; view_v[LM_PORT] counts from 1, 0 all */
 static int nporter;
 
 static int by_porter(const void *a, const void *b) { return strcasecmp(*(const char *const *)a, *(const char *const *)b); }
@@ -4859,7 +4881,6 @@ static int by_porter(const void *a, const void *b) { return strcasecmp(*(const c
 static void porters_build(void)
 {
     nporter = 0;
-    porter[nporter++] = PORTER_OURS;
     for (int i = 0; i < NPORTERS; i++) {
         int k = 0;
         while (k < nporter && strcmp(porter[k], PORTERS[i].name))
@@ -4872,14 +4893,10 @@ static void porters_build(void)
 
 static int ported_by(int g, const char *name)
 {
-    int named = 0;
     for (int i = 0; i < NPORTERS; i++)
-        if (!strcmp(PORTERS[i].id, GAMES[g].id)) {
-            named = 1;
-            if (!strcmp(PORTERS[i].name, name))
-                return 1;
-        }
-    return !named && !strcmp(name, PORTER_OURS);
+        if (!strcmp(PORTERS[i].id, GAMES[g].id) && !strcmp(PORTERS[i].name, name))
+            return 1;
+    return 0;
 }
 
 /* what row r of the menu says */
@@ -4932,19 +4949,18 @@ static int view_save(int r)
     return fclose(f) == 0;
 }
 
-/* the first-person shooters. Only this category so far, and here: the titles' port.toml has none yet */
-static int fps_game(int g)
+/* the categories a game is in (categories in ports/NAME/port.toml), a bit for each CAT_ */
+static unsigned categories_of(int g)
 {
-    static const char *const fps[] = { "quake", "armagon", "dissolution", "q2", "reckoning", "groundzero", "q3", "teamarena",
-                                       "doom", "doom2", "plutonia", "tnt", "hexen", "deathkings", "heretic", "duke3d",
-                                       "darkforces",
+    static const struct { const char *id; unsigned cat; } CATEGORIES[] = {
+#include "gen/categories.inc"
 #ifdef PND_OVERLAY
-#include "overlay/config_fps.inc"
+#include "overlay/config_categories.inc"
 #endif
     };
-    for (size_t i = 0; i < sizeof fps / sizeof fps[0]; i++)
-        if (!strcmp(GAMES[g].id, fps[i]))
-            return 1;
+    for (size_t i = 0; i < sizeof CATEGORIES / sizeof CATEGORIES[0]; i++)
+        if (!strcmp(CATEGORIES[i].id, GAMES[g].id))
+            return CATEGORIES[i].cat;
     return 0;
 }
 
@@ -4966,7 +4982,7 @@ static unsigned systems_of(int g)
 static int in_view(int g)
 {
     return (!view_v[LM_SHOW] || ready(g)) && (view_v[LM_CAT] != CAT_FAV || gl[g].fav) &&
-           (view_v[LM_CAT] != CAT_FPS || fps_game(g)) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1) &&
+           (view_v[LM_CAT] < CAT_FPS || categories_of(g) >> view_v[LM_CAT] & 1) && (!view_v[LM_SYS] || systems_of(g) >> view_v[LM_SYS] & 1) &&
            (!view_v[LM_PORT] || ported_by(g, view_opt(LM_PORT)));
 }
 
@@ -5197,13 +5213,33 @@ static double secs(const struct timespec *a)
     return (b.tv_sec - a->tv_sec) + (b.tv_nsec - a->tv_nsec) / 1e9;
 }
 
+/* the order the thread takes the games in: the page's, from the chosen one outwards, so that the tiles in view come
+ * first (until 0.60.2 it was GAMES'), then the games the page does not show. art_kick makes it, while no thread runs */
+static int ar_order[NGAMES];
+
+static void art_order(void)
+{
+    char in[NGAMES] = { 0 };
+    int k = 0;
+    for (int d = 0; d < nshown; d++)
+        for (int s = 0; s < (d ? 2 : 1); s++) {
+            int n = s ? sel - d : sel + d;
+            if (n >= 0 && n < nshown && !in[shown[n]])
+                in[shown[n]] = 1, ar_order[k++] = shown[n];
+        }
+    for (int g = 0; g < NGAMES; g++)
+        if (!in[g])
+            ar_order[k++] = g;
+}
+
 static void *art_thread(void *arg)
 {
     (void)arg;
     char cache[1100];
     snprintf(cache, sizeof cache, "%s/settings/art", root);
-    /* the grid's size first, from the Games page's first frame (2 s at most: without it, each is made again then) */
-    for (int i = 0; i < 200 && !atomic_load(&gt_size); i++)
+    /* the grid's size first, from the Games page's first frame (30 s at most: without it, each is made again then). At
+     * 2 s a start that took longer read every large picture first, and the grid's copies after them (until 0.60.2) */
+    for (int i = 0; i < 3000 && !atomic_load(&gt_size); i++)
         usleep(10000);
     for (;;) {
         int mine[NGAMES] = { 0 }, fetch[NGAMES] = { 0 }, nfetch = 0, nmine = 0, quick = 0, made = 0;
@@ -5212,8 +5248,8 @@ static void *art_thread(void *arg)
         double t_quick = 0, t_dec = 0, t_src = 0, t_lv = 0;
         clock_gettime(CLOCK_MONOTONIC, &t0);
         /* the grid's copies first, kept beside their pictures: the Games page's pictures at once */
-        for (int g = 0; g < NGAMES; g++) {
-            int exp = AR_PENDING, w, h, sz;
+        for (int o = 0; o < NGAMES; o++) {
+            int g = ar_order[o], exp = AR_PENDING, w, h, sz;
             if (!atomic_compare_exchange_strong(&ar_state[g], &exp, AR_WORKING))
                 continue;
             mine[g] = 1, nmine++;
@@ -5232,7 +5268,8 @@ static void *art_thread(void *arg)
         }
         t_quick = secs(&t0);
         /* then the large ones (and a grid copy where none was kept, or of another picture) */
-        for (int g = 0; g < NGAMES; g++) {
+        for (int o = 0; o < NGAMES; o++) {
+            int g = ar_order[o];
             if (!mine[g])
                 continue;
             char dir[1100], pkg[1100];
@@ -5318,6 +5355,7 @@ static void art_kick(void)
     int exp = 0;
     if (!atomic_compare_exchange_strong(&ar_running, &exp, 1))
         return;
+    art_order();
     pthread_t th;
     pthread_attr_t at;
     pthread_attr_init(&at);
@@ -5658,8 +5696,12 @@ static int launch_has_ps1(int g)
     return found;
 }
 
+static double secs(const struct timespec *a);
 static void install_state(void)
 {
+    struct timespec t0;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    install_hold();
     for (int g = 0; g < NGAMES; g++) {
         /* a game whose data a download brings and nothing else (Cave Story, GLExcess: 0.25.0): Get the game
          * alone, no install folder */
@@ -5699,6 +5741,12 @@ static void install_state(void)
             install_free(&p);
         }
     }
+    install_release();
+    double t = secs(&t0);
+    if (t > 0.1) {
+        printf("the install folder looked through in %.2f s\n", t);
+        fflush(stdout);
+    }
 }
 
 /* the dialog's plan: the game's files, what its setup files hold for the other entries, and the
@@ -5709,11 +5757,13 @@ static void install_state(void)
 static void dlg_scan(void)
 {
     install_free(&plan);
+    install_hold();
     install_scan(root, GAMES[dlg].id, GAMES[dlg].dir, &plan);
     int whole = plan.complete && (plan.nfiles || *plan.ps1_image);
     for (int h = 0; h < NGAMES; h++)
         if (h != dlg && install_known(GAMES[h].id))
             install_add(root, GAMES[h].id, GAMES[h].dir, GAMES[h].name, &plan, whole && family(h) == family(dlg));
+    install_release();
 }
 
 /* the install window's text of how to get a game's files, where it is longer than the room above its button
@@ -6727,6 +6777,14 @@ static int row_install(int g) { return (ready(g) || demo_offer(g)) && can_inst[g
 /* the last row: where the game's files are, Move game files (A) */
 static int row_files(int g) { return nset(g) + (row_install(g) >= 0); }
 
+/* the install folder again where something in it changed: with many games and files that takes a second, and the page
+ * stood still for it at every return (until 0.60.2) */
+static void install_look(void)
+{
+    if (install_changed(root))
+        install_state();
+}
+
 static void say(const char *msg)
 {
     snprintf(toast, sizeof toast, "%s", msg);
@@ -6737,7 +6795,7 @@ static void set_page(int p)
 {
     page = (p + NPAGES) % NPAGES;
     if (page == PG_GAMES)
-        install_state();            /* files dropped into the install folder meanwhile */
+        install_look();             /* files dropped into the install folder meanwhile */
     t_page = now;
     pulse = 1;
     if (gmode != 0) {
@@ -7365,7 +7423,7 @@ static void pk_open_game(int g, int r)
         cur = vr2_eff(g);
         for (int i = 0; i < SETTINGS[s].n; i++)
             if ((gmask[g] & (1u << i)) || i == cur)
-                pk_add(i, vr2_ver_name(i));
+                pk_add(i, vr2_ver_name(g, i));
     } else {
         int s = set_at(g, r);
         cur = setv[g][s];
@@ -8633,7 +8691,7 @@ static void action(int a)
             return;
         }
         if (a == A_OK && k == SET_PW_RESET) {
-            for (int s = SET_PW_SIZE; s <= SET_PW_CAMERA; s++)
+            for (int s = SET_PW_SIZE; s < SET_PW_RESET; s++)
                 setv[g][s] = SETTINGS[s].def;
             say(save_game(g) ? "Defaults restored" : "Couldn't save the settings");
             return;
@@ -9495,6 +9553,11 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     int tf = compact ? F_HEAD : F_TITLE;
     ui_text(tf, x, y, fit(tf, GAMES[g].name, iw), C(P_TEXT, a), 0);
     y += ui_line_height(tf) * 1.25f;
+    /* On the compact Pilotwings page the extra controls need the space below
+     * the title. Fade out the installation details as Settings slides in.
+     * In portrait mode the header already has a panel of its own. */
+    float title_end = y, fold = compact && !tate && pw_game(g) ? sm_set : 0;
+    a *= fmaxf(0, 1 - 3 * fold);
     /* the engine, and the version of Pinedra's changes to it (DIR/VERSION), "Engine: QuakeSpasm 0.97.0
      * (p-mod 0.2.0)": one line, in the small size where it does not fit (until 0.11.10 the version went
      * onto a line of its own) */
@@ -9514,10 +9577,12 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     float lstep = ui_line_height(F_BODY) * 1.38f;
     y += lstep * 1.05f;
     /* what its data is; gibletto's ports and editions side by side: those there */
-    char kinds[128];
+    char kinds[128], pair[64];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
-    if (vr2_two(g) >= 0 && gmask[g] == 3u)
-        kd = "Arcade (NAOMI) and Dreamcast";
+    if (vr2_two(g) >= 0 && gmask[g] == 3u) {
+        snprintf(pair, sizeof pair, "%s and Dreamcast", GAMES[g].kind[0]);
+        kd = pair;
+    }
     if ((main_game(g) || geds[g]) && gs[g].data >= 0) {
         const char *labels[MAX_VERS], *paths[MAX_VERS];
         int n = geds[g] ? geds[g] : main_list(GAMES[g].id, labels, paths), c = 0;
@@ -9591,7 +9656,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
         y += lstep;
     }
     *two_out = two;
-    return y;
+    return y + (title_end - y) * fold;
 }
 
 /* the game's settings in the right side, from y; the help at the panel's foot (bottom) */
@@ -9616,7 +9681,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         const char *vt = k == 0 ? size_text(g, val, sizeof val)
                        : k == SET_ADDON ? addon_text(g, val, sizeof val)
                        : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)]
-                       : vr2_set(g) >= 0 && k == vr2_set(g) ? vr2_ver_name(vr2_eff(g)) : opt_text(g, k, setv[g][k]);
+                       : vr2_set(g) >= 0 && k == vr2_set(g) ? vr2_ver_name(g, vr2_eff(g)) : opt_text(g, k, setv[g][k]);
         if (k == SET_RATE_ARCADE || k == SET_RATE_DC) {
             /* "59.79 Hz, Arcade 31kHz": the rate alone where the name would cover the label (640 x 480;
              * the menu names them in full) */
@@ -9653,7 +9718,8 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         float bh = rh3 < 30 ? rh3 - 2 : 28, by = ry + (rh3 - bh) / 2;   /* as setting_row's boxes */
         ui_text(F_ROW, x + 14, ry + (rh3 - ui_line_height(F_ROW)) / 2 - 1,
                 music_missing(g) ? "Music" : addon_inst[g] ? "Add-ons"
-                : vr2_stray[g] ? "Game files" : main_game(g) || vr2_two(g) >= 0 ? "Other versions" : "Full game",
+                : vr2_stray[g] ? "Game files"
+                : main_game(g) || vr2_two(g) >= 0 || ed_more(g) ? "Other versions" : "Full game",
                 C(P_TEXT, a), 0);
         if (found_inst[g]) {
             ui_rect(x + iw - 34 - cw, by, cw, bh, C(P_ACCENT, a));
@@ -14181,7 +14247,10 @@ int main(int argc, char **argv)
         install_tools(exe);
     }
     gd_choose(install_disc_own);
+    struct timespec t_start, t_step;
+    clock_gettime(CLOCK_MONOTONIC, &t_start);
     games_scan();
+    double t_games = secs(&t_start);
     if (!err_mode)
         main_sync();                    /* the rows gibletto's files hold (0.24.0) */
     if (!err_mode) {
@@ -14201,13 +14270,12 @@ int main(int argc, char **argv)
         osd_settle(all_held);   /* the analog video settings (0.14.0): the first start's, the files */
         osd_apply();
     }
-    art_init();                 /* (its tables before the threads) */
-    if (!err_mode)
-        art_kick();             /* the games' pictures, in a thread (art.c) */
     char moved[128];
     if (!err_mode && cores_sync(moved, sizeof moved))
         say(moved);
+    clock_gettime(CLOCK_MONOTONIC, &t_step);
     install_state();
+    double t_inst = secs(&t_step);
     sys_scan();
     if (!err_mode)
         filter_sync();
@@ -14233,6 +14301,12 @@ int main(int argc, char **argv)
             fclose(f);
         }
     }
+
+    art_init();                 /* (its tables before the threads) */
+    if (!err_mode)
+        art_kick();             /* the games' pictures, in a thread (art.c): the chosen game's surroundings first */
+    printf("start: %.2f s to the first frame (the games %.2f s, the install folder %.2f s)\n", secs(&t_start), t_games, t_inst);
+    fflush(stdout);
 
     /* what's new, by itself at the first start after an update; a demo opens it with "news" (its
      * keys are written for the pages) */

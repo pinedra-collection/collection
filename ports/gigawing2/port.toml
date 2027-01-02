@@ -15,6 +15,7 @@ delivery = "download"
 [[game]]
 title = "Giga Wing 2"
 platform = ["Arcade (NAOMI)"]
+categories = ["Shoot 'em ups"]
 developers = ["Takumi"]
 publishers = ["Capcom"]
 year = 2000

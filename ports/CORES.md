@@ -10,12 +10,14 @@ core needs. Read it before adding a title that does not draw through the GL driv
 | Pinedra GPU, the GL core | `PNDR` | `pinedra/config/Pinedra Collection.rbf`, and `config/cores/Pinedra Collection 125 MHz.rbf` | Programs through the GL driver, `libGL.so.1` | Every title whose `core=` line names no core file |
 | Pinedra GPU with the OpenGL ES 2 profile | `PES2` | `pinedra/es2core/Pinedra ES2.rbf`, and `Pinedra ES2 100 MHz.rbf` beside it | Programs through Mesa with the profile's driver, `pinedra/es2core/lib`: OpenGL ES 2.0 and 1.1, desktop OpenGL 2.1 | Those whose `core=` line names `pinedra/es2core/Pinedra ES2` |
 | Pinedra SPEC VR2 | `PVR2` | `pinedra/vr2core/Pinedra SPEC VR2.rbf` | A game's own program that writes the Dreamcast's and NAOMI's graphics chip's commands. No driver | Those whose `core=` line names `pinedra/vr2core/Pinedra SPEC VR2`. Ikaruga and Under Defeat have a MiSTer main program of their own |
+| Pinedra Hornet | `PHNT` | `pinedra/hornetcore/Pinedra Hornet.rbf` | The program of the games of Konami's Hornet board (`ports/hornet`), which gives it that board's graphics commands. No driver | Those with `gpu = "hornet"` |
+| Pinedra HyperNG64 | `PH64` | `pinedra/hng64core/Pinedra HyperNG64.rbf` | The program of the games of SNK's Hyper Neo Geo 64 (`ports/hng64`), which gives it that board's graphics writes. No driver | Those with `gpu = "hng64"` |
 
 The GL core is shared: every game on it loads the same file under the game's own name, the shortcut's
 `<setname>`, `p_` and the game's name. A title on another core loads that core's file under its own name
 the same way.
 
-All three are cores of Pinedra's: built with the same shared parts, which are the control block at
+All five are cores of Pinedra's: built with the same shared parts, which are the control block at
 0x31000000, the OSD's lines and the framework. That is what lets one daemon and one set of settings
 serve them. A core says which one it is by its tag at 0x10, and how far its shared parts go by its
 interface level. The rule is Pinedra GPU's: `doc/CORE.md`, section 6, "Levels". A new core takes a tag
@@ -85,7 +87,10 @@ name later than 0.3 s after it was written.
 
 Pinedra Collection's settings reach a game by two routes. The daemon writes into the core, which works
 for every core. The start script hands variables to a driver (`ports/launcher/settings.sh`), which
-works only for a program that draws through that driver.
+works only for a program that draws through that driver. The table leaves out the Hornet core, a beta: by its
+notes it takes what the daemon writes, and the visible area from its program. `ports/hornet/README.md`
+has the list. It leaves out the HyperNG64 core too, a beta as well: by its notes it takes all that the daemon writes, and
+the visible area does not reach it (`ports/hng64/README.md`).
 
 | Setting | How it travels | GL core | ES2 profile's core | SPEC VR2 core |
 |---|---|---|---|---|
@@ -118,6 +123,8 @@ SPEC VR2 core gets its Version row where it has two versions, Analog video and t
 program reads (Chaos Field's and Border Down's NAOMI BIOS, Virtua Fighter 4 FT's Detail), nothing else (`vr2_game`), because none of the common rows
 reach it. Ikaruga and Under Defeat, on the same core with a main program of their own, have the rows
 of `main_rows`.
+
+A game on the Hornet core or on the HyperNG64 core has Analog video alone (`analog-video-only` in its `port.toml`).
 
 A title on another core needs such a rule too: the rows its driver honours, and no others. Without one
 it is taken for a game on the shared core and shows rows that do nothing.

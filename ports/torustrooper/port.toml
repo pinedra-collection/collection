@@ -13,6 +13,7 @@ installed-file = "torustrooper"
 [[game]]
 title = "Torus Trooper"
 platform = ["PC"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2004

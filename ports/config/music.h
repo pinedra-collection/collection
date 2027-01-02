@@ -5,7 +5,7 @@
  * Where the music lies (music.c's table): folders of Ogg Vorbis, MP3 or WAV files (Quake's and Quake
  * II's games, Tomb Raider), the music/ folder inside a game's zip archives (Quake III's and Team
  * Arena's .pk3), the music lumps of the Doom engine's WADs (MUS, which music.c turns into MIDI, or
- * MIDI) and Duke Nukem 3D's .MID files in its GRP. MIDI plays through SDL2_mixer's Timidity with the
+ * MIDI), Duke Nukem 3D's .MID files in its GRP and Blood's in its RFF. MIDI plays through SDL2_mixer's Timidity with the
  * instruments in pinedra/timidity (installed with Doom, Hexen or Duke Nukem 3D). Single games' own
  * formats too: a Dreamcast disc's CRI ADX songs, alone or in an AFS archive, GameMaker's game.droid,
  * Touhou 7's thbgm.dat, Cave Story's Organya songs (organya.h), the Ogg Vorbis pieces inside a Godot game's
@@ -41,6 +41,7 @@ typedef struct {
                                          * thbgm.dat, a folder's .pcm files): off and len its bytes in the file,
                                          * ulen those before its loop (all of them: none) */
     unsigned char org;                  /* Cave Story's song (path its .org), made by music.c's Organya player */
+    unsigned char rff;                  /* an entry of Blood's RFF whose first 256 bytes are enciphered */
 } mtrack;
 
 /* what a track holds, as the list's tag names it (0.24.5): Ogg Vorbis, MP3, WAV, MIDI (Doom's MUS too,

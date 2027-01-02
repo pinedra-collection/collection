@@ -17,6 +17,7 @@ delivery = "download"
 [[game]]
 title = "Chaos Field"
 platform = ["Arcade (NAOMI)"]
+categories = ["Shoot 'em ups"]
 developers = ["MileStone"]
 publishers = ["Able Corporation"]
 year = 2004

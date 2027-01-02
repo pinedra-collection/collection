@@ -99,6 +99,51 @@ for page in (0, 1, 2):
 sys.exit(bad)
 END
 
+# an option at a bit the core has fixed: in the menu, on a page too, and nothing of it for the program. The other
+# lines' bits, values and table are those of the file without it
+mkdir -p "$PND/fixed"
+sed -e 's/^music .*/border @77 = Border: Off, On\n&/' -e '$a glow@ 100 = Glow: Off, Low, High' "$PND/game/osd.txt" > "$PND/fixed/osd.txt"
+core 22
+w32 0x2010 $(( 2 << 25 | 1 << 27 | 2 << 29 ))
+w32 0x2014 0xFFFFFFFF
+osd_lines fixed
+[ "$(text)" = "${OWN/"O[27]"/O[77],Border,Off,On;O[27]}P2O[101:100],Glow,Off,Low,High;$REST" ] &&
+    ok "options at fixed bits, between the others and on a page" || { bad "the text with fixed bits"; text; echo; }
+[ "${PND_OSD_DETAIL-}/${PND_OSD_MUSIC-}/${PND_OSD_REVERB-}" = 2/1/2 ] &&
+    [ "${PND_OSD_MAP-}" = "detail:25:2:3,music:27:1:2,coin:28:0:0,reverb:29:2:4" ] &&
+    ok "the other lines' values and table as without them" || bad "beside fixed bits: ${PND_OSD_MAP-}"
+[ -z "${PND_OSD_BORDER+x}${PND_OSD_GLOW+x}" ] && ok "no value of a fixed bit for the program" || bad "a value of a fixed bit"
+core 21
+osd_lines fixed
+[ "${PND_OSD_DETAIL-}" = 0 ] && [ -z "${PND_OSD_BORDER+x}${PND_OSD_GLOW+x}" ] && ok "none on a core of level 21 either" ||
+    bad "a value of a fixed bit on level 21"
+core 22
+( sleep 0.3; w32 0x2014 0; sleep 0.3; w32 0x2010 $(( 1 << 27 )) ) &
+[ "$(python3 "$PND/pinedra_osd.py" wait "$PND/fixed/osd.txt" 10)" = music=1 ] && ok "wait sees the program's options alone" ||
+    bad "wait beside fixed bits"
+wait
+printf 'a @64 = A: x, y\nb @127 = B: x, y\n' > "$T/ends.txt"
+[ "$(python3 "$PND/pinedra_osd.py" text "$T/ends.txt" 2> /dev/null)" = "O[64],A,x,y;O[127],B,x,y;" ] &&
+    ok "the first and the last bit" || bad "bits 64 and 127"
+refused() {     # refused WORDS LINES: the file is refused, with these words
+    printf "$2\n" > "$T/refused.txt"
+    local out st
+    out=$(python3 "$PND/pinedra_osd.py" text "$T/refused.txt" 2>&1); st=$?
+    [ $st = 3 ] && [[ $out == *"$1"* ]] && ok "refused: ${2//\\n/ | }" || bad "not refused as it should be: $2: $out"
+}
+refused "can name bits 64 to 127" 'a @63 = A: x, y'
+refused "can name bits 64 to 127" 'a @25 = A: x, y'
+refused "can name bits 64 to 127" 'a @128 = A: x, y'
+refused "can name bits 64 to 127" 'a @127 = A: x, y, z'
+refused "a and b share bit 78" 'a @77 = A: x, y, z\nb @78 = B: x, y'
+refused "bit 66 is taken" 'a @65 = A: x, y, z'
+refused "bit 67 is taken" 'a @67 = A: x, y'
+refused "bit 121 is taken" 'a @121 = A: x, y'
+refused "bit 122 is taken" 'a @122 = A: x, y'
+refused "not an action" 'a @77 = A'
+refused "not a file" 'a @77 = A: *.iso'
+refused "not \"name = Label" 'a @x = A: x, y'
+
 # a core before the lines: nothing written, every option at its first choice, no table
 core 21
 w32 0x2010 $(( 2 << 25 ))

@@ -1,7 +1,7 @@
 /* install.h - Pinedra Collection's "Install game files": finds a game's files in the install folder
  * (/media/fat/pinedra/install, any layout below it, or inside a GOG setup file there), by rules
- * per game (install.c), at the top of a USB drive too (0.57.0), and puts them into the game's directory in a thread of its own, never
- * over a file that is there. */
+ * per game (install.c), at the top of a USB drive too (0.57.0), and puts them into the game's directory in a thread of its own, keeping
+ * existing files except for a truncated single-file edition. */
 #ifndef INSTALL_H
 #define INSTALL_H
 
@@ -23,6 +23,7 @@ typedef struct {
     long long size;
     int inst;                   /* setup index, -1 a loose file, -2 prepared PlayStation media */
     int keep;                   /* a loose file that is copied: the install folder's stays for the next game */
+    int repair;                 /* replace a truncated single-file edition after checking the new copy */
 } inst_file;
 
 typedef struct {
@@ -105,6 +106,13 @@ int install_editions(const char *game_id, const char *gdir, unsigned *there);
 int install_addons(const char *game_id);
 /* the plan for a game: root is Pinedra's directory, dir the game's below it */
 void install_scan(const char *root, const char *game_id, const char *dir, inst_plan *plan);
+/* the scans and adds between these two read the install folder once, at the first of them (0.60.2): for many games
+ * in a row, while nothing changes the folder */
+void install_hold(void);
+/* whether the install folder or the USB drives' folders changed since they were read last (or were not read yet): their
+ * folders' times alone, without reading them again */
+int install_changed(const char *root);
+void install_release(void);
 /* adds what the plan's setup files hold for another game, and with whole (a game and its mission
  * packs: installed together) its files from anywhere in the install folder when they make it whole;
  * its name goes into plan->also */

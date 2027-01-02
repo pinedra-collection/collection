@@ -4,7 +4,7 @@ programs = ["nxengine-evo"]
 
 [port]
 engine = "NXEngine-evo 2.6.5"
-authors = []
+authors = ["catallo"]
 repo = ["https://github.com/nxengine/nxengine-evo"]
 installed-file = "nxengine-evo"
 
@@ -13,6 +13,7 @@ installed-file = "nxengine-evo"
 [[game]]
 title = "Cave Story"
 platform = ["PC"]
+categories = ["Platformers", "Action & adventure", "Doujin"]
 developers = ["Studio Pixel"]
 publishers = ["Studio Pixel"]
 year = 2004

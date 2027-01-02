@@ -15,6 +15,7 @@ game() { cat <<END
 $1
 title = "Sample"
 platform = []
+categories = ["Arcade"]
 developers = []
 publishers = []
 year = ""
@@ -117,6 +118,8 @@ cat > "$T/there.c" <<'END'
 #include "install.c"
 int main(int argc, char **argv)
 {
+    if (argc == 4 && !strcmp(argv[1], "repair"))
+        return copy(argv[2], argv[3], 0, 5) ? 0 : 1;
     unsigned m = 0;
     int n = install_editions(argv[1], argv[2], &m);
     printf("%d %u\n", n, m);
@@ -203,8 +206,30 @@ plan; says "complete 0, missing ''"
 printf 12345 > "$I/game.gog"
 plan install; says "complete 1, missing ''"
 there 3
+# Leave a complete image alone. A short one can be repaired from a valid copy.
+printf abcde > "$I/game.gog"
+plan install; says "plan: 0 files"
+[ "$(cat "$D/cd/game.gog")" = 12345 ] || no "replaced a complete CD"
+printf longer > "$D/cd/game.gog"
+plan install; says "plan: 0 files"
+[ "$(cat "$D/cd/game.gog")" = longer ] || no "replaced an unknown edition"
+mv "$D/cd/game.gog" "$D/cd/saved"
+ln -s missing "$D/cd/game.gog"
+plan install; says "plan: 0 files"
+[ -L "$D/cd/game.gog" ] || no "replaced a link"
+unlink "$D/cd/game.gog"
 printf 1 > "$D/cd/game.gog"
 there 1
+printf bad > "$I/game.gog"
+plan install; says "plan: 0 files"
+# Simulate a source cut short after the scan.
+if "$T/there" repair "$I/game.gog" "$D/cd/game.gog"; then no "accepted a short copy"; fi
+[ "$(cat "$D/cd/game.gog")" = 1 ] || no "took a short replacement"
+[ -z "$(find "$D/cd" -name 'game.gog.*')" ] || no "left a temporary image"
+printf abcde > "$I/game.gog"
+plan install; says "state 2"
+there 3
+[ "$(cat "$D/cd/game.gog")" = abcde ] || no "did not repair the short CD"
 # a setup file without the edition's folder: by its own, wherever another lies deeper, and its voices
 rm -r "$D/win" "$I"
 mkdir "$I"

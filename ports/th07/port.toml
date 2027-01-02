@@ -11,6 +11,7 @@ own-main = true
 [[game]]
 title = "Touhou 7"
 platform = ["PC"]
+categories = ["Shoot 'em ups"]
 developers = ["Team Shanghai Alice"]
 publishers = ["Team Shanghai Alice"]
 year = 2003

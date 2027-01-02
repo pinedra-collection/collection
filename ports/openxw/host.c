@@ -108,7 +108,8 @@ static int play(int skip)
         uint64_t start = g_aeron.last_frame_us;
         uint64_t deadline = getenv("XW_BENCH_SECONDS") ?
             start + (uint64_t)atoi(getenv("XW_BENCH_SECONDS")) * 1000000 : 0;
-        uint64_t tick_us = 0;
+        uint64_t tick_us = 0, ui_start = start;
+        unsigned polls = 0, idle = 0;
 #endif
         while (!XwPort_ShouldQuit()) {
             Aeron_BeginInputFrame(input);
@@ -151,6 +152,21 @@ static int play(int skip)
 #else
             io_menu_timing(ui!=GL98_NORMAL);
             if (deadline && now>=deadline) break;
+            // Count input and frontend work even when the last image stays on screen.
+            if (stats) {
+                ++polls;
+                idle += ui==GL98_UI_IDLE;
+                if (now - ui_start >= 3000000) {
+                    double seconds = (now - ui_start) / 1e6;
+                    if (gl98_room_draws || idle || gl98_cursor_moves)
+                        fprintf(stderr, "OpenXW UI/s: %.1f polls, %.1f room frames, %.1f room uploads, "
+                                "%.1f cursor moves, %.1f swaps, %.1f idle\n",
+                                polls / seconds, gl98_room_draws / seconds, gl98_room_uploads / seconds,
+                                gl98_cursor_moves / seconds, (polls - idle) / seconds, idle / seconds);
+                    polls = idle = gl98_room_draws = gl98_room_uploads = gl98_cursor_moves = 0;
+                    ui_start = now;
+                }
+            }
             if (ui==GL98_UI_IDLE) continue;
 #endif
 #endif

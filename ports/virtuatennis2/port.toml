@@ -15,6 +15,7 @@ delivery = "download"
 [[game]]
 title = "Virtua Tennis 2"
 platform = ["Arcade (NAOMI)"]
+categories = ["Racing, flying & sports"]
 developers = ["Sega"]
 publishers = ["Sega"]
 year = 2001

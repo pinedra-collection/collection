@@ -11,6 +11,7 @@ own-main = true
 [[game]]
 title = "Capcom vs. SNK 2"
 platform = ["Arcade (NAOMI)", "Dreamcast"]
+categories = ["Fighting"]
 developers = ["Capcom"]
 publishers = ["Capcom", "Sega"]
 year = 2001

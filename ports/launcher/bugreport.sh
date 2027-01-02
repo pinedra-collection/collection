@@ -3,7 +3,7 @@
 # loaded core, the driver, MiSTer's main, Linux), the main program that runs and what the ini files
 # say about Pinedra's cores, the sound device, Pinedra's cores, the games' settings, MiSTer.ini
 # without its comments, the space, the processes and what else used the processor, the logs' last
-# lines and the kernel's. Written to
+# lines, Celeste's own error log and the kernel's. Written to
 # /media/fat/pinedra/bugreports/; prints the file's path below /media/fat (the card's root).
 # Pinedra Collection runs it: its System page, and the error screen after a game stopped.
 PND=$(cd "$(dirname "$0")" && pwd)
@@ -161,6 +161,16 @@ tail_of() { [ -f "$1" ] && { section "$1 (its last $2 lines)"; tail -n "$2" "$1"
     tail_of /tmp/pinedra_failed.log 40
     tail_of /tmp/pinedrad.log 80
     tail_of "$PND/install.log" 60
+
+    # Celeste's own error log, in its data folder (settings.sh's places for it): the newest error comes first
+    paths=$PND/settings/paths.cfg
+    games=$(sed -n 's/^games=//p' "$paths" 2> /dev/null | tail -n 1)
+    for d in /media/usb[0-7]/games/pinedra/celeste "$FAT/cifs/games/pinedra/celeste" \
+             "$(sed -n 's/^data\.celeste=//p' "$paths" 2> /dev/null | tail -n 1)" "${games:-$FAT/games/pinedra}/celeste"; do
+        echo "${d%/}/home/Celeste/errorLog.txt"
+    done | sort -u | while IFS= read -r e; do
+        [ -f "$e" ] && { section "$e, $(date -r "$e" '+%Y-%m-%d %H:%M') (its first 60 lines)"; head -n 60 "$e"; }
+    done
 
     section "Kernel messages (the last 60)"
     dmesg 2> /dev/null | tail -n 60

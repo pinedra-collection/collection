@@ -1,0 +1,4 @@
+# Requires Pinedra core 1.7.0. Append only: saved values are positional.
+filter = Textures: Smooth, Sharp
+rate   = Frame rate: 60, 30
+shades = Shades: Dithered (analog), Plain (HDMI)

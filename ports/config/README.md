@@ -178,7 +178,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   into the bug report.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
-  Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
+  Duke Nukem 3D's MIDI files, Blood's in its `SOUNDS.RFF`, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
   `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
   a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the ADX files among a disc's unpacked files
@@ -237,7 +237,7 @@ Category, System, Ported by, Show), X makes the chosen game a favorite.
 
 The grid's list: the order and Show are kept in `settings/view.cfg`, Category, System and Ported by in `/tmp/pinedra_view`, so they
 end when the MiSTer is switched off. System comes from `platform`, Ported by from `authors` in the titles' `port.toml` (`SYSTEMS` in
-`tools/titles.py`). The first-person shooters are a list in `config.c` (`fps_game`). The playing time is counted by the
+`tools/titles.py`). Category comes from `categories` there (`CATEGORIES`, in the order of `config.c`'s `CAT_`). The playing time is counted by the
 daemon (`ports/launcher/pinedrad.sh`, `played_go`), from a game's core load to the next one.
 
 ## Source files

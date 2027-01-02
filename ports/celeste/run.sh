@@ -90,9 +90,32 @@ restore() {
 trap restore EXIT
 for p in $(pidof MiSTer); do taskset -ap 2 "$p" > /dev/null 2>&1; done
 
+# An error that ends the game: it writes it to errorLog.txt (the newest first) and most of the time ends with status 0,
+# which the daemon takes for a player who left. So a file that changed makes the status 1, for the error screen, and
+# the error is said again as the log's last line, which that screen shows. Not for an error the game went on after:
+# those of its saves (UserIO's Save and Load catch them, the last line of their trace)
+ERRLOG=$S/../errorLog.txt
+errlog_is() { stat -c '%Y %s' "$ERRLOG" 2> /dev/null; }
+game_error() {                  # the newest entry's first line; nothing for one the game went on after
+    awk '/^=+$/ && !on { on = 1; next }
+         !on { next }
+         !NF { if (n) exit; next }
+         !n && /^Ver / { next }
+         { n++; if (n == 2) what = $0; if (/^ +at /) last = $0 }        # (n 1: the date)
+         END { if (what != "" && last !~ /^ +at Celeste\.UserIO\.(Save|Load)[^A-Za-z]/) print what }' "$ERRLOG" 2> /dev/null
+}
+errlog_was=$(errlog_is)
+
 cd "$D"
 ionice -c 2 -n 0 nice -n -10 "$PKG/bin/mono-sgen" --aot-path="$PKG/aot" --agent="$PKG/PndCeleste.exe" Celeste.exe "$@" &
 game=$!
 trap 'kill $game 2> /dev/null; wait $game; exit 143' TERM INT HUP   # (and then restore)
 taskset -p 2 $$ > /dev/null 2>&1                         # this shell only waits
 wait $game
+status=$?
+if [ $status = 0 ] && [ "$(errlog_is)" != "$errlog_was" ] && what=$(game_error) && [ -n "$what" ]; then
+    echo "Celeste ended with an error (home/Celeste/errorLog.txt has all of it):" >&2
+    echo "$what" >&2
+    status=1
+fi
+exit $status

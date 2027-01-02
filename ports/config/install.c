@@ -9,7 +9,7 @@
  * pak: Quake's pak1.pak has no progs.dat, Quake II's pak2.pak neither), and where it goes; or a
  * whole tree below a directory found by a file in it (Marvel vs. Capcom 2's ROM files unzipped: the
  * folder with epr-23085a.ic11). A file that is in the game's
- * directory already stays (the ports' own files among them); the files are moved, which on the
+ * directory already stays unless it is a truncated single-file edition. Files are moved, which on the
  * same card is a rename: no second copy, and done at once.
  *
  * A GOG setup file (setup_*.exe, its -N.bin parts beside it) counts as a folder of its own: the
@@ -101,6 +101,9 @@ typedef struct {
                              * stays for the next of them */
     int edition;            /* the edition it belongs to, of those that lie side by side, from 1; 0 the game has none */
     int alone;              /* this file is the whole edition */
+    const char *const *loose;   /* a tree whose marker lies in the install folder itself, which other games share: only
+                             * these files and folders there are taken, NULL at their end; NULL: such a tree is not
+                             * taken at all */
 } rule;
 
 typedef struct {
@@ -111,7 +114,7 @@ typedef struct {
     const char *folder;     /* what to copy from the installed game */
     int gog;                /* GOG sells it: its setup file as it is is the first way; -1 no PC game; 2 GOG
                              * sells it, and the way is the installed game's folder alone (its files are a
-                             * small part of a large setup file) */
+                             * small part of a large setup file); 3 itch.io's download, unpacked */
     const char *setup;      /* GOG's setup file's name as we know it (NULL: not known) */
 } game_rules;
 
@@ -402,6 +405,11 @@ int install_ways(const char *id, char *w1, size_t n1, char *w2, size_t n2)
     else if (g->gog == 1)
         snprintf(w[k], n[k], "GOG setup file: put setup_....exe (plus its .bin parts, if any) into the install "
                  "folder or at the top of a USB drive, as is. Pinedra Collection unpacks it right on the MiSTer."), k++;
+    if (g->gog == 3) {                  /* itch.io alone has it */
+        snprintf(w[k], n[k], "From itch.io, unpacked on a PC: copy %s into the install folder or to the top of a USB drive.",
+                 g->folder);
+        return k + 1;
+    }
     snprintf(w[k], n[k], "From an install on a PC (%s): copy %s into the install folder or to the top of a USB drive.",
              g->gog ? "GOG or Steam" : "Steam", g->folder);
     return k + 1;
@@ -427,6 +435,8 @@ typedef struct {
     int inst;               /* the setup file (setups[]), -1 a real file */
     const char *inner;      /* the path inside the setup file */
     size_t top;             /* the length of its install folder's path (the card's, or a USB drive's) */
+    size_t dl;              /* the length of its folder's path; its name follows the slash there */
+    int rerelease;          /* in_rerelease(path) */
 } found;
 static found *fl;
 static int nfl, capfl;
@@ -470,6 +480,37 @@ int install_on_usb(const char *path)
 
 static size_t cur_top;              /* the install folder that is being read (found.top) */
 
+/* What the last reading saw that tells of a change (install_changed): every folder with its time, which a file put
+ * into it or taken out of it moves, and each file written shortly before, which may still be growing. [0] the
+ * card's install folder, [1] the USB drives' */
+#define SAW_RECENT 600          /* seconds */
+static struct saw { char *path; struct timespec m; long long size; int dir; } *saw[2];
+static int nsaw[2], capsaw[2];
+static time_t saw_at;
+
+static void saw_reset(int l)
+{
+    while (nsaw[l])
+        free(saw[l][--nsaw[l]].path);
+}
+
+static void saw_add(int l, const char *path, const struct stat *st)
+{
+    int dir = S_ISDIR(st->st_mode);
+    if (!dir && st->st_mtime < time(NULL) - SAW_RECENT)
+        return;
+    if (nsaw[l] == capsaw[l])
+        saw[l] = realloc(saw[l], (size_t)(capsaw[l] = capsaw[l] ? capsaw[l] * 2 : 64) * sizeof *saw[l]);
+    saw[l][nsaw[l]++] = (struct saw){ strdup(path), st->st_mtim, dir ? 0 : (long long)st->st_size, dir };
+}
+
+/* below a folder "rerelease": the data of Quake's 2021 edition, which lies beside the original's
+ * in a Steam or GOG installation under the same folder names (rerelease/id1 beside id1) */
+static int in_rerelease(const char *path)
+{
+    return strcasestr(path, "/rerelease/") != NULL;
+}
+
 static void push(const char *path, long long size, int inst, const char *inner)
 {
     if (nfl == capfl) {
@@ -480,6 +521,8 @@ static void push(const char *path, long long size, int inst, const char *inner)
     fl[nfl].size = size;
     fl[nfl].inst = inst;
     fl[nfl].top = cur_top;
+    fl[nfl].dl = (size_t)(strrchr(path, '/') - path);
+    fl[nfl].rerelease = in_rerelease(path);
     fl[nfl].inner = inner ? fl[nfl].path + strlen(path) - strlen(inner) : NULL;
     nfl++;
 }
@@ -616,9 +659,13 @@ static int renamed(char *inner, char *lang, size_t n)
     return 0;
 }
 
+static int cur_saw;             /* the card's install folder is being read: saw_add takes it */
+
 static int collect(const char *p, const struct stat *st, int flag, struct FTW *f)
 {
     (void)f;
+    if (cur_saw && (flag == FTW_D || flag == FTW_F))
+        saw_add(0, p, st);
     if (flag != FTW_F || strstr(p, "/.unpack/"))
         return 0;
     const char *name = strrchr(p, '/') + 1;
@@ -668,8 +715,13 @@ static void collect_setups(void)
     }
 }
 
-static void collect_free(void)
+/* What was collected, kept between install_hold and install_release: the page asks for every game in a row, and
+ * the install folder is read once for all of them */
+static int held, held_have;
+
+static void collect_drop(void)
 {
+    held_have = 0;
     for (int i = 0; i < nfl; i++)
         free(fl[i].path);
     free(fl);
@@ -680,6 +732,12 @@ static void collect_free(void)
     free(vl);
     vl = NULL;
     nvl = capvl = 0;
+}
+
+static void collect_free(void)
+{
+    if (!held)
+        collect_drop();
 }
 
 /* a file of that name (any case) in that directory of the found files */
@@ -889,13 +947,6 @@ static int pak_holds(const char *path, const char *entry)
     return has;
 }
 
-/* below a folder "rerelease": the data of Quake's 2021 edition, which lies beside the original's
- * in a Steam or GOG installation under the same folder names (rerelease/id1 beside id1) */
-static int in_rerelease(const char *path)
-{
-    return strcasestr(path, "/rerelease/") != NULL;
-}
-
 /* The files a disc image's sheet names: a .gdi's tracks (a line "N LBA TYPE SECTORSIZE NAME OFFSET", the name
  * in quotes where it has spaces) and a .cue's (FILE "NAME" BINARY). Up to MAX names into NAMES; 0 for a file
  * that is neither, or that cannot be read */
@@ -972,6 +1023,7 @@ static void add(inst_plan *p, const found *f, const char *dst)
     inst_file *o = &p->files[p->nfiles++];
     snprintf(o->src, sizeof o->src, "%s", src);
     snprintf(o->dst, sizeof o->dst, "%s", dst);
+    o->repair = 0;
     o->size = f->size;
     o->inst = ii;
     o->keep = f->inst < 0 && install_on_usb(f->path);           /* a USB drive's file is copied */
@@ -1104,6 +1156,25 @@ static int tracks_taken(const inst_plan *p, const char *sheet, const char *from,
     return 0;
 }
 
+/* whether the first part of the path REL has that name (any case) */
+static int top_is(const char *rel, const char *name)
+{
+    size_t n = strcspn(rel, "/");
+    return strlen(name) == n && !strncasecmp(rel, name, n);
+}
+
+/* a tree's file whose marker lies in the install folder itself (or at a USB drive's top): whether the rule names it */
+static int loose_ok(const rule *r, const found *f, char *const *bases, int nb)
+{
+    int here = 0;
+    for (int j = 0; j < nb && !here; j++)
+        here = strlen(bases[j]) == f->top && !strncasecmp(bases[j], f->path, f->top);
+    for (const char *const *l = r->loose; here && *l; l++)
+        if (top_is(f->path + f->top + 1, *l))
+            return 1;
+    return 0;
+}
+
 static void scan_game(const char *root, const game_rules *g, const char *dir, inst_plan *p, const char *only,
                       int keep)
 {
@@ -1132,17 +1203,20 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
             continue;
         /* twice through the files: what lies below a folder "rerelease" last, so that of two
          * files for one place the original's is taken (add() keeps the first) */
+        int plain = r->pattern && !strpbrk(r->pattern, "*?[\\"), there = access(ddir, F_OK) == 0;
         for (int pass = 0; pass < 2; pass++)
         for (int i = 0; i < nfl; i++) {
+            /* the name first: thousands of files, and few are the rule's */
+            const char *name = fl[i].path + fl[i].dl + 1;
+            if (fl[i].rerelease != pass)
+                continue;
+            if (!r->sub && (plain ? strcasecmp(r->pattern, name) : fnmatch(r->pattern, name, FNM_CASEFOLD)))
+                continue;
             if (only && (fl[i].inst < 0 || strcmp(setups[fl[i].inst].path, only)))
                 continue;
-            if (in_rerelease(fl[i].path) != pass)
-                continue;
             char parent[PATHLEN], dst[2300];
-            snprintf(parent, sizeof parent, "%s", fl[i].path);
-            char *slash = strrchr(parent, '/');
-            *slash = 0;
-            const char *name = slash + 1;
+            int shows = 1;              /* the file shows that the rule has what it needs */
+            snprintf(parent, sizeof parent, "%.*s", (int)fl[i].dl, fl[i].path);
             if (r->sub) {
                 /* a tree: the nearest directory above holding the marker is the base */
                 char base[PATHLEN];
@@ -1154,6 +1228,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     if (!ok)
                         *strrchr(base, '/') = 0;
                 }
+                if (!ok && r->loose)
+                    ok = loose_ok(r, &fl[i], bases, nb);
                 if (!ok)
                     continue;
                 const char *rel = fl[i].path + strlen(base) + 1;
@@ -1164,9 +1240,8 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                     rel += sl + 1;
                 }
                 snprintf(dst, sizeof dst, "%s/%s", ddir, rel);
+                shows = !r->need || top_is(rel, r->pattern);
             } else {
-                if (fnmatch(r->pattern, name, FNM_CASEFOLD))
-                    continue;
                 char as_in[2 * PATHLEN];        /* its folder as the rules see it */
                 const char *folder = parent;
                 if (fl[i].inst >= 0 && place[fl[i].inst]) {
@@ -1194,13 +1269,26 @@ static void scan_game(const char *root, const game_rules *g, const char *dir, in
                 installed_name(r, name, nm, sizeof nm);
                 snprintf(dst, sizeof dst, "%s/%s%s", ddir, r->prefix ? r->prefix : "", nm);
             }
-            satisfied[k] = 1;
+            satisfied[k] |= shows;
             if (!r->sub && fl[i].inst < 0 && is_sheet(name))
                 sheet_tracks(p, fl[i].path, parent, ddir);    /* the files it names, from beside it */
-            if (access(dst, F_OK) == 0)
+            int repair = 0;
+            if (there && r->alone && r->sizes && !r->sizes[1]) {
+                /* Only a truncated single-file edition of one known size.
+                 * Leave links, longer files and complete images alone. */
+                struct stat st;
+                if (!lstat(dst, &st)) {
+                    if (!S_ISREG(st.st_mode) || st.st_size >= r->sizes[0])
+                        continue;
+                    repair = 1;
+                } else if (errno != ENOENT)
+                    continue;
+            } else if (there && access(dst, F_OK) == 0)
                 continue;
             int had = p->nfiles;
             add(p, &fl[i], dst);
+            if (p->nfiles > had)
+                p->files[had].repair = repair;
             if (several && p->nfiles > had)
                 brought |= 1u << (r->edition - 1);
             if (r->shared && p->nfiles > had && fl[i].inst < 0)
@@ -1392,6 +1480,8 @@ static double mono(void);
 static int usb_file(const char *p, const struct stat *st, int flag, struct FTW *f)
 {
     (void)f;
+    if (flag == FTW_D || flag == FTW_F)
+        saw_add(1, p, st);
     if (flag != FTW_F)
         return 0;
     if (nul - ul_first >= USB_FOLDER)
@@ -1409,7 +1499,11 @@ static void usb_collect(const char *root)
     if (read_at < 0 || mono() - read_at > USB_KEEP) {
         while (nul)
             free(ul[--nul].path);
+        saw_reset(1);
         for (int i = 0; i < nusb; i++) {
+            struct stat top;
+            if (!stat(usb[i].path, &top))
+                saw_add(1, usb[i].path, &top);
             ul_top = strlen(usb[i].path);
             DIR *d = opendir(usb[i].path);
             struct dirent *e;
@@ -1439,6 +1533,9 @@ static void usb_collect(const char *root)
 static void collect_all(const char *root)
 {
     char inst[PATHLEN];
+    if (held && held_have)
+        return;
+    held_have = held;
     snprintf(inst, sizeof inst, "%s/install", root);
     mkdir(inst, 0755);
     if (atomic_load(&iprog.state) != 1) {
@@ -1452,7 +1549,11 @@ static void collect_all(const char *root)
         free(vl[i].path);
     nvl = 0;
     cur_top = strlen(inst);
+    saw_reset(0);
+    saw_at = time(NULL);
+    cur_saw = 1;
     nftw(inst, collect, 16, FTW_PHYS);
+    cur_saw = 0;
     usb_collect(root);
     collect_setups();
 }
@@ -1652,6 +1753,37 @@ static const char *other_language(const game_rules *g)
     return NULL;
 }
 
+int install_changed(const char *root)
+{
+    typeof(usb) was;
+    int n = nusb;
+    memcpy(was, usb, sizeof was);
+    usb_find(root);
+    if (!saw_at || n != nusb)
+        return 1;
+    for (int i = 0; i < nusb; i++)
+        if (was[i].dev != usb[i].dev || was[i].ino != usb[i].ino)
+            return 1;
+    for (int l = 0; l < 2; l++)
+        for (int i = 0; i < nsaw[l]; i++) {
+            const struct saw *s = &saw[l][i];
+            struct stat st;
+            /* (a folder changed in the seconds of the reading itself: a change after it can have the same time) */
+            if (lstat(s->path, &st) || st.st_mtim.tv_sec != s->m.tv_sec || st.st_mtim.tv_nsec != s->m.tv_nsec ||
+                (!s->dir && (long long)st.st_size != s->size) || (s->dir && s->m.tv_sec >= saw_at - 3))
+                return 1;
+        }
+    return 0;
+}
+
+void install_hold(void) { held = 1; }
+
+void install_release(void)
+{
+    held = 0;
+    collect_drop();
+}
+
 void install_scan(const char *root, const char *game_id, const char *dir, inst_plan *p)
 {
     memset(p, 0, sizeof *p);
@@ -1663,7 +1795,7 @@ void install_scan(const char *root, const char *game_id, const char *dir, inst_p
         char lang[sizeof gog_lang];
         snprintf(lang, sizeof lang, "%s", other);
         install_language(lang);
-        collect_free();
+        collect_drop();
         collect_all(root);
     }
     for (int k = 0; k < nsetups; k++)
@@ -1738,9 +1870,19 @@ static void mkdirs(const char *path)
 /* SRC to DST; counted: its bytes into the progress (a loose file of the install folder: a file a setup
  * file unpacked was counted by the unpacking already, and counted again it took the progress past the
  * total, "91 of 64 MB" for Doom from GOG's setup file into a data folder on a USB drive) */
-static int copy(const char *src, const char *dst, int counted)
+static int copy(const char *src, const char *dst, int counted, long long repair_size)
 {
-    FILE *in = fopen(src, "rb"), *out = in ? fopen(dst, "wb") : NULL;
+    FILE *in = fopen(src, "rb"), *out = NULL;
+    char tmp[INST_PATH + 16];
+    if (in && repair_size) {
+        snprintf(tmp, sizeof tmp, "%s.XXXXXX", dst);
+        int fd = mkstemp(tmp);
+        if (fd >= 0 && !(out = fdopen(fd, "wb"))) {
+            close(fd);
+            unlink(tmp);
+        }
+    } else if (in)
+        out = fopen(dst, "wb");
     if (!out) {
         if (in)
             fclose(in);
@@ -1761,6 +1903,25 @@ static int copy(const char *src, const char *dst, int counted)
         ok = 0;
     fclose(in);
     ok = fclose(out) == 0 && ok;
+    if (repair_size) {
+        /* Recheck both ends after the copy. A failed read or a drive removed
+         * during the copy must leave the previous file available for retry. */
+        struct stat st;
+        if (ok && !stat(tmp, &st)) {
+            if (st.st_size != repair_size)
+                errno = EIO;
+            else if (!lstat(dst, &st)) {
+                if (!S_ISREG(st.st_mode) || st.st_size >= repair_size)
+                    errno = EEXIST;
+                else if (rename(tmp, dst) == 0)
+                    return 1;
+            }
+        }
+        int err = errno ? errno : EIO;
+        unlink(tmp);
+        errno = err;
+        return 0;
+    }
     if (!ok)
         unlink(dst);
     return ok;
@@ -2646,7 +2807,7 @@ static int tree_file(const char *path, const struct stat *sb, int type, struct F
     snprintf(o->dst, sizeof o->dst, "%s", dst);
     o->size = sb->st_size;
     o->inst = tree_source;
-    o->keep = 0;
+    o->keep = o->repair = 0;
     return 0;
 }
 
@@ -2784,9 +2945,16 @@ static void *worker(void *arg)
             snprintf(src, sizeof src, "%s", f->src);
         }
         mkdirs(f->dst);
-        if (f->keep && f->inst == -1) {
+        if (f->repair) {
+            if (!copy(src, f->dst, f->inst == -1, f->size)) {
+                fail("Couldn't repair %s: %s", iprog.current);
+                goto out;
+            }
+            if (!f->keep)
+                unlink(src);
+        } else if (f->keep && f->inst == -1) {
             /* a file other games take too (the NAOMI's BIOS set), or a USB drive's: copied, the source stays */
-            if (!copy(src, f->dst, 1)) {
+            if (!copy(src, f->dst, 1, 0)) {
                 fail("Couldn't copy %s: %s", iprog.current);
                 goto out;
             }
@@ -2796,7 +2964,7 @@ static void *worker(void *arg)
         } else if (errno == EXDEV) {
             /* another file system (the game's data folder on a USB drive): copied, a file of the
              * install folder left where it is, one unpacked from a setup file removed */
-            if (!copy(src, f->dst, f->inst == -1)) {
+            if (!copy(src, f->dst, f->inst == -1, 0)) {
                 fail("Couldn't copy %s: %s", iprog.current);
                 goto out;
             }
@@ -2972,7 +3140,7 @@ void install_demo_start(inst_plan *p, const char *root, const char *game_id, con
             snprintf(o->dst, sizeof o->dst, "%s", dst);
             o->size = s->files[i].size;
             o->inst = -1;
-            o->keep = 0;
+            o->keep = o->repair = 0;
             p->total += o->size;
         }
     p->complete = 1;

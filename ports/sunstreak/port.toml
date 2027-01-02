@@ -17,6 +17,7 @@ installed-file = "sunstreak"
 [[game]]
 title = "Sunstreak"
 platform = ["Browser"]
+categories = ["Racing, flying & sports", "Arcade"]
 developers = ["sukoshi1507"]
 publishers = []
 year = 2026
