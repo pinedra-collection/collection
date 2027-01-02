@@ -7677,6 +7677,7 @@ static void mu_look(void)
     if (atomic_load(&mu_scan) != 0 || mu_gen == games_gen)
         return;
     mu_midi = access(mu_cfg(), R_OK) == 0;
+    music_set_programs(root);   /* the music that comes with a title's program */
     {
         /* Heretic's and Hexen's music through their engine's OPL player, which comes with it */
         char opl[1100];

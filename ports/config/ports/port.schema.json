@@ -1507,6 +1507,11 @@
                 "type": "string",
                 "pattern": "^[^/\\\\]"
               },
+              "in-program": {
+                "description": "The place is in the program's folder, not in the data folder: music that comes with the program.",
+                "type": "boolean",
+                "default": false
+              },
               "rate": {
                 "description": "With pcm, and needed there: the sample rate in Hz.",
                 "type": "integer",
