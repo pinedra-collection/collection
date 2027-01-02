@@ -1,0 +1,122 @@
+#:schema ../config/ports/port.schema.json
+id = "urusei"
+programs = ["opening"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/urusei-pinedra"]
+installed-file = "opening"
+delivery = "download"
+
+[[game]]
+title = "Urusei Yatsura"
+cores = [{ name = "Urusei" }]
+platform = ["Fujitsu FM77AV"]
+developers = ["Microcabin"]
+publishers = ["Microcabin"]
+year = 1987
+categories = ["Action & adventure"]
+blurb = """
+Race through a garden maze to reach the birthday party in Koi no Survival Birthday.
+In sukoshi1507's English port, use the D-pad and A to choose actions, B to go back,
+Y for the map and X at the Classic action menu to save.
+https://github.com/sukoshi1507/urusei-pinedra
+"""
+size-mb = 8
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://www.mobygames.com/game/202238/urusei-yatsura-koi-no-survival-birthday/"
+
+[game.data]
+missing-msg = "Your FM-7 Neo Kobe ZIP, still zipped, or the Neo Kobe set's three disks, manual and map"
+# one edition in two forms: the ZIP alone, or the same files one by one
+side-by-side = true
+editions = [{ id = "fm77av", edition = "FM77AV" }]
+
+[game.install]
+source = "copy-only"
+prerequisites = "Use your own unmodified FM-7 Neo Kobe ZIP (3,399,199 bytes), or the game's [FD] and [extras] .7z archives from the Neo Kobe FM-7 set as they are. Other editions and repacked ZIPs stay in the install folder. Go online to install the port."
+prerequisites-short = "the original FM-7 Neo Kobe ZIP, still zipped, or the game's [FD] and [extras] .7z archives from the Neo Kobe FM-7 set"
+
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei-Yatsura-Koi-no-Survival-Birthday_FM-7_JA_Neo-Kobe-Release.zip"
+complete = true
+target = "Urusei-Yatsura-Koi-no-Survival-Birthday_FM-7_JA_Neo-Kobe-Release.zip"
+releases = [{ size = 3399199, sha256 = "728fa296d3da4b44a4eff6f4fb8d3b5979736fa55b9b0331c433956885dd03d0" }]
+
+# The same files as the Neo Kobe FM-7 set has them, in the game's two .7z archives:
+# three disks in "[FD]", the manual and the map in "[extras]". Collection takes them
+# out of the archives, or as loose files. By their sizes here: a file inside an archive
+# is not read. run.sh checks their SHA-256 at each start.
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei Yatsura - Koi no Survival Birthday (FM77AV) (Disk 1).d77"
+required = true
+releases = [{ size = 382896 }]
+
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei Yatsura - Koi no Survival Birthday (FM77AV) (Disk 2).d77"
+required = true
+releases = [{ size = 380848 }]
+
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei Yatsura - Koi no Survival Birthday (FM77AV) (Disk 3).d77"
+required = true
+releases = [{ size = 380848 }]
+
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei Yatsura - Koi no Survival Birthday (FM77AV) (manual).pdf"
+required = true
+releases = [{ size = 1877514 }]
+
+[[game.install.file]]
+edition = "fm77av"
+match = "Urusei Yatsura - Koi no Survival Birthday (FM77AV) (map).pdf"
+required = true
+releases = [{ size = 1126628 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480"]
+row = "none"
+
+[game.artwork.thumbnail]
+url = "https://github.com/sukoshi1507/urusei-pinedra/releases/download/v0.1.0/launcher.png"
+fit = "contain"
+
+[game.music]
+unreadable = "Urusei Yatsura"
+
+[game.catalogue]
+description = "[sukoshi1507's English FM77AV port](https://github.com/sukoshi1507/urusei-pinedra) 0.1.0"
+prerequisites = "your FM-7 Neo Kobe ZIP, or the game's two archives from the Neo Kobe FM-7 set"
+
+[documents]
+guide-entry = """
+- Urusei Yatsura (sukoshi1507's English FM77AV port)
+"""
+guide = """
+For Urusei Yatsura, keep your own
+`Urusei-Yatsura-Koi-no-Survival-Birthday_FM-7_JA_Neo-Kobe-Release.zip`
+zipped. Only the original 3,399,199-byte archive works. The MSX edition and repacked
+ZIPs do not. The game's two archives from the Neo Kobe FM-7 set work as well, the ones
+named `[FD]` and `[extras]`: leave them as they are, and Collection takes the three disks,
+the manual and the map out of them. Go online for the first install to get the port. Choose Play game and
+New Game for Classic. Use the D-pad and A to pick an action. B backs out or leaves
+the game at the action menu. Y opens the map. To save at the Classic action menu,
+press X, Up and A. Continue reads `Urusei-Classic.sav` beside the ZIP or the disks.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Urusei Yatsura"
+work = "sukoshi1507's native FM77AV port with ymfm and stb_image"
+from = "github.com/sukoshi1507/urusei-pinedra"
+licence = "ymfm (BSD-3-Clause), stb_image (MIT)"
