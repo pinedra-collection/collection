@@ -100,9 +100,9 @@ options = [
   { value = "1", label = "On" },
 ]
 
-# Virtua Fighter 4 FT (Tourniquet's port for the SPEC VR2 core): the game's box, libretro has no title picture
+# Virtua Fighter 4 FT (Tourniquet's port for the SPEC VR2 core): libretro has its title screen under NAOMI 2
 [game.artwork.thumbnail]
-url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/main/Named_Boxarts/Virtua%20Fighter%204_%20Final%20Tuned%20%28Ver.%20B%29%20%28GDS-0036F%29.png"
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi_2/main/Named_Titles/Virtua%20Fighter%204_%20Final%20Tuned%20%28Ver.%20B%29%20%28GDS-0036F%29.png"
 fit = "cover"
 
 [game.music]
