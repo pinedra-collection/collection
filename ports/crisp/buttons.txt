@@ -1,0 +1,12 @@
+A       Choose / Action
+B       Next / Action 2
+X       -
+Y       -
+L       -
+R       -
+Select  Menu / Exit
+Start   Pause
+L2      -
+R2      -
+L3      -
+R3      -

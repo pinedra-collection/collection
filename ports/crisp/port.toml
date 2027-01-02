@@ -1,0 +1,60 @@
+#:schema ../config/ports/port.schema.json
+id = "crisp"
+programs = ["crisp"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp"]
+installed-file = "crisp"
+
+[[game]]
+title = "Crisp Games"
+platform = ["PC", "Playdate"]
+categories = ["Arcade", "Doujin"]
+developers = ["ABA Games"]
+publishers = []
+year = ""
+blurb = """
+Twenty-four short arcade games by ABA Games, from Paku Paku to Flip O.
+Move with the D-pad or left stick and press A to choose. Start pauses, Select returns to the list.
+All games are included. Fan port by sukoshi1507 for Pinedra Collection.
+https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp
+"""
+
+[game.data]
+built-in = true
+editions = [{ edition = "24 built-in games" }]
+
+[game.artwork.thumbnail]
+# the game's square, without the black strip on its right
+url = "https://raw.githubusercontent.com/sukoshi1507/aba-sdl2/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp/title.png"
+crop = [0.0, 0.0, 0.75, 1.0]
+fit = "cover"
+
+[game.settings]
+row = "none"
+paced = true
+
+[game.catalogue]
+linked = true
+description = "[ABA Games' crisp-game-lib-portable](https://github.com/abagames/crisp-game-lib-portable) at `7c318dc` with [sukoshi1507's SDL2 port](https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp)"
+prerequisites = "included"
+
+[documents]
+guide-entry = """
+- Crisp Games (ABA Games)
+"""
+guide = """
+Crisp Games includes 24 games by ABA Games. No separate download is needed.
+Choose a game with the D-pad or left stick and A. Follow its title screen for the actions on A and B.
+Start pauses or resumes. Select returns to the list and exits from the list.
+The 24 high scores are saved in `games/pinedra/crisp/scores.dat` by default.
+Fan port by sukoshi1507 for Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Crisp Games"
+work = "ABA Games' crisp-game-lib-portable and eight additional crisp-game-lib-games adaptations with sukoshi1507's SDL2 port"
+from = "github.com/abagames/crisp-game-lib-portable, github.com/sukoshi1507/aba-sdl2"
+licence = "MIT. See `crisp/LICENSE.txt` and `crisp/LICENSE-games.txt` in aba-sdl2."
