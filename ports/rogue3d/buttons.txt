@@ -1,0 +1,12 @@
+A       Select / Fire
+B       Back / Secondary
+X       Roll
+Y       Special
+L       Brake
+R       Thrust
+Select  -
+Start   Start / Pause
+L2      -
+R2      Fire
+L3      -
+R3      Graphics

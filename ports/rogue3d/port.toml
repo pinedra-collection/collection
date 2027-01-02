@@ -1,0 +1,111 @@
+#:schema ../config/ports/port.schema.json
+id = "rogue3d"
+programs = ["rogue3d"]
+
+[port]
+engine = "Scoundrel"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/rogue3d"]
+installed-file = "rogue3d"
+
+# mister-video.cfg numbers the sizes anew for each aspect ratio: 4:3, 16:9, 16:10
+[[window-modes]]
+id = "rogue3d"
+sizes = [
+  "640x480", "960x720", "1280x960", "1440x1080", "720x540", "800x600", "1024x768",
+  "640x360", "960x540", "1280x720", "1920x1080",
+  "640x400", "960x600", "1280x800", "1600x1000",
+]
+groups = [7, 4, 4]
+
+[[game]]
+title = "Rogue Squadron 3D"
+platform = ["PC"]
+developers = ["Factor 5", "LucasArts"]
+publishers = ["LucasArts"]
+year = 1998
+blurb = """
+Star Wars: Rogue Squadron 3D (1998). Fly 16 campaign missions and unlock three bonus missions. Requires game data from
+GOG 2.0.0.3. A selects and fires, B launches a secondary weapon, Start pauses and R3 opens Graphics. Scoundrel port by
+Andrea Bogazzi. https://github.com/pinedra-collection/collection/tree/main/ports/rogue3d
+"""
+size-mb = 32
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_Rogue_Squadron"
+note = "The Windows version"
+
+[game.data]
+missing-msg = "GOG 2.0.0.3 installer or DATA.HDR and DATA.DAT"
+editions = [{ edition = "Campaign", file = "DATA.DAT" }]
+
+[game.install]
+source = "gog-setup"
+setup-file = "setup_sw_rogue_squadron3d_2.0.0.3.exe"
+prerequisites = "Use Rogue Squadron 3D from GOG, version 2.0.0.3."
+prerequisites-short = "DATA.HDR and DATA.DAT from ROGUE/DATA/OUT"
+
+[[game.install.file]]
+match = "DATA.HDR"
+required = true
+case = "upper"
+releases = [{ size = 96 }]
+
+[[game.install.file]]
+match = "DATA.DAT"
+required = true
+case = "upper"
+releases = [{ size = 31670192 }]
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = [
+  "640x480", "720x540", "800x600", "960x720", "1024x768", "1440x1080", "640x360", "960x540", "1280x720", "1920x1080",
+]
+fixed-sizes = true
+row = "none"
+
+[game.settings.window-size]
+files = ["mister-video.cfg"]
+format = "ini"
+mode = "resolution"
+mode-group = "aspect"
+modes = "rogue3d"
+
+# GOG 2.0.0.3 has the title's JPEG uncompressed in DATA.DAT (art_container_dispatch.inc)
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+archive = "DATA.DAT"
+entry = "backdrop/title"
+fit = "cover"
+
+[game.catalogue]
+linked = true
+description = """
+[Scoundrel](https://github.com/joankaradimov/scoundrel/tree/9ccb66c6fd02b7fc3206066d768c87c89298b6e4) (campaign)
+"""
+prerequisites = """
+GOG 2.0.0.3 setup or DATA.HDR and DATA.DAT
+"""
+
+[documents]
+guide-entry = """
+- Star Wars: Rogue Squadron 3D (Scoundrel, campaign, port by Andrea Bogazzi)
+"""
+guide = """
+Rogue Squadron 3D includes 16 story missions and three bonus missions.
+Collection supplies the program and launcher. See the [port guide](../ports/rogue3d/README.md) for controls.
+Use GOG's `setup_sw_rogue_squadron3d_2.0.0.3.exe`, or both `DATA.HDR` and
+`DATA.DAT` from its installed `ROGUE/DATA/OUT` folder. Other versions are
+untested. The N64 cartridge is incompatible.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Rogue Squadron 3D"
+work = "Scoundrel"
+from = "github.com/joankaradimov/scoundrel"
+licence = "No upstream licence listed. Menu under GPL 3, HUD font under the DejaVu terms."

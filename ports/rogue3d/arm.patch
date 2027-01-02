@@ -1,0 +1,215 @@
+diff --git a/include/rs3d_types.h b/include/rs3d_types.h
+index 0fffabf..a1d0251 100644
+--- a/include/rs3d_types.h
++++ b/include/rs3d_types.h
+@@ -24788,0 +24789,3 @@ RS3D_CHECK_OFFSET(trail_loc, length, 0xc);
++#ifdef __arm__
++typedef __builtin_va_list va_list;
++#else
+@@ -24789,0 +24793 @@ typedef char *va_list;
++#endif
+diff --git a/src/HAL/hal_IsSphereVisible.c b/src/HAL/hal_IsSphereVisible.c
+index 4db0b6b..2d13123 100644
+--- a/src/HAL/hal_IsSphereVisible.c
++++ b/src/HAL/hal_IsSphereVisible.c
+@@ -71,0 +72,3 @@ bool __fastcall hal_IsSphereVisible(hal_view *view, hal_matrix *m, hal_vec3 *cen
++#ifdef PINEDRA
++        aspect = hal_GetViewAspect(view);
++#endif
+@@ -117,0 +121,3 @@ bool __fastcall hal_IsSphereVisible(hal_view *view, hal_matrix *m, hal_vec3 *cen
++#ifdef PINEDRA
++    aspect = hal_GetViewAspect(view);
++#endif
+diff --git a/src/RoguePC/main/audio.c b/src/RoguePC/main/audio.c
+index 3ed8a44..b920b74 100644
+--- a/src/RoguePC/main/audio.c
++++ b/src/RoguePC/main/audio.c
+@@ -44,0 +45,3 @@ void __cdecl audio_LoadSndFiles(void)
++#ifdef PINEDRA
++    sndVolume(0, 0, SND_FX_VOLGROUPS);
++#else
+@@ -59,0 +63 @@ void __cdecl audio_LoadSndFiles(void)
++#endif
+@@ -94,0 +99,4 @@ void __cdecl audio_FreeSndFiles(void)
++#ifdef PINEDRA
++    sndVolume(MAX_VOLUME, 0, SND_FX_VOLGROUPS);
++    sndPauseVolume(MAX_VOLUME, 0, SND_FX_VOLGROUPS);
++#else
+@@ -101,0 +110 @@ void __cdecl audio_FreeSndFiles(void)
++#endif
+diff --git a/src/RoguePC/main/camera.c b/src/RoguePC/main/camera.c
+index adea8ef..93129e4 100644
+--- a/src/RoguePC/main/camera.c
++++ b/src/RoguePC/main/camera.c
+@@ -2,0 +3,4 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++#endif
++
+@@ -663,0 +668,3 @@ void __cdecl camera_ClipToWorld(camera *cam)
++#ifdef PINEDRA
++        vec.x *= horizontal_scale();
++#endif
+diff --git a/src/RoguePC/main/score.c b/src/RoguePC/main/score.c
+index a95cbfb..bf3aa4d 100644
+--- a/src/RoguePC/main/score.c
++++ b/src/RoguePC/main/score.c
+@@ -2,0 +3,12 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++
++// Pinedra draws layers in ascending order. Keep each counter above its icon.
++#define HUD_CRAFT 1
++#define HUD_CRAFT_LARGER 2
++#define HUD_LIVES 3
++#define HUD_WEAPON 4
++#define HUD_WEAPON_LEVEL 5
++#define HUD_AMMO 6
++#endif
++
+@@ -836,0 +849,6 @@ int __cdecl score_HudHandler(message_obj *obj, ushort msg, void *data)
++#ifdef PINEDRA
++                sv->gauges[GAUGE_AMMO_TENS].face.flags |= GaugeDigit;
++                sv->gauges[GAUGE_AMMO_ONES].face.flags |= GaugeDigit;
++                sv->gauges[GAUGE_AMMO_SINGLE].face.flags |= GaugeDigit;
++                sv->gauges[GAUGE_LIVES].face.flags |= GaugeDigit;
++#endif
+@@ -969,0 +988,7 @@ int __cdecl score_HudHandler(message_obj *obj, ushort msg, void *data)
++
++#ifdef PINEDRA
++                // radar_Update restores this camera-space disc every frame. Its bezel is a separate HUD layer.
++                float half_height = part->matrix.pos[2] * tan(draw->view->fov * 0.008726646f);
++                part->matrix.pos[0] += half_height * (4.0f / 3.0f) * (horizontal_scale() - 1.0f);
++#endif
++
+@@ -1113,0 +1139,9 @@ void __cdecl score_InitSprite(score_vars *sv, int index, ushort *map, layer_pos
++#ifdef PINEDRA
++    if (index == HUD_WIPE)
++        layer_flags |= HudWipe;
++    else if (index == HUD_RADAR || index == HUD_PLAYER_ID)
++        layer_flags |= HudRight;
++    else
++        layer_flags |= HudLeft;
++#endif
++
+diff --git a/src/RoguePC/world/tile_cache.c b/src/RoguePC/world/tile_cache.c
+index 95c6faf..9b200f9 100644
+--- a/src/RoguePC/world/tile_cache.c
++++ b/src/RoguePC/world/tile_cache.c
+@@ -225,2 +225 @@ tile_cache_tile * __cdecl tile_cache_GetTile(int x, int z, int use_cached)
+-                /* note: reads cnorm[5], which is flags, before it tests the index */
+-                for (n = 0; tile->cnorm[n] != 0 && n < 5; n++) {
++                for (n = 0; n < 5 && tile->cnorm[n] != 0; n++) {
+diff --git a/src/RoguePC/world/tile_light.c b/src/RoguePC/world/tile_light.c
+index e97befb..1743444 100644
+--- a/src/RoguePC/world/tile_light.c
++++ b/src/RoguePC/world/tile_light.c
+@@ -205,3 +205 @@ int __cdecl tile_light_FreeNormals(void)
+-            /* note: the block is read before the index is tested, so a tile with all five has cnorm[5], its
+-               flags, read too */
+-            for (i = 0; tile->cnorm[i] != 0 && i < NUM_NORMAL_BLOCKS; i++) {
++            for (i = 0; i < NUM_NORMAL_BLOCKS && tile->cnorm[i] != 0; i++) {
+diff --git a/src/RoguePC/world/world.c b/src/RoguePC/world/world.c
+index fa4237f..206a117 100644
+--- a/src/RoguePC/world/world.c
++++ b/src/RoguePC/world/world.c
+@@ -2,0 +3,4 @@
++#ifdef PINEDRA
++#include "../../../pinedra/video.h"
++#endif
++
+@@ -440,0 +445,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    corner.x *= horizontal_scale();
++#endif
++
+@@ -456,0 +465,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    profile_stage(Scan);
++#endif
++
+@@ -457,0 +470,5 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++
++#ifdef PINEDRA
++    profile_stage(Collect);
++#endif
++
+@@ -458,0 +476,5 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++
++#ifdef PINEDRA
++    profile_stage(Lod);
++#endif
++
+@@ -464,0 +487,4 @@ hal_hmtile * __cdecl world_BuildVisibleTiles(hal_vec3 *origin, hal_hmtile **face
++#ifdef PINEDRA
++    profile_stage(Scene);
++#endif
++
+@@ -1244,0 +1271,4 @@ void __cdecl world_LoadLevel(int num_tiles)
++#ifdef PINEDRA
++    num_tiles = (num_tiles * 9 + 3) / 4;
++#endif
++
+@@ -1569,0 +1600,6 @@ void __cdecl world_UpdateViewDist(hal_view *view)
++
++#ifdef PINEDRA
++    extern float terrain_distance(void);
++    world_view_dist *= terrain_distance();
++#endif
++
+diff --git a/src/musyx/hardware.c b/src/musyx/hardware.c
+index e0b0988..0709889 100644
+--- a/src/musyx/hardware.c
++++ b/src/musyx/hardware.c
+@@ -18,0 +19 @@
++#ifndef PINEDRA
+@@ -38,0 +40,2 @@ void __cdecl hwEnableIrq(void)
++#endif
++
+diff --git a/src/musyx/salMix1.c b/src/musyx/salMix1.c
+index 0b65056..2d3dcd2 100644
+--- a/src/musyx/salMix1.c
++++ b/src/musyx/salMix1.c
+@@ -220,2 +220 @@ void __cdecl StoreOutputFloat(short *dest, uint len)
+-            /* note: the sign is that of the other bus's value, so that a cut sample can come out with the wrong one */
+-            if (src0->bits < 0) {
++            if (src1->bits < 0) {
+diff --git a/src/musyx/snd3d.c b/src/musyx/snd3d.c
+index 780fb20..fb7eb24 100644
+--- a/src/musyx/snd3d.c
++++ b/src/musyx/snd3d.c
+@@ -109 +109,4 @@ bool __fastcall sndCheckEmitter(SND_EMITTER *em)
+-        return (em->flags & EMITTER_LINKED) != 0;
++        hwDisableIrq();
++        bool linked = (em->flags & EMITTER_LINKED) != 0;
++        hwEnableIrq();
++        return linked;
+@@ -302,2 +305 @@ uint __fastcall sndAddEmitterEx(SND_EMITTER *em, float *pos, float *dir, float m
+-/* Takes an emitter out of the list and lets go of its sound's key. The emitter has to be in the list, which
+-   is not tested. Returns false, and does nothing, when the sound system is not active. */
++/* The mixer can retire the emitter before the game removes it. */
+@@ -308 +310,3 @@ bool __fastcall sndRemoveEmitter(SND_EMITTER *em)
+-        EmitterShutdown(em);
++        bool linked = (em->flags & EMITTER_LINKED) != 0;
++        if (linked)
++            EmitterShutdown(em);
+@@ -310 +314 @@ bool __fastcall sndRemoveEmitter(SND_EMITTER *em)
+-        return true;
++        return linked;
+diff --git a/src/musyx/synthmacros.c b/src/musyx/synthmacros.c
+index ce67e0a..57b5aa4 100644
+--- a/src/musyx/synthmacros.c
++++ b/src/musyx/synthmacros.c
+@@ -313,0 +314,7 @@ bool __fastcall mcmdWait(SYNTH_VOICE *svoice, MSTEP *cstep)
++#ifdef PINEDRA
++        /* The current block already plays the sample. Count it toward the delay before the next command. */
++        if (svoice->wait > 0) {
++            svoice->wait = svoice->wait > deltaTime ? svoice->wait - deltaTime : 0;
++            return true;
++        }
++#endif
+@@ -755,0 +763,4 @@ bool __fastcall mcmdStartSample(SYNTH_VOICE *svoice, MSTEP *cstep)
++#ifdef PINEDRA
++        extern uint pinedra_effect_starts;
++        ++pinedra_effect_starts;
++#endif
