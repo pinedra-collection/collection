@@ -81,6 +81,15 @@ entry_mra() {
     r=$(sed -n 's/.*<rbf>\(.*\)<\/rbf>.*/\1/p' "$m" | head -n 1)
     [ -n "$r" ] && [ -f "$1/cores/$r.rbf" ] && echo "$m"
 }
+# the entry in $1 that loads the core under the name $2 (its <setname>): an entry's file has the title's name, and a
+# title longer than what MiSTer keeps of a core's name gives its core a shorter one (port.toml's cores)
+entry_core() {
+    local m
+    for m in "$1"/*.mra; do
+        grep -qsF "<setname>$2</setname>" "$m" && m=${m##*/} && entry_mra "$1" "${m%.mra}" && return 0
+    done
+    return 1
+}
 MENU=/media/fat/menu.rbf
 TABLE=$PND/cores.txt
 LOCK=/tmp/pinedrad.lock
@@ -712,6 +721,7 @@ run_game() {
             CORES=$(cores_dir)
             # (a game's core p_NAME: its shortcut NAME.mgl, or its entry NAME.mra with the game's own button names)
             rbf=$(entry_mra "$CORES" "${name#p_}") || rbf=$CORES/${name#p_}.mgl
+            [ -f "$rbf" ] || rbf=$(entry_core "$CORES" "$name") || rbf=$CORES/${name#p_}.mgl
             own=$(own_core_now "$name")
             if [ ! -f "$rbf" ] && [ -n "$line" ] && [ -f "$FAT/${own:-$SHARED}.rbf" ]; then
                 rbf=/tmp/pinedra_load.mgl       # no shortcut (its data on a drive not mounted yet)

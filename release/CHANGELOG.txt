@@ -3,6 +3,17 @@ after an update and on its About page (ports/config/README.md, "What's new"). A 
 an ISO date and nothing else starts a release's entry, the newest first; the line right below it
 is the entry's title, then paragraphs and "- " items, in plain ASCII. Nothing above the first date is shown.
 
+2027-01-01
+Updates for Pilotwings 64, Celeste and five more games
+
+- Pilotwings 64 is now 0.1.4, by Turbochop. The demos, the help pages and the button prompts show a MiSTer controller. Controller on the game's page brings back the Nintendo 64's. Analogue camera now zooms the map smoothly too. Both settings are on the game's main settings page, and flying feels smoother.
+- Celeste is now 0.2.1, by gmcnaught. Celeste.exe, FNA.dll and the Content folder are now enough on their own, as the install window says. Before, the install did not take them without the rest of the download. If the game can't start, Pinedra Collection now shows why. Converting the sound at the install is about a quarter faster.
+- Maldita Castilla is now 0.2.1, by gmcnaught. At 240p on a CRT, each of the game's 216 lines is now shown once. Before, every tenth line appeared twice. The picture is a little smaller, with a thin black border around it.
+- Capcom vs. SNK Pro is now 1.3.2, by gibletto. When you watch a match or a replay, skipping gets faster the longer you hold Left or Right, and a new pause screen shows the players, the time and the controls. Music and sounds are right again after a skip or a rewind. You need this version to play online.
+- Resident Evil Code: Veronica X is now 0.4.7, by gibletto. The text boxes in the item screen no longer turn white when ammo is in the list.
+- Virtua Tennis 2 is now 0.9.8, by Tourniquet. The ball's trail follows behind the ball instead of showing as tall bars. The card before a match, the Hitmaker logo, the title screen and the court behind a score now look as they should. Keys and controller buttons now always work after a start.
+- The Music Player has the music of Blood and Cryptic Passage, added by WindyCityJess.
+
 2026-12-31
 Fixes for Pilotwings 64, X-Wing and Dark Forces
 

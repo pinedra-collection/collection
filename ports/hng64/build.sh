@@ -11,7 +11,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 REPO=https://github.com/ppriest/hng64-pinedra.git
-COMMIT=9c4cafea4bea4611d649b21b5b321527789efb0c
+COMMIT=00a7fc49401b684c410952354803dc5fe578c32a
 S=$W/hng64-src
 [ -d "$S/.git" ] || git clone -q "$REPO" "$S"
 git -C "$S" cat-file -e "$COMMIT^{commit}" 2> /dev/null || git -C "$S" fetch -q origin

@@ -312,7 +312,7 @@
             "additionalProperties": false,
             "properties": {
               "name": {
-                "description": "The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, \"p_\" and the title.",
+                "description": "The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, \"p_\" and the title. At most 31 characters, \"p_\" counted, which is what MiSTer keeps.",
                 "type": "string",
                 "minLength": 1
               },
@@ -433,12 +433,13 @@
       "additionalProperties": false,
       "properties": {
         "source": {
-          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked",
+          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked\n- itch: itch.io's download, unpacked on a PC",
           "enum": [
             "copy-only",
             "pc",
             "gog-setup",
-            "gog-installed"
+            "gog-installed",
+            "itch"
           ]
         },
         "setup-file": {
@@ -802,6 +803,15 @@
           "description": "The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side.",
           "type": "string",
           "minLength": 1
+        },
+        "loose": {
+          "description": "The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[^/\\\\]+$"
+          }
         },
         "check": {
           "description": "A look into that file: static int NAME(const char *path) in install_code.inc beside this file.",
@@ -1469,7 +1479,7 @@
             "additionalProperties": false,
             "properties": {
               "format": {
-                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
+                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- blood-rff: Blood's RFF\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
                 "enum": [
                   "folder",
                   "zip-folder",
@@ -1480,6 +1490,7 @@
                   "hexen-wad",
                   "duke3d-grp",
                   "darkforces-gob",
+                  "blood-rff",
                   "gamemaker",
                   "godot",
                   "organya",

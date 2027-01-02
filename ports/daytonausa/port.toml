@@ -1,0 +1,95 @@
+#:schema ../config/ports/port.schema.json
+id = "daytonausa"
+programs = ["daytonaarc.mister", "daytona.mister"]
+
+[port]
+authors = ["230-v"]
+repo = ["https://github.com/230-v/Daytona-USA-pinedra"]
+installed-file = "arcade/daytonaarc.mister"
+delivery = "download"
+
+[[game]]
+title = "Daytona USA"
+platform = ["Arcade (Model 2)", "Dreamcast"]
+developers = ["Sega AM2", "Amusement Vision", "Genki"]
+publishers = ["Sega", "Hasbro Interactive"]
+year = 1994
+categories = ["Racing, flying & sports", "Arcade"]
+blurb = """
+Sega's stock car racing: the arcade game of 1994 with its three courses, and the Dreamcast version with eight tracks, a
+championship and two players on a split screen. 230-v's port runs your own copy's program on the MiSTer's ARM, translated
+while you play, and the Pinedra SPEC VR2 core draws for it. The arcade game needs your own copy of MAME's daytona.zip. The
+Dreamcast game needs the image of your own US disc, a .gdi with its track files. With both installed, Version on this page
+chooses which one Launch starts. Save states, cheats and Reset are in the OSD. It runs best with the Processor clock at
+1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection.
+"""
+size-mb = 1200
+cores = [{ gpu = "vr2" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Daytona_USA"
+
+[game.data]
+missing-msg = "daytona.zip, or your US Dreamcast disc's image"
+editions = [
+  { edition = "Arcade (Model 2)", file = "arcade/daytona.zip" },
+  { edition = "Dreamcast", file = "dc/disc" },
+]
+
+[game.install]
+source = "copy-only"
+prerequisites = """
+Daytona USA needs the arcade game's ROM set as MAME names it (daytona.zip, Revision A), or the image of your own US
+Dreamcast disc (MK-51037, version 1.004), a .gdi with its track files. Either one is enough.
+"""
+prerequisites-short = "daytona.zip, or the US disc's image (.gdi with its tracks)"
+
+[[game.install.file]]
+match = "daytona.zip"
+target-folder = "arcade"
+case = "lower"
+
+[[game.install.file]]
+match = "*.gdi"
+target-folder = "dc/disc"
+dreamcast-disc = { product = "MK-51037", version = "V1.004" }
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Logos/Daytona%20USA%20%28Revision%20A%29.png"
+fit = "contain"
+
+[game.catalogue]
+description = "230-v's port of the arcade game and the Dreamcast game for the SPEC VR2 core"
+prerequisites = "your copy: the arcade's ROM set (MAME's `daytona.zip`), or the US Dreamcast disc's image"
+
+[documents]
+guide-entry = """
+- Daytona USA, the arcade game and the Dreamcast game in one entry (drawn by
+  the Pinedra SPEC VR2 core)
+"""
+guide = """
+Daytona USA is the arcade game of 1994 and the Dreamcast game in one entry,
+on the Pinedra SPEC VR2 core. The arcade game needs MAME's `daytona.zip`
+(Revision A). The Dreamcast game needs the image of your own US disc
+(MK-51037, version 1.004), a `.gdi` with its track files. Discs of other
+regions are refused. Either one is enough. With both installed, Version on
+the game's page chooses which one starts. The program is downloaded when you
+install the game, so the MiSTer has to be online then. Save states, cheats
+and Reset are in the OSD. It runs at full speed with the Processor clock at
+1000 MHz (Settings, General). To leave, open the OSD and choose Quit to
+Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Daytona USA"
+work = "230-v's port for the SPEC VR2 core"
+from = "github.com/230-v/Daytona-USA-pinedra"
+licence = "as stated there"

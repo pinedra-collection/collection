@@ -39,10 +39,14 @@ through `/tmp/s`, gmloader-next #45) and starts gmloader with `GMLOADER_PRESENT=
 `eglSwapBuffers` at the screen's refresh, its sound through Pinedra's SDL (MiSTer's `/dev/MrAudio`), mixed at 44.1 kHz.
 The screen paces the game: the runner's own wait for the next step is off (`GMLOADER_FRAME_SLEEP=0`).
 
-The game's own picture is 320 x 240, drawn here at 640 x 480 for its CRT overlay, whose scanlines are too fine for 240
-lines: they turn into broad dark bands there. Resolution's 640 x 240 is for a CRT, which has scanlines of its own, so
-`run.sh` switches the overlay off when Resolution changes to it and back to what it was when Resolution changes back
-(`overlay` in the game's `config.ini`). In between the game's own menu decides.
+The game's own picture is 288 x 216, which it stretches over the window, here 640 x 480 for its CRT overlay, whose
+scanlines are too fine for 240 lines: they turn into broad dark bands there. Resolution's 640 x 240 is for a CRT, which
+has scanlines of its own, so `run.sh` switches the overlay off when Resolution changes to it and back to what it was
+when Resolution changes back (`overlay` in the game's `config.ini`). In between the game's own menu decides.
+
+At 640 x 240 the window is 576 x 432, the picture twice, in the middle of 640 x 480 (`PND_SAFE=90`, the driver's visible
+area). Every second line is shown, so the picture's 216 lines are there once each, with 12 black lines above and below.
+That holds whatever Pinedra Collection's CRT visible area is, which this game does not follow at either size.
 
 The game's logic takes one step a picture, so vertical sync is always on and there is no other frame rate: Pinedra
 Collection's page shows neither row for it, and `run.sh` sets both.

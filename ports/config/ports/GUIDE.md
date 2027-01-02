@@ -123,6 +123,7 @@ note = "The PC version"
 | It is a game of Konami's Hornet board | `cores = [{ gpu = "hornet" }]` |
 | It is a game of SNK's Hyper Neo Geo 64 | `cores = [{ gpu = "hng64" }]` |
 | The port expects another core name | `cores = [{ name = "ACGC" }]` |
+| "p_" and the title have more than 31 characters, which is what MiSTer keeps | `cores = [{ name = "p_Shorter" }]` |
 
 ## 4. What shows that it is installed
 
@@ -197,6 +198,7 @@ do = "place-files"
 | A ROM set, a disc's image, or a PC game's single file | `"copy-only"` | Copy ... into the install folder. |
 | A game installed from Steam | `"pc"` | From an install on a PC (Steam): copy ... |
 | A game installed from GOG or Steam | `"gog-installed"` | From an install on a PC (GOG or Steam): copy ... |
+| A game from itch.io, unpacked on a PC | `"itch"` | From itch.io, unpacked on a PC: copy ... |
 | The same, or GOG's setup file as it is | `"gog-setup"` | Both ways. `setup-file` names the setup file you tried |
 
 `prerequisites-short` is the "..." in those sentences, so it has no full stop.
@@ -652,7 +654,7 @@ An entry.
 
 | Key | Value | What |
 |---|---|---|
-| `name` | text | The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, "p_" and the title. |
+| `name` | text | The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, "p_" and the title. At most 31 characters, "p_" counted, which is what MiSTer keeps. |
 | `gpu` | one of the names listed | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs<br>hornet: Pinedra Hornet, for the games of Konami's Hornet board<br>hng64: Pinedra HyperNG64, for the games of SNK's Hyper Neo Geo 64 |
 
 ### `[game.data]`
@@ -683,7 +685,7 @@ Install game files: the player puts their own copy into the install folder. What
 
 | Key | Value | What |
 |---|---|---|
-| **`source`** | `"copy-only"`, `"pc"`, `"gog-setup"`, `"gog-installed"` | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked |
+| **`source`** | one of the names listed | Where the files come from, which picks the window's sentences.<br>copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files<br>pc: a PC installation, from Steam<br>gog-setup: GOG's setup file as it is, or a PC installation<br>gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked<br>itch: itch.io's download, unpacked on a PC |
 | `setup-file` | text | With gog-setup: the setup file's name in the version tested. |
 | **`prerequisites`** | text | Instructions: which copy of the game is needed, where it is sold, which versions work. |
 | **`prerequisites-short`** | text | Instructions: the files to copy. It completes "Copy ... into the install folder", so it has no full stop. |
@@ -755,6 +757,7 @@ Every file of a folder, in its own layout.
 | `folder` | text | Only this folder beside the file: what is in it goes into target-folder. Without it, everything beside the file. |
 | `edition` | text | With side-by-side: the id of the edition it belongs to. |
 | `required` | text | The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side. |
+| `loose` | texts | The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there. |
 | `check` | text | A look into that file: static int NAME(const char \*path) in install_code.inc beside this file. |
 | `target-folder` | text | The folder it goes into. Without it, the data folder itself. |
 
@@ -990,7 +993,7 @@ A place.
 
 | Key | Value | What |
 |---|---|---|
-| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
+| **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>blood-rff: Blood's RFF<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
 | **`at`** | text | The folder or file. "A+B": A's music, with what is missing taken from B. |
 | `rate` | whole number | With pcm, and needed there: the sample rate in Hz. |
 

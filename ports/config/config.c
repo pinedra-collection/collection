@@ -198,11 +198,19 @@ static int main_vr2(int g)
 static const struct { const char *id; const char *file[2][2]; const char *name[2], *need[2]; } VR2_VERS[] = {
     /* (name, need: a version as the install window calls it, and its files as a player has them, for the window's
      * text when the other version is there already, vr2_other) */
+    { "daytonausa", { { "arcade/daytona.zip", NULL }, { "dc/disc", NULL } },
+      { "arcade", "Dreamcast" },
+      { "daytona.zip, as MAME names it",
+        "the image of your own US disc, a .gdi with its tracks" } },
     { "crazytaxi", { { "arcade/crzytaxi.zip", NULL }, { "dc/1ST_READ.BIN", "dc/disc" } },
       { "arcade", "Dreamcast" },
       { "crzytaxi.zip and naomi.zip, as MAME names them, both",
         "the image of your own European disc, as a .chd, a .gdi with its tracks or a .cue with its .bins, with "
         "Crazy Taxi in its name" } },
+    { "virtualon", { { "arcade/vonot.zip", NULL }, { "dc/disc", NULL } },
+      { "arcade", "Dreamcast" },
+      { "vonot.zip and naomi.zip, as MAME names them, both",
+        "the image of your own US disc, a .gdi with its tracks" } },
 };
 static int vr2_two(int g)
 {
@@ -2919,6 +2927,8 @@ static int pw_rows(int g, int *rows)
         rows[n++] = SET_PW_PRESET;
         rows[n++] = SET_PW_RATE;
         rows[n++] = SET_PW_FILTER;
+        rows[n++] = SET_PW_CONTROLLER;
+        rows[n++] = SET_PW_CAMERA;
         if (setv[g][SET_PW_PRESET]) {
             rows[n++] = SET_PW_ASPECT;
             rows[n++] = SET_PW_PANEL;
@@ -4024,8 +4034,8 @@ static const char *vr2_other(int g)
              "folder, then check again.", VR2_VERS[v].name[have], VR2_VERS[v].name[!have], VR2_VERS[v].need[!have]);
     return t;
 }
-/* that row's values as this game's page names them: the arcade game by its board */
-static const char *vr2_ver_name(int k) { return k == 0 ? "Arcade (NAOMI)" : "Dreamcast"; }
+/* that row's values as this game's page names them: the arcade game by its board (its first edition in port.toml) */
+static const char *vr2_ver_name(int g, int k) { return k == 0 ? GAMES[g].kind[0] : "Dreamcast"; }
 
 /* the <file> path of that version for his main; NULL for every other game */
 static const char *main_path(int g)
@@ -7413,7 +7423,7 @@ static void pk_open_game(int g, int r)
         cur = vr2_eff(g);
         for (int i = 0; i < SETTINGS[s].n; i++)
             if ((gmask[g] & (1u << i)) || i == cur)
-                pk_add(i, vr2_ver_name(i));
+                pk_add(i, vr2_ver_name(g, i));
     } else {
         int s = set_at(g, r);
         cur = setv[g][s];
@@ -8681,7 +8691,7 @@ static void action(int a)
             return;
         }
         if (a == A_OK && k == SET_PW_RESET) {
-            for (int s = SET_PW_SIZE; s <= SET_PW_CAMERA; s++)
+            for (int s = SET_PW_SIZE; s < SET_PW_RESET; s++)
                 setv[g][s] = SETTINGS[s].def;
             say(save_game(g) ? "Defaults restored" : "Couldn't save the settings");
             return;
@@ -9543,6 +9553,11 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     int tf = compact ? F_HEAD : F_TITLE;
     ui_text(tf, x, y, fit(tf, GAMES[g].name, iw), C(P_TEXT, a), 0);
     y += ui_line_height(tf) * 1.25f;
+    /* On the compact Pilotwings page the extra controls need the space below
+     * the title. Fade out the installation details as Settings slides in.
+     * In portrait mode the header already has a panel of its own. */
+    float title_end = y, fold = compact && !tate && pw_game(g) ? sm_set : 0;
+    a *= fmaxf(0, 1 - 3 * fold);
     /* the engine, and the version of Pinedra's changes to it (DIR/VERSION), "Engine: QuakeSpasm 0.97.0
      * (p-mod 0.2.0)": one line, in the small size where it does not fit (until 0.11.10 the version went
      * onto a line of its own) */
@@ -9562,10 +9577,12 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
     float lstep = ui_line_height(F_BODY) * 1.38f;
     y += lstep * 1.05f;
     /* what its data is; gibletto's ports and editions side by side: those there */
-    char kinds[128];
+    char kinds[128], pair[64];
     const char *kd = gs[g].data >= 0 ? GAMES[g].kind[gs[g].data] : "";
-    if (vr2_two(g) >= 0 && gmask[g] == 3u)
-        kd = "Arcade (NAOMI) and Dreamcast";
+    if (vr2_two(g) >= 0 && gmask[g] == 3u) {
+        snprintf(pair, sizeof pair, "%s and Dreamcast", GAMES[g].kind[0]);
+        kd = pair;
+    }
     if ((main_game(g) || geds[g]) && gs[g].data >= 0) {
         const char *labels[MAX_VERS], *paths[MAX_VERS];
         int n = geds[g] ? geds[g] : main_list(GAMES[g].id, labels, paths), c = 0;
@@ -9639,7 +9656,7 @@ static float game_head(int g, float x, float y, float iw, float a, int *two_out)
         y += lstep;
     }
     *two_out = two;
-    return y;
+    return y + (title_end - y) * fold;
 }
 
 /* the game's settings in the right side, from y; the help at the panel's foot (bottom) */
@@ -9664,7 +9681,7 @@ static void game_settings(int g, float x, float y, float iw, float bottom, float
         const char *vt = k == 0 ? size_text(g, val, sizeof val)
                        : k == SET_ADDON ? addon_text(g, val, sizeof val)
                        : main_game(g) && k == main_set(g) ? SETTINGS[k].opt[main_eff(g)]
-                       : vr2_set(g) >= 0 && k == vr2_set(g) ? vr2_ver_name(vr2_eff(g)) : opt_text(g, k, setv[g][k]);
+                       : vr2_set(g) >= 0 && k == vr2_set(g) ? vr2_ver_name(g, vr2_eff(g)) : opt_text(g, k, setv[g][k]);
         if (k == SET_RATE_ARCADE || k == SET_RATE_DC) {
             /* "59.79 Hz, Arcade 31kHz": the rate alone where the name would cover the label (640 x 480;
              * the menu names them in full) */

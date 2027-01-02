@@ -8,7 +8,7 @@ own: the shared core has no programmable shaders).
 
 Your own copy of **itch.io's Linux download** (DRM-free): its game folder, with `Celeste.exe`, `FNA.dll`
 and `Content/`, in the game's data folder (`/media/fat/games/pinedra/celeste` unless Pinedra Collection
-moved it). Pinedra Collection's Install game files takes it from the install folder and checks
+moved it). Pinedra Collection's Install game files takes it from the install folder, or those three lying loose there, and checks
 `Celeste.exe`'s size (2572800 bytes). Steam's Linux build is not supported: it exits at its start
 without the Steam client running.
 

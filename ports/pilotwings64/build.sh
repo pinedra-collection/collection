@@ -8,7 +8,7 @@ O=$W/pilotwings64-mister
 V=$(cat "$HERE/VERSION")
 PKG=pilotwings64-mister-$V.tar.gz
 URL=https://github.com/Turbochop/pilotwings64-pinedra/releases/download/v$V/$PKG
-SHA=585700fa440cdab68878fd2509e65b9bc7c410a7cf31e2dbbbb0d2dd7b900e49
+SHA=e77d9dfdbd61ed0dbf94b1b0e1f98471215dadc7e2ec9ae70c8b2bf64358003f
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet

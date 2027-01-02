@@ -12,18 +12,18 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
 W=$(cd "$1" && pwd)
 REPO=https://github.com/ppriest/konamihornet-pinedra.git
-COMMIT=9538bfbcca0f4ce852738aed302cfdc3afae6b24
+COMMIT=c7643a1d111b15d3d725f5972b8ed0f19de5c43d
 S=$W/hornet-src
 [ -d "$S/.git" ] || git clone -q "$REPO" "$S"
 git -C "$S" cat-file -e "$COMMIT^{commit}" 2> /dev/null || git -C "$S" fetch -q origin
 git -C "$S" checkout -q -f "$COMMIT"
 docker run --rm --network none -u "$(id -u):$(id -g)" -v "$S:/w" -w /w pinedra-arm bash -e -c '
-F="-O3 -g -marm -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Isrc/sound -Isrc/m68k -Isrc/host -Isrc/splash"
+F="-O3 -g -marm -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -std=gnu11 -Isrc/sound -Isrc/m68k -Isrc/host -Isrc/splash -DPORT_VERSION=\\\"20270101\\\""
 O=/w/build/collection; rm -rf $O; mkdir -p $O
 {
     printf "%s -w\n" src/m68k/m68kcpu.c src/m68k/m68kops.c src/sound/fast68k.c
     printf "%s -Wall\n" src/sound/{board,pcm,sound,resample}.c src/machine/{machine,x76f041,adc12138,gn676_lan,gn680_guns}.c \
-        src/ppc/{interp,dynarec}.c src/host/{link,cg}.c src/port/{port,input,overlay,main}.c src/splash/{gl,play}.c
+        src/ppc/{interp,dynarec}.c src/host/{link,cg,tv}.c src/port/{port,input,overlay,main}.c src/splash/{gl,play}.c
 } | xargs -P 8 -L 1 sh -c "arm-linux-gnueabihf-gcc $F \$2 -c \$1 -o $O/\$(basename \$1 .c).o" sh
 arm-linux-gnueabihf-gcc -static -marm -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -o $O/gradius4 $O/*.o -lm -lpthread
 arm-linux-gnueabihf-strip $O/gradius4

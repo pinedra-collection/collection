@@ -218,8 +218,8 @@ database, `PND_EAW_URL` another address for EAWPats (tests).
 Writes one text file to `/media/fat/pinedra/bugreports/` and prints its path below `/media/fat`: the
 versions (Pinedra's package, the loaded core, the driver, MiSTer's main program, Linux), which main
 program runs and what the ini files say about Pinedra's cores, the sound device, the games' settings,
-`MiSTer.ini` without its comments, the free space, the processes, and the last lines of the logs and the
-kernel's. Pinedra Collection runs it from its System page and from the error screen after a game stopped.
+`MiSTer.ini` without its comments, the free space, the processes, the last lines of the logs and the
+kernel's, and Celeste's own error log. Pinedra Collection runs it from its System page and from the error screen after a game stopped.
 
 ## pinedra_shot.py
 

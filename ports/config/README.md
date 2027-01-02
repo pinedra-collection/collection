@@ -178,7 +178,7 @@ CRT shows it whole) or at 1280 x 720 on HDMI.
   into the bug report.
 - **Music player.** The installed games' own music from their files: folders of Ogg Vorbis, MP3 or WAV,
   the music in Quake III's `.pk3` archives, the Doom engine's MUS and MIDI lumps (MUS turned into MIDI),
-  Duke Nukem 3D's MIDI files, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
+  Duke Nukem 3D's MIDI files, Blood's in its `SOUNDS.RFF`, Heretic's and Hexen's music through their OPL player (`ports/hexen`). MIDI
   plays through the runtime's SDL2_mixer and Timidity with the instruments in
   `/media/fat/pinedra/timidity/`. Formats of single games are read in `music.c` too (0.50.0): the CRI ADX songs of
   a Dreamcast disc and of its AFS archives (Crazy Taxi, Chaos Field), the ADX files among a disc's unpacked files
@@ -388,7 +388,7 @@ The host tests build with a plain C compiler and include the source they test:
 | Test | Checks |
 |---|---|
 | `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
-| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
+| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there, and by its core's name where that is not the title's |
 | `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it. The titles' `install_test.sh` use it |
 | `titles.sh` | What `tools/titles.py` makes out of the titles' files, the mistakes in them that it refuses, and the files against `port.schema.json` |
 | `../hexen/install_test.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |

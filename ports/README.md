@@ -33,6 +33,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [Capcom vs. SNK Pro](cvspro/) (`cvspro`) | `cvspro` | gibletto's port, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `cvsgd` set) or the Japanese Dreamcast disc (T-1247M); or the first game's: MAME's `capsnk` set, or its Japanese, USA or European disc |
 | [Resident Evil Code Veronica X](cvx/) (`cvx`) | `cvx` | gibletto's port, release pinned in `build.sh` | your copy: US PS2 disc image (SLUS-20184), .iso, .bin or .chd |
 | [Dark Forces](darkforces/) (`darkforces`) | `darkforces` | [The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-mister) (`fed01be9`) | your installed PC game |
+| Daytona USA (`daytonausa`) | `daytonausa` | 230-v's port of the arcade game and the Dreamcast game for the SPEC VR2 core | your copy: the arcade's ROM set (MAME's `daytona.zip`), or the US Dreamcast disc's image |
 | [Donut Dodo](donutdodo/) (`donutdodo`) | `donutdodo` | Godot 3.5.2 with FRT 2.1.0, [gmcnaught's port](https://github.com/gmcnaught/donut.dodo-mister); on the ES2 profile's core | your copy of the RetroPie Edition (itch.io): `DonutDodo.pck`, one version (SHA-256 in `config/install.c`) |
 | Doom (`doom`) | `doom` | PrBoom+ 2.6.66 (`v2.6.66`) | your copy, or the shareware episode: Get the demo downloads it |
 | Doom II (`doom2`) | `doom` | the same | your copy |
@@ -65,12 +66,13 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [REFREV](onebutton/) (`refrev`) | `onebutton` | One Button for All, SDL2 fan port by sukoshi1507 | included |
 | Tomb Raider (`openlara`) | `openlara` | OpenLara (commit `3b268ca4`) | your copy (GOG, Steam, or the CD) |
 | [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL | 1993 with B-Wing, 1994 CD or 1998 Windows, separately or together |
+| [OutRun 2006 Coast 2 Coast](outrun2/) (`outrun2`) | `outrun2` | ArkRetro's ORC2CDC built for the SPEC VR2 core, the port's release (`VERSION`, SHA-256 in `build.sh`) | the disc image that ArkRetro's converter makes from your own European PS2 disc (SLES-53998, version 1.02), and that disc's image for the five languages |
 | [PARSEC47](parsec47/) (`parsec47`) | `parsec47` | [M-HT/parsec47](https://github.com/M-HT/parsec47) (commit `5ed5ed3b`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/parsec47-pinedra) | free: Get the game downloads its files from the port's release |
 | [SINE CIRCUS](petitgames/) (`sinecircus`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [MAZTIC](petitgames/) (`maztic`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [SKI ZONE](petitgames/) (`skizone`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [DARUMATRON](petitgames/) (`darumatron`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
-| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.3 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
+| Pilotwings 64 (`pilotwings64`) | `pilotwings64` | [Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.4 | your US Nintendo 64 cartridge dump (.z64, .v64 or .n64) |
 | [Power Stone 2](powerstone2/) (`powerstone2`) | `powerstone2` | kimchiman52's port for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the USA Dreamcast disc's image (T-1211N, version 1.000) |
 | [Plants vs. Zombies](pvz/) (`pvz`) | `pvz` | [PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) 0.2.7 in [nullptr97j's fork](https://github.com/nullptr97j/PvZ-PortMaster) (`0aace1e`); on the ES2 profile's core | your copy of the Game of the Year Edition: `main.pak` |
 | Quake II (`q2`) | `quake2` | Yamagi Quake II 8.60 (`QUAKE2_8_60`) | your copy, or the demo that comes with Pinedra GPU |
@@ -98,6 +100,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | Under Defeat (`underdefeat`) | `underdefeat` | hust's port for the SPEC VR2 core, its release | your copy: the arcade's GD-ROM (MAME's `undefeat` set) |
 | [Undertale](undertale/) (`undertale`) | `undertale` | gmloader-next ([`gmloader`](gmloader/), shared) with the GameMaker runner of PortMaster's port of the game; on the ES2 profile's core | your copy (Steam or GOG, Windows or Linux): `data.win` or `game.unx` and the `*.ogg` files beside it |
 | [Virtua Fighter 4 - Final Tuned (Pinedra Edition)](virtuafighter4/) (`virtuafighter4`) | `virtuafighter4` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vf4tuned` set) |
+| Virtual-On Oratorio Tangram (`virtualon`) | `virtualon` | 230-v's port of the arcade game and the Dreamcast game for the SPEC VR2 core | your copy: the arcade's ROM set and the NAOMI BIOS set (MAME's `vonot.zip` and `naomi.zip`), or the US Dreamcast disc's image |
 | [Virtua Tennis 2](virtuatennis2/) (`virtuatennis2`) | `virtuatennis2` | Tourniquet's port of the arcade game for the SPEC VR2 core, its release (`VERSION`, SHA-256 in `build.sh`) | your copy: the arcade's GD-ROM (MAME's `vtennis2` set) |
 | Voodoo Lights (`voodoo-lights`) | `voodoo-lights` | Voodoo Lights 1997 (its sources as released), a Glide shim of ours. | the author's textures: Get the game downloads them from the CD's archive |
 | [Xtreme Rally](xrally/) (`xrally`) | `xrally` | Tourniquet's port of the arcade game for the HyperNG64 core, its program shared by the board's games ([`hng64`](hng64/)) | your copy: the arcade's ROM set and the board's BIOS set (MAME's `xrally` and `hng64`) |

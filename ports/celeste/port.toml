@@ -36,12 +36,12 @@ missing-msg = "itch.io's Linux download: Celeste.exe, FNA.dll and Content/"
 editions = [{ edition = "Full game", file = "FNA.dll" }]
 
 [game.install]
-source = "pc"
+source = "itch"
 prerequisites = """
 Celeste's itch.io release is needed, its Linux download (DRM-free). Steam's copy starts only with the Steam client
 running, so it can't be used.
 """
-prerequisites-short = "the itch.io Linux download's game folder (Celeste.exe, FNA.dll and Content/)"
+prerequisites-short = "the Linux download's game folder, or Celeste.exe, FNA.dll and Content/ from it,"
 
 # Celeste.exe beside FNA.dll: the Windows version's own build is XNA's, without FNA.dll, which Mono does not run. Of
 # itch.io's size alone: Steam's Linux build (2573824 bytes) ends at its start without the Steam client ("Steam not
@@ -52,12 +52,12 @@ beside = "FNA.dll"
 required = true
 releases = [{ size = 2572800 }]
 
-# The folder whole, below the install folder (which other games share, so never that folder itself). Its Content is
-# needed, so the game's files lying loose in the install folder are not enough: Celeste.exe alone would be a game
-# without FNA.dll and Content
+# The folder whole, below the install folder. With the game's files loose in the install folder itself, which other
+# games share, only those the port uses. Its Content is needed: Celeste.exe alone would be a game without it
 [[game.install.file]]
 folder-with = "Celeste.exe"
 required = "Content"
+loose = ["Content", "FNA.dll", "FNA.dll.config", "Celeste.exe.config", "Celeste.Content.dll", "gamecontrollerdb.txt"]
 
 [[game.install.step]]
 do = "place-files"
@@ -86,10 +86,10 @@ guide-entry = """
 """
 guide = """
 Celeste needs your own copy of itch.io's Linux download (DRM-free). Put its game
-folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, into the
-install folder. Steam's copy can't be used: it starts only with the Steam client
-running. The program is downloaded when you install the game, so the MiSTer has
-to be online then. After that the game's sound is converted once, which takes
+folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, or those
+three alone, into the install folder. Steam's copy can't be used: it starts only
+with the Steam client running. The program is downloaded when you install the
+game, so the MiSTer has to be online then. After that the game's sound is converted once, which takes
 about an hour. To leave, open the OSD and choose Quit to Pinedra
 Collection. gmcnaught's port: https://github.com/gmcnaught/celeste-mister
 """

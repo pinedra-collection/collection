@@ -45,6 +45,8 @@ TABLES = ('games core_names core_files descs systems categories porters settings
 
 CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2',
               'hornet': 'hornetcore/Pinedra Hornet', 'hng64': 'hng64core/Pinedra HyperNG64'}
+# MiSTer keeps this many bytes of a core's name (/tmp/CORENAME). The daemon finds no game by one that was cut
+CORE_NAME = 31
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
@@ -54,14 +56,14 @@ CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 
               'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
               'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
-SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
+SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2, 'itch': 3}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
           'glexcess': 'K_GLXS', 'abuse': 'K_ABUSE', 'darkforces-wait': 'K_DF_WAIT'}
 METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
 FITS = {'stretch': 'FIT_STRETCH', 'cover': 'FIT_COVER', 'contain': 'FIT_CONTAIN', 'tile': 'FIT_TILE'}
 MUSIC = {'folder': 'd', 'zip-folder': 'z', 'adx': 'a', 'afs': 'afs', 'doom-wad': 'wd', 'heretic-wad': 'wh',
-         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'gamemaker': 'gm', 'godot': 'pck',
-         'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
+         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'blood-rff': 'rff',
+         'gamemaker': 'gm', 'godot': 'pck', 'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
 
 
 class Mistake(Exception):
@@ -376,6 +378,9 @@ class Package:
         cores = g.tables('cores') or [Table({}, g.where, g.path)]
         for i, n in enumerate(cores):
             core, file = n.get('name', str, 'p_' + name), n.pick('gpu', CORE_FILES, 'gl')
+            if len(core.encode()) > CORE_NAME:
+                n.fail('the core\'s name "%s" has %d characters, MiSTer keeps %d: give cores a shorter name' % (
+                    core, len(core.encode()), CORE_NAME))
             if i == 0 and core != 'p_' + name:
                 out.row('core_names', '    { %s, %s },' % (c(key), c(core)))
             line = '%s|%s|%s' % (core, self.id, self.script(key))
@@ -429,9 +434,14 @@ class Package:
                 needed = f.get('required')
                 if needed and self.editions:
                     f.fail('required for a folder does not go with side-by-side')
-                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s }' % (
+                loose = f.list('loose')
+                if loose:
+                    out.row('install_rules', 'static const char *const %s_LOOSE_%d[] = %s;' % (
+                        rules, i, c_list([c(name) for name in loose] + ['NULL'])))
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s%s }' % (
                     c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
-                    c(f.get('folder', str, '')), self.edition(f)))
+                    c(f.get('folder', str, '')), self.edition(f),
+                    ', .loose = %s_LOOSE_%d' % (rules, i) if loose else ''))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()

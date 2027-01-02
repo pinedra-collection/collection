@@ -14,7 +14,7 @@ O=$W/celeste-mister
 V=$(cat "$HERE/VERSION")
 PKG=celeste-mister-$V.tar.gz
 URL=https://github.com/gmcnaught/celeste-mister/releases/download/v$V/$PKG
-SHA=17c65aa9776d26d234923327e799533bb244244f05973526e77b7e8d146263eb
+SHA=fd7be2da59127eadb79af58c92596bff6ce633c3e772fbb63e5992aa7615fd6f
 if [ ! -f "$W/$PKG" ]; then
     curl -fsSL --retry 2 -m 300 -o "$W/$PKG.part" "$URL"
     echo "$SHA  $W/$PKG.part" | sha256sum -c --quiet

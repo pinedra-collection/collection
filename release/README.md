@@ -50,6 +50,8 @@ This release has:
   his GitHub)
 - Resident Evil Code Veronica X (gibletto's port of the PS2 version)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
+- Daytona USA, the arcade game and the Dreamcast game in one entry (drawn by
+  the Pinedra SPEC VR2 core)
 - Donut Dodo (gmcnaught's port through Godot 3.5.2, drawn by Pinedra GPU's
   OpenGL ES 2 core)
 - Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
@@ -84,6 +86,8 @@ This release has:
 - ROPES, INVORB, IMBALL and REFREV (One Button for All)
 - Tomb Raider (OpenLara)
 - Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
+- OutRun 2006 Coast 2 Coast (ArkRetro's engine for the Dreamcast, built for
+  the MiSTer and drawn by the Pinedra SPEC VR2 core)
 - PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
 - SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
@@ -119,6 +123,8 @@ This release has:
 - Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
   port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
+- Virtual-On Oratorio Tangram, the arcade game and the Dreamcast game in one
+  entry (drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
 - Xtreme Rally (Tourniquet's port: the arcade game's own program, on the
@@ -381,10 +387,10 @@ Cave Story is freeware: "Get the game" downloads all of it, with Aeon Genesis'
 English translation.
 
 Celeste needs your own copy of itch.io's Linux download (DRM-free). Put its game
-folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, into the
-install folder. Steam's copy can't be used: it starts only with the Steam client
-running. The program is downloaded when you install the game, so the MiSTer has
-to be online then. After that the game's sound is converted once, which takes
+folder, with `Celeste.exe` (2,572,800 bytes), `FNA.dll` and `Content`, or those
+three alone, into the install folder. Steam's copy can't be used: it starts only
+with the Steam client running. The program is downloaded when you install the
+game, so the MiSTer has to be online then. After that the game's sound is converted once, which takes
 about an hour. To leave, open the OSD and choose Quit to Pinedra
 Collection. gmcnaught's port: https://github.com/gmcnaught/celeste-mister
 
@@ -454,6 +460,17 @@ https://github.com/gibletto/recvx-decomp
 
 Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
 TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+
+Daytona USA is the arcade game of 1994 and the Dreamcast game in one entry,
+on the Pinedra SPEC VR2 core. The arcade game needs MAME's `daytona.zip`
+(Revision A). The Dreamcast game needs the image of your own US disc
+(MK-51037, version 1.004), a `.gdi` with its track files. Discs of other
+regions are refused. Either one is enough. With both installed, Version on
+the game's page chooses which one starts. The program is downloaded when you
+install the game, so the MiSTer has to be online then. Save states, cheats
+and Reset are in the OSD. It runs at full speed with the Processor clock at
+1000 MHz (Settings, General). To leave, open the OSD and choose Quit to
+Pinedra Collection.
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
@@ -642,6 +659,22 @@ Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
 Select or F11 opens the settings panel.
 
+OutRun 2006 Coast 2 Coast is ArkRetro's version for the Dreamcast, on the
+Pinedra SPEC VR2 core. It needs the disc image that ArkRetro's converter
+(https://www.patreon.com/posts/177994887) makes on a PC from your own European
+PS2 disc (PAL, SLES-53998, version 1.02): `disc.gdi`, `track01.iso`,
+`track02.raw` and `track03.iso`. Put the image of the PS2 disc (`.iso`, any
+name) beside them to have the texts and voices in five languages, which the
+game's Options choose, the disc's own music and films, and the scenery that
+the converted disc lacks. The install then takes about three minutes more, and
+the image stays on the card, because the game plays from it. Without it the
+game is in the converted disc's language. The program is downloaded when you
+install the game, so the MiSTer has to be online then. The right stick changes
+the song during a race. It runs best with the Processor clock at 1000 MHz
+(Settings, General). To leave, open the OSD and choose Quit to Pinedra
+Collection, or press Start and Select together. Pads with motors vibrate, as
+strong as the game's Options say (tested only with a DualSense by Bluetooth).
+
 PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
 so the MiSTer has to be online for it. You need no files of your own. The D-pad
@@ -662,10 +695,12 @@ unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
 downloaded when you install the game, so the MiSTer has to be online then. The
 left stick steers, the right stick looks around. Normal uses 640 x 480 with
 MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
-30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
-as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
-keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
-detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
+30 or 60 fps. Controller selects MiSTer or N64 artwork for demos, help and
+prompts. Analogue camera controls smooth camera movement and map zoom on
+either preset. Both presets offer Bilinear and Three-point texture filtering.
+Three-point needs core 1.7.0 or newer. Older cores keep Bilinear. In Enhanced,
+select Show advanced to change resolution, detail distances, mipmaps or MSAA.
+For more information, see Turbochop's port at
 https://github.com/Turbochop/pilotwings64-pinedra
 
 Power Stone 2 is kimchiman52's port of Capcom's Dreamcast game, on the Pinedra
@@ -835,6 +870,18 @@ a second; Refresh rate on the OSD has a 30fps mode. See
 https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a
 few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
 
+Virtual-On Oratorio Tangram is the arcade game (version 5.66) and the
+Dreamcast game in one entry, on the Pinedra SPEC VR2 core. The arcade game
+needs MAME's `vonot.zip` and `naomi.zip`, both. `naomi.zip` is copied and
+stays in the install folder for other games. The Dreamcast game needs the
+image of your own US disc (T13004N, version 1.000), a `.gdi` with its track
+files. Discs of other regions are refused. Either one is enough. With both
+installed, Version on the game's page chooses which one starts. The program
+is downloaded when you install the game, so the MiSTer has to be online
+then. Save states, cheats and Reset are in the OSD. It runs at full speed
+with the Processor clock at 1000 MHz (Settings, General). To leave, open
+the OSD and choose Quit to Pinedra Collection.
+
 Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the Pinedra
 SPEC VR2 core. It needs the arcade's GD-ROM as MAME's vtennis2 set has it:
 `gds-0015a.chd` and `vtennis2.zip`, both, and no BIOS set. Its program is
@@ -909,10 +956,11 @@ Some games keep their music in a form the Music Player cannot read:
 <!-- titles: names no_music -->
 Animal Crossing, AREA2048, Beast Busters - Second Nightmare, Buriki One, the
 arcade version of Crazy Taxi, Fatal Fury - Wild Ambition, Giga Wing 2,
-Gradius IV, KOF Neowave, Lumines, Lumines II, NBA Play By Play, Pilotwings
-64, Plants vs. Zombies, Roads Edge, Samurai Shodown 64, Samurai Shodown 64 -
-Warriors Rage, Teraburst, Thrill Drive, Virtua Fighter 4 FT, Virtua Tennis
-2, Xtreme Rally, Zero Gunner 2 and Z-LOCK.
+Gradius IV, KOF Neowave, Lumines, Lumines II, NBA Play By Play, OutRun 2006
+Coast 2 Coast, Pilotwings 64, Plants vs. Zombies, Roads Edge, Samurai
+Shodown 64, Samurai Shodown 64 - Warriors Rage, Teraburst, Thrill Drive,
+Virtua Fighter 4 FT, Virtua Tennis 2, Xtreme Rally, Zero Gunner 2 and
+Z-LOCK.
 <!-- /titles -->
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the
