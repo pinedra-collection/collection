@@ -79,6 +79,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Lumines and Lumines II | Tourniquet's ports of the PSP games, decompiled | gitlab.com/DecompRecomp/lumines-recomp | as stated there |
 | Marvel vs. Capcom 2 | gibletto's | github.com/gibletto/mvc2-naomi-dc | AGPL 3 |
 | NBA Play By Play | Tourniquet's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
+| OutRun 2006 Coast 2 Coast | ArkRetro's ORC2CDC, built for the SPEC VR2 core | github.com/albconde/ORC2CDC | ORC2CDC has no licence of its own and is published with ArkRetro's permission; the rest as stated in the package's `licenses/` |
 | Pilotwings 64 | Turbochop's port, on the pw64 decompilation by Garrett Smith and contributors | github.com/Turbochop/pilotwings64-pinedra | MIT for the decompilation |
 | Power Stone 2 | kimchiman52's port for the SPEC VR2 core, on Subarasheese's powerstone2-decomp and its native port; it holds the Sonic Adventure decompilation's SH-4 maths library (used with its author's permission to that project) and code made from the game's program file | github.com/kimchiman52/powerstone2-mister | no licence stated (the decompilation, the SPEC VR2 port kit it builds on) |
 | Roads Edge | Tourniquet's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |

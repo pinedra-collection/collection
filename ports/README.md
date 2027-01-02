@@ -65,6 +65,7 @@ folder for the game (`crazytaxi/README.md` describes the pattern).
 | [REFREV](onebutton/) (`refrev`) | `onebutton` | One Button for All, SDL2 fan port by sukoshi1507 | included |
 | Tomb Raider (`openlara`) | `openlara` | OpenLara (commit `3b268ca4`) | your copy (GOG, Steam, or the CD) |
 | [Star Wars: X-Wing](openxw/) (`openxw`) | `openxw` | [OpenXW](https://github.com/asturur/OpenXW) (`f9c98bdc`) with Pinedra GL | 1993 with B-Wing, 1994 CD or 1998 Windows, separately or together |
+| [OutRun 2006 Coast 2 Coast](outrun2/) (`outrun2`) | `outrun2` | ArkRetro's ORC2CDC built for the SPEC VR2 core, the port's release (`VERSION`, SHA-256 in `build.sh`) | the disc image that ArkRetro's converter makes from your own European PS2 disc (SLES-53998, version 1.02), and that disc's image for the five languages |
 | [PARSEC47](parsec47/) (`parsec47`) | `parsec47` | [M-HT/parsec47](https://github.com/M-HT/parsec47) (commit `5ed5ed3b`) with a patch from [sukoshi1507's port](https://github.com/sukoshi1507/parsec47-pinedra) | free: Get the game downloads its files from the port's release |
 | [SINE CIRCUS](petitgames/) (`sinecircus`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
 | [MAZTIC](petitgames/) (`maztic`) | `petitgames` | Petit Games, SDL2 fan port by sukoshi1507 | included |
