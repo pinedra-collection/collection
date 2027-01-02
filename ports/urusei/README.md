@@ -13,9 +13,20 @@ Put your own unmodified archive in the Collection install folder.
 - SHA-256 `728fa296d3da4b44a4eff6f4fb8d3b5979736fa55b9b0331c433956885dd03d0`
 
 Leave it zipped. The installer checks the entire archive before moving it.
-The MSX version, loose disks and repacked archives will not work.
+The MSX version and repacked ZIPs will not work.
+
+The game's two archives from the Neo Kobe FM-7 set work as well, as they are:
+
+- `Urusei Yatsura - Koi no Survival Birthday (FM77AV) [FD].7z`
+- `Urusei Yatsura - Koi no Survival Birthday (FM77AV) [extras].7z`
+
+The installer takes the three disks, the manual and the map out of them, by
+their names and sizes, and removes the archives. The same five files unpacked
+work too. The launcher checks their SHA-256 at each start.
+
 The launcher reads three disks and two PDFs into a temporary directory.
 Disk changes are automatic. The original save disk stays inside the ZIP.
+It is not taken from the set's archives, and the game does not need it.
 
 ## Play
 
@@ -33,7 +44,7 @@ fixed encounters and lets you recover after traps.
 | Wait one turn in Classic | Left shoulder | W |
 | Save at the Classic action menu | X, Up, A | Tab, Up, Enter |
 
-Save before leaving. **Continue** reads `Urusei-Classic.sav` beside the ZIP.
+Save before leaving. **Continue** reads `Urusei-Classic.sav` beside the ZIP or the disks.
 Back up this file before removing game data. The menu defaults to Cancel
 when saving. Ordinary exploration has no background music. **Music** on
 the second actions page plays a selection until the next button press.
@@ -48,4 +59,5 @@ The tile is a view of the port's own launcher.
 
 Run `tools/titles.py` and `bash ports/urusei/install_test.sh` from the repository
 root. The test substitutes a local checksum for a synthetic file in a second
-build of the installer. No game files are needed.
+build of the installer, and a stand-in for 7zr lists and unpacks the set's two
+archives. No game files are needed.
