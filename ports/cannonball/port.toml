@@ -1,0 +1,111 @@
+#:schema ../config/ports/port.schema.json
+id = "cannonball"
+programs = ["cannonball"]
+
+[port]
+authors = ["zoharxero"]
+repo = ["https://github.com/zoharxero/cannonball-pinedra"]
+installed-file = "port/cannonball"
+delivery = "download"
+
+# Chris White's Cannonball, the enhanced engine of Sega's OutRun (1986), in djyt's own SDL2 / OpenGL program with two small
+# patches of ours (leave cleanly, Insert coin from the OSD, the D-pad steering in analog mode), zoharxero's port. The program
+# is the pin of the port's release (source.txt), unpacked into port/; the player's ROM set (outrun.zip) goes into the data
+# folder as it is, and the folder's prepare.sh lays it out and says which ROM is missing. Free play is a row of the page.
+# The game's own menu has its other settings
+[[game]]
+title = "Cannonball"
+platform = ["Arcade"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 1986
+blurb = """
+Chris White's enhanced engine for Sega's 1986 arcade game OutRun, in widescreen at 60 fps. It needs your own copy of the
+arcade's Revision B ROM set as a .zip (MAME's outrun.zip). The install lays the set out in about a minute. R accelerates,
+L brakes, A shifts gear, X changes the view, Y or the OSD's Insert coin puts in a coin and Start starts. The left stick
+steers, and so does the D-pad. The game's own menu (Select) has its other settings. To leave, open the OSD and choose Quit
+to Pinedra Collection. The port: https://github.com/zoharxero/cannonball-pinedra
+"""
+size-mb = 300
+
+[[game.source]]
+reference = ["developer", "publisher"]
+url = "https://en.wikipedia.org/wiki/Out_Run"
+note = "Of OutRun, the arcade game"
+
+[game.data]
+missing-msg = "your OutRun Revision B ROM set (.zip)"
+editions = [{ edition = "Arcade (Rev B)", file = "outrun.zip" }]
+
+# Cannonball (ports/cannonball): the player's ROM set of the arcade game, a .zip named outrun*.zip (MAME's outrun.zip, or a
+# Cannonball set), into the data folder as outrun.zip. The port's prepare.py finds each ROM in it by its CRC-32 and says
+# which one is missing or of another revision, so no size is checked here
+[game.install]
+source = "copy-only"
+prerequisites = "Cannonball needs the arcade game's Revision B ROM set (MAME's outrun.zip, or a Cannonball set), as a .zip."
+prerequisites-short = "outrun.zip"
+
+[[game.install.file]]
+match = "outrun*.zip"
+target = "outrun.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+# Free play: on starts the game without asking for a coin; off asks for a credit (Insert coin, Y, or the OSD's line)
+[game.settings]
+row = "cannonball-freeplay"
+
+[[game.settings.setting]]
+id = "cannonball-freeplay"
+key = "freeplay_cb"
+label = "Free play"
+help = """
+On starts the game in free play: no coin is needed. Off asks for a credit, which Y or the OSD's Insert coin puts in.
+"""
+options = [
+  { value = "1", label = "On" },
+  { value = "0", label = "Off" },
+]
+
+# Cannonball: the arcade game's title screen from libretro-thumbnails. The ROM set gives none that is read here
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Titles/Out%20Run%20%28sitdown_upright%2C%20Rev%20B%29.png"
+fit = "cover"
+
+# The music is the game's own sound, made by the program from the ROM set: there is no file for the Music Player to read
+[game.music]
+unreadable = "Cannonball"
+
+[game.catalogue]
+linked = true
+description = "the OutRun engine in [zoharxero's port](https://github.com/zoharxero/cannonball-pinedra), its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy: the arcade's Revision B ROM set (MAME's `outrun.zip`)"
+
+[documents]
+guide-entry = """
+- Cannonball (zoharxero's port of the OutRun engine, with your own ROM set)
+"""
+guide = """
+Cannonball is Chris White's enhanced engine for Sega's 1986 arcade game OutRun,
+in zoharxero's port. It needs your own copy of the arcade's Revision B ROM set
+as a `.zip` (MAME's `outrun.zip`); the install lays it out in about a minute
+and says which ROM is missing or of another revision. The program is
+downloaded when you install the game, so the MiSTer has to be online for it.
+The left stick and the D-pad steer. The game's own menu (Select) has its
+settings, and Free play is a row of the game's page. To leave, open the OSD
+and choose Quit to Pinedra Collection.
+https://github.com/zoharxero/cannonball-pinedra
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Cannonball"
+work = "Chris White's Cannonball engine, djyt's SDL2 program with two patches"
+from = "github.com/zoharxero/cannonball-pinedra"
+licence = "as stated there"

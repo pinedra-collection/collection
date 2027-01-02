@@ -10238,6 +10238,7 @@ static const char *prep_text(int g, int from)
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
         { "celeste", "Converting the game's sound", "Done once, about an hour: the game runs faster with it" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
+        { "cannonball", "Checking the game's ROMs", "Each ROM in your outrun.zip is read and compared" },
     };
     for (size_t i = 0; i < sizeof T / sizeof T[0]; i++)
         if (!strcmp(GAMES[g].id, T[i].id))
