@@ -1,0 +1,665 @@
+diff --git a/2dtextures.c b/2dtextures.c
+index 7b2876f..57efbd1 100755
+--- a/2dtextures.c
++++ b/2dtextures.c
+@@ -320,5 +320,9 @@ FRAME_INFO * Load_Off_File( int8_t * Filename, bool Scale, int LoadTPages, int16
+ 		Frm_Info->sys_tpage_index = -1;
+ 
+-		Short_Ptr = (int16_t *) Char_Ptr;
++		// The variable length texture names precede a count and 24-byte boxes.
++		// Reuse the consumed names so the first box is word-aligned on ARM.
++		memmove((char *)Off_Buffer + 2, Char_Ptr,
++		        File_Size - ((char *)Char_Ptr - (char *)Off_Buffer));
++		Short_Ptr = (int16_t *)((char *)Off_Buffer + 2);
+ 		Num_Boxes = *Short_Ptr++;											// Number of Boxes
+ 		Box_Info = (BOX_INFO *) Short_Ptr;
+diff --git a/bsp.c b/bsp.c
+index 93f576d..493aa65 100755
+--- a/bsp.c
++++ b/bsp.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ 
+@@ -144,9 +146,9 @@ static bool BSP_LoadPortal( BSP_PORTAL *p, char **Buffer )
+ {
+ 	int16_t	*	int16_tpnt;
+-	float	*	floatpnt;
++	disk_float	*	floatpnt;
+ 
+ 	int16_tpnt = (int16_t *) *Buffer;
+ 	p->group = *int16_tpnt++;
+-	floatpnt = (float *) int16_tpnt;
++	floatpnt = (disk_float *) int16_tpnt;
+ 	p->normal.x = *floatpnt++;
+ 	p->normal.y = *floatpnt++;
+diff --git a/camera.c b/camera.c
+index e720c2d..6512544 100755
+--- a/camera.c
++++ b/camera.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ 
+@@ -50,5 +52,5 @@ bool Cameraload( char * Filename )
+ 	u_int32_t		*	u_int32Pnt;
+ 	int16_t		*	int16Pnt;
+-	float		*	FloatPnt;
++	disk_float		*	FloatPnt;
+ 	int			e;
+ 	long			File_Size;
+@@ -111,5 +113,5 @@ bool Cameraload( char * Filename )
+ 		int16Pnt = (int16_t*) Buffer;
+ 		CamPnt->Group = *int16Pnt++;
+-		FloatPnt = (float*) int16Pnt;
++		FloatPnt = (disk_float*) int16Pnt;
+ 		
+ 		CamPnt->Pos.x = *FloatPnt++;
+diff --git a/extforce.c b/extforce.c
+index 3a2def5..4bbf44d 100755
+--- a/extforce.c
++++ b/extforce.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ 
+@@ -67,5 +69,5 @@ bool ExternalForcesLoad( char * Filename )
+ 	u_int16_t		*	Uint16Pnt;
+ 	EXTERNALFORCE * EFpnt;
+-	float * floatpnt;
++	disk_float * floatpnt;
+ 	int i,j;
+ 	TRIGGER_ZONE * ZonePnt;
+@@ -147,5 +149,5 @@ bool ExternalForcesLoad( char * Filename )
+ 		}
+ 
+-		floatpnt = (float *) Buffer;
++		floatpnt = (disk_float *) Buffer;
+ 		EFpnt->Origin.x = *floatpnt++;
+ 		EFpnt->Origin.y = *floatpnt++;
+@@ -167,5 +169,5 @@ bool ExternalForcesLoad( char * Filename )
+ 		EFpnt->Type = *Uint16Pnt++;
+ 		Buffer = (char *) Uint16Pnt;
+-		floatpnt = (float *) Buffer;
++		floatpnt = (disk_float *) Buffer;
+ 
+ 		EFpnt->Pos.x = *floatpnt++;
+@@ -192,5 +194,5 @@ bool ExternalForcesLoad( char * Filename )
+ 				return( false );
+ 			}
+-			floatpnt = (float * ) Buffer;
++			floatpnt = (disk_float * ) Buffer;
+ 			for( j = 0 ; j < EFpnt->num_sides ; j++ )
+ 			{
+diff --git a/goal.c b/goal.c
+index 225c770..473e61d 100755
+--- a/goal.c
++++ b/goal.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ #include <stdio.h>
+@@ -87,5 +89,5 @@ bool GoalLoad( void )
+ 	GOAL * GoalPnt;
+ 	TRIGGER_ZONE * ZonePnt;
+-	float * floatpnt;
++	disk_float * floatpnt;
+ 	u_int32_t	MagicNumber;
+ 	u_int32_t	VersionNumber;
+@@ -139,5 +141,5 @@ bool GoalLoad( void )
+ 		GoalPnt->state = GOALSTATE_Off;
+ 
+-		floatpnt = (float * ) u_int16_tpnt;
++		floatpnt = (disk_float * ) u_int16_tpnt;
+ 		GoalPnt->pos.x = *floatpnt++;
+ 		GoalPnt->pos.y = *floatpnt++;
+@@ -176,5 +178,5 @@ bool GoalLoad( void )
+ 			}
+ 
+-			floatpnt = (float * ) Buffer;
++			floatpnt = (disk_float * ) Buffer;
+ 			
+ 			for( j = 0 ; j < GoalPnt->num_sides ; j++ )
+diff --git a/main.c b/main.c
+index 7ef8157..0633e7b 100644
+--- a/main.c
++++ b/main.c
+@@ -484,4 +484,8 @@ static bool AppInit( char * lpCmdLine )
+ 	// create and show the window
+ 	//
++	render_info.fullscreen = true;
++	render_info.default_mode.w = 640;
++	render_info.default_mode.h = 480;
++	render_info.vsync = true;
+ 	if(!sdl_init_video())
+ 	{
+diff --git a/main_sdl.c b/main_sdl.c
+index 2fa3292..68dfc4d 100644
+--- a/main_sdl.c
++++ b/main_sdl.c
+@@ -226,5 +226,5 @@ static u_int32_t create_renderer_flags( void )
+ static u_int32_t create_window_flags( void )
+ {
+-	u_int32_t window_flags = SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE; // TODO - we really want resizable ?
++	u_int32_t window_flags = SDL_WINDOW_SHOWN;
+ 
+ 	if(render_info.fullscreen)
+@@ -258,15 +258,12 @@ static bool create_video_surface( u_int32_t window_flags, u_int32_t renderer_fla
+ 		return false;
+ 	}
+-	render_info.renderer = SDL_CreateRenderer(
+-		render_info.window,
+-		-1,
+-		renderer_flags
+-		);
+-	if(!render_info.renderer)
++	// The game issues GL commands directly. Keep SDL's 2D renderer out of this context.
++	render_info.context = SDL_GL_CreateContext(render_info.window);
++	if (!render_info.context)
+ 	{
+-		Msg("main_sdl: failed to create renderer: %s\n",SDL_GetError());
++		Msg("Pinedra GL context failed: %s", SDL_GetError());
+ 		return false;
+ 	}
+-
++	SDL_GL_SetSwapInterval((renderer_flags & SDL_RENDERER_PRESENTVSYNC) ? 1 : 0);
+   #else
+ 	render_info.screen = SDL_SetVideoMode(
+@@ -350,5 +347,5 @@ void sdl_render_present( render_info_t * info )
+ {
+ #if SDL_VERSION_ATLEAST(2,0,0)
+-	SDL_RenderPresent(info->renderer);
++	SDL_GL_SwapWindow(info->window);
+ #else
+ 	SDL_GL_SwapBuffers();
+diff --git a/mload.c b/mload.c
+index 652fadf..e9c902f 100755
+--- a/mload.c
++++ b/mload.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ /*==========================================================================
+  *
+@@ -317,7 +319,7 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 	u_int16_t		*	Uint16Pnt2;
+ 	int16_t		*	int16Pnt;
+-	float		*	FloatPnt;
+-	MFACE		*	MFacePnt;
+-	VERT		*	VertPnt;
++	disk_float		*	FloatPnt;
++	typedef MFACE disk_MFACE __attribute__((aligned(1))); disk_MFACE *MFacePnt;
++	typedef VERT disk_VERT __attribute__((aligned(1))); disk_VERT *VertPnt;
+ 	VERTEXCELL  *	VertexCellPnt;
+ 	TRIANGLE		FacePnt; // was a pointer
+@@ -343,5 +345,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 	int				tempInt = 0;
+ 	int				triangleCount = 0;
+-	STARTPOS	  *	StartPosPnt;
++	typedef STARTPOS disk_STARTPOS __attribute__((aligned(1))); disk_STARTPOS *StartPosPnt;
+ 	int			i,e,o;
+ 	u_int16_t tpage;
+@@ -350,5 +352,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 	int r,g,b,a;
+ 	COLOR color;
+-	float		*	up;
++	disk_float *up;
+ 	u_int16_t	animation,frames,vertices;
+ 	POLYANIM * PolyAnim;
+@@ -517,5 +519,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 
+ 				tempBuffer = (char*) temp;
+-				MFacePnt = (MFACE *) tempBuffer;
++				MFacePnt = (disk_MFACE *) tempBuffer;
+ 
+ 				MFacePnt += numTriangles;
+@@ -564,5 +566,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 				GroupTris[ group ] += num_triangles;
+ 	
+-				MFacePnt = (MFACE *) Buffer;
++				MFacePnt = (disk_MFACE *) Buffer;
+ 				TempFacePnt = (LPTRIANGLE ) lpIndices;
+ 	
+@@ -682,5 +684,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 			Mloadheader->Group[group].StartPosInThisGroup = (u_int16_t) -1;
+ 
+-			VertPnt = ( VERT* )	Buffer;
++			VertPnt = (disk_VERT *)	Buffer;
+ 			/*	get the center position of the group	*/
+ 			Mloadheader->Group[group].center = *VertPnt++;
+@@ -719,8 +721,8 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 					int length = Mloadheader->Group[group].Portal[portal].num_vertices_in_portal;
+ 
+-					VertPnt = ( VERT* )	Buffer;
++					VertPnt = (disk_VERT *)	Buffer;
+ 					for( verts = 0 ; verts < length ; verts++ )
+ 					{
+-						VERT vert = *VertPnt++;
++						VERT vert; memcpy(&vert, VertPnt++, sizeof vert);
+ 						sum.x += vert.x;
+ 						sum.y += vert.y;
+@@ -755,5 +757,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 				{
+ #if 1
+-					Mloadheader->Group[group].Portal[portal].Poly[pnum] = * (MCFACE *) Uint16Pnt;
++					memcpy(&Mloadheader->Group[group].Portal[portal].Poly[pnum], Uint16Pnt, sizeof(MCFACE));
+ 					Uint16Pnt = (u_int16_t *) ( ( (MCFACE *) Uint16Pnt) + 1 );
+ #else
+@@ -839,5 +841,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 			Buffer = (char *) Uint16Pnt;		
+ 
+-			FloatPnt = ( float * ) Buffer;
++			FloatPnt = ( disk_float * ) Buffer;
+ 			Mloadheader->CellSize = 1.0F / *FloatPnt++;
+ 			Buffer = (char * ) FloatPnt;
+@@ -850,5 +852,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 				for( execbuf=0 ; execbuf<Mloadheader->Group[group].num_execbufs; execbuf++)
+ 				{
+-					FloatPnt = (float * ) Buffer;
++					FloatPnt = (disk_float * ) Buffer;
+ 					Mloadheader->Group[group].cell_origin[execbuf].x = *FloatPnt++;
+ 					Mloadheader->Group[group].cell_origin[execbuf].y = *FloatPnt++;
+@@ -919,5 +921,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 			FirstStartPositionInGroup[i] = (u_int16_t) -1;
+ 		}
+-		StartPosPnt = (STARTPOS * ) Buffer;
++		StartPosPnt = (disk_STARTPOS *) Buffer;
+ 		for( i = 0 ; i < num_start_positions ; i++ )
+ 		{
+@@ -954,5 +956,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 		{
+ 			Buffer = (char *) Uint16Pnt;
+-			up = (float *) Buffer;
++			up = (disk_float *) Buffer;
+ 			for ( i = 0; i < Mloadheader->num_groups; i++ )
+ 			{
+@@ -1084,5 +1086,5 @@ bool Mload( char * Filename, MLOADHEADER * Mloadheader  )
+ 						Buffer = ( char * ) Uint16Pnt;
+ 		
+-						FloatPnt = (float*) Buffer;
++						FloatPnt = (disk_float*) Buffer;
+ 						for( o = 0 ; o < vertices*frames ; o++ )
+ 						{
+@@ -1808,8 +1810,8 @@ void InitSoundInfo( MLOADHEADER * Mloadheader )
+ void ReadSoundInfo( MLOADHEADER *m, char **pbuf )
+ {
+-	float *buf;
++	disk_float *buf;
+ 	int j, k;
+ 
+-	buf = (float *) *pbuf;
++	buf = (disk_float *) *pbuf;
+ 	for ( j = 0; j < m->num_groups; j++ )
+ 	{
+diff --git a/mxaload.c b/mxaload.c
+index 1ba5f53..7d355e1 100755
+--- a/mxaload.c
++++ b/mxaload.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ /*==========================================================================
+  *
+@@ -121,5 +123,5 @@ bool Mxaload( char * Filename, MXALOADHEADER * Mxaloadheader, bool StoreTriangle
+ 	u_int32_t		*	Uint32Pnt;
+ 	u_int16_t		*	Uint16Pnt;
+-	float		*	FloatPnt;
++	disk_float		*	FloatPnt;
+ 	MFACE		*	MFacePnt;
+ 	TRIANGLE		FacePnt; // was a pointer
+@@ -574,5 +576,5 @@ bool Mxaload( char * Filename, MXALOADHEADER * Mxaloadheader, bool StoreTriangle
+ 				PVPtr->Type = *Uint16Pnt++;				// Type ( u_int16_t )
+ 				PVPtr->ID = *Uint16Pnt++;				// ID ( u_int16_t )
+-				FloatPnt = (float *) Uint16Pnt;
++				FloatPnt = (disk_float *) Uint16Pnt;
+ 				PVPtr->Pos.x = *FloatPnt++;				// Pos ( 3 floats )
+ 				PVPtr->Pos.y = *FloatPnt++;
+@@ -623,5 +625,5 @@ bool Mxaload( char * Filename, MXALOADHEADER * Mxaloadheader, bool StoreTriangle
+ 			{
+ 				FirePointPtr->ID = *Uint16Pnt++;				// ID ( u_int16_t )
+-				FloatPnt = (float *) Uint16Pnt;
++				FloatPnt = (disk_float *) Uint16Pnt;
+ 				FirePointPtr->Pos.x = *FloatPnt++;				// Pos ( 3 floats )
+ 				FirePointPtr->Pos.y = *FloatPnt++;
+@@ -661,5 +663,5 @@ bool Mxaload( char * Filename, MXALOADHEADER * Mxaloadheader, bool StoreTriangle
+ 			{
+ 				SpotFXPtr->Type = *Uint16Pnt++;				// Type ( u_int16_t )
+-				FloatPnt = (float *) Uint16Pnt;
++				FloatPnt = (disk_float *) Uint16Pnt;
+ 				SpotFXPtr->Pos.x = *FloatPnt++;				// Pos ( 3 floats )
+ 				SpotFXPtr->Pos.y = *FloatPnt++;
+@@ -712,5 +714,5 @@ bool Mxaload( char * Filename, MXALOADHEADER * Mxaloadheader, bool StoreTriangle
+ 				}
+ 
+-				FloatPnt = (float *) Int8Pnt;
++				FloatPnt = (disk_float *) Int8Pnt;
+ 				SpotFXPtr->SoundFXVolume = *FloatPnt++;
+ 				SpotFXPtr->SoundFXSpeed = *FloatPnt++;
+diff --git a/mxaload.h b/mxaload.h
+index f7f7015..151b999 100755
+--- a/mxaload.h
++++ b/mxaload.h
+@@ -42,5 +42,5 @@
+ 	Structures
+ ===================================================================*/
+-typedef struct MXAVERT {
++typedef struct __attribute__((packed)) MXAVERT {
+ 	float x;
+ 	float y;
+diff --git a/mxload.c b/mxload.c
+index d2fbaf6..3b99560 100755
+--- a/mxload.c
++++ b/mxload.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ /*==========================================================================
+  *
+@@ -111,5 +113,5 @@ bool Mxload( char * Filename, MXLOADHEADER * Mxloadheader , bool Panel, bool Sto
+ 	u_int32_t		*	Uint32Pnt;
+ 	u_int16_t		*	Uint16Pnt2;
+-	float		*	FloatPnt;
++	disk_float		*	FloatPnt;
+ 	MFACE		*	MFacePnt;
+ //	LPTRIANGLE	FacePnt;
+@@ -646,5 +648,5 @@ bool Mxload( char * Filename, MXLOADHEADER * Mxloadheader , bool Panel, bool Sto
+ 						Buffer = ( char * ) Uint16Pnt;
+ 
+-						FloatPnt = (float*) Buffer;
++						FloatPnt = (disk_float*) Buffer;
+ 						for( o = 0 ; o < vertices*frames ; o++ )
+ 						{
+@@ -704,5 +706,5 @@ bool Mxload( char * Filename, MXLOADHEADER * Mxloadheader , bool Panel, bool Sto
+ 			{
+ 				FirePointPtr->ID = *Uint16Pnt++;				// ID ( u_int16_t )
+-				FloatPnt = (float *) Uint16Pnt;
++				FloatPnt = (disk_float *) Uint16Pnt;
+ 				FirePointPtr->Pos.x = *FloatPnt++;				// Pos ( 3 floats )
+ 				FirePointPtr->Pos.y = *FloatPnt++;
+@@ -742,5 +744,5 @@ bool Mxload( char * Filename, MXLOADHEADER * Mxloadheader , bool Panel, bool Sto
+ 			{
+ 				SpotFXPtr->Type = *Uint16Pnt++;				// Type ( u_int16_t )
+-				FloatPnt = (float *) Uint16Pnt;
++				FloatPnt = (disk_float *) Uint16Pnt;
+ 				SpotFXPtr->Pos.x = *FloatPnt++;				// Pos ( 3 floats )
+ 				SpotFXPtr->Pos.y = *FloatPnt++;
+@@ -793,5 +795,5 @@ bool Mxload( char * Filename, MXLOADHEADER * Mxloadheader , bool Panel, bool Sto
+ 				}
+ 
+-				FloatPnt = (float *) Int8Pnt;
++				FloatPnt = (disk_float *) Int8Pnt;
+ 				SpotFXPtr->SoundFXVolume = *FloatPnt++;
+ 				SpotFXPtr->SoundFXSpeed = *FloatPnt++;
+diff --git a/node.c b/node.c
+index e04d91d..7e3604f 100755
+--- a/node.c
++++ b/node.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ /*
+@@ -76,5 +78,5 @@ bool Nodeload( char * Filename )
+ 	u_int32_t		*	u_int32Pnt;
+ 	int16_t		*	int16Pnt;
+-	float		*	FloatPnt;
++	disk_float		*	FloatPnt;
+ 	int			e,o,i;
+ 	long			File_Size;
+@@ -166,5 +168,5 @@ bool Nodeload( char * Filename )
+ 		int16Pnt = (int16_t*) Buffer;
+ 		NodePnt->Group = *int16Pnt++;
+-		FloatPnt = (float*) int16Pnt;
++		FloatPnt = (disk_float*) int16Pnt;
+ 		
+ 		NodePnt->NodeNum = e;
+diff --git a/oct2.c b/oct2.c
+index cb3bbd5..738dd16 100755
+--- a/oct2.c
++++ b/oct2.c
+@@ -2311,4 +2311,5 @@ bool RenderScene( void )
+   //int result;
+   static int WaitFrames = 2;
++  static int previous=-1; if (previous!=MyGameStatus) { fprintf(stderr,"status %d -> %d\n",previous,MyGameStatus); previous=MyGameStatus; }
+   bool done;
+ 
+diff --git a/render.h b/render.h
+index 5acf646..c608b87 100755
+--- a/render.h
++++ b/render.h
+@@ -61,5 +61,5 @@ typedef struct {
+ #if SDL_VERSION_ATLEAST(2,0,0)
+ 	SDL_Window*             window;
+-	SDL_Renderer*           renderer;
++	SDL_GLContext           context;
+ #else
+ 	SDL_Surface*	        screen;
+@@ -243,5 +243,5 @@ void FSReleaseRenderObject(RENDEROBJECT *renderObject);
+ 
+ // this is used to read the file because the file
+-typedef struct {
++typedef struct __attribute__((packed)) {
+     union {
+ 		float     x;             /* Homogeneous coordinates */
+diff --git a/render_gl_shared.c b/render_gl_shared.c
+index bdca529..22921bd 100644
+--- a/render_gl_shared.c
++++ b/render_gl_shared.c
+@@ -112,4 +112,5 @@ static bool create_texture(LPTEXTURE *t, const char *path, u_int16_t *width, u_i
+ 
+ 	Change_Ext( path, image.path, ".PNG" );
++	if (!File_Exists(image.path)) Change_Ext(path, image.path, ".BMP");
+ 	if( ! File_Exists( (char*) image.path ) )
+ 	{
+@@ -226,13 +227,6 @@ bool FSCreateTexture(LPTEXTURE *texture, const char *fileName, u_int16_t *width,
+ static void print_info( void )
+ {
+-	GLboolean b;
+-	glGetBooleanv(GL_STEREO,&b);
+-
+-	DebugPrintf( "gl vendor='%s', renderer='%s', version='%s', shader='%s', stereo='%s'\n",
+-		glGetString(GL_VENDOR),
+-		glGetString(GL_RENDERER),
+-		glGetString(GL_VERSION),
+-		glGetString(GL_SHADING_LANGUAGE_VERSION),
+-		(b)?"true":"false");
++	DebugPrintf("GL vendor=%s renderer=%s version=%s\n",
++		glGetString(GL_VENDOR), glGetString(GL_RENDERER), glGetString(GL_VERSION));
+ 
+ #if GL < 3
+@@ -932,5 +926,5 @@ bool draw_line_object(RENDEROBJECT *renderObject){return draw_render_object(rend
+ 
+ #if GL == 1
+-	#define delete_buffer(b) free( b )
++	#define delete_buffer(b) free(*(b))
+ #else
+ 	#define delete_buffer(b) glDeleteBuffers( 1, b )
+diff --git a/teleport.c b/teleport.c
+index 10e3320..6473fbe 100755
+--- a/teleport.c
++++ b/teleport.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ 
+@@ -69,5 +71,5 @@ bool TeleportsLoad( char * Filename )
+ 	u_int16_t		*	Uint16Pnt;
+ 	TELEPORT * TPpnt;
+-	float * floatpnt;
++	disk_float * floatpnt;
+ 	int i,j,e;
+ 	TRIGGER_ZONE * ZonePnt;
+@@ -159,5 +161,5 @@ bool TeleportsLoad( char * Filename )
+ 		
+ 		Buffer = (char *) Uint16Pnt;
+-		floatpnt = (float *) Buffer;
++		floatpnt = (disk_float *) Buffer;
+ 
+ 		TPpnt->Pos.x = *floatpnt++;
+@@ -199,5 +201,5 @@ bool TeleportsLoad( char * Filename )
+ 				return( false );
+ 			}
+-			floatpnt = (float * ) Buffer;
++			floatpnt = (disk_float * ) Buffer;
+ 			for( j = 0 ; j < TPpnt->num_sides ; j++ )
+ 			{
+diff --git a/texture_png.c b/texture_png.c
+index 0e1b763..ec343f6 100644
+--- a/texture_png.c
++++ b/texture_png.c
+@@ -5,4 +5,5 @@
+ #include <string.h>
+ #include <png.h>
++#include <SDL.h>
+ 
+ #include "texture.h"
+@@ -33,4 +34,23 @@ int load_image( texture_image_t * image, int mipmap )
+     }
+ 
++  const char *ext = strrchr(image->path, '.');
++  if (ext && !strcasecmp(ext, ".bmp")) {
++    SDL_RWops *rw = SDL_RWFromFP(fp,SDL_TRUE);
++    if (!rw) { fclose(fp); return -1; }
++    SDL_Surface *bmp = SDL_LoadBMP_RW(rw,1);
++    if (!bmp) return -1;
++    SDL_Surface *rgba = SDL_ConvertSurfaceFormat(bmp, SDL_PIXELFORMAT_RGBA32, 0);
++    SDL_FreeSurface(bmp);
++    if (!rgba) return -1;
++    image->w = rgba->w;
++    image->h = rgba->h;
++    image->colorkey = 1;
++    image->data = malloc((size_t)rgba->h * rgba->w * 4);
++    if (!image->data) { SDL_FreeSurface(rgba); return -1; }
++    for (i=0;i<rgba->h;i++)
++      memcpy(image->data + i*rgba->w*4, (char*)rgba->pixels+i*rgba->pitch, rgba->w*4);
++    SDL_FreeSurface(rgba);
++    return 0;
++  }
+   /* read magic number */
+   fread (magic, 1, sizeof (magic), fp);
+diff --git a/tload.c b/tload.c
+index b1a14f6..8f4d6f2 100755
+--- a/tload.c
++++ b/tload.c
+@@ -363,33 +363,14 @@ void GetLevelTexturePath( char * destination, char * file, char * level )
+ 	}
+ 
+-	// convert file extension to new standard
+-	Change_Ext( file, new_file, ".PNG" );
+-
+-	// check for level folder override
+-	sprintf(path,"data\\levels\\%s\\textures\\%s",level,new_file);
+-	if( File_Exists( path ) )
+-	{
+-		strncpy(destination,path,256);
+-		return;
+-	}
+-
+-	// use old textures if requested and available
+-	sprintf(path,"data\\textures\\original\\%s",new_file);
+-	if( use_original_textures && File_Exists( path ) )
+-	{
+-		strncpy(destination,path,256);
+-		return;
+-	}
+-
+-	// default to data/textures
+-	sprintf(path,"data\\textures\\%s",new_file);
+-	if( File_Exists( path ) )
+-	{
+-		strncpy(destination,path,256);
+-		return;
++	for (int format = 0; format < 2; ++format) {
++		Change_Ext(file, new_file, format ? ".BMP" : ".PNG");
++		snprintf(path,sizeof(path),"data\\levels\\%s\\textures\\%s",level,new_file);
++		if (File_Exists(path)) { strcpy(destination,path); return; }
++		snprintf(path,sizeof(path),"data\\textures\\original\\%s",new_file);
++		if (use_original_textures && File_Exists(path)) { strcpy(destination,path); return; }
++		snprintf(path,sizeof(path),"data\\textures\\%s",new_file);
++		if (File_Exists(path)) { strcpy(destination,path); return; }
+ 	}
+-
+-	// we can't find it so set it to default for safety
+-	strncpy(file,"data\\textures\\defaults.png",sizeof(destination));
++	strcpy(destination, "data\\textures\\default.bmp");
+ 	DebugPrintf("ERROR: GetTexturePath() could not find %s\n",new_file);
+ }
+diff --git a/trigarea.c b/trigarea.c
+index b8a12b9..26f1d52 100755
+--- a/trigarea.c
++++ b/trigarea.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ /*
+@@ -100,5 +102,5 @@ bool TriggerAreaload( char * Filename )
+ 	TRIGGER_AREA * AreaPnt;
+ 	TRIGGER_ZONE * ZonePnt;
+-	float * floatpnt;
++	disk_float * floatpnt;
+ 	u_int32_t	MagicNumber;
+ 	u_int32_t	VersionNumber;
+@@ -153,5 +155,5 @@ bool TriggerAreaload( char * Filename )
+ 		AreaPnt->group = *u_int16_tpnt++;
+ 		AreaPnt->generation_type = *u_int16_tpnt++;
+-		floatpnt = (float * ) u_int16_tpnt;
++		floatpnt = (disk_float * ) u_int16_tpnt;
+ 		AreaPnt->generation_delay = *floatpnt++;
+ 		u_int16_tpnt = (u_int16_t *) floatpnt;
+@@ -166,5 +168,5 @@ bool TriggerAreaload( char * Filename )
+ 		AreaPnt->type = *u_int16_tpnt++;
+ 
+-		floatpnt = (float * ) u_int16_tpnt;
++		floatpnt = (disk_float * ) u_int16_tpnt;
+ 
+ 		AreaPnt->pos.x = *floatpnt++;
+@@ -185,5 +187,5 @@ bool TriggerAreaload( char * Filename )
+ 			ZonePnt = AreaPnt->Zone;
+ 
+-			floatpnt = (float * ) Buffer;
++			floatpnt = (disk_float * ) Buffer;
+ 			
+ 			for( j = 0 ; j < AreaPnt->num_sides ; j++ )
+diff --git a/water.c b/water.c
+index 2689d59..64e74b6 100755
+--- a/water.c
++++ b/water.c
+@@ -1,2 +1,4 @@
++// Binary records can start at any byte offset on ARM.
++typedef float disk_float __attribute__((aligned(1), may_alias));
+ 
+ /*===================================================================
+@@ -167,5 +169,5 @@ bool WaterLoad( void )
+ 	int			i;
+ 	WATEROBJECT	* WO;
+-	float * FloatPnt;
++	disk_float * FloatPnt;
+ 	u_int16_t * Uint16Pnt;
+ 	int16_t * int16Pnt;
+@@ -220,5 +222,5 @@ bool WaterLoad( void )
+ 		Uint16Pnt = (u_int16_t *) Buffer;
+ 		WO->Group = *Uint16Pnt++;
+-		FloatPnt = (float*) Uint16Pnt;
++		FloatPnt = (disk_float*) Uint16Pnt;
+ 
+ 		WO->Pos.x = *FloatPnt++;
+@@ -271,5 +273,5 @@ bool WaterLoad( void )
+ 		Buffer = (char*) D3DColourPnt;
+ 		
+-		FloatPnt = (float*) Buffer;
++		FloatPnt = (disk_float*) Buffer;
+ 
+ 		WO->MaxLevel = *FloatPnt++;
+@@ -511,5 +513,5 @@ void UpdateWaterMesh( WATEROBJECT * WO )
+ 	float dx, dy;
+ 	float u, v;
+-	float * floatpnt;
++	disk_float * floatpnt;
+ 	float	Tick,Damp;
+ 	float temp;

@@ -1,0 +1,610 @@
+diff --git a/config.c b/config.c
+index 388b30d..4668778 100755
+--- a/config.c
++++ b/config.c
+@@ -45,28 +45,28 @@ USERCONFIG default_config = {
+ 	0.05F,							// autolevel rate
+ //	{ num_keys, { key list [ num_keys ] } },
+-	{ 2,	{ SDLK_DOWN	} },					// pitch forward
+-	{ 2,	{ SDLK_UP	} },					// pitch backward
+-	{ 2,	{ SDLK_LEFT	} },					// yaw left
+-	{ 2,	{ SDLK_RIGHT	} },				// yaw right
+-	{ 2,	{ SDLK_q		} },				// roll left
+-	{ 2,	{ SDLK_e		} },				// roll right
+-	{ 1,	{ SDLK_1 } },						// slide left
+-	{ 1,	{ SDLK_3 } },						// slide right
+-	{ 1,	{ SDLK_KP_MINUS } },				// slide up
+-	{ 1,	{ SDLK_KP_PLUS } },					// slide down
+-	{ 1,	{ SDLK_a	} },					// forward
+-	{ 1,	{ SDLK_z	} },					// backward
+-	{ 1,	{ SDLK_LALT	} },					// slide
++	{ 1, { (128 + SDL_SCANCODE_UP) } },  // pitch forward
++	{ 1, { (128 + SDL_SCANCODE_DOWN) } },  // pitch backward
++	{ 1,	{ (128 + SDL_SCANCODE_LEFT)	} },					// yaw left
++	{ 1,	{ (128 + SDL_SCANCODE_RIGHT)	} },				// yaw right
++	{ 1,	{ SDLK_q		} },				// roll left
++	{ 1,	{ SDLK_e		} },				// roll right
++	{ 1, { SDLK_a } },  // slide left
++	{ 1, { SDLK_d } },  // slide right
++	{ 1, { SDLK_SPACE } },  // slide up
++	{ 1, { (128 + SDL_SCANCODE_LCTRL) } },  // slide down
++	{ 1, { SDLK_w } },  // forward
++	{ 1, { SDLK_s } },  // backward
++	{ 1,	{ (128 + SDL_SCANCODE_LALT)	} },					// slide
+ 	{ 0, {}  },										// roll
+-	{ 1,	{ SDLK_s	} },					// turbo
++	{ 1, { (128 + SDL_SCANCODE_LSHIFT) } },  // turbo
+ 	{ 0, {}  },										// cruise faster
+ 	{ 0, {}  },										// cruise slower
+-	{ 2,	{ LEFT_MOUSE } },					// fire primary
+-	{ 2,	{ RIGHT_MOUSE } },					// fire secondary
++	{ 1,	{ LEFT_MOUSE } },					// fire primary
++	{ 1,	{ RIGHT_MOUSE } },					// fire secondary
+ 	{ 1,	{ SDLK_b } },						// fire mine
+-	{ 1,	{ SDLK_PAGEDOWN } },					// select next primary
+-	{ 1,	{ SDLK_PAGEUP } },					// select prev primary
+-	{ 1,	{ SDLK_HOME } },					// select next secondary
+-	{ 1,	{ SDLK_END } },						// select prev secondary
++	{ 1,	{ (128 + SDL_SCANCODE_PAGEDOWN) } },					// select next primary
++	{ 1,	{ (128 + SDL_SCANCODE_PAGEUP) } },					// select prev primary
++	{ 1,	{ (128 + SDL_SCANCODE_HOME) } },					// select next secondary
++	{ 1,	{ (128 + SDL_SCANCODE_END) } },						// select prev secondary
+ 	{ 1,	{ SDLK_r } },						// select rear view
+ 	{ 1,	{ SDLK_h } },						// toggle headlights
+@@ -150,4 +150,6 @@ USERCONFIG default_config = {
+ 	"Time to die...",					// taunt 2 ( F10 )
+ 	"I will tear your soul apart...",	// taunt 3 ( F11 )
++	.move_sensitivity = STICK_DEFAULT,
++	.aim_sensitivity = STICK_DEFAULT,
+ };
+ 
+@@ -163,28 +165,28 @@ USERCONFIG my_controls = {
+ 	0.05F,							// autolevel rate
+ //	{ num_keys, { key list [ num_keys ] } },
+-	{ 2,	{ SDLK_UP	} },	// pitch forward
+-	{ 2,	{ SDLK_DOWN	} },	// pitch backward
+-	{ 2,	{ SDLK_LEFT	} },	// yaw left
+-	{ 2,	{ SDLK_RIGHT	} },	// yaw right
+-	{ 2,	{ SDLK_q		} },	// roll left
+-	{ 2,	{ SDLK_e		} },	// roll right
+-	{ 1,	{ SDLK_1 } },					// slide left
+-	{ 1,	{ SDLK_3 } },					// slide right
+-	{ 1,	{ SDLK_KP_MINUS } },					// slide up
+-	{ 1,	{ SDLK_KP_PLUS } },						// slide down
+-	{ 1,	{ SDLK_a	} },						// forward
+-	{ 1,	{ SDLK_z	} },						// backward
+-	{ 1,	{ SDLK_LALT	} },					// slide
++	{ 1, { (128 + SDL_SCANCODE_UP) } },  // pitch forward
++	{ 1, { (128 + SDL_SCANCODE_DOWN) } },  // pitch backward
++	{ 1,	{ (128 + SDL_SCANCODE_LEFT)	} },	// yaw left
++	{ 1,	{ (128 + SDL_SCANCODE_RIGHT)	} },	// yaw right
++	{ 1,	{ SDLK_q		} },	// roll left
++	{ 1,	{ SDLK_e		} },	// roll right
++	{ 1, { SDLK_a } },  // slide left
++	{ 1, { SDLK_d } },  // slide right
++	{ 1, { SDLK_SPACE } },  // slide up
++	{ 1, { (128 + SDL_SCANCODE_LCTRL) } },  // slide down
++	{ 1, { SDLK_w } },  // forward
++	{ 1, { SDLK_s } },  // backward
++	{ 1,	{ (128 + SDL_SCANCODE_LALT)	} },					// slide
+ 	{ 0, {}  },										// roll
+-	{ 1,	{ SDLK_s	} },						// turbo
++	{ 1, { (128 + SDL_SCANCODE_LSHIFT) } },  // turbo
+ 	{ 0, {}  },										// cruise faster
+ 	{ 0, {}  },										// cruise slower
+-	{ 2,	{ LEFT_MOUSE	} },	// fire primary
+-	{ 2,	{ RIGHT_MOUSE	} },		// fire secondary
++	{ 1,	{ LEFT_MOUSE	} },	// fire primary
++	{ 1,	{ RIGHT_MOUSE	} },		// fire secondary
+ 	{ 1,	{ SDLK_b } },						// fire mine
+-	{ 1,	{ SDLK_PAGEDOWN } },						// select next primary
+-	{ 1,	{ SDLK_PAGEUP } },					// select prev primary
+-	{ 1,	{ SDLK_HOME } },						// select next secondary
+-	{ 1,	{ SDLK_END } },						// select prev secondary
++	{ 1,	{ (128 + SDL_SCANCODE_PAGEDOWN) } },						// select next primary
++	{ 1,	{ (128 + SDL_SCANCODE_PAGEUP) } },					// select prev primary
++	{ 1,	{ (128 + SDL_SCANCODE_HOME) } },						// select next secondary
++	{ 1,	{ (128 + SDL_SCANCODE_END) } },						// select prev secondary
+ 	{ 1,	{ SDLK_r } },						// select rear view
+ 	{ 1,	{ SDLK_h } },						// toggle headlights
+@@ -269,4 +271,6 @@ USERCONFIG my_controls = {
+ 	"Time to die...",					// taunt 2 ( F10 )
+ 	"I will tear your soul apart...",	// taunt 3 ( F11 )
++	.move_sensitivity = STICK_DEFAULT,
++	.aim_sensitivity = STICK_DEFAULT,
+ };
+ 
+@@ -276,5 +280,8 @@ USERCONFIG *player_config = &my_controls;
+ char * get_key_name( int i )
+ {
+-	char * name = SDL_GetKeyName(i);
++	// SDL names uppercase ASCII too, but physical key events use lowercase.
++	if (i >= 'A' && i <= 'Z') return NULL;
++	const char *name = SDL_GetKeyName(i >= 128 ? SDL_SCANCODE_TO_KEYCODE(i-128) : i);
++	if (!name || !*name) return NULL;
+ 	if(0==strcasecmp(name,"unknown key"))
+ 		return NULL;
+@@ -744,4 +751,30 @@ read_invert_pitch( FILE *f, USERCONFIG *u, char *last_token )
+ }
+ 
++static int
++read_pad_sensitivity( FILE *f, USERCONFIG *u, char *last_token )
++{
++	int move, aim;
++	if ( fscanf( f, " %d %d", &move, &aim ) != 2 )
++		return 0;
++	if ( move >= STICK_MIN && move <= STICK_MAX ) u->move_sensitivity = move;
++	if ( aim >= STICK_MIN && aim <= STICK_MAX ) u->aim_sensitivity = aim;
++	fscanf( f, " %80s", last_token );
++	return 1;
++}
++
++static int
++read_pad_invert( FILE *f, USERCONFIG *u, char *last_token )
++{
++	int lx, ly, rx, ry;
++	if ( fscanf( f, " %d %d %d %d", &lx, &ly, &rx, &ry ) != 4 )
++		return 0;
++	u->invert_lx = !!lx;
++	u->invert_ly = !!ly;
++	u->invert_rx = !!rx;
++	u->invert_ry = !!ry;
++	fscanf( f, " %80s", last_token );
++	return 1;
++}
++
+ static int
+ read_invert_turn( FILE *f, USERCONFIG *u, char *last_token )
+@@ -1337,4 +1370,6 @@ read_config( USERCONFIG *u, char *cfg_name )
+ 		{ "name",			read_name					},
+ 		{ "invert",			read_invert_pitch			},
++		{ "pad_sensitivity", read_pad_sensitivity },
++		{ "pad_invert", read_pad_invert },
+ 		{ "invert_turn",	read_invert_turn			},
+ 		{ "bike",			read_bike					},
+@@ -1389,4 +1424,5 @@ read_config( USERCONFIG *u, char *cfg_name )
+ 	// must be initialised here, in order to be backwardly compatible with old config
+ 	// files...
++	u->move_sensitivity = u->aim_sensitivity = STICK_DEFAULT;
+ 	u->invert_turn = 0;	
+ 	u->invert_pitch = 0;
+@@ -1683,4 +1719,6 @@ write_config( USERCONFIG *u, char *cfg_name )
+ 	fprintf( f, "AUTOLEVEL\t\t%f\n", u->autolevel_rate );
+ 	fprintf( f, "INVERT\t\t%d\n", u->invert_pitch );
++	fprintf( f, "PAD_SENSITIVITY\t%d %d\n", u->move_sensitivity, u->aim_sensitivity );
++	fprintf( f, "PAD_INVERT\t%d %d %d %d\n", u->invert_lx, u->invert_ly, u->invert_rx, u->invert_ry );
+ 	fprintf( f, "INVERT_TURN\t%d\n", u->invert_turn );
+ 	fprintf( f, "SENSITIVITY\t\t%f %f\n", u->mouse_x_sensitivity, u->mouse_y_sensitivity );
+diff --git a/config.h b/config.h
+index 2ffebbf..0e0ebd2 100755
+--- a/config.h
++++ b/config.h
+@@ -2,4 +2,8 @@
+ #define CONFIG_H
+ 
++#define STICK_MIN 50
++#define STICK_MAX 200
++#define STICK_DEFAULT 100
++
+ #define MAX_PLAYER_NAME_LENGTH	(16)
+ 
+@@ -106,4 +110,6 @@ typedef struct {
+ 	char macro2[ MAXTEXTMSG ];
+ 	char macro3[ MAXTEXTMSG ];
++	int invert_lx, invert_ly, invert_rx, invert_ry;
++	int move_sensitivity, aim_sensitivity;
+ } USERCONFIG;
+ 
+diff --git a/controls.c b/controls.c
+index b03f817..e1f30a0 100755
+--- a/controls.c
++++ b/controls.c
+@@ -558,4 +558,12 @@ static void ReadKeyboard( void )
+ #if SDL_VERSION_ATLEAST(2,0,0)
+ 	keys = SDL_GetKeyboardState( &nkeys );
++	memset(key_state[new_input], 0, SDLK_LAST);
++	for (i=0; i<nkeys; ++i) {
++		if (!keys[i]) continue;
++		SDL_Keycode code = SDL_GetKeyFromScancode(i);
++		if (code & SDLK_SCANCODE_MASK) code = 128 + i;
++		if (code > 0 && code < SDLK_LAST) key_state[new_input][code] = 1;
++	}
++	return;
+ #else
+ 	keys = SDL_GetKeyState( &nkeys );
+@@ -592,4 +600,51 @@ static void ReadMouse( void )
+ }
+ 
++// Xbox 360 triggers are ABS_Z / ABS_RZ. Some MiSTer maps omit digital
++// L2/R2. Query just the two axis values, without grabbing the controller.
++#include <linux/input.h>
++#include <fcntl.h>
++#include <unistd.h>
++
++static unsigned xbox_triggers(void)
++{
++    static int fd = -1;
++    static Uint32 retry;
++    static unsigned held;
++    if (fd < 0) {
++        Uint32 now = SDL_GetTicks();
++        if ((Sint32)(now-retry) < 0) return 0;
++        retry = now + 3000;
++        for (int n=0; n<16; ++n) {
++            char name[48];
++            struct input_id id;
++            snprintf(name,sizeof name,"/dev/input/event%d",n);
++            int candidate = open(name,O_RDONLY|O_NONBLOCK|O_CLOEXEC);
++            if (candidate < 0) continue;
++            if (ioctl(candidate,EVIOCGID,&id)==0 && id.vendor==0x045e && id.product==0x028e) {
++                fd = candidate;
++                break;
++            }
++            close(candidate);
++        }
++        if (fd < 0) return 0;
++    }
++    for (int i=0; i<2; ++i) {
++        struct input_absinfo pos;
++        if (ioctl(fd,EVIOCGABS(i ? ABS_RZ : ABS_Z),&pos)<0 || pos.maximum<=pos.minimum) {
++            close(fd);
++            fd = -1;
++            held = 0;
++            return 0;
++        }
++        unsigned bit = 1u << (8+i);
++        float value = (float)(pos.value-pos.minimum)/(pos.maximum-pos.minimum);
++        if (value >= 0.22f) held |= bit;
++        if (value <= 0.12f) held &= ~bit;
++    }
++    return held;
++}
++
++static unsigned padButtons, padPressed, padReleased;
++
+ void ReadInput( void )
+ {
+@@ -607,4 +662,14 @@ void ReadInput( void )
+ 	ReadMouse();
+ 	ReadKeyboard();
++	SDL_Joystick *pad = JoystickInfo[0].sdl_joy;
++	unsigned previous = padButtons;
++	padButtons = 0;
++	if (pad && SDL_JoystickGetAttached(pad)) {
++		for (int b=0; b<12; ++b)
++			padButtons |= (unsigned)SDL_JoystickGetButton(pad,b) << b;
++	}
++	padButtons |= xbox_triggers();
++	padPressed = padButtons & ~previous;
++	padReleased = previous & ~padButtons;
+ 
+ 	if ( JoystickInput )
+@@ -620,7 +685,26 @@ void ReadInput( void )
+ }
+ 
++// Pinedra exposes the two sticks as X/Y and RX/RY. Keep fractional motion
++// outside a radial dead zone, including when travelling diagonally.
++static void pad_stick(SDL_Joystick *pad, int axis, float dead, float curve, int sensitivity,
++                      float *x, float *y)
++{
++    float dx = SDL_JoystickGetAxis(pad,axis) / 32768.0f;
++    float dy = SDL_JoystickGetAxis(pad,axis+1) / 32768.0f;
++    float length = sqrtf(dx*dx + dy*dy);
++    *x = *y = 0;
++    if (length <= dead) return;
++    float strength = (fminf(length,1.0f)-dead)/(1.0f-dead);
++    // Adjust response near center while retaining full travel and direction.
++    float response = strength * (1.0f-curve+curve*strength);
++    float gain = sensitivity * 0.01f;
++    float scale = response * gain / (1.0f + (gain-1.0f)*response) / length;
++    *x = dx*scale;
++    *y = dy*scale;
++}
++
+ void control_ship( USERCONFIG *conf, SHIPCONTROL *ctrl )
+ {
+-  int   j, joystick;
++  int   j;
+   float mouse_dx;
+   float mouse_dy;
+@@ -655,4 +739,7 @@ void control_ship( USERCONFIG *conf, SHIPCONTROL *ctrl )
+     return; // bail if no config supplied
+ 
++  SDL_Joystick *pad = JoystickInfo[0].sdl_joy;
++  unsigned buttons = padButtons;
++  unsigned pressed = padPressed;
+   if ( CurrentMenu )
+     return; // disable bike controls if using menus
+@@ -829,10 +916,10 @@ void control_ship( USERCONFIG *conf, SHIPCONTROL *ctrl )
+   }
+ 
+-  if( NitroFuel && ( key_pressed ( &conf->turbo ) ) )
++  if( NitroFuel && ( key_pressed ( &conf->turbo ) || (pressed & (1u<<10)) ) )
+   {
+     PlaySfx( SFX_NitroStart, 0.66F );
+   }
+ 
+-  ctrl->turbo = key_held( &conf->turbo );
++  ctrl->turbo = key_held( &conf->turbo ) || (buttons & (1u<<10));
+   if ( ctrl->turbo )
+   {
+@@ -913,12 +1000,32 @@ void control_ship( USERCONFIG *conf, SHIPCONTROL *ctrl )
+ #endif
+   
+-	if ( JoystickInput )
+-	{
+-		for (joystick = 0; joystick < Num_Joysticks; joystick++)
+-		{
+-			if (JoystickInfo[joystick].connected && JoystickInfo[joystick].assigned)
+-				ReadJoystickInput(ctrl, joystick);
+-		}
+-	}
++  if (buttons & ((1u<<9) | 1u)) ctrl->fire_primary = 1;
++  if (buttons & ((1u<<8) | 2u)) ctrl->fire_secondary = 1;
++  if (pad && !flush_input) {
++    float lx, ly, rx, ry;
++    pad_stick(pad,0,0.16f,0.15f,conf->move_sensitivity,&lx,&ly);
++    pad_stick(pad,2,0.14f,0.55f,conf->aim_sensitivity,&rx,&ry);
++    if (conf->invert_lx) lx = -lx;
++    if (conf->invert_ly) ly = -ly;
++    if (conf->invert_rx) rx = -rx;
++    if (conf->invert_ry) ry = -ry;
++    float move = MoveAccell * MaxMoveSpeed * framelag;
++    float turn = TurnAccell * MaxTurnSpeed * framelag;
++    if (!ctrl->turbo) ctrl->forward -= ly * move;
++    ctrl->right += lx * move;
++    ctrl->yaw += rx * turn;
++    ctrl->bank -= rx * BankAccell * MaxBankAngle * framelag;
++    ctrl->pitch -= ry * turn;
++    // Pinedra SDL button order: A B X Y L R Select Start LT RT LS RS.
++    if (buttons & (1u<<4)) ctrl->up -= move;
++    if (buttons & (1u<<5)) ctrl->up += move;
++
++    if (pressed & (1u<<2)) ctrl->select_next_primary = 1;
++    if (pressed & (1u<<3)) ctrl->select_next_secondary = 1;
++    if (pressed & (1u<<11)) ctrl->fire_mine = 1;
++    Uint8 hat = SDL_JoystickGetHat(pad,0);
++    if (hat & SDL_HAT_LEFT) ctrl->roll += RollAccell * MaxRollSpeed * framelag;
++    if (hat & SDL_HAT_RIGHT) ctrl->roll -= RollAccell * MaxRollSpeed * framelag;
++  }
+ 
+ #endif // INPUT_DISABLED
+@@ -973,5 +1080,5 @@ int AnyKeyReleased( void )
+   }
+ 
+-  if( IsAnyJoystickButtonReleased() )
++  if( padReleased || IsAnyJoystickButtonReleased() )
+   {
+     return 1;
+diff --git a/input_sdl.c b/input_sdl.c
+index e185afc..e877b85 100644
+--- a/input_sdl.c
++++ b/input_sdl.c
+@@ -228,27 +228,7 @@ void app_quit( void )
+ void app_keyboard( SDL_KeyboardEvent * key )
+ {
+-	if( key->type == SDL_KEYUP )
+-	{
+-		if( key->keysym.sym == SDLK_F12 && key->keysym.mod & KMOD_SHIFT )
+-		{
+-				MenuGoFullScreen( NULL );
+-		}
+-		else if( key->keysym.sym == SDLK_RSHIFT || key->keysym.sym == SDLK_LSHIFT )
+-		{
+-#if SDL_VERSION_ATLEAST(2,0,0)
+-				u_int8_t *keystate = SDL_GetKeyboardState(NULL);
+-				if ( keystate[SDL_SCANCODE_F12] )
+-#else
+-				u_int8_t *keystate = SDL_GetKeyState(NULL);
+-				if ( keystate[SDLK_F12] )
+-#endif
+-					MenuGoFullScreen( NULL );
+-		}
+-	}
+ 	if( key->type == SDL_KEYDOWN )
+ 	{
+ 		input_buffer_send(
+-			key->keysym.unicode ? 
+-				key->keysym.unicode :
+ 				key->keysym.sym
+ 		);
+@@ -786,32 +766,33 @@ bool handle_events( void )
+ 		case SDL_KEYDOWN:
+ 		case SDL_KEYUP:
+-			app_keyboard( &_event );
++			app_keyboard( &_event.key );
+ 			break;
+ 
+ 		case SDL_MOUSEBUTTONDOWN:
+ 		case SDL_MOUSEBUTTONUP:
+-			app_mouse_button( &_event );
++			app_mouse_button( &_event.button );
+ 			break;
+ 
+ 		case SDL_MOUSEMOTION:
+-			app_mouse_motion( &_event );
++			app_mouse_motion( &_event.motion );
+ 			break;
+ 
+ 		case SDL_JOYAXISMOTION:
+-			app_joy_axis( &_event );
+-			break;
+-
+-		case SDL_JOYBALLMOTION:
+-			app_joy_ball( &_event );
+-			break;
+-
+-		case SDL_JOYBUTTONDOWN:
+-		case SDL_JOYBUTTONUP:
+-			app_joy_button( &_event );
+-			break;
+-
+-		case SDL_JOYHATMOTION:
+-			app_joy_hat( &_event );
+-			break;
++        case SDL_JOYBALLMOTION:
++        case SDL_JOYBUTTONUP:
++            break; // Flight uses SDL polling, never the legacy axis assignments.
++        case SDL_JOYBUTTONDOWN:
++            if (_event.jbutton.button == 7) input_buffer_send(SDLK_ESCAPE);
++            else if (_event.jbutton.button == 0 && (CurrentMenu || MyGameStatus == STATUS_Title)) input_buffer_send(SDLK_RETURN);
++            else if (_event.jbutton.button == 1 && CurrentMenu) input_buffer_send(SDLK_ESCAPE);
++            break;
++        case SDL_JOYHATMOTION:
++            switch (_event.jhat.value) {
++            case SDL_HAT_UP:    input_buffer_send(SDLK_UP); break;
++            case SDL_HAT_DOWN:  input_buffer_send(SDLK_DOWN); break;
++            case SDL_HAT_LEFT:  input_buffer_send(SDLK_LEFT); break;
++            case SDL_HAT_RIGHT: input_buffer_send(SDLK_RIGHT); break;
++            }
++            break;
+ 
+ #else
+diff --git a/localtitle.h b/localtitle.h
+index a6fe113..47cb684 100755
+--- a/localtitle.h
++++ b/localtitle.h
+@@ -590,5 +590,5 @@
+ #define LT_MENU_InGame23 "Debugging"
+ #define LT_MENU_InGame24 "Watch Player"
+-#define LT_MENU_InGame25 "Quit to desktop"
++#define LT_MENU_InGame25 "Quit"
+ #define LT_MENU_InGame26 "Host Options"
+ #define LT_MENU_InGame27 "Collision Perspective"
+diff --git a/title.c b/title.c
+index 71d8063..d64f77b 100755
+--- a/title.c
++++ b/title.c
+@@ -1586,4 +1586,38 @@ MENU	MENU_NEW_SetupMouse = {
+ 
+ /* controls */
++static SLIDER MoveSensitivity = { STICK_MIN, STICK_MAX, 10, STICK_DEFAULT };
++static SLIDER AimSensitivity = { STICK_MIN, STICK_MAX, 10, STICK_DEFAULT };
++
++static MENU PausePadAxes;
++
++static void InitStickSettings( MENU *menu )
++{
++	if ( menu == &PausePadAxes ) Config = *player_config;
++	MoveSensitivity.value = Config.move_sensitivity;
++	AimSensitivity.value = Config.aim_sensitivity;
++}
++
++static void ExitStickSettings( MENU *menu )
++{
++	Config.move_sensitivity = MoveSensitivity.value;
++	Config.aim_sensitivity = AimSensitivity.value;
++	if ( menu == &PausePadAxes ) ExitBikerMenu( menu );
++}
++
++static MENU PadAxes = {
++	"", InitStickSettings, ExitStickSettings, NULL, 0,
++	{
++		{ 0, 0, 200, 20, 0, "Stick settings", FONT_Large, TEXTFLAG_CentreX | TEXTFLAG_CentreY, NULL, NULL, NULL, DrawFlatMenuItem, NULL, 0 },
++		{ 10, 28, 85, 42, SLIDER_Percent, "Left move", FONT_Small, TEXTFLAG_AutoSelect | TEXTFLAG_CentreY, &MoveSensitivity, NULL, SelectSlider, DrawFlatMenuSlider, NULL, 0 },
++		{ 10, 47, 85, 61, SLIDER_Percent, "Right aim", FONT_Small, TEXTFLAG_AutoSelect | TEXTFLAG_CentreY, &AimSensitivity, NULL, SelectSlider, DrawFlatMenuSlider, NULL, 0 },
++		{ 10, 70, 145, 82, 0, "Invert Left X", FONT_Small, TEXTFLAG_CentreY, &Config.invert_lx, NULL, SelectFlatMenuToggle, DrawFlatMenuToggle, NULL, 0 },
++		{ 10, 87, 145, 99, 0, "Invert Left Y", FONT_Small, TEXTFLAG_CentreY, &Config.invert_ly, NULL, SelectFlatMenuToggle, DrawFlatMenuToggle, NULL, 0 },
++		{ 10, 104, 145, 116, 0, "Invert Right X", FONT_Small, TEXTFLAG_CentreY, &Config.invert_rx, NULL, SelectFlatMenuToggle, DrawFlatMenuToggle, NULL, 0 },
++		{ 10, 121, 145, 133, 0, "Invert Right Y", FONT_Small, TEXTFLAG_CentreY, &Config.invert_ry, NULL, SelectFlatMenuToggle, DrawFlatMenuToggle, NULL, 0 },
++		{ 10, 145, 200, 157, 0, "Back", FONT_Small, TEXTFLAG_CentreY, NULL, NULL, MenuItemBack, DrawFlatMenuItem, NULL, 0 },
++		{ -1, -1, 0, 0, 0, "", 0, 0, NULL, NULL, NULL, NULL, NULL, 0 }
++	}
++};
++
+ MENU	MENU_NEW_Controls = {
+ 	"", InitControls, ExitControls, NULL, TITLE_TIMER_PanToLeftVDU,
+@@ -1595,6 +1629,6 @@ MENU	MENU_NEW_Controls = {
+ 		{ 10, 30, 200, 40, 0, LT_MENU_NEW_Controls1 /*"configure mouse"*/, FONT_Small, TEXTFLAG_CentreY, NULL, &MENU_NEW_SetupMouse, MenuChange,	DrawFlatMenuItem, NULL, 0  },
+ 
+-		{ 10, 45, 200, 55, 0, LT_MENU_NEW_Controls2 /*"configure joystick"*/, FONT_Small, TEXTFLAG_CentreY, NULL,
+-		  &MENU_NEW_SetupJoystick, MenuChange, DrawFlatMenuItem, NULL, 0  },
++		{ 10, 45, 200, 55, 0, "Stick settings", FONT_Small, TEXTFLAG_CentreY, NULL,
++		  &PadAxes, MenuChange, DrawFlatMenuItem, NULL, 0  },
+ 
+ 
+@@ -1722,11 +1756,7 @@ MENU	MENU_NEW_Visuals = {
+ 		{  0,   0, 200,  20, 0,					LT_MENU_NEW_Visuals0 /*"Visuals"*/,					FONT_Large, TEXTFLAG_CentreX | TEXTFLAG_CentreY,	NULL,			NULL,						NULL,					DrawFlatMenuItem,	NULL, 0 },
+ 		{ 20,  40, 200,  50, 0,					LT_MENU_NEW_Visuals1 /*"Change Detail Levels"*/,	FONT_Small, TEXTFLAG_CentreY,						NULL,			&MENU_NEW_DetailLevels,		MenuChange,				DrawFlatMenuItem,	NULL, 0 },
+-		{ 20,  60, 200,  70, 0,					LT_MENU_NEW_Visuals2 /*"Change Screen Res"*/,		FONT_Small, TEXTFLAG_CentreY,						NULL,			&MENU_NEW_ScreenRes,		MenuChange,				DrawFlatMenuItem,	NULL, 0 },
+-		{ 20, 80,  50, 90, SLIDER_Percent,	LT_MENU_NEW_Visuals4 /*"gamma"*/,					FONT_Small,	TEXTFLAG_AutoSelect | TEXTFLAG_CentreY, &GammaSlider,	NULL,						SelectSlider,			DrawFlatMenuSlider, NULL, 0 },
+-		
+-		{ 20, 100, 200, 100, 0,					LT_MENU_InGame2  /*"Toggle Full Screen" */,			FONT_Small, TEXTFLAG_CentreY,						NULL,			NULL,						MenuGoFullScreen,		DrawFlatMenuItem,	NULL, 0 },
+-		{ 20, 112, 150, 112, 0,					"Vertical Sync (requires restart)",			FONT_Small, TEXTFLAG_CentreY,	&render_info.vsync,	NewMenuSelectMode,	SelectFlatMenuToggle, DrawFlatMenuToggle,		NULL, 0 },
+-		{ 20, 124, 200, 124, 0,					"anaglyph stereo 3d options",						FONT_Small, TEXTFLAG_CentreY,						NULL,			&MENU_NEW_VisualsStereo,	MenuChange,				DrawFlatMenuItem,	NULL, 0 },		 
+-		{ 20, 136, 150, 136, 0,					"Tint Bike to Team Color",						FONT_Small, TEXTFLAG_CentreY,		&TintBikeTeamColor,		NULL,	SelectFlatMenuToggle,	DrawFlatMenuToggle,	NULL, 0 },		 
++		{ 20, 65,  50, 75, SLIDER_Percent,	LT_MENU_NEW_Visuals4 /*"gamma"*/,					FONT_Small,	TEXTFLAG_AutoSelect | TEXTFLAG_CentreY, &GammaSlider,	NULL,						SelectSlider,			DrawFlatMenuSlider, NULL, 0 },
++		{ 20, 90, 200, 90, 0,					"anaglyph stereo 3d options",						FONT_Small, TEXTFLAG_CentreY,						NULL,			&MENU_NEW_VisualsStereo,	MenuChange,				DrawFlatMenuItem,	NULL, 0 },
++		{ 20, 115, 150, 115, 0,					"Tint Bike to Team Color",						FONT_Small, TEXTFLAG_CentreY,		&TintBikeTeamColor,		NULL,	SelectFlatMenuToggle,	DrawFlatMenuToggle,	NULL, 0 },
+ 		{ 20, 160, 100, 160, 0,					LT_MENU_NEW_Visuals5 /*"back"*/,					FONT_Small, TEXTFLAG_CentreY,						NULL,			NULL,						MenuItemBack,			DrawFlatMenuItem,	NULL, 0 },		 
+ 		{ -1, -1, 0, 0, 0, "", 0, 0,  NULL, NULL, NULL, NULL, NULL, 0 }
+@@ -2745,4 +2775,17 @@ MENU	MENU_Keyboard =
+ MENU	MENU_Primary;
+ MENU	MENU_Secondary;
++static MENU PausePadAxes = {
++	"Stick settings", InitStickSettings, ExitStickSettings, NULL, 0,
++	{
++		{ 200, 128, 0, 0, 0, "Left move sens %", 0, 0, &MoveSensitivity, NULL, SelectSlider, DrawSlider, NULL, 0 },
++		{ 200, 152, 0, 0, 0, "Right aim sens %", 0, 0, &AimSensitivity, NULL, SelectSlider, DrawSlider, NULL, 0 },
++		{ 200, 192, 0, 0, 0, "Invert Left X ", 0, 0, &Config.invert_lx, NULL, SelectToggle, DrawToggle, NULL, 0 },
++		{ 200, 216, 0, 0, 0, "Invert Left Y ", 0, 0, &Config.invert_ly, NULL, SelectToggle, DrawToggle, NULL, 0 },
++		{ 200, 240, 0, 0, 0, "Invert Right X", 0, 0, &Config.invert_rx, NULL, SelectToggle, DrawToggle, NULL, 0 },
++		{ 200, 264, 0, 0, 0, "Invert Right Y", 0, 0, &Config.invert_ry, NULL, SelectToggle, DrawToggle, NULL, 0 },
++		{ -1, -1, 0, 0, 0, "", 0, 0, NULL, NULL, NULL, NULL, NULL, 0 }
++	}
++};
++
+ MENU	MENU_Controls = {
+ 	LT_MENU_Controls0 /*"Bike Controls"*/, InitControls, ExitControls, NULL, 0,
+@@ -2766,8 +2809,8 @@ MENU	MENU_Controls = {
+ #else
+ 		{ 200, 112, 0, 0, 0, LT_MENU_Controls1 /*"Configure controls"*/, 0, 0,	NULL,					&MENU_Keyboard,				MenuChange,			MenuItemDrawName, NULL, 0 },
+-		{ 200, 160, 0, 0, 0, LT_MENU_Controls3 /*"Joystick          "*/, 0, 0,	&JoystickInput,			NULL,						SelectToggle,		DrawToggle, NULL, 0 },
++		{ 200, 160, 0, 0, 0, "Stick settings", 0, 0, NULL, &PausePadAxes, MenuChange, MenuItemDrawName, NULL, 0 },
+ 		{ 200, 192, 0, 0, 0, LT_MENU_Controls4 /*"Autoleveling      "*/,  0, 0,			&Autoleveling,			SetAutolevel,				SelectToggle,		DrawToggle, NULL, 0 },
+-		{ 200, 224, 0, 0, 0, LT_MENU_Controls5 /*"Invert X          "*/,  0, 0,			&Config.invert_turn,			NULL,				SelectToggle,		DrawToggle, NULL, 0 },
+-		{ 200, 240, 0, 0, 0, LT_MENU_Controls6 /*"Invert Y          "*/,  0, 0,			&Config.invert_pitch,			NULL,				SelectToggle,		DrawToggle, NULL, 0 },
++		{ 200, 224, 0, 0, 0, "Mouse invert X    ",   0, 0,			&Config.invert_turn,			NULL,				SelectToggle,		DrawToggle, NULL, 0 },
++		{ 200, 240, 0, 0, 0, "Mouse invert Y    ",   0, 0,			&Config.invert_pitch,			NULL,				SelectToggle,		DrawToggle, NULL, 0 },
+ 		{ 200, 272, 0, 0, 0, LT_MENU_Controls7 /*"X Sensitivity     "*/, 0, 0,		&SensitivityXSlider,		NULL,						SelectSlider,		DrawSlider, NULL, 0 },
+ 		{ 200, 288, 0, 0, 0, LT_MENU_Controls8 /*"Y Sensitivity     "*/, 0, 0,		&SensitivityYSlider,		NULL,						SelectSlider,		DrawSlider, NULL, 0 },
+@@ -2857,5 +2900,4 @@ MENU	MENU_Visuals = {
+ 	LT_MENU_Visuals0 /*"Visuals"*/, NULL, NULL, NULL, 0,
+ 	{
+-		{ 200, 128 + ( 0*16 ), 0, 0, 0, LT_MENU_Visuals1		/*"Select Screen Mode"		*/, 0, 0, NULL,									&MENU_SelectScreenMode,		MenuChange,			MenuItemDrawName,		NULL, 0 },
+ 		
+ 		{ 200, 128 + ( 2*16 ), 0, 0, 0, "TEXT SCALE", 0, 0,	&TextScaleSlider,	NULL,	SelectSlider,	DrawSlider, NULL, 0 },
+@@ -2961,5 +3003,5 @@ MENU	MENU_Start = { "Forsaken" , InitStartMenu , NULL , NULL, 0,
+ 
+ 					{ OLDMENUITEM( 200 , 112,  "Set Up Biker  ", (void *)biker_name, &MENU_SetUpBiker, MenuChange, DrawNameVar ),
+-					  OLDMENUITEM( 200 , 128, LT_MENU_InGame2,/*Toggle fullscreen*/ NULL, NULL , MenuGoFullScreen , MenuItemDrawName ),
++		OLDMENUITEM( 200, 128, "Stick settings", NULL, &PausePadAxes, MenuChange, MenuItemDrawName ),
+ 					  OLDMENUITEM( 200 , 144, "Single Player", NULL, &MENU_SinglePlayer , MenuChange , MenuItemDrawName ),
+ 					  OLDMENUITEM( 200 , 160, "Multi Player", NULL, &MENU_HostOrJoin , MenuChange , MenuItemDrawName ),
+@@ -2996,5 +3038,5 @@ MENU	MENU_InGame = { LT_MENU_InGame0 /*"Forsaken"*/ , InitInGameMenu , ExitInGam
+ 			{
+ 					  OLDMENUITEM( 200, 112, LT_MENU_InGame1  /*"Set Up Biker"				*/,	(void *)biker_name,			&MENU_SetUpBiker,		MenuChange,				DrawNameVar),
+-					  OLDMENUITEM( 200, 128, LT_MENU_InGame2  /*"Toggle Full Screen"		*/,	NULL,						NULL,					MenuGoFullScreen,		MenuItemDrawName),
++		OLDMENUITEM( 200, 128, "Stick settings", NULL, &PausePadAxes, MenuChange, MenuItemDrawName ),
+ 					  OLDMENUITEM( 200, 144, LT_MENU_InGame3  /*"Load Game"					*/,	NULL,						&MENU_LoadSavedGame,	MenuChange,				MenuItemDrawName),
+ 					  OLDMENUITEM( 200, 160, LT_MENU_InGame4  /*"Save Game"					*/,	NULL,						&MENU_SaveGame,			MenuChange,				MenuItemDrawName),
+@@ -3002,5 +3044,5 @@ MENU	MENU_InGame = { LT_MENU_InGame0 /*"Forsaken"*/ , InitInGameMenu , ExitInGam
+ 					  OLDMENUITEM( 200, 192, LT_MENU_InGame26 /*"Host Options"				*/,	NULL,						&MENU_Host_Options,		MenuChange,				MenuItemDrawName),
+ 					  OLDMENUITEM( 200, 224, LT_MENU_InGame8  /*"Quit to Main Menu"			*/,	NULL,						NULL,					SelectQuitCurrentGame,	MenuItemDrawName),
+-					  OLDMENUITEM( 200, 240, LT_MENU_InGame25 /*"Quit to desktop"			*/,	NULL,						NULL,					SelectQuit,				MenuItemDrawName),
++					  OLDMENUITEM( 200, 240, LT_MENU_InGame25 /*"Quit"*/,	NULL,						NULL,					SelectQuit,				MenuItemDrawName),
+ 				
+  					  OLDMENUITEM( 200, 256, LT_MENU_InGame24 /*"Watch Player"*/, NULL, &MENU_Watch_Options, MenuChange, MenuItemDrawName),
+@@ -3021,10 +3063,10 @@ MENU	MENU_InGameSingle = { LT_MENU_InGame0 /*"Forsaken"*/ , InitInGameMenu , Exi
+ 			{
+ 					  OLDMENUITEM( 200, 112, LT_MENU_InGame1  /*"Set Up Biker"				*/,	(void *)biker_name,			&MENU_SetUpBiker,		MenuChange,				DrawNameVar),
+-					  OLDMENUITEM( 200, 128, LT_MENU_InGame2  /*"Toggle Full Screen"		*/,	NULL,						NULL,					MenuGoFullScreen,		MenuItemDrawName),
++		OLDMENUITEM( 200, 128, "Stick settings", NULL, &PausePadAxes, MenuChange, MenuItemDrawName ),
+ 					  OLDMENUITEM( 200, 144, LT_MENU_InGame3  /*"Load Game"					*/,	NULL,						&MENU_LoadSavedGame,	MenuChange,				MenuItemDrawName),
+ 					  OLDMENUITEM( 200, 160, LT_MENU_InGame4  /*"Save Game"					*/,	NULL,						&MENU_SaveGame,			MenuChange,				MenuItemDrawName),
+ 					  OLDMENUITEM( 200, 176, LT_MENU_InGame5  /*"Options"					*/,	NULL,						&MENU_Options,			MenuChange,				MenuItemDrawName),
+ 					  OLDMENUITEM( 200, 224, LT_MENU_InGame8  /*"Quit to Main Menu"			*/,	NULL,						NULL,					SelectQuitCurrentGame,	MenuItemDrawName),
+-					  OLDMENUITEM( 200, 240, LT_MENU_InGame25 /*"Quit to desktop"			*/,	NULL,						NULL,					SelectQuit,				MenuItemDrawName),
++					  OLDMENUITEM( 200, 240, LT_MENU_InGame25 /*"Quit"*/,	NULL,						NULL,					SelectQuit,				MenuItemDrawName),
+ #ifndef EXTERNAL_DEMO
+ #ifdef DEBUG_ON

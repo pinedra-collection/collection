@@ -1,0 +1,113 @@
+#:schema ../config/ports/port.schema.json
+id = "forsaken"
+programs = ["projectx", "unshield"]
+
+[port]
+engine = "ForsakenX (ProjectX)"
+authors = ["abradburne"]
+repo = ["https://github.com/ForsakenX/forsaken", "https://github.com/ForsakenX/forsaken-libs"]
+installed-file = "projectx"
+
+[[game]]
+title = "Forsaken"
+platform = ["PC"]
+categories = ["First-person shooters"]
+developers = ["Probe Entertainment"]
+publishers = ["Acclaim Entertainment"]
+year = 1998
+blurb = """
+Fly an armed bike through underground tunnels in six degrees of freedom.
+The ForsakenX community engine plays levels from the US Windows CD with
+dual-stick or mouse and keyboard controls. Experimental mission order.
+"""
+size-mb = 1600
+
+[[game.source]]
+reference = ["publisher"]
+url = "https://www.mobygames.com/game/117/forsaken/releases/windows/"
+
+[game.data]
+missing-msg = "a Forsaken ZIP, US PC Track 01 BIN, ISO or complete Data folder"
+# games_scan needs to recognise the staged files before it calls prepare.sh.
+editions = [
+  { edition = "US PC CD", file = "data/levels/mission.dat" },
+  { edition = "US PC CD", file = "incoming" },
+]
+
+[game.install]
+source = "copy-only"
+prerequisites = """
+Copy one US Windows version into the install folder. Use a ZIP with Forsaken
+in its filename (disc image or installed PC files), the raw 216,715,632-byte
+Track 01 BIN, its 188,704,768-byte ISO or the whole Data folder including CD
+levels. Leave ZIPs packed. Collection prepares the files on MiSTer.
+"""
+prerequisites-short = "a Forsaken ZIP, US PC Track 01 BIN, ISO or full Data folder"
+
+# Any one source suffices. Only claim images of the verified release.
+[[game.install.file]]
+# One glob for .bin and .iso so the two SHA-256 pins share a release table.
+match = "*.[bi][is][no]"
+releases = [
+  {size = 216715632, sha256 = "b333365388e993325a5c885259c0307c53382491925dbd3ad378458ad8b8e509"},
+  {name = "iso", size = 188704768, sha256 = "60be44834bd5c08dbfbcfb7242c426605ce30142d0a308ddf75414e2b666eab0"},
+]
+target-folder = "incoming"
+
+[[game.install.file]]
+match = "*forsaken*.zip"
+target-folder = "incoming"
+
+# Also covers the data subfolder of the earlier desktop import.
+[[game.install.file]]
+folder-with = "data/statsmessages.txt"
+target-folder = "incoming/data"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.catalogue]
+linked = true
+description = "ForsakenX community port (commit `5b248702`)"
+prerequisites = "your original US Windows CD or full PC Data folder"
+
+[documents]
+guide-entry = """
+- Forsaken (ForsakenX, Pinedra port by abradburne)
+"""
+guide = """
+Copy one source into `/media/fat/pinedra/install/`. Use a ZIP with Forsaken
+in the name (disc or full PC files), the US PC Track 01 BIN, its ISO or
+the full Data folder including CD levels. Choose Install game files and then
+Launch. Allow 1.6 GB of free space for the original disc ZIP and extraction.
+The remaster and console releases are unsupported. CD music is omitted.
+Change both stick sensitivities and invert individual axes under Stick settings.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Forsaken"
+work = "ForsakenX community engine (ProjectX), based on Forsaken by Probe Entertainment"
+from = "github.com/ForsakenX/forsaken"
+licence = "GPL v2 text with an upstream notice about original code of uncertain status. BSD notices on Lua bindings."
+
+[[documents.notice]]
+table = "engine"
+for = "Forsaken dependencies"
+work = "Lua 5.1.4, LuaSocket 2.0.2 and ENet 1.2.5"
+from = "github.com/ForsakenX/forsaken-libs"
+licence = "MIT-style licences in the package"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "data/pictures/s640x480.bmp"
+
+[[documents.notice]]
+table = "engine"
+for = "Forsaken CD installation"
+work = "unshield 1.5.1 by David Eriksson and contributors"
+from = "github.com/twogood/unshield"
+licence = "MIT with Unicode and RSA Data Security, Inc. MD5 Message-Digest Algorithm notices included"
