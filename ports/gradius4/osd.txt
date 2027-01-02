@@ -1,0 +1,7 @@
+# The lines in the OSD. src/port/input.c has the same names. The core itself reads the first one. New lines go at the end:
+# the choices players saved keep their meaning by their places
+monitor = Monitor Type: 15KHz, 24KHz
+post = Skip Post: On, Off
+-
+service = Service Mode
+invincible = Invincibility: Off, On

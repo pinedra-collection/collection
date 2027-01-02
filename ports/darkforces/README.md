@@ -30,6 +30,14 @@ scale, crosshair, MSAA, bilinear filtering, mipmaps and bloom. Bloom can cost
 frames at higher resolutions. Lighting, sky and transparency can differ between
 the GPU and software renderers.
 
+Enable the crosshair under **Graphics → Crosshair** and set **Thickness** to
+**Thin** for finer lines at the same size. **Normal** keeps the original pattern.
+Crosshair size is independent of HUD scale.
+
+With Pinedra 3D selected, **Weapon filtering** and **HUD filtering** each offer
+**Nearest** (the default) or **Bilinear**. HUD filtering smooths the status
+panels and their digits. Messages stay sharp and the HUD keeps its integer scale.
+
 With Pinedra 3D selected, open **Graphics → Lasers**. **Normal** (the default)
 uses the original red and green blaster bolts. **Cool** gives them a white core,
 a coloured glow and a tapered tail. It works with bloom and dynamic lighting

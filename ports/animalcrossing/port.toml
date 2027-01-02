@@ -11,6 +11,7 @@ own-main = true
 [[game]]
 title = "Animal Crossing"
 platform = ["GameCube"]
+categories = ["Strategy & simulation"]
 developers = ["Nintendo"]
 publishers = ["Nintendo"]
 year = 2002
@@ -72,7 +73,7 @@ vsync = "game"
 
 # Animal Crossing (kimchiman52's port): the title screen from libretro-thumbnails
 [game.artwork.thumbnail]
-url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Titles/Animal%20Crossing%20%28USA%29.png"
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Titles/Animal%20Crossing%20%28USA%2C%20Canada%29.png"
 fit = "cover"
 
 [game.music]

@@ -13,6 +13,7 @@ installed-file = "voodoo-lights"
 [[game]]
 title = "Voodoo Lights"
 platform = ["PC"]
+categories = ["Demos"]
 developers = ["Sérgio Duarte"]
 publishers = []
 year = 1997

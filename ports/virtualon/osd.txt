@@ -1,0 +1,19 @@
+# Virtual-On: its lines in MiSTer's OSD. New lines at the file's end, so that saved choices keep their meaning
+-
+stateto    = Savestates to SDCard: On, Off
+slot       = Savestate Slot: 1, 2, 3, 4
+savestate  = Save state (Alt-F1)
+loadstate  = Restore state (F1)
+-
+region     = Region (arcade): Japan, USA, Export
+fps        = FPS Counter: Off, On
+pause      = Pause: Off, On
+reset      = Reset
+-
+[Cheats]
+invincible = Invincible (P1): Off, On
+onehit     = One Hit Kills (P1): Off, On
+invincible2 = Invincible (P2): Off, On
+onehit2    = One Hit Kills (P2): Off, On
+idle       = Enemy Idle: Off, On
+notime     = Infinite Time: Off, On

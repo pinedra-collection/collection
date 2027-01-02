@@ -19,6 +19,7 @@ import json
 import re
 import sys
 import textwrap
+import unicodedata
 from pathlib import Path
 
 try:
@@ -37,24 +38,30 @@ DOCUMENTS = ('ports/README.md', 'NOTICE.md', 'release/README.md')
 CODE = {'install_code': 'install_rules', 'art_containers': 'art_containers',
         'art_container_dispatch': 'art_container_dispatch', 'art_test': 'art_test'}
 # the files in gen/: there even when empty, because the sources include them
-TABLES = ('games core_names core_files descs systems settings resolutions own_setting vr2_settings flags vsync_game '
+TABLES = ('games core_names core_files descs systems categories porters settings resolutions own_setting vr2_settings flags vsync_game '
           'download_notes install_rules install_games install_checks install_folder_checks install_cds install_downloads install_sizes install_setup_folders '
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
 
-CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2'}
+CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2',
+              'hornet': 'hornetcore/Pinedra Hornet', 'hng64': 'hng64core/Pinedra HyperNG64'}
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
-           'Nintendo 64': 'SYS_N64', 'PSP': 'SYS_PSP'}
+           'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
+# ... and Category: what categories may name, in the menu's order (config.c, CAT_FPS and on)
+CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Lightgun': 'CAT_LIGHTGUN',
+              'Fighting': 'CAT_FIGHTING', 'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION',
+              'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
+              'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
-SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
+SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2, 'itch': 3}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
           'glexcess': 'K_GLXS', 'abuse': 'K_ABUSE', 'darkforces-wait': 'K_DF_WAIT'}
 METHODS = {'overlay': 'SP_NONE', 'first-found': 'SP_FIRST', 'duke3d': 'SP_DUKE'}
 FITS = {'stretch': 'FIT_STRETCH', 'cover': 'FIT_COVER', 'contain': 'FIT_CONTAIN', 'tile': 'FIT_TILE'}
 MUSIC = {'folder': 'd', 'zip-folder': 'z', 'adx': 'a', 'afs': 'afs', 'doom-wad': 'wd', 'heretic-wad': 'wh',
-         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'gamemaker': 'gm', 'godot': 'pck',
-         'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
+         'hexen-wad': 'wx', 'duke3d-grp': 'g', 'darkforces-gob': 'gob', 'blood-rff': 'rff',
+         'gamemaker': 'gm', 'godot': 'pck', 'organya': 'org', 'mdk': 'sni', 'pcm': 'pcm', 'touhou7': 'th7', 'tyrian': 't', 'homeworld': 'hw', 'naomi-disc': 'i'}
 
 
 class Mistake(Exception):
@@ -210,6 +217,7 @@ class Package:
         self.delivery = port.get('delivery', str, 'bundled')
         self.check_delivery(port)
         authors, engine = port.core('authors', list), port.get('engine')
+        self.authors = authors
         if not engine and len(authors) != 1:
             port.fail('no engine: only one author can stand for it, as "AUTHOR\'s port"')
         self.port_name = engine or authors[0] + "'s port"
@@ -271,6 +279,13 @@ class Package:
         name = g.need('title')
         systems = [SYSTEMS.get(p.split(' (')[0], 'SYS_OTHER') for p in g.core('platform', list)]
         out.row('systems', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + v for v in dict.fromkeys(systems)) or '1u << SYS_OTHER'))
+        categories = g.need('categories', list)
+        for n in categories:
+            if n not in CATEGORIES:
+                g.fail('categories has "%s", which is none of: %s' % (n, '; '.join(CATEGORIES)))
+        if not categories or len(set(categories)) != len(categories):
+            g.fail('categories is empty or names one twice')
+        out.row('categories', '    { %s, %s },' % (c(key), ' | '.join('1u << ' + CATEGORIES[n] for n in categories)))
         credits = {'developer': g.core('developers', list), 'publisher': g.core('publishers', list), 'year': g.core('year', int)}
         for n in g.tables('source'):
             for credit in n.need('reference', list):
@@ -279,6 +294,10 @@ class Package:
             if [n.get('url'), n.get('note')] == [None, None]:
                 n.fail('no url, and no note that says why')
             n.done()
+        for who in self.authors:
+            # (Collection's letters are ASCII's: an accent is left out)
+            plain = unicodedata.normalize('NFKD', who).encode('ascii', 'ignore').decode()
+            out.row('porters', '    { %s, %s },' % (c(key), c(plain)))
         blurb = ' '.join(g.core('blurb', str).split())
         if blurb:
             out.row('descs', '    { %s,\n      %s },' % (c(key), c_long(blurb, 6)))
@@ -300,29 +319,38 @@ class Package:
             files = self.edition_files(install)
         else:
             files = [e.get('file') for e in editions]
-        if not self.own_main and None in files:
+        built_in = data.flag('built-in')
+        if built_in:
+            if self.own_main or self.delivery != 'bundled' or files != [None]:
+                data.fail('built-in data needs a bundled program and one edition without a file')
+            if install or 'download' in g.values:
+                data.fail('built-in data goes without [game.install] and [[game.download]]')
+        elif not self.own_main and None in files:
             data.fail('an edition without file')
         folders = ','.join(music.list('folders')) if music else ''
         out.row('games', '    { %s,\n      %s, %s, %s,\n      %s, %s, %s },' % (
             ', '.join(c(v) for v in (key, name, self.id, self.script(key), self.installed, self.port_name)),
             c_list([c(f) for f in files if f] or ['NULL']), c_list(map(c, kinds)), c(data.get('size-of', str, '')),
-            c(data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
+            c('' if built_in else data.need('missing-msg')), c(g.get('expands')), c(folders or None)))
         for n in editions + [data]:
             n.done()
 
         size = g.get('size-mb', int)
         if size:
             out.row('install_sizes', '        { %s, %s },' % (c(key), size))
+        flags = []
         if install:
-            self.install(out, key, install)
+            flags += ['GF_PREPARE'] if self.install(out, key, install) else []
             install.done()
         for i, n in enumerate(g.tables('download')):
             self.download(out, key, name, i, n)
             n.done()
         settings = g.table('settings', False)
         if settings:
-            self.settings(out, key, settings)
+            flags += self.settings(out, key, settings)
             settings.done()
+        if flags:
+            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         artwork = g.table('artwork', False)
         if not artwork:
             g.fail('no picture for its tile: [[game.artwork.picture]] or [game.artwork.thumbnail]')
@@ -398,8 +426,17 @@ class Package:
                 function = self.function(f)
                 if function:
                     out.row('install_folder_checks', '            if (r == %s && !%s)\n                continue;' % (place, function))
-                rows.append('{ NULL, NULL, %s, 0, 0, PAK_ANY, %s, %s%s }' % (
-                    c(f.get('target-folder', str, '')), c(f.need('folder-with')), c(f.get('folder', str, '')), self.edition(f)))
+                needed = f.get('required')
+                if needed and self.editions:
+                    f.fail('required for a folder does not go with side-by-side')
+                loose = f.list('loose')
+                if loose:
+                    out.row('install_rules', 'static const char *const %s_LOOSE_%d[] = %s;' % (
+                        rules, i, c_list([c(name) for name in loose] + ['NULL'])))
+                rows.append('{ NULL, %s, %s, %d, 0, PAK_ANY, %s, %s%s%s }' % (
+                    c(needed), c(f.get('target-folder', str, '')), bool(needed), c(f.need('folder-with')),
+                    c(f.get('folder', str, '')), self.edition(f),
+                    ', .loose = %s_LOOSE_%d' % (rules, i) if loose else ''))
             else:
                 rows.append(self.file(out, key, f, place, checks))
             f.done()
@@ -437,6 +474,7 @@ class Package:
             node.fail('the step "prepare" and ports/%s/prepare.sh go together: one is missing' % self.folder.name)
         for n in sum(steps.values(), []):
             n.done()
+        return 'prepare' in steps
 
     @staticmethod
     def files(node):
@@ -635,11 +673,9 @@ class Package:
         if sizes:
             out.row('resolutions', '    { %s, %s },' % (c(key), c(' '.join(sizes))))
         flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced')),
-                                    ('GF_FIXED', node.flag('fixed-sizes'))) if on]
+                                    ('GF_FIXED', node.flag('fixed-sizes')), ('GF_ANALOG_ONLY', node.flag('analog-video-only'))) if on]
         if 'GF_FIXED' in flags and not sizes:
             node.fail('fixed-sizes without sizes')
-        if flags:
-            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         if node.pick('vsync', {'on': 0, 'game': 1}, 'on'):
             out.vsync.append(key)
         row, vr2 = node.get('row'), [number(r) for r in node.list('vr2-rows')]
@@ -677,6 +713,7 @@ class Package:
                 c(height), c(mode), table, 'N(%s)' % table if modes else '0',
                 '%s, %s_FIRST, %d' % (c(group), table, self.mode_groups[modes]) if group else 'NULL, NULL, 0'))
             n.done()
+        return flags
 
     @staticmethod
     def placement(n):
@@ -740,7 +777,7 @@ class Package:
         for key, block in (('guide-entry', 'guide_list'), ('guide', 'guide'), ('notice-data', 'notice_data')):
             text = node.get(key)
             if text:
-                out.blocks[block].append(text)
+                out.blocks[block].append(text if text.endswith('\n') else text + '\n')     # one written on one line
         for n in node.tables('notice'):
             block = n.pick('table', {'engine': 'notice_engine', 'port': 'notice_port'})
             cells = [n.prose(key) for key in ('for', 'work', 'from', 'licence')]

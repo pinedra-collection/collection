@@ -9,11 +9,12 @@ repo = ["https://github.com/Neverball/neverball"]
 installed-file = "neverball"
 
 # Neverball 1.6.0 (ports/neverball), its own OpenGL ES 1.1 build, on Pinedra GPU's core with the OpenGL ES 2 profile:
-# free, its data in the package, so it needs nothing in its data folder (config.c, data_free), which keeps its settings,
-# replays and high scores
+# free, its data in the package, so it needs nothing in its data folder, which keeps its settings, replays and high
+# scores
 [[game]]
 title = "Neverball"
 platform = ["PC"]
+categories = ["Puzzle & skill"]
 developers = ["Robert Kooima"]
 publishers = []
 year = 2003
@@ -31,8 +32,8 @@ url = "https://www.wikidata.org/wiki/Q568831"
 note = "The game's first release, not 1.6.0's"
 
 [game.data]
-missing-msg = "nothing: the game comes whole with its package"
-editions = [{ edition = "Free game", file = ".neverball" }]
+built-in = true
+editions = [{ edition = "Free game" }]
 
 # Neverball: its data is in the package, not in the data folder, so its title screen is this folder's title.png
 [game.artwork.thumbnail]

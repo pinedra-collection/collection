@@ -14,6 +14,7 @@ The file, one line each:
                                              is the one a new player has)
     coin     = Insert coin                   an action: the OSD closes and the game is told once
     game     = Load game: *.iso, *.zip       a file: the player picks one in MiSTer's file browser
+    border @77 = Border: Off, On             an option at a bit the core has fixed, and reads itself
     [Sound]                                  the lines after this one on a page of their own, called Sound
     -                                        a separating line
     # ...                                    a comment
@@ -31,6 +32,12 @@ keeps the last pick without "Save settings".
 
 Options and actions take the option word's bits from 25 up in the file's order (38 in all): add new lines at
 the end of the file and the choices players saved keep their meaning.
+
+An option with @BIT is one the core reads itself, at the bit its document names, from 64 up (more than two choices
+take the bits from there up). The program's word has the bits up to 63 alone, so the program does not get such an
+option: no PND_OSD_<NAME>, no entry in PND_OSD_MAP, and "wait" does not see it change. It takes none of the bits from
+25 up, and the other lines keep theirs. Actions and files have no @BIT. Bits that a core has for lines of its own
+are refused (TAKEN below).
 
 --rest FILE: menu text that follows the game's lines as it is (the core's own Video page for a port shipped on
 its own, the buttons' names and the version, which come with the core as a text file). The game's lines and
@@ -56,6 +63,9 @@ ROOM = 927                # characters, and a zero after them
 DRAWN = 'PFSTRtrOo'       # the kinds of item main's menu draws as a line one can choose
 HIDE = 0x45444948         # +0x60 [63:32]: the tag that makes the word count
 FIRST_BIT, LAST_BIT = 25, 62
+FIRST_FIXED, LAST_FIXED = 64, 127                  # what "@BIT" may name: the option word's half no program sees
+TAKEN = {66: 'the SPEC VR2 core\'s GPU clock', 67: 'the SPEC VR2 core\'s GPU clock',
+         121: 'the Hornet core\'s own Aspect ratio', 122: 'the Hornet core\'s own Aspect ratio'}
 WIDTH = 28                # the OSD's line: a blank, the label, a colon, blanks, the choice (main's menu.cpp)
 FILES = 4                 # lines that pick a file: main's image slots 0 to 3
 BASE = os.environ.get('PINEDRA_OSD_BASE', '')      # a test's folder in place of /
@@ -69,9 +79,11 @@ class Bad(Exception):
 
 
 def parse(path):
-    """-> list of entries: ('opt', name, label, [choices], lo, hi, page) | ('act', name, label, bit, page) |
+    """-> list of entries: ('opt', name, label, [choices], lo, hi, page) | ('fix', the same, at
+    the bits the line names) | ('act', name, label, bit, page) |
     ('file', name, label, [extensions], slot, page) | ('sep', page) | ('page', number, title)"""
     out, names, bit, page, pages, slot = [], set(), FIRST_BIT, 0, 1, 0
+    fixed = {}                                     # a bit "@BIT" has taken: its option's name
     for n, raw in enumerate(open(path, encoding='ascii', errors='strict'), 1):
         line = raw.strip()
         where = '%s line %d' % (os.path.basename(path), n)
@@ -93,10 +105,10 @@ def parse(path):
             page = pages
             out.append(('page', page, title))
             continue
-        m = re.fullmatch(r'([A-Za-z0-9_]+)\s*=\s*(.+)', line)
+        m = re.fullmatch(r'([A-Za-z0-9_]+)(?:\s*@\s*([0-9]+))?\s*=\s*(.+)', line)
         if not m:
             raise Bad('%s: not "name = Label: Choice, Choice", "name = Label", "[Page]" or "-"' % where)
-        name, text = m.group(1).lower(), m.group(2).strip()
+        name, at, text = m.group(1).lower(), m.group(2), m.group(3).strip()
         if name in names:
             raise Bad('%s: the name %s is there twice' % (where, name))
         if name in RESERVED:
@@ -106,6 +118,8 @@ def parse(path):
             label, rest = (s.strip() for s in text.split(':', 1))
             choices = [c.strip() for c in rest.split(',')]
             if label and ',' not in label and any(c.startswith('*.') for c in choices):
+                if at:
+                    raise Bad('%s: only an option can name its bit, not a file' % where)
                 if not all(re.fullmatch(r'\*\.[A-Za-z0-9]{1,3}', c) for c in choices):
                     raise Bad('%s: a file is "Label: *.iso, *.zip", extensions of up to three letters or digits' % where)
                 exts = [c[2:].upper() for c in choices]
@@ -122,12 +136,27 @@ def parse(path):
                 raise Bad('%s: "%s" and "%s" are longer than the OSD\'s line (%d characters for a label and '
                           'a choice together)' % (where, label, max(choices, key=len), WIDTH - 2))
             bits = max(1, (len(choices) - 1).bit_length())
+            if at:
+                lo, hi = int(at), int(at) + bits - 1
+                if lo < FIRST_FIXED or hi > LAST_FIXED:
+                    raise Bad('%s: %s would have the bits %d to %d, and a line can name bits %d to %d'
+                              % (where, name, lo, hi, FIRST_FIXED, LAST_FIXED))
+                for b in range(lo, hi + 1):
+                    if b in TAKEN:
+                        raise Bad('%s: bit %d is taken: %s' % (where, b, TAKEN[b]))
+                    if b in fixed:
+                        raise Bad('%s: %s and %s share bit %d' % (where, fixed[b], name, b))
+                    fixed[b] = name
+                out.append(('fix', name, label, choices, lo, hi, page))
+                continue
             if bit + bits - 1 > LAST_BIT:
                 raise Bad('%s: no bits left (the options and actions of one game share %d)'
                           % (where, LAST_BIT - FIRST_BIT + 1))
             out.append(('opt', name, label, choices, bit, bit + bits - 1, page))
             bit += bits
         else:
+            if at:
+                raise Bad('%s: only an option can name its bit, not an action' % where)
             if ',' in text or len(text) > WIDTH - 1:
                 raise Bad('%s: an action\'s text has no comma and at most %d characters' % (where, WIDTH - 1))
             if bit > LAST_BIT:
@@ -170,7 +199,7 @@ def compose(entries, rest=''):
         p = 'P%d' % e[-1] if e[-1] else ''
         if e[0] == 'sep':
             t += p + '-;'
-        elif e[0] == 'opt':
+        elif e[0] in ('opt', 'fix'):
             rng = '%d' % e[4] if e[4] == e[5] else '%d:%d' % (e[5], e[4])
             t += '%sO[%s],%s,%s;' % (p, rng, e[2], ','.join(e[3]))
         elif e[0] == 'file':                      # main reads the extensions in threes
@@ -188,7 +217,8 @@ def compose(entries, rest=''):
 
 
 def table(entries):
-    """PND_OSD_MAP for the driver's calls: name:bit:bits:choices of every option, name:bit:0:0 of every action."""
+    """PND_OSD_MAP for the driver's calls: name:bit:bits:choices of every option, name:bit:0:0 of every action.
+    Not the options at a fixed bit: a program cannot read them."""
     out = []
     for e in entries:
         if e[0] == 'opt':
@@ -199,7 +229,7 @@ def table(entries):
 
 
 def values(entries, word):
-    """-> [(name, number)] of the options, a number past the choices taken as 0 (a file that got shorter)."""
+    """-> [(name, number)] of the options a program can read, a number past the choices taken as 0 (a file that got shorter)."""
     out = []
     for e in entries:
         if e[0] == 'opt':

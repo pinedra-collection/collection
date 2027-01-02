@@ -1,0 +1,101 @@
+#:schema ../config/ports/port.schema.json
+id = "nbapbp"
+programs = ["gradius4"]
+shares = ["hornet"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://github.com/ppriest/konamihornet-pinedra"]
+installed-file = "../hornet/gradius4"
+
+# The arcade game's own program, run by the port's program, which all games of the board share (ports/hornet), on the
+# Hornet core. The folder's prepare.sh makes what that program reads from MAME's nbapbp set
+[[game]]
+title = "NBA Play By Play"
+platform = ["Arcade (Konami Hornet)"]
+categories = ["Racing, flying & sports"]
+developers = ["Konami"]
+publishers = ["Konami"]
+year = 1998
+blurb = """
+Konami's basketball game of 1998 for its Hornet board, with the teams and players of the NBA. This is the
+arcade game itself. Two of the cabinet's four players can play. It needs MAME's nbapbp set: nbapbp.zip. If it
+asks for the clock at its first start, choose Service Mode in the OSD twice, then go up to Game mode in the
+menu that follows and press Start. To leave, open the OSD and choose Quit to Pinedra Collection. Tourniquet's
+port: https://github.com/ppriest/konamihornet-pinedra
+"""
+size-mb = 75
+cores = [{ gpu = "hornet" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://github.com/mamedev/mame/blob/master/src/mame/konami/hornet.cpp"
+note = "The manufacturer, for both. No page names a studio"
+
+# prgrom.bin is the last image that is made
+[game.data]
+missing-msg = "nbapbp.zip, MAME's nbapbp set"
+editions = [
+  { edition = "Arcade (Konami Hornet)", file = "prgrom.bin" },
+  { edition = "Arcade (Konami Hornet)", file = "nbapbp.zip" },
+]
+
+# the set's zip, as it is
+[game.install]
+source = "copy-only"
+prerequisites = """
+NBA Play By Play needs MAME's nbapbp set of the arcade game: nbapbp.zip. No BIOS set.
+"""
+prerequisites-short = "nbapbp.zip"
+
+[[game.install.file]]
+match = "nbapbp.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+analog-video-only = true
+
+# libretro-thumbnails: the title screen
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Titles/NBA%20Play%20By%20Play.png"
+fit = "cover"
+
+[game.music]
+unreadable = "NBA Play By Play"
+
+[game.catalogue]
+linked = true
+description = """
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+"""
+prerequisites = "your copy: the arcade's ROM set (MAME's `nbapbp`)"
+
+[documents]
+guide-entry = """
+- NBA Play By Play (Tourniquet's port: the arcade game's own program, on
+  the Pinedra Hornet core)
+"""
+guide = """
+NBA Play By Play is Tourniquet's port of Konami's arcade game, on the Pinedra
+Hornet core, which needs an SDRAM module. It needs MAME's nbapbp set of the
+arcade game: nbapbp.zip. No BIOS set. If it asks for the clock at its first
+start, choose Service Mode in the OSD twice, then go up to Game mode in the
+menu that follows and press Start. The OSD has the game's own lines: Monitor
+Type and Skip Post. Aspect ratio, the analog video and the CRT settings are in
+Pinedra Collection's Settings, Display. To leave, open the OSD and choose Quit
+to Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "NBA Play By Play"
+work = "Tourniquet's port for the Hornet core"
+from = "github.com/ppriest/konamihornet-pinedra"
+licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

@@ -11,6 +11,7 @@ installed-file = "titanion"
 [[game]]
 title = "Titanion"
 platform = ["PC"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2006
@@ -52,6 +53,7 @@ folder = "data"
 size = 5098457
 
 [game.settings]
+row = "none"
 sizes = ["640x480"]
 
 [[game.artwork.picture]]

@@ -1,0 +1,101 @@
+#:schema ../config/ports/port.schema.json
+id = "teraburst"
+programs = ["gradius4"]
+shares = ["hornet"]
+
+[port]
+authors = ["Tourniquet"]
+repo = ["https://github.com/ppriest/konamihornet-pinedra"]
+installed-file = "../hornet/gradius4"
+
+# The arcade game's own program, run by the port's program, which all games of the board share (ports/hornet), on the
+# Hornet core. The folder's prepare.sh makes what that program reads from MAME's terabrst set
+[[game]]
+title = "Teraburst"
+platform = ["Arcade (Konami Hornet)"]
+categories = ["Lightgun"]
+developers = ["Konami"]
+publishers = ["Konami"]
+year = 1998
+blurb = """
+Konami's gun shooter of 1998 for its Hornet board: one or two players hold off an alien invasion of the Earth.
+This is the arcade game itself. The D-pad, the left stick or a mouse aims: the mouse's left button is the
+trigger, its right one the bomb. Light guns are untested. It needs MAME's terabrst set: terabrst.zip. If it
+says RTC data error at its first start, choose Service Mode in the OSD once. To leave, open the OSD and choose
+Quit to Pinedra Collection. Tourniquet's port: https://github.com/ppriest/konamihornet-pinedra
+"""
+size-mb = 65
+cores = [{ gpu = "hornet" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://github.com/mamedev/mame/blob/master/src/mame/konami/hornet.cpp"
+note = "The manufacturer, for both. No page names a studio. Wikipedia has 1998 too"
+
+# prgrom.bin is the last image that is made
+[game.data]
+missing-msg = "terabrst.zip, MAME's terabrst set"
+editions = [
+  { edition = "Arcade (Konami Hornet)", file = "prgrom.bin" },
+  { edition = "Arcade (Konami Hornet)", file = "terabrst.zip" },
+]
+
+# the set's zip, as it is
+[game.install]
+source = "copy-only"
+prerequisites = """
+Teraburst needs MAME's terabrst set of the arcade game: terabrst.zip. No BIOS set.
+"""
+prerequisites-short = "terabrst.zip"
+
+[[game.install.file]]
+match = "terabrst.zip"
+required = true
+case = "lower"
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.settings]
+analog-video-only = true
+
+# libretro-thumbnails: the title screen
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Titles/Teraburst%20%281998_07_17%20ver%20UEL%29.png"
+fit = "cover"
+
+[game.music]
+unreadable = "Teraburst"
+
+[game.catalogue]
+linked = true
+description = """
+Tourniquet's port of the arcade game for the Hornet core, its program shared by the board's games ([`hornet`](hornet/))
+"""
+prerequisites = "your copy: the arcade's ROM set (MAME's `terabrst`)"
+
+[documents]
+guide-entry = """
+- Teraburst (Tourniquet's port: the arcade game's own program, on the
+  Pinedra Hornet core)
+"""
+guide = """
+Teraburst is Tourniquet's port of Konami's arcade game, on the Pinedra Hornet
+core, which needs an SDRAM module. It needs MAME's terabrst set of the arcade
+game: terabrst.zip. No BIOS set. If it says RTC data error at its first start,
+choose Service Mode in the OSD once. The OSD has the game's own lines: Monitor
+Type, what aims, and a white border for a Sinden light gun. The D-pad, the
+left stick or a mouse aims. Light guns are untested. Aspect ratio, the analog
+video and the CRT settings are in Pinedra Collection's Settings, Display. To
+leave, open the OSD and choose Quit to Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Teraburst"
+work = "Tourniquet's port for the Hornet core"
+from = "github.com/ppriest/konamihornet-pinedra"
+licence = "GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT"

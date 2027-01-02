@@ -1,0 +1,95 @@
+#:schema ../config/ports/port.schema.json
+id = "zlock"
+programs = ["zlock"]
+
+[port]
+authors = ["sukoshi1507"]
+repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/zlock"]
+installed-file = "zlock"
+
+# Credits and release history in the original readme_e.txt and https://github.com/M-HT/z-lock/blob/2b0cac32ed5df982bc0ba9d92112bf79e6e7a179/readme_e.txt
+[[game]]
+title = "Z-LOCK"
+platform = ["PC"]
+categories = ["Shoot 'em ups", "Doujin"]
+developers = ["Jumpei Isshiki"]
+publishers = []
+year = 2005
+size-mb = 6
+blurb = """
+Jumpei Isshiki's 2005 arcade game (HELLO WORLD PROJECT). Let enemies lock on to power up your shots. A or Y confirms and fires. B or X triggers the special attack. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses, then Select returns to the title.
+Get the game downloads the data. Fan port by sukoshi1507 for Pinedra Collection.
+https://github.com/pinedra-collection/collection/tree/main/ports/zlock
+"""
+
+[[game.source]]
+reference = ["developer"]
+url = "https://github.com/M-HT/z-lock/blob/2b0cac32ed5df982bc0ba9d92112bf79e6e7a179/readme.txt"
+note = "Author credit"
+
+[[game.source]]
+reference = ["year"]
+url = "https://github.com/M-HT/z-lock/blob/2b0cac32ed5df982bc0ba9d92112bf79e6e7a179/readme_e.txt"
+note = "First release in the version history"
+
+[game.data]
+missing-msg = "the images and sounds from Get the game"
+editions = [{ edition = "Free download", file = "zlock01.ogg" }]
+
+[[game.download]]
+kind = "game"
+note = "Original images, audio, readmes and BSD licence from M-HT/z-lock at 2b0cac32."
+
+[[game.download.step]]
+do = "fetch"
+url = "https://github.com/sukoshi1507/aba-games-data/releases/download/zlock-2b0cac32-v1/zlock-data-2b0cac32-v1.zip"
+size = 5996531
+sha256 = "a0005135e08a35a99d81dd60296bf6b982055d55ed616eb198b02d3bd13b9962"
+
+[[game.download.step]]
+do = "place-folder"
+folder = "data"
+size = 5991901
+
+[game.settings]
+sizes = ["640x480"]
+row = "none"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "title.bmp"
+fit = "contain"
+
+[game.music]
+# The in-game libvorbisfile fallback is not part of Collection's music player.
+unreadable = "Z-LOCK"
+
+[game.catalogue]
+linked = true
+description = "[M-HT/z-lock](https://github.com/M-HT/z-lock) at `2b0cac32` with sukoshi1507's patch"
+prerequisites = "free download via Get the game"
+
+[documents]
+guide-entry = """
+- Z-LOCK (Jumpei Isshiki, 2005)
+"""
+guide = """
+Z-LOCK is a free PC game by Jumpei Isshiki (HELLO WORLD PROJECT). Get the game downloads
+`zlock-data-2b0cac32-v1.zip` from GitHub. No other files are needed.
+For manual setup, copy the contents of its data folder to `games/pinedra/zlock/`.
+Let enemies lock on to power up your shots. A or Y confirms and fires. B or X triggers the special attack. At the title B or X plays the last run.
+Move with the D-pad or left stick. Start pauses or resumes. Select while paused returns to the title.
+The game saves `score.dat`, `config.dat` and `last.rep` in the same folder.
+Fan port by sukoshi1507 for Pinedra Collection.
+"""
+notice-data = """
+- **Z-LOCK** game data from HELLO WORLD PROJECT, BSD 2-Clause. The download includes the licence.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Z-LOCK"
+work = "Jumpei Isshiki's Z-LOCK, M-HT's D 2 and SDL2 version with sukoshi1507's patch"
+from = "github.com/M-HT/z-lock"
+licence = "BSD 2-Clause (game and patch). See `ports/zlock/LICENSES-libraries.txt` for dependencies."

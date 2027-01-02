@@ -16,6 +16,7 @@ installed-file = "../gmloader/gmloader"
 [[game]]
 title = "Cursed Castilla"
 platform = ["PC"]
+categories = ["Platformers", "Action & adventure"]
 developers = ["Locomalito", "Abylight"]
 publishers = ["Abylight Studios"]
 year = 2016

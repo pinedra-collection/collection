@@ -78,6 +78,8 @@ int main(int argc, char **argv)
         size_t n = t.len;
         if (f)
             fclose(f);
+        if (d && t.rff)
+            rff_crypt(d, n < 256 ? n : 256, 0);
         if (d && !memcmp(d, "MUS\x1a", 4)) {
             uint8_t *m = mus2mid(d, n, &n);
             free(d);

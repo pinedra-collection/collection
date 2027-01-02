@@ -11,6 +11,7 @@ delivery = "download"
 [[game]]
 title = "Pilotwings 64"
 platform = ["Nintendo 64"]
+categories = ["Racing, flying & sports"]
 developers = ["Nintendo", "Paradigm Simulation"]
 publishers = ["Nintendo"]
 year = 1996
@@ -93,6 +94,26 @@ options = [
 ]
 
 [[game.settings.setting]]
+id = "pw-controller"
+key = "pw_controller"
+label = "Controller"
+help = "Choose MiSTer or N64 artwork for demos, help and button prompts. Button bindings stay the same."
+options = [
+  { value = "mister", label = "MiSTer" },
+  { value = "n64", label = "N64" },
+]
+
+[[game.settings.setting]]
+id = "pw-camera"
+key = "pw_camera"
+label = "Analogue camera"
+help = "Use the right stick for smooth camera movement and map zoom. Off uses the original C-button steps."
+options = [
+  { value = "1", label = "On" },
+  { value = "0", label = "Off" },
+]
+
+[[game.settings.setting]]
 id = "pw-aspect"
 key = "pw_aspect"
 label = "Aspect ratio"
@@ -149,20 +170,10 @@ options = [
 ]
 
 [[game.settings.setting]]
-id = "pw-camera"
-key = "pw_camera"
-label = "Analogue camera"
-help = "Smooth camera movement with the right stick. Off keeps the original C-button camera."
-options = [
-  { value = "1", label = "On" },
-  { value = "0", label = "Off" },
-]
-
-[[game.settings.setting]]
 id = "pw-reset"
 key = "pw_reset"
 label = "Restore defaults"
-help = "Restore the five Advanced choices. Keep the current aspect ratio and frame rate."
+help = "Reset resolution, level of detail, mipmaps and MSAA. Keep the settings on the main page."
 
 [game.artwork.thumbnail]
 url = "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Titles/Pilotwings%2064%20%28USA%29.png"
@@ -172,7 +183,7 @@ fit = "cover"
 unreadable = "Pilotwings 64"
 
 [game.catalogue]
-description = "[Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.2"
+description = "[Turbochop's native port](https://github.com/Turbochop/pilotwings64-pinedra) 0.1.4"
 prerequisites = "your US Nintendo 64 cartridge dump (.z64, .v64 or .n64)"
 
 [documents]
@@ -187,10 +198,12 @@ unmodified dump of your own US cartridge, unpacked, as a `.z64`, `.v64` or
 downloaded when you install the game, so the MiSTer has to be online then. The
 left stick steers, the right stick looks around. Normal uses 640 x 480 with
 MSAA. Enhanced offers 1024 x 768 at 4:3 or 1280 x 720 at 16:9. Both offer
-30 or 60 fps. Both also have the row Texture filter: Bilinear, or Three-point
-as on the Nintendo 64. Three-point needs core 1.7.0 or newer; an older core
-keeps Bilinear. In Enhanced, select Show advanced to change the resolution,
-detail distances, mipmaps, MSAA or analogue camera. Turbochop's port:
+30 or 60 fps. Controller selects MiSTer or N64 artwork for demos, help and
+prompts. Analogue camera controls smooth camera movement and map zoom on
+either preset. Both presets offer Bilinear and Three-point texture filtering.
+Three-point needs core 1.7.0 or newer. Older cores keep Bilinear. In Enhanced,
+select Show advanced to change resolution, detail distances, mipmaps or MSAA.
+For more information, see Turbochop's port at
 https://github.com/Turbochop/pilotwings64-pinedra
 """
 

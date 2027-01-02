@@ -12,6 +12,7 @@ delivery = "download"
 [[game]]
 title = "Border Down"
 platform = ["Arcade (NAOMI)"]
+categories = ["Shoot 'em ups"]
 developers = ["G.rev"]
 publishers = ["G.rev"]
 year = 2003

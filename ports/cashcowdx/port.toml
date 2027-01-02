@@ -13,6 +13,7 @@ installed-file = "cashcowdx"
 [[game]]
 title = "Cash Cow DX"
 platform = ["PC"]
+categories = ["Platformers", "Arcade"]
 developers = ["Sebastian Kostka"]
 publishers = ["pixel games SARL-S"]
 year = 2024

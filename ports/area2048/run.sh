@@ -21,10 +21,6 @@ for f in title.bmp stg01.ogg stg02.ogg stg03.ogg stg04.ogg stg05.ogg boss01.ogg 
 done
 export PND_VSYNC="${PND_VSYNC:-1}"
 export PND_MODE="${PND_MODE:-${pnd_w:-640}x${pnd_h:-480}}"
-case "$PND_MODE" in
-    640x480|720x540|960x540) ;;
-    *) PND_MODE=640x480 ;;
-esac
 # Pinedra Collection's Show FPS: the driver's counter (the game has none)
 [ "${pnd_fps:-0}" = 1 ] && export PND_HUD="${PND_HUD-1}"
 # the program reads its files from the folder it starts in

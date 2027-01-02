@@ -4,13 +4,14 @@ programs = ["OpenLara"]
 
 [port]
 engine = "OpenLara"
-authors = []
+authors = ["Turbochop"]
 repo = ["https://github.com/XProger/OpenLara"]
 installed-file = "OpenLara"
 
 [[game]]
 title = "Tomb Raider"
 platform = ["PC"]
+categories = ["Action & adventure"]
 developers = ["Core Design"]
 publishers = ["Eidos Interactive"]
 year = 1996

@@ -2,7 +2,7 @@
 
 Choose Classic, Basic or Modern, then shoot and use the beam to capture enemies or provoke them.
 
-This is an unofficial fan port (portage de fan) by sukoshi1507 for Pinedra Collection.
+This is an unofficial fan port by sukoshi1507 for Pinedra Collection.
 Kenta Cho (ABA Games) created the original game. M-HT ported it to D 2 and SDL2.
 
 ## Build

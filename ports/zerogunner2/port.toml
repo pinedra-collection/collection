@@ -12,6 +12,7 @@ delivery = "download"
 [[game]]
 title = "Zero Gunner 2"
 platform = ["Arcade (NAOMI)"]
+categories = ["Shoot 'em ups"]
 developers = ["Psikyo"]
 publishers = ["Psikyo"]
 year = 2001

@@ -72,9 +72,9 @@
           "minLength": 1
         },
         "authors": {
-          "description": "Who made the MiSTer port, by the names they go by. [] where it is not known, and for an upstream engine built here.",
+          "description": "Who made the MiSTer port, by the names they go by. At least one, also for an upstream engine built here: who built it for the MiSTer.",
           "type": "array",
-          "minItems": 0,
+          "minItems": 1,
           "items": {
             "type": "string",
             "minLength": 1
@@ -155,6 +155,7 @@
       "required": [
         "title",
         "platform",
+        "categories",
         "developers",
         "publishers",
         "year",
@@ -182,6 +183,29 @@
           "items": {
             "type": "string",
             "minLength": 1
+          }
+        },
+        "categories": {
+          "description": "Where the game is found in the Games page's menu, Category: one, or more where players look for it in each. Doujin is for the free or small games of hobby developers in Japan, beside the kind of game.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "First-person shooters",
+              "Shoot 'em ups",
+              "Lightgun",
+              "Fighting",
+              "Platformers",
+              "Action & adventure",
+              "Racing, flying & sports",
+              "Strategy & simulation",
+              "Puzzle & skill",
+              "Arcade",
+              "Doujin",
+              "Demos"
+            ]
           }
         },
         "developers": {
@@ -293,11 +317,13 @@
                 "minLength": 1
               },
               "gpu": {
-                "description": "The FPGA core that draws.\n- gl: Pinedra GPU, which most games share\n- es2: Pinedra GPU with the OpenGL ES 2 profile\n- vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs",
+                "description": "The FPGA core that draws.\n- gl: Pinedra GPU, which most games share\n- es2: Pinedra GPU with the OpenGL ES 2 profile\n- vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs\n- hornet: Pinedra Hornet, for the games of Konami's Hornet board\n- hng64: Pinedra HyperNG64, for the games of SNK's Hyper Neo Geo 64",
                 "enum": [
                   "gl",
                   "es2",
-                  "vr2"
+                  "vr2",
+                  "hornet",
+                  "hng64"
                 ],
                 "default": "gl"
               }
@@ -337,13 +363,17 @@
       "description": "What shows that the game's files are there.",
       "type": "object",
       "required": [
-        "missing-msg",
         "editions"
       ],
       "additionalProperties": false,
       "properties": {
+        "built-in": {
+          "description": "A bundled program includes all game data. Give one edition without a file, and no missing-msg, install or download.",
+          "type": "boolean",
+          "default": false
+        },
         "missing-msg": {
-          "description": "What the page asks for when there is none.",
+          "description": "What the page asks for when there is none. Needed, but for built-in.",
           "type": "string",
           "minLength": 1
         },
@@ -381,7 +411,7 @@
                 "minLength": 1
               },
               "file": {
-                "description": "A file or folder that this edition has. Left out with side-by-side, and for a port with its own main, which looks for itself.",
+                "description": "A file or folder that this edition has. Left out with side-by-side, with built-in, and for a port with its own main, which looks for itself.",
                 "type": "string",
                 "pattern": "^[^/\\\\]"
               }
@@ -403,12 +433,13 @@
       "additionalProperties": false,
       "properties": {
         "source": {
-          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked",
+          "description": "Where the files come from, which picks the window's sentences.\n- copy-only: the window names the files and no more: ROM sets, discs, and PC games' single files\n- pc: a PC installation, from Steam\n- gog-setup: GOG's setup file as it is, or a PC installation\n- gog-installed: a PC installation, from GOG or Steam: the setup file is not unpacked\n- itch: itch.io's download, unpacked on a PC",
           "enum": [
             "copy-only",
             "pc",
             "gog-setup",
-            "gog-installed"
+            "gog-installed",
+            "itch"
           ]
         },
         "setup-file": {
@@ -768,6 +799,20 @@
           "type": "string",
           "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
         },
+        "required": {
+          "description": "The game is complete only with the folder. The value is a file or folder at its top: it shows that the folder is in place, and the window names it when it is missing. Not with side-by-side.",
+          "type": "string",
+          "minLength": 1
+        },
+        "loose": {
+          "description": "The files and folders taken when the marking file lies in the install folder itself (or at a USB drive's top), by their whole names: other games' files lie there too, so without it the folder is not taken there.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[^/\\\\]+$"
+          }
+        },
         "check": {
           "description": "A look into that file: static int NAME(const char *path) in install_code.inc beside this file.",
           "type": "string",
@@ -1073,6 +1118,11 @@
         },
         "paced": {
           "description": "Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row.",
+          "type": "boolean",
+          "default": false
+        },
+        "analog-video-only": {
+          "description": "The game draws through its core and not through Pinedra's driver: of the page's video settings only Analog video reaches it.",
           "type": "boolean",
           "default": false
         },
@@ -1429,7 +1479,7 @@
             "additionalProperties": false,
             "properties": {
               "format": {
-                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
+                "description": "How it is kept.\n- folder: Ogg, MP3 and WAV files\n- zip-folder: a folder's zip archives, their music/\n- adx: a disc folder's ADX files\n- afs: a CRI AFS archive of ADX pieces\n- doom-wad: a Doom WAD\n- heretic-wad: a Heretic WAD\n- hexen-wad: a Hexen WAD\n- duke3d-grp: Duke Nukem 3D's GRP\n- darkforces-gob: Dark Forces' GOB\n- blood-rff: Blood's RFF\n- gamemaker: a GameMaker data file\n- godot: a Godot .pck\n- organya: a folder of Cave Story's songs\n- mdk: MDK's .SNI files\n- pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below\n- touhou7: thbgm.dat, with th07.dat behind a +\n- tyrian: played by the port's own music program\n- homeworld: played by the port's own music program\n- naomi-disc: played by the port's own music program",
                 "enum": [
                   "folder",
                   "zip-folder",
@@ -1440,6 +1490,7 @@
                   "hexen-wad",
                   "duke3d-grp",
                   "darkforces-gob",
+                  "blood-rff",
                   "gamemaker",
                   "godot",
                   "organya",

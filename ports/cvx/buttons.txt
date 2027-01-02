@@ -1,0 +1,13 @@
+# Button names for control type A
+A       Action and fire
+B       Run and cancel
+X       Action and fire 2
+Y       Map
+L       Change target
+R       Aim
+Select  Options
+Start   Inventory
+L2      Options (type D)
+R2      -
+L3      -
+R3      Inventory 2

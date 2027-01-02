@@ -33,6 +33,10 @@ distances. Enhanced defaults to 1024 x 768 at 4:3 or 1280 x 720 at 16:9, 25 perc
 model transitions and MSAA off. Set 30 or 60 fps on either preset. The simulation stays at 60 Hz.
 
 Both presets default to 60 fps with mipmaps and analogue camera enabled.
+**Controller** selects **MiSTer** (default) or **N64** artwork for demo controls, help pages
+and mission prompts. It leaves button bindings alone. **Analogue camera** gives the right
+stick proportional camera movement and map zoom. Turn it off for the original C-button
+behaviour. These choices stay the same when you change graphics presets.
 
 **Texture filter** is available on both presets, just below **Frame rate**.
 Bilinear is the default. Choose **Three-point** to use the Nintendo 64-style
@@ -41,8 +45,8 @@ at 100 or 125 MHz. Three-point requires core 1.7.0 and driver 0.5.86 or newer.
 The start script sets `PND_THREE_POINT=1` only for Three-point. Older cores
 ignore the switch. Nearest sampling and mipmap settings stay unchanged.
 
-**Show advanced** opens the Enhanced tab. Set the size, detail, mipmaps, MSAA and analogue
-camera here. Selecting 640 x 480 with 16:9 requests anamorphic HDMI fill for this core.
+**Show advanced** opens the Enhanced tab. Set the size, detail, mipmaps and MSAA here.
+Selecting 640 x 480 with 16:9 requests anamorphic HDMI fill for this core.
 Back returns to the main settings. Choices are saved in `settings/pilotwings64.cfg`.
 Normal preserves the Enhanced choices. **Restore defaults** resets only the Advanced tab.
 

@@ -55,10 +55,17 @@ fi
 # would draw in software and show nothing, so gmloader ends then with a line that says so (GMLOADER_EGL_RENDERER).
 # Frames by eglSwapBuffers, which the driver shows at the screen's refresh (GMLOADER_PRESENT=egl); sound through Pinedra's
 # SDL to MiSTer's /dev/MrAudio; the gamepad through Pinedra's SDL in pinedra/lib (the core's "MiSTer gamepad": MiSTer's main
-# program holds the pads themselves). The game's 320 x 240 picture is drawn at 640 x 480: its CRT overlay has scanlines
-# too fine for 240 lines, where they turn into broad dark bands. lib/armeabi-v7a/ (the runner's libstdc++.so) is found
-# from the working folder, gmloader's.
+# program holds the pads themselves). The game stretches its 288 x 216 picture over the window, 640 x 480: its CRT
+# overlay has scanlines too fine for 240 lines, where they turn into broad dark bands. lib/armeabi-v7a/ (the runner's
+# libstdc++.so) is found from the working folder, gmloader's.
 export GMLOADER_PRESENT=egl GMLOADER_BLITTER=0 GMLOADER_RENDER_W=640 GMLOADER_RENDER_H=480
+# At 240p the window is 576 x 432, the picture twice, in the middle of 640 x 480: of the 240 lines shown (every second
+# one) 216 are the picture's, each once, and 12 above and below are black. Over all 240 every ninth line would be there
+# twice. The driver puts a window in the middle when it is the CRT's visible area, here 90 percent (PND_SAFE); without
+# that the core would enlarge it. In place of the player's own visible area, which this game's fixed window never followed
+if [ "${PND_240P:-0}" = 1 ]; then
+    export PND_SAFE=90 GMLOADER_RENDER_W=576 GMLOADER_RENDER_H=432
+fi
 export GMLOADER_GL_DIR=$ES2 GMLOADER_EGL_RENDERER=${GMLOADER_EGL_RENDERER-Pinedra GPU ES2}
 export LD_LIBRARY_PATH=$ES2:$PKG/../lib LIBGL_DRIVERS_PATH=$ES2 EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 \
     GALLIUM_DRIVER=pinedra

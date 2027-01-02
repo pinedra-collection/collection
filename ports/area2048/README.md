@@ -2,7 +2,7 @@
 
 Clear ten scenes per area and survive all five areas before time runs out.
 
-This is an unofficial fan port (portage de fan) by sukoshi1507 for Pinedra Collection.
+This is an unofficial fan port by sukoshi1507 for Pinedra Collection.
 Jumpei Isshiki (HELLO WORLD PROJECT) created the original game. M-HT adapted it to
 D 2 and SDL2. The original readme credits Andrew Walker for voice data.
 
@@ -58,5 +58,7 @@ exit during play, the game also saves `replay/last.rpl`. Each save uses a tempor
 and rename. A failed write is logged and play can continue.
 
 Personal replays record the seed, difficulty, bonus timer phase and the held and newly
-pressed buttons for each simulation tick, up to one hour. Replays and the original
+pressed buttons for each simulation tick, up to one hour. Each tick also records whether
+the stage waited for a voice to finish. Version 0.1.0 replays lack this timing and are
+ignored until a new run replaces them. Scores are unaffected. Replays and the original
 automatic demo never submit scores or replace the recording. Use the same build for playback.

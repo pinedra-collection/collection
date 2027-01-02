@@ -1,0 +1,22 @@
+# Daytona USA: its lines in MiSTer's OSD. New lines at the file's end, so that saved choices keep their meaning
+-
+stateto    = Savestates to SDCard: On, Off
+slot       = Savestate Slot: 1, 2, 3, 4
+savestate  = Save state (Alt-F1)
+loadstate  = Restore state (F1)
+-
+region     = Region (arcade): USA, Japan, Export
+fps        = FPS Counter: Off, On
+pause      = Pause: Off, On
+reset      = Reset
+-
+[Cheats]
+time       = Infinite Time (arcade): Off, On
+inftime    = Infinite Time (DC): Off, On
+allcars    = Unlock All Cars (DC): Off, On
+first      = Always First (DC): Off, On
+[Video]
+gamma      = Gamma (arcade): MAME, Off, Mild
+draw       = Distance (arcade): Original, Further, Furthest
+rate       = Speed (arcade): Original, 60Hz
+line       = Racing Line (arcade): Off, On

@@ -16,8 +16,8 @@ out=$(sh "$PKG/prepare.sh") || { echo "$out" | tail -n 1; exit 1; }
 
 # The processor's clock while the game runs: the player's choice in Pinedra Collection (settings/all.cfg's
 # cpu_mhz=; this game's own line wins, settings.sh's PND_CPU_FORCE), set through Pinedra's library and
-# put back when the game ends, as crazytaxi/run.sh does. Prints the clock found. A fight needs 1000 MHz
-# for 30 frames a second.
+# put back when the game ends, as crazytaxi/run.sh does. Prints the clock found. Fights need 1000 MHz
+# to come near 60 frames a second.
 pnd_clock() {
     python3 - "$1" 2> /dev/null << 'EOF'
 import ctypes, sys
@@ -47,7 +47,7 @@ fi
 # here because the shared settings.sh knows no title's own rows. What is not in it is as the program has it.
 option() { sed -n "s/^$1=\([0-9]\).*/\1/p" "/media/fat/pinedra/settings/${PND_GAME:-virtuafighter4}.cfg" 2> /dev/null | tail -n 1; }
 if [ "$(option full_detail)" = 1 ]; then export VF4_LESS_FILE=0; else export VF4_LESS_FILE="$D/models.less"; fi
-[ "$(option fight_60)" = 1 ] && export VF4_30FPS=0
+[ "$(option fight_30)" = 1 ] && export VF4_30FPS=1
 [ "$(option reverb_off)" = 1 ] && export VF4_SOUND_FX=0
 [ "$(option freeplay)" = 1 ] && export VF4_FREEPLAY=1
 

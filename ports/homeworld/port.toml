@@ -14,6 +14,7 @@ installed-file = "homeworld"
 [[game]]
 title = "Homeworld"
 platform = ["PC"]
+categories = ["Strategy & simulation"]
 developers = ["Relic Entertainment"]
 publishers = ["Sierra Studios"]
 year = 1999

@@ -5,17 +5,21 @@ shares = ["timidity"]
 
 [port]
 engine = "EDuke32 2018-02-15"
-authors = []
+authors = ["catallo"]
 repo = ["https://voidpoint.io/terminx/eduke32"]
 installed-file = "eduke32"
 
 [[game]]
 title = "Duke Nukem 3D"
 platform = ["PC"]
+categories = ["First-person shooters"]
 developers = ["3D Realms"]
 publishers = ["3D Realms"]
 year = 1996
-blurb = ""
+blurb = """
+Duke Nukem 3D is 3D Realms' first-person shooter from 1996: Duke fights the aliens who have taken over Los Angeles. It
+runs on EDuke32 and plays the full game or the free shareware episode.
+"""
 size-mb = 50
 
 [[game.source]]

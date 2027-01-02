@@ -11,6 +11,7 @@ delivery = "download"
 [[game]]
 title = "Lumines II"
 platform = ["PSP"]
+categories = ["Puzzle & skill"]
 developers = ["Q Entertainment"]
 publishers = ["Buena Vista Games", "Namco Bandai Games"]
 year = 2006

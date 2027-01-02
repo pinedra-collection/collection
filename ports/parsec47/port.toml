@@ -13,6 +13,7 @@ installed-file = "parsec47"
 [[game]]
 title = "PARSEC47"
 platform = ["PC"]
+categories = ["Shoot 'em ups", "Doujin"]
 developers = ["Kenta Cho"]
 publishers = []
 year = 2003

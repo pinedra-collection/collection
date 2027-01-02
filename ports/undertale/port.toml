@@ -16,6 +16,7 @@ installed-file = "../gmloader/gmloader"
 [[game]]
 title = "Undertale"
 platform = ["PC"]
+categories = ["Action & adventure"]
 developers = ["Toby Fox"]
 publishers = ["Toby Fox"]
 year = 2015
