@@ -87,9 +87,11 @@ do = "place-files"
 sizes = ["640x480"]
 row = "none"
 
+# libretro-thumbnails has no FM-7 pictures: the MSX2 edition's box of the same game, its upper part with the logo
 [game.artwork.thumbnail]
-url = "https://github.com/sukoshi1507/urusei-pinedra/releases/download/v0.1.0/launcher.png"
-fit = "contain"
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_MSX2/master/Named_Boxarts/Urusei%20Yatsura%20-%20Koi%20no%20Survival%20Birthday%20%28Japan%29.png"
+crop = [0.0, 0.0, 1.0, 0.534]
+fit = "cover"
 
 [game.music]
 unreadable = "Urusei Yatsura"

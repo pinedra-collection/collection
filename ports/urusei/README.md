@@ -55,7 +55,7 @@ Game Over and the endings start music automatically.
 The pinned archive contains the SDL2 program, generated English UI panels
 and notices for ymfm and stb_image. The program includes an English text
 adaptation. It reads scripts, pictures and sound from the player's disks.
-The tile is a view of the port's own launcher.
+The tile is the upper part of the MSX2 edition's box, from libretro-thumbnails.
 
 Run `tools/titles.py` and `bash ports/urusei/install_test.sh` from the repository
 root. The test substitutes a local checksum for a synthetic file in a second
