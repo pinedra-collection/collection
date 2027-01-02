@@ -18,7 +18,6 @@ folder. The patches are changes to those projects and are under the same licence
 | AREA2048 | Jumpei Isshiki's AREA2048, M-HT's D 2 and SDL2 version with sukoshi1507's patch | github.com/M-HT/area2048 | BSD 2-Clause (game and patch). See `ports/area2048/LICENSES-libraries.txt` for dependencies. |
 | Cash Cow DX | Godot 4.3 with gmcnaught's port | github.com/godotengine/godot, github.com/gmcnaught/cash.cow.dx-mister | MIT (Godot, and the port's code here: `ports/cashcowdx/LICENSE`); GPL 3 (the port's script patches, which `build.sh` downloads) |
 | Cave Story | NXEngine-evo | github.com/nxengine/nxengine-evo | GPL 3 |
-| Crisp Games | ABA Games' crisp-game-lib-portable and eight additional crisp-game-lib-games adaptations with sukoshi1507's SDL2 port | github.com/abagames/crisp-game-lib-portable | MIT. See `ports/crisp/LICENSE.txt` and `ports/crisp/LICENSE-games.txt`. |
 | Cursed Castilla's data patch | xdelta 3.0.11, and PortMaster's patch.xdelta | github.com/jmacd/xdelta, github.com/PortsMaster/PortMaster-New | xdelta: GPL 2, its liblzma: public domain. The patch as PortMaster distributes it |
 | Dark Forces | The Force Engine with the MiSTer port | github.com/asturur/TheForceEngine (pinedra-mister) | GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1. |
 | Donut Dodo | Godot 3.5.2 with FRT 2.1.0 | github.com/godotengine/godot, github.com/efornara/frt | MIT |

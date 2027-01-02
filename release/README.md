@@ -43,7 +43,6 @@ This release has:
   Pinedra SPEC VR2 core)
 - Crazy Taxi, the arcade game and the Dreamcast game in one entry (the
   games' own programs, drawn by the Pinedra SPEC VR2 core)
-- Crisp Games (ABA Games)
 - Cursed Castilla, which is Maldita Castilla EX (gmloader-next, drawn by
   Pinedra GPU's OpenGL ES 2 core)
 - Capcom vs. SNK Pro (gibletto's port, which Pinedra Collection installs from
@@ -417,12 +416,6 @@ the MiSTer has to be online then. Right after that the install prepares the
 game's files, which takes a minute or two. They run at full speed with the
 Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and
 choose Quit to Pinedra Collection.
-
-Crisp Games includes 24 games by ABA Games. No separate download is needed.
-Choose a game with the D-pad or left stick and A. Follow its title screen for the actions on A and B.
-Start pauses or resumes. Select returns to the list and exits from the list.
-The 24 high scores are saved in `games/pinedra/crisp/scores.dat` by default.
-Fan port by sukoshi1507 for Pinedra Collection.
 
 Cursed Castilla is Maldita Castilla EX, Locomalito's and Abylight's extended
 version of 2016, which is sold on Steam. It needs `data.win` from your own

@@ -4,7 +4,7 @@ programs = ["crisp"]
 
 [port]
 authors = ["sukoshi1507"]
-repo = ["https://github.com/pinedra-collection/collection/tree/main/ports/crisp"]
+repo = ["https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp"]
 installed-file = "crisp"
 
 [[game]]
@@ -18,7 +18,7 @@ blurb = """
 Twenty-four short arcade games by ABA Games, from Paku Paku to Flip O.
 Move with the D-pad or left stick and press A to choose. Start pauses, Select returns to the list.
 All games are included. Fan port by sukoshi1507 for Pinedra Collection.
-https://github.com/pinedra-collection/collection/tree/main/ports/crisp
+https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp
 """
 
 [game.data]
@@ -26,7 +26,9 @@ built-in = true
 editions = [{ edition = "24 built-in games" }]
 
 [game.artwork.thumbnail]
-url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/crisp/title.png"
+# the game's square, without the black strip on its right
+url = "https://raw.githubusercontent.com/sukoshi1507/aba-sdl2/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp/title.png"
+crop = [0.0, 0.0, 0.75, 1.0]
 fit = "cover"
 
 [game.settings]
@@ -35,7 +37,7 @@ paced = true
 
 [game.catalogue]
 linked = true
-description = "[ABA Games' crisp-game-lib-portable](https://github.com/abagames/crisp-game-lib-portable) at `7c318dc` with sukoshi1507's SDL2 port"
+description = "[ABA Games' crisp-game-lib-portable](https://github.com/abagames/crisp-game-lib-portable) at `7c318dc` with [sukoshi1507's SDL2 port](https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp)"
 prerequisites = "included"
 
 [documents]
@@ -54,5 +56,5 @@ Fan port by sukoshi1507 for Pinedra Collection.
 table = "engine"
 for = "Crisp Games"
 work = "ABA Games' crisp-game-lib-portable and eight additional crisp-game-lib-games adaptations with sukoshi1507's SDL2 port"
-from = "github.com/abagames/crisp-game-lib-portable"
-licence = "MIT. See `ports/crisp/LICENSE.txt` and `ports/crisp/LICENSE-games.txt`."
+from = "github.com/abagames/crisp-game-lib-portable, github.com/sukoshi1507/aba-sdl2"
+licence = "MIT. See `crisp/LICENSE.txt` and `crisp/LICENSE-games.txt` in aba-sdl2."

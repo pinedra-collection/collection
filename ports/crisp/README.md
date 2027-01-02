@@ -1,11 +1,13 @@
 # Crisp Games
 
 An unofficial fan port (portage de fan) by sukoshi1507 for Pinedra Collection.
-The 16 games and C library by ABA Games are from [crisp-game-lib-portable at 7c318dc](https://github.com/abagames/crisp-game-lib-portable/tree/7c318dc87f1f6fb8cc03449613d8fdba73b380e9) under the MIT licence in LICENSE.txt.
+The 16 games and C library by ABA Games are from [crisp-game-lib-portable at 7c318dc](https://github.com/abagames/crisp-game-lib-portable/tree/7c318dc87f1f6fb8cc03449613d8fdba73b380e9) under the MIT licence.
 
-Run `bash ports/crisp/build.sh WORKDIR` with the Collection runtime and pinedra-arm image. The build normalizes trailing whitespace and line endings before applying crisp.patch. WORKDIR/crisp-mister contains the executable and launcher. All games are built in. SDL2 handles video, controls and scheduled audio.
+The [port's source, patch, tests and licences](https://github.com/sukoshi1507/aba-sdl2/tree/a01cffa4828d6f21b7c5c7ec5b1a412581a4d026/crisp) are in sukoshi1507's aba-sdl2 repository, pinned in build.sh. A change to a game is made there, then the pin moves here.
 
-The last eight games are C adaptations of [ABA Games’ JavaScript originals](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58/docs) under the MIT licence in LICENSE-games.txt.
+Run `bash ports/crisp/build.sh WORKDIR` with the Collection runtime in WORKDIR/runtime and the pinedra-arm image. The build fetches both repositories at full commit ids. It normalizes trailing whitespace and line endings before applying crisp.patch. WORKDIR/crisp-mister contains the executable, the launcher and the licences. All games are built in. SDL2 handles video, controls and scheduled audio.
+
+The last eight games are C adaptations of [ABA Games’ JavaScript originals](https://github.com/abagames/crisp-game-lib-games/tree/cfb39d2f988feb5918eb83697145b5a35adabf58/docs), also under the MIT licence.
 
 | Game | Controls |
 |---|---|
@@ -30,4 +32,4 @@ Records are saved at game over, on return to the menu and on normal exit. The ga
 
 ## PC checks
 
-Run `bash ports/crisp/test.sh /path/to/crisp-game-lib-portable` with Clang, SDL2 development files and pkg-config. The test uses dummy SDL drivers and a temporary directory. It exercises all 24 menu entries, the four new games, and recovery from failed writes with 16, 20 and 24 records. Three save warnings are expected.
+The host test is `crisp/test.sh` in aba-sdl2. Its README describes it.
