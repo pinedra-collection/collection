@@ -49,6 +49,8 @@ This release has:
   his GitHub)
 - Resident Evil Code Veronica X (gibletto's port of the PS2 version)
 - Star Wars: Dark Forces (The Force Engine, ported by Andrea Bogazzi)
+- Daytona USA, the arcade game and the Dreamcast game in one entry (drawn by
+  the Pinedra SPEC VR2 core)
 - Donut Dodo (gmcnaught's port through Godot 3.5.2, drawn by Pinedra GPU's
   OpenGL ES 2 core)
 - Doom (PrBoom+) with Doom II and Final Doom (The Plutonia Experiment and
@@ -118,6 +120,8 @@ This release has:
 - Undertale (gmloader-next, drawn by Pinedra GPU's OpenGL ES 2 core)
 - Virtua Fighter 4 - Final Tuned (Pinedra Edition) (Tourniquet's
   port: the arcade game's own program, drawn by the Pinedra SPEC VR2 core)
+- Virtual-On Oratorio Tangram, the arcade game and the Dreamcast game in one
+  entry (drawn by the Pinedra SPEC VR2 core)
 - Virtua Tennis 2 (Tourniquet's port: the arcade game's own program, drawn
   by the Pinedra SPEC VR2 core)
 - Xtreme Rally (Tourniquet's port: the arcade game's own program, on the
@@ -447,6 +451,17 @@ https://github.com/gibletto/recvx-decomp
 
 Dark Forces uses the original PC game's DARK.GOB, SOUNDS.GOB, SPRITES.GOB,
 TEXTURES.GOB and the complete LFD folder. Press Select for graphics and controls.
+
+Daytona USA is the arcade game of 1994 and the Dreamcast game in one entry,
+on the Pinedra SPEC VR2 core. The arcade game needs MAME's `daytona.zip`
+(Revision A). The Dreamcast game needs the image of your own US disc
+(MK-51037, version 1.004), a `.gdi` with its track files. Discs of other
+regions are refused. Either one is enough. With both installed, Version on
+the game's page chooses which one starts. The program is downloaded when you
+install the game, so the MiSTer has to be online then. Save states, cheats
+and Reset are in the OSD. It runs at full speed with the Processor clock at
+1000 MHz (Settings, General). To leave, open the OSD and choose Quit to
+Pinedra Collection.
 
 Donut Dodo is Zapposh's arcade platformer. It needs `DonutDodo.pck` from your
 own copy of Donut Dodo - RetroPie Edition, which is sold at
@@ -829,6 +844,18 @@ reducing the detail of the character models, scenes, lighting and deformation
 a second; Refresh rate on the OSD has a 30fps mode. See
 https://gitlab.com/DecompRecomp/vf4ft-recomp. The install process will take a
 few minutes. It needs the Processor clock at 1000 MHz (Settings, General).
+
+Virtual-On Oratorio Tangram is the arcade game (version 5.66) and the
+Dreamcast game in one entry, on the Pinedra SPEC VR2 core. The arcade game
+needs MAME's `vonot.zip` and `naomi.zip`, both. `naomi.zip` is copied and
+stays in the install folder for other games. The Dreamcast game needs the
+image of your own US disc (T13004N, version 1.000), a `.gdi` with its track
+files. Discs of other regions are refused. Either one is enough. With both
+installed, Version on the game's page chooses which one starts. The program
+is downloaded when you install the game, so the MiSTer has to be online
+then. Save states, cheats and Reset are in the OSD. It runs at full speed
+with the Processor clock at 1000 MHz (Settings, General). To leave, open
+the OSD and choose Quit to Pinedra Collection.
 
 Virtua Tennis 2 is Tourniquet's port of Sega's arcade game, on the Pinedra
 SPEC VR2 core. It needs the arcade's GD-ROM as MAME's vtennis2 set has it:

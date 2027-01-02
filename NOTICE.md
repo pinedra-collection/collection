@@ -71,6 +71,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Capcom vs. SNK 2 | gibletto's | github.com/gibletto/cvs2-naomi-dc | AGPL 3 |
 | Capcom vs. SNK Pro | gibletto's | github.com/gibletto/cvs-naomi-dc | AGPL 3 |
 | Resident Evil Code Veronica X | gibletto's port, on the recvx-decomp decompilation by fmil95 and contributors | github.com/gibletto/recvx-decomp | MIT for the decompilation |
+| Daytona USA | 230-v's port for the SPEC VR2 core | github.com/230-v/Daytona-USA-pinedra | as stated there |
 | Fatal Fury - Wild Ambition | Tourniquet's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Giga Wing 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/gigawing2-recomp | as stated there |
 | Gradius IV | Tourniquet's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
@@ -87,6 +88,7 @@ library, under the GNU Lesser General Public License, version 3 (github.com/cata
 | Teraburst | Tourniquet's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
 | Thrill Drive | Tourniquet's port for the Hornet core | github.com/ppriest/konamihornet-pinedra | GPL 3 or later, with parts under LGPL 3, BSD 3-Clause and MIT |
 | Virtua Fighter 4 - Final Tuned (Pinedra Edition) | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vf4ft-recomp | as stated there |
+| Virtual-On Oratorio Tangram | 230-v's port for the SPEC VR2 core | github.com/230-v/Virtual-on-Pinedra | as stated there |
 | Virtua Tennis 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/vtennis2-recomp | as stated there |
 | Xtreme Rally | Tourniquet's port for the HyperNG64 core | github.com/ppriest/hng64-pinedra | GPL 3 or later, with parts under LGPL 2.1 or later, LGPL 3 and BSD 3-Clause |
 | Zero Gunner 2 | Tourniquet's port for the SPEC VR2 core | gitlab.com/DecompRecomp/zerogunner2-recomp | as stated there |
