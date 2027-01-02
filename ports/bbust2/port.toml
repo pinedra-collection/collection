@@ -25,7 +25,8 @@ board's BIOS set: bbust2.zip and hng64.zip. To leave, open the OSD and choose Qu
 Tourniquet's port: https://github.com/ppriest/hng64-pinedra
 """
 size-mb = 160
-cores = [{ gpu = "hng64" }]
+# the title is longer than the name MiSTer keeps for a core
+cores = [{ name = "p_Beast Busters 2nd Nightmare", gpu = "hng64" }]
 
 [[game.source]]
 reference = ["developer", "publisher", "year"]

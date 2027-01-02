@@ -312,7 +312,7 @@
             "additionalProperties": false,
             "properties": {
               "name": {
-                "description": "The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, \"p_\" and the title.",
+                "description": "The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, \"p_\" and the title. At most 31 characters, \"p_\" counted, which is what MiSTer keeps.",
                 "type": "string",
                 "minLength": 1
               },
