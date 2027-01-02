@@ -15,6 +15,7 @@ platform = ["Fujitsu FM77AV"]
 developers = ["Microcabin"]
 publishers = ["Microcabin"]
 year = 1987
+categories = ["Action & adventure"]
 blurb = """
 Race through a garden maze to reach the birthday party in Koi no Survival Birthday.
 In sukoshi1507's English port, use the D-pad and A to choose actions, B to go back,
