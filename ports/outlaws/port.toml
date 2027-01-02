@@ -1,0 +1,171 @@
+#:schema ../config/ports/port.schema.json
+id = "outlaws"
+programs = ["outlaws-mister"]
+
+[port]
+engine = "The Force Engine"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/outlaws-mister"]
+installed-file = "outlaws-mister"
+
+# the order of hdmiMode in the Pinedra port of The Force Engine
+[[window-modes]]
+id = "outlaws"
+sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+
+[[game]]
+title = "Outlaws"
+platform = ["PC"]
+developers = ["LucasArts"]
+publishers = ["LucasArts"]
+year = 1997
+blurb = """
+Outlaws (LucasArts, 1997). Ride out as retired marshal James Anderson in this Western shooter. Campaign preview by
+Andrea Bogazzi using The Force Engine. RT fires, D-pad down reloads, Y opens doors, Start pauses and Select opens
+settings. Some puzzles and enemy behaviour differ. https://github.com/asturur/outlaws-mister
+"""
+size-mb = 55
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Outlaws_(1997_video_game)"
+note = "The original, not the remaster"
+
+[game.data]
+missing-msg = "Prepare game-data from both original Outlaws CDs"
+editions = [{ edition = "Campaign preview", file = "story/OUTLAWS.RCS" }]
+
+# outlaws-mister prepares both original discs on the player's computer. Only game-data is taken: a user/ beside it is
+# the player's.
+[game.install]
+source = "pc"
+prerequisites = "Use both original English PC CDs and the converter at github.com/asturur/outlaws-mister."
+prerequisites-short = "The prepared game-data folder with story inside, plus optional media"
+
+[[game.install.file]]
+match = "GALLERY.LVB"
+in = "game-data"
+required = true
+case = "upper"
+releases = [{ size = 65104 }]
+
+[[game.install.file]]
+match = "OUTLAWS.RCS"
+in = "game-data/story"
+beside = "../GALLERY.LVB"
+required = true
+target-folder = "story"
+case = "upper"
+releases = [{ size = 610 }]
+
+[[game.install.file]]
+match = [
+  "GALLERY.OBB", "GALLERY.INF", "IOIL.ITM", "LIGHT.WAV", "BULLETHL.NWX", "SMOKE.NWX",
+]
+in = "game-data"
+beside = "GALLERY.LVB"
+required = true
+case = "upper"
+
+[[game.install.file]]
+match = [
+  "*.ITM", "*.NWX", "*.WAV", "*.PCX", "*.3DO", "*.LAF", "*.PHY",
+]
+in = "game-data"
+beside = "GALLERY.LVB"
+case = "upper"
+
+[[game.install.file]]
+match = [
+  "HIDEOUT/WORLD.LVT", "TOWN/WORLD.LVT", "TRAIN/WORLD.LVT", "CANYON/WORLD.LVT", "MILL/WORLD.LVT",
+  "SIMMS/WORLD.LVT", "MINER/WORLD.LVT", "CLIFF/WORLD.LVT", "RANCH/WORLD.LVT",
+]
+in = "game-data/story"
+beside = "WORLD.INF"
+required = true
+target-folder = "story"
+case = "upper"
+
+[[game.install.file]]
+folder-with = "GALLERY.LVB"
+folder = "story"
+target-folder = "story"
+
+[[game.install.file]]
+match = ["*.olv", "*.pcm"]
+in = "game-data/media"
+beside = "../GALLERY.LVB"
+target-folder = "media"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480", "720x540", "800x600", "960x720", "640x360", "960x540", "1280x720"]
+fixed-sizes = true
+row = "none"
+
+[game.settings.window-size]
+files = ["user/settings.ini"]
+format = "ini"
+mode = "hdmiMode"
+modes = "outlaws"
+
+[[game.artwork.picture]]
+[[game.artwork.picture.layer]]
+entry = "OLWON.PCX"
+
+# the CDs' audio tracks. The films' sound is in the same folder
+[game.music]
+sources = [{ format = "pcm", at = "media", rate = 48000 }]
+tracks-ordered = true
+tracks-only = true
+tracks = [
+  { file = "OUTLAWS_1_2", title = "Disc 1, track 2" },
+  { file = "OUTLAWS_1_3", title = "Disc 1, track 3" },
+  { file = "OUTLAWS_1_4", title = "Disc 1, track 4" },
+  { file = "OUTLAWS_1_5", title = "Disc 1, track 5" },
+  { file = "OUTLAWS_1_6", title = "Disc 1, track 6" },
+  { file = "OUTLAWS_1_7", title = "Disc 1, track 7" },
+  { file = "OUTLAWS_1_8", title = "Disc 1, track 8" },
+  { file = "OUTLAWS_2_2", title = "Disc 2, track 2" },
+  { file = "OUTLAWS_2_3", title = "Disc 2, track 3" },
+  { file = "OUTLAWS_2_4", title = "Disc 2, track 4" },
+  { file = "OUTLAWS_2_5", title = "Disc 2, track 5" },
+  { file = "OUTLAWS_2_6", title = "Disc 2, track 6" },
+  { file = "OUTLAWS_2_7", title = "Disc 2, track 7" },
+  { file = "OUTLAWS_2_8", title = "Disc 2, track 8" },
+  { file = "OUTLAWS_2_9", title = "Disc 2, track 9" },
+]
+
+[game.catalogue]
+linked = true
+description = """
+[The Force Engine](https://github.com/asturur/TheForceEngine/tree/pinedra-outlaws) (`8b02863d`)
+"""
+prerequisites = """
+both original English PC CDs, [prepared on a computer](https://github.com/asturur/outlaws-mister)
+"""
+
+[documents]
+guide-entry = """
+- Outlaws (1997 campaign preview, The Force Engine, ported by Andrea Bogazzi)
+"""
+guide = """
+Outlaws needs both original English PC CDs (1997). On a computer, use the
+[Outlaws preparation tools](https://github.com/asturur/outlaws-mister/tree/b3b0d0e80db5d94559c670b1c96993a12313ed97)
+with `OUTLAWS_1.BIN` and `OUTLAWS_2.BIN`. The two matching CUE files and
+FFmpeg are needed only for optional movies and music. Copy the complete
+`game-data` folder into `pinedra/install` and choose **Install game files**.
+Keep `story` and optional `media` inside it. The installer cannot use raw
+disc images, the demo or the remaster directly. All nine campaign levels
+load, though some puzzles and enemy behaviour still differ. Press Y to
+open doors, D-pad down to reload and Select for settings.
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "Outlaws"
+work = "The Force Engine with the MiSTer Outlaws port"
+from = "github.com/asturur/TheForceEngine (pinedra-outlaws)"
+licence = "GPL 2. Droid Sans, Droid Sans Mono and Open Sans fonts under Apache 2.0. Noto Sans under SIL OFL 1.1."
