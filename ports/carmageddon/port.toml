@@ -1,0 +1,184 @@
+#:schema ../config/ports/port.schema.json
+id = "carmageddon"
+programs = ["dethrace"]
+
+[port]
+engine = "Dethrace (WindyCityJess's port)"
+authors = ["WindyCityJess"]
+repo = ["https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection"]
+installed-file = "dethrace"
+delivery = "download"
+
+# Carmageddon and its Splat Pack: Dethrace (the dethrace-labs reimplementation of the game, with Argonaut's BRender)
+# running the game's 3dfx mode, BRender's OpenGL driver drawing through fixed-function OpenGL 1.x: WindyCityJess's
+# port for the Pinedra GPU, laid out as Power Stone 2: the package's folder holds the start scripts and the pin of
+# the port's release (source.txt), pinedra_engine.py fetches the program and unpacks it beside. No setup of the
+# port's, no main of its own, no MiSTer.ini section. The Splat Pack is a game of its own with all its data: it goes
+# into SPLATPAK/ of the data folder, the name the program looks for
+[[game]]
+title = "Carmageddon"
+platform = ["PC"]
+developers = ["Stainless Games"]
+publishers = ["Sales Curve Interactive", "Interplay Productions"]
+year = 1997
+blurb = """
+Stainless Games' 1997 car combat racer: win a race by finishing its laps, by wrecking every opponent or by running
+down every pedestrian, against the clock, and spend the credits on the car. This is Dethrace, the open
+reimplementation of the game, in its 3dfx mode, drawn by the Pinedra GPU. It needs the DATA folder of your own
+copy (GOG's or Steam's Carmageddon Max Pack). B accelerates, Y brakes, A is the handbrake, X changes the view, L
+repairs, R shows the map, Select recovers the car and Start pauses. To leave, open the OSD and choose Quit to
+Pinedra Collection. WindyCityJess's port: https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection
+"""
+size-mb = 610
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Carmageddon"
+note = "Sales Curve Interactive in Europe, Interplay Productions in North America"
+
+[game.data]
+missing-msg = "Carmageddon's DATA folder (with GENERAL.TXT in it)"
+editions = [{ edition = "Full game", file = "DATA/GENERAL.TXT" }]
+
+# The Max Pack as it is installed on a PC (GOG's and Steam's): CARMA/ holds Carmageddon (DATA/, MUSIC/), CARSPLAT/
+# the Splat Pack (DATA/, MUSIC/, the same names). The two DATA folders are told apart by GENERAL.TXT's size (3,976
+# bytes here, 4,288 in the Splat Pack's) and by DEMOFILE.TXT, which only Carmageddon's has: the folder that holds it
+# goes whole to DATA/, in its own layout (3,286 files below it). The music is taken from a folder MUSIC in a folder
+# CARMA only: the Splat Pack's files have the same names
+[game.install]
+source = "gog-installed"
+prerequisites = """
+Carmageddon is on GOG and Steam (Carmageddon Max Pack, with the Splat Pack). The installed game's folder CARMA
+holds what is needed.
+"""
+prerequisites-short = "the folder CARMA from the game's folder (its DATA folder, and MUSIC for the CD's music)"
+
+[[game.install.file]]
+match = "general.txt"
+in = "DATA"
+required = true
+target-folder = "DATA"
+case = "upper"
+releases = [{ size = 3976 }]
+
+[[game.install.file]]
+folder-with = "DATA/DEMOFILE.TXT"
+target-folder = "DATA"
+
+[[game.install.file]]
+match = "track0[2-9].ogg"
+in = "CARMA/MUSIC"
+target-folder = "MUSIC"
+
+[[game.install.step]]
+do = "place-files"
+
+# the game's 3dfx mode has one size, and takes no other
+[game.settings]
+sizes = ["640x480"]
+fixed-sizes = true
+
+# the game's own pictures are in formats that are not read here: libretro-thumbnails' title screen
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Carmageddon%20Max%20Pack.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "folder", at = "MUSIC" }]
+
+[game.catalogue]
+linked = true
+description = "[WindyCityJess's port](https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection) of Dethrace, its release (`VERSION`, SHA-256 in `build.sh`)"
+prerequisites = "your copy (Carmageddon Max Pack: GOG, Steam)"
+
+[[game]]
+id = "splatpack"
+title = "Carmageddon Splat Pack"
+platform = ["PC"]
+developers = []
+publishers = []
+year = 1997
+blurb = """
+Carmageddon's 1997 expansion: new tracks, cars and environments, a game of its own with all its files. It comes
+with the Carmageddon Max Pack on GOG and Steam. The buttons are Carmageddon's.
+"""
+size-mb = 500
+
+[[game.source]]
+reference = ["year"]
+url = "https://en.wikipedia.org/wiki/Carmageddon"
+note = "The page names no developer or publisher for the expansion: both are left empty"
+
+[game.data]
+missing-msg = "the Splat Pack's DATA folder in SPLATPAK (with GENERAL.TXT in it)"
+size-of = "SPLATPAK"
+editions = [{ edition = "Full game", file = "SPLATPAK/DATA/GENERAL.TXT" }]
+
+# The Splat Pack: the installed Max Pack's folder CARSPLAT. Its DATA folder is known by GENERAL.TXT's size (4,288
+# bytes); the folder CARSPLAT goes whole to SPLATPAK/ in its own layout, known by CARMAGV.EXE, a program only the
+# Splat Pack has (DATA/ and MUSIC/ are what the game reads; the DOS programs beside them come along, 5 MB)
+[game.install]
+source = "gog-installed"
+prerequisites = """
+The Splat Pack comes with the Carmageddon Max Pack on GOG and Steam. The installed game's folder CARSPLAT holds
+what is needed.
+"""
+prerequisites-short = "the folder CARSPLAT from the game's folder"
+
+[[game.install.file]]
+match = "general.txt"
+in = "DATA"
+required = true
+target-folder = "SPLATPAK/DATA"
+case = "upper"
+releases = [{ size = 4288 }]
+
+[[game.install.file]]
+folder-with = "CARMAGV.EXE"
+target-folder = "SPLATPAK"
+
+[[game.install.step]]
+do = "place-files"
+
+[game.settings]
+sizes = ["640x480"]
+fixed-sizes = true
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Carmageddon%20Max%20Pack.png"
+fit = "cover"
+
+[game.music]
+sources = [{ format = "folder", at = "SPLATPAK/MUSIC" }]
+
+[game.catalogue]
+description = "the same"
+prerequisites = "your copy (comes with the Carmageddon Max Pack)"
+
+[documents]
+guide-entry = """
+- Carmageddon and its Splat Pack (WindyCityJess's port of Dethrace)
+"""
+guide = """
+Carmageddon is WindyCityJess's port of Dethrace, the open reimplementation of
+the game, on the Pinedra GPU. It needs the files of your own Carmageddon Max
+Pack (GOG's or Steam's), from the installed game's folder: the folder `CARMA`
+for Carmageddon (its `DATA` folder, with `GENERAL.TXT` of 3,976 bytes, and
+`MUSIC` for the CD's music), the folder `CARSPLAT` for the Splat Pack (its
+`DATA` folder's `GENERAL.TXT` has 4,288 bytes). Copy the folders whole. The
+program is downloaded when you install the game, so the MiSTer has to be
+online then. The game runs in its 3dfx mode at 640 x 480. Saved games and
+options are kept in the game's `DATA` folder. To leave, open the OSD and
+choose Quit to Pinedra Collection. The port:
+https://github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection
+"""
+
+[[documents.notice]]
+table = "port"
+for = "Carmageddon, Splat Pack"
+work = """
+WindyCityJess's port of Dethrace (the dethrace-labs reimplementation of Carmageddon, with Argonaut's BRender 1.3.2)
+for the Pinedra GPU, on ItsDanik's MiSTer port of it
+"""
+from = "github.com/WindyCityJess/MiSTer-Boomer-Shooter-Collection"
+licence = "GPL 3 (Dethrace), MIT (BRender)"
