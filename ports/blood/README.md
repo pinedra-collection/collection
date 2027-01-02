@@ -29,6 +29,12 @@ The files of the player's own One Unit Whole Blood, version 1.21 (GOG's, or the 
 files, `CPART07.AR_` and `CPART15.AR_`. Not needed: `blood02.ogg` to `blood09.ogg`, the CD's music, a file a track,
 beside `BLOOD.RFF`; without them the game plays its MIDI music.
 
+The CD has these files inside its installer's archive, `DATA.Z` (InstallShield 3). The install takes that file
+alone as the whole game (`install_code.inc` tells it from other games' `data.z` by `BLOOD.RFF` in its table), and
+`prepare.sh` takes the files out of it right afterwards with `dataz.py`, a reader of that archive format and of
+PKWARE's "implode" packing in Python alone, so nothing is added to the port's release. `run.sh` does the same for a
+folder filled by hand. `dataz_test.sh` checks both on archives that `dataz_make.py` makes of made-up files.
+
 What the game writes is in `pinedra/` of the data folder (`pinedra-cp/` for Cryptic Passage): `nblood.cfg`, the
 saved games and the screenshots. So Move takes it along.
 

@@ -8,7 +8,7 @@
 #
 #     ports/blood/build.sh WORKDIR
 #
-# Out: WORKDIR/blood-mister/ with run.sh, cryptic.sh, VERSION and source.txt ("URL SHA256 SIZE unpack"), the pin
+# Out: WORKDIR/blood-mister/ with run.sh, cryptic.sh, prepare.sh, dataz.py, VERSION and source.txt ("URL SHA256 SIZE unpack"), the pin
 # checked against the release: the package downloaded and its SHA-256 compared. The package itself stays in WORKDIR,
 # outside that folder.
 set -e
@@ -29,4 +29,7 @@ echo "$URL $SHA $(wc -c < "$W/$PKG") unpack" > "$O/source.txt"
 cp "$HERE/VERSION" "$O/VERSION"
 install -m 755 "$HERE/run.sh" "$O/run.sh"
 install -m 755 "$HERE/cryptic.sh" "$O/cryptic.sh"
+# the CD's way: the files out of its installer archive after the install (prepare.sh, with dataz.py's Python)
+install -m 755 "$HERE/prepare.sh" "$O/prepare.sh"
+install -m 644 "$HERE/dataz.py" "$O/dataz.py"
 cat "$O/source.txt"

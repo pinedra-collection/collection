@@ -41,7 +41,8 @@ note = "GT Interactive; Eidos Interactive published it in Europe"
 
 [game.data]
 missing-msg = "BLOOD.RFF and the other files of One Unit Whole Blood"
-editions = [{ edition = "Full game", file = "BLOOD.RFF" }]
+side-by-side = true
+editions = [{ id = "full", edition = "Full game" }]
 
 # One Unit Whole Blood, version 1.21 (the last DOS version, the one NBlood plays; GOG's and the CD's): the two
 # resource files, the two small ones the game opens at its start, the episode list and the art files. BLOOD.RFF is
@@ -52,21 +53,24 @@ editions = [{ edition = "Full game", file = "BLOOD.RFF" }]
 source = "gog-installed"
 prerequisites = """
 Blood: One Unit Whole Blood is on GOG. Its files and those of the CD work (version 1.21). On the CD they are
-packed inside its installer: install the game on a PC first and take the files from that folder. The shareware
-and older versions don't.
+packed inside its installer's DATA.Z: copy that file, and they are taken out of it after the install, which takes
+some minutes. Or install the game on a PC first and take the files from that folder. The shareware and older
+versions don't.
 """
 prerequisites-short = """
 BLOOD.RFF (9,570,681 bytes), SOUNDS.RFF, GUI.RFF, SURFACE.DAT, BLOOD.INI and TILES000.ART to TILES017.ART from
-the game's folder
+the game's folder, or DATA.Z from the game's CD
 """
 
 [[game.install.file]]
+edition = "full"
 match = "blood.rff"
 required = true
 case = "upper"
 releases = [{ size = 9570681 }]
 
 [[game.install.file]]
+edition = "full"
 match = "sounds.rff"
 beside = "blood.rff"
 required = true
@@ -74,31 +78,48 @@ case = "upper"
 releases = [{ size = 28552775 }]
 
 [[game.install.file]]
+edition = "full"
 match = "gui.rff"
 beside = "blood.rff"
 required = true
 case = "upper"
 
 [[game.install.file]]
+edition = "full"
 match = "surface.dat"
 beside = "blood.rff"
 required = true
 case = "upper"
 
 [[game.install.file]]
+edition = "full"
 match = "blood.ini"
 beside = "blood.rff"
 required = true
 case = "upper"
 
 [[game.install.file]]
+edition = "full"
 match = "tiles0[01][0-9].art"
 beside = "blood.rff"
 required = true
 case = "upper"
 
+# the CD: its installer's archive holds the same files. It alone is the whole game: prepare.sh takes the files out
+# of it (dataz.py) once it is in the data folder. Every InstallShield CD of those years has a data.z: this one's
+# table names BLOOD.RFF (install_code.inc)
+[[game.install.file]]
+edition = "full"
+match = "data.z"
+complete = true
+check = "blood_dataz"
+case = "upper"
+
 [[game.install.step]]
 do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
 
 # no mipmapped texture as it comes (nearest texels, as the game was drawn): Textures would do nothing
 [game.settings]
@@ -223,6 +244,10 @@ case = "upper"
 [[game.install.step]]
 do = "place-files"
 
+# the folder's prepare.sh: nothing to make here but for a folder with the CD's archive, whose add-on files it takes
+[[game.install.step]]
+do = "prepare"
+
 [game.settings]
 row = "none"
 
@@ -261,8 +286,10 @@ Blood is WindyCityJess's port of NBlood, on the Pinedra GPU. It needs the files
 of your own One Unit Whole Blood, version 1.21 (GOG's, or the CD's): `BLOOD.RFF`
 (9,570,681 bytes), `SOUNDS.RFF` (28,552,775 bytes), `GUI.RFF`, `SURFACE.DAT`,
 `BLOOD.INI` and `TILES000.ART` to `TILES017.ART`. On the CD these files are
-packed inside its installer (`data.z`): install the game on a PC first and
-copy the folder it was installed to. The shareware's and older
+packed inside its installer's archive, `DATA.Z`: copy that file into the
+install folder, and the files are taken out of it right after the install,
+which takes some minutes (`DATA.Z` stays in the game's folder). Or install the
+game on a PC first and copy the folder it was installed to. The shareware's and older
 versions' files do not work, and the install leaves them where they are.
 Cryptic Passage is installed from the same folder: `CRYPTIC.INI`, the `CP*.MAP`
 files, `CPART07.AR_` and `CPART15.AR_`. The program is downloaded when you

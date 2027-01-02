@@ -17,6 +17,11 @@ PKG=$PWD
 D=${pnd_data:-$PWD/data}
 [ "${pnd_data_ok-1}" ] || exit 1
 [ -x "$PKG/nblood" ] || { echo "run.sh: the game's program is not installed ($PKG/nblood)"; exit 1; }
+# the CD's installer archive in a folder filled by hand: its files are taken out now (prepare.sh, which Pinedra
+# Collection runs after an install); what it says is wrong is this script's word too
+if [ ! -f "$D/BLOOD.RFF" ] && [ ! -f "$D/blood.rff" ] && [ -f "$PKG/prepare.sh" ]; then
+    sh "$PKG/prepare.sh" || exit 1
+fi
 # every file the game needs, by name: the program ends with status 0 whatever went wrong, so a missing file would
 # drop the player back into the menu without a word. In capitals as the install puts them, or in small letters
 need() {
