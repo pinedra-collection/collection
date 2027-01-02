@@ -45,6 +45,8 @@ TABLES = ('games core_names core_files descs systems categories porters settings
 
 CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2',
               'hornet': 'hornetcore/Pinedra Hornet', 'hng64': 'hng64core/Pinedra HyperNG64'}
+# MiSTer keeps this many bytes of a core's name (/tmp/CORENAME). The daemon finds no game by one that was cut
+CORE_NAME = 31
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
@@ -376,6 +378,9 @@ class Package:
         cores = g.tables('cores') or [Table({}, g.where, g.path)]
         for i, n in enumerate(cores):
             core, file = n.get('name', str, 'p_' + name), n.pick('gpu', CORE_FILES, 'gl')
+            if len(core.encode()) > CORE_NAME:
+                n.fail('the core\'s name "%s" has %d characters, MiSTer keeps %d: give cores a shorter name' % (
+                    core, len(core.encode()), CORE_NAME))
             if i == 0 and core != 'p_' + name:
                 out.row('core_names', '    { %s, %s },' % (c(key), c(core)))
             line = '%s|%s|%s' % (core, self.id, self.script(key))

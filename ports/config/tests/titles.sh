@@ -193,6 +193,12 @@ note = "n"'; refused 'reference names "developer", which is empty'
 sourced 'reference = ["title"]
 note = "n"'; refused 'reference names "title", which is none of'
 beta 'cores = [{ gpu = "es3" }]'; refused 'gpu = "es3" is none of'
+# a core's name as long as MiSTer keeps (31), one more, and a title that is too long without a name for its core
+beta 'cores = [{ name = "p_456789012345678901234567890123" }]'; refused 'has 32 characters, MiSTer keeps 31'
+beta 'cores = [{ name = "p_45678901234567890123456789012" }]'; make || no "$(cat "$T/err")"
+long() { title beta '' '' < <(game beta 'Thirty Characters in the Title' "$1" "$get"); }
+long ''; refused 'the core'\''s name "p_Thirty Characters in the Title" has 32 characters'
+long 'cores = [{ name = "p_Thirty" }]'; make || no "$(cat "$T/err")"
 beta 'expands = "gamma"'; refused 'expands = "gamma"'
 beta 'expands = "x'; refused 'beta/port.toml: '
 beta '' "${get/kind = \"game\"/}"; refused 'no kind'

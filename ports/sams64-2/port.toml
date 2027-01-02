@@ -24,7 +24,8 @@ MAME's sams64_2 set and the board's BIOS set: sams64_2.zip and hng64.zip. To lea
 Quit to Pinedra Collection. Tourniquet's port: https://github.com/ppriest/hng64-pinedra
 """
 size-mb = 290
-cores = [{ gpu = "hng64" }]
+# the title is longer than the name MiSTer keeps for a core
+cores = [{ name = "p_Samurai 64 - Warriors Rage", gpu = "hng64" }]
 
 [[game.source]]
 reference = ["developer", "publisher"]

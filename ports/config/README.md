@@ -388,7 +388,7 @@ The host tests build with a plain C compiler and include the source they test:
 | Test | Checks |
 |---|---|
 | `padtest.c` | A title's `buttons.txt` and the menu entry made from it, the folder main takes the entry's core from, and the lines for `MiSTer.ini` on files laid out as players' are |
-| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there |
+| `entry_mra.sh` | Which file the daemon loads for a game Collection launches: the entry of a title with its own button names only while its core's copy is there, and by its core's name where that is not the title's |
 | `insttest.c` | The install rules: `insttest ROOT GAME DIR TOOLS [install]` prints a game's plan and runs it. The titles' `install_test.sh` use it |
 | `titles.sh` | What `tools/titles.py` makes out of the titles' files, the mistakes in them that it refuses, and the files against `port.schema.json` |
 | `../hexen/install_test.sh` | Hexen's, Deathkings' and Heretic's install plans against the real listing of GOG's setup file (`hh-gog-setup.list`, through a stand-in innoextract) |
