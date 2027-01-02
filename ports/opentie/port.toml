@@ -1,0 +1,143 @@
+#:schema ../config/ports/port.schema.json
+id = "opentie"
+programs = ["opentie"]
+
+[port]
+engine = "OpenTIE"
+authors = ["Andrea Bogazzi"]
+repo = ["https://github.com/asturur/opentie-mister"]
+installed-file = "opentie"
+
+[[game]]
+title = "Star Wars - TIE Fighter"
+platform = ["PC"]
+developers = ["Totally Games"]
+publishers = ["LucasArts"]
+year = 1994
+blurb = """
+Fly for the Empire in the 1995 Collector's CD or 1998 Windows edition. Select or Esc opens the controls, flight engine
+and video settings. OpenTIE by elyosh and contributors. MiSTer port by Andrea Bogazzi.
+https://github.com/asturur/opentie-mister
+"""
+size-mb = 850
+cores = [{ name = "p_TIE Fighter" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/Star_Wars:_TIE_Fighter"
+note = "The first release, for DOS"
+
+[game.data]
+missing-msg = "TIE Fighter files in 1995 and/or 1998 folders"
+side-by-side = true
+editions = [
+  { id = "1998", edition = "1998" },
+  { id = "1995", edition = "1995 CD" },
+]
+
+[game.install]
+source = "gog-installed"
+prerequisites = "Use your installed TIE Fighter Collector's CD or Windows game."
+prerequisites-short = """
+one or both folders named 1995 and 1998 with STRINGS.DAT, RESOURCE, MISSION and the other game files
+"""
+
+[[game.install.file]]
+edition = "1995"
+match = [
+  "STRINGS.DAT", "*.FNT", "VGA.PAC", "MISSION/*.TIE", "RESOURCE/TITLE.LFD", "RESOURCE/MAINMENU.LFD",
+  "CP320/*.PNL", "CP640/*.PNL", "RES320/*.LFD", "RES640/*.LFD", "RESOURCE/ADLIB.LFD",
+  "RESOURCE/TIEMUSIC.LFD", "RESOURCE/TIEMUS2.LFD",
+]
+in = "1995"
+required = true
+target-folder = "1995"
+case = "upper"
+
+[[game.install.file]]
+edition = "1995"
+match = [
+  "MISSION/*.INV", "RESOURCE/*.LFD", "RESOURCE/*.ICO", "CP320/*.INT", "CP320/*.LFD", "CP640/*.INT",
+  "CP640/*.LFD", "ASTREAM/*.WRK", "RESOURCE/*.GMD", "RESOURCE/*.LBM", "RESOURCE/*.ANI", "RESOURCE/*.FLC",
+  "RESOURCE/*.PAL", "RESOURCE/*.LFB",
+]
+in = "1995"
+target-folder = "1995"
+case = "upper"
+
+[[game.install.file]]
+edition = "1995"
+folder-with = "1995/STRINGS.DAT"
+folder = "VOICE"
+target-folder = "1995/VOICE"
+
+[[game.install.file]]
+edition = "1998"
+match = [
+  "STRINGS.DAT", "*.FNT", "VGA.PAC", "MISSION/*.TIE", "RESOURCE/TITLE.LFD", "RESOURCE/MAINMENU.LFD",
+  "CP320/*.PNL", "CP640/*.PNL", "RES320/*.LFD", "RES640/*.LFD", "RESOURCE/MM640.LFD",
+  "RESOURCE/BRIEF640.LFD", "RESOURCE/REG640.LFD", "RESOURCE/TRAIN640.LFD", "IVFILES/XWING.OPT",
+]
+in = "1998"
+required = true
+target-folder = "1998"
+case = "upper"
+
+[[game.install.file]]
+edition = "1998"
+match = [
+  "MISSION/*.INV", "RESOURCE/*.LFD", "RESOURCE/*.ICO", "CP320/*.INT", "CP320/*.LFD", "CP640/*.INT",
+  "CP640/*.LFD", "ASTREAM/*.WRK", "BATTLECD.LST", "TIE95.SUP", "RESOURCE/*.320", "IVFILES/*.OPT",
+  "IVFILES/*.OP1", "IVFILES/*.ACT", "IVFILES/*.LST",
+]
+in = "1998"
+target-folder = "1998"
+case = "upper"
+
+[[game.install.file]]
+edition = "1998"
+folder-with = "1998/STRINGS.DAT"
+folder = "VOICE"
+target-folder = "1998/VOICE"
+
+[[game.install.step]]
+do = "place-files"
+
+# the program keeps its own output size in user/config.yaml
+[game.settings]
+sizes = ["640x480"]
+row = "none"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/DOS/master/Named_Titles/Star%20Wars%20TIE%20Fighter%20%28Collector%27s%20CD-ROM%29.png"
+
+[game.catalogue]
+name = "Star Wars: TIE Fighter"
+linked = true
+description = """
+[OpenTIE MiSTer](https://github.com/asturur/opentie-mister) (`12e9a185`)
+"""
+prerequisites = """
+1995 Collector's CD or 1998 Windows, separately or together
+"""
+
+[documents]
+guide-entry = """
+- Star Wars: TIE Fighter (OpenTIE, ported by Andrea Bogazzi)
+"""
+guide = """
+TIE Fighter accepts the 1995 Collector's CD or 1998 Windows edition, or
+both together. Copy your extracted game files to `pinedra/install/1995/`
+or `pinedra/install/1998/`. Keep STRINGS.DAT, VGA.PAC, the fonts, CP320,
+CP640, RES320, RES640, MISSION, RESOURCE, VOICE and ASTREAM, plus IVFILES
+for 1998. The 1995 resources supply adaptive AdLib music. CD music and
+the 1994 floppy edition are unsupported. Press Esc or Select to switch
+engines or configure the controls and display. See the [port guide](../ports/opentie/README.md).
+"""
+
+[[documents.notice]]
+table = "engine"
+for = "TIE Fighter"
+work = "OpenTIE with the MiSTer port"
+from = "github.com/elyosh/OpenTIE and github.com/asturur/opentie-mister"
+licence = "GPL 3"
