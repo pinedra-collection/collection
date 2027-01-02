@@ -85,6 +85,8 @@ This release has:
 - ROPES, INVORB, IMBALL and REFREV (One Button for All)
 - Tomb Raider (OpenLara)
 - Star Wars: X-Wing (OpenXW, ported by Andrea Bogazzi)
+- OutRun 2006 Coast 2 Coast (ArkRetro's engine for the Dreamcast, built for
+  the MiSTer and drawn by the Pinedra SPEC VR2 core)
 - PARSEC47 (Kenta Cho's shooter of 2003, sukoshi1507's port)
 - SINE CIRCUS, MAZTIC, SKI ZONE and DARUMATRON
 - Pilotwings 64 (Turbochop's port, which Pinedra Collection installs from
@@ -650,6 +652,22 @@ Music in flight requires the 1993 or 1994 edition, even with the 1998 engine.
 Keep copies of the originals. See the [file list and controls](../ports/openxw/README.md).
 Select or F11 opens the settings panel.
 
+OutRun 2006 Coast 2 Coast is ArkRetro's version for the Dreamcast, on the
+Pinedra SPEC VR2 core. It needs the disc image that ArkRetro's converter
+(https://www.patreon.com/posts/177994887) makes on a PC from your own European
+PS2 disc (PAL, SLES-53998, version 1.02): `disc.gdi`, `track01.iso`,
+`track02.raw` and `track03.iso`. Put the image of the PS2 disc (`.iso`, any
+name) beside them to have the texts and voices in five languages, which the
+game's Options choose, the disc's own music and films, and the scenery that
+the converted disc lacks. The install then takes about three minutes more, and
+the image stays on the card, because the game plays from it. Without it the
+game is in the converted disc's language. The program is downloaded when you
+install the game, so the MiSTer has to be online then. The right stick changes
+the song during a race. It runs best with the Processor clock at 1000 MHz
+(Settings, General). To leave, open the OSD and choose Quit to Pinedra
+Collection, or press Start and Select together. Pads with motors vibrate, as
+strong as the game's Options say (tested only with a DualSense by Bluetooth).
+
 PARSEC47 is Kenta Cho's (ABA Games) free shooter of 2003, in sukoshi1507's fan
 port. "Get the game" downloads its files from the port's release 0.1.2 (5 MB),
 so the MiSTer has to be online for it. You need no files of your own. The D-pad
@@ -931,10 +949,11 @@ Some games keep their music in a form the Music Player cannot read:
 <!-- titles: names no_music -->
 Animal Crossing, AREA2048, Beast Busters - Second Nightmare, Buriki One, the
 arcade version of Crazy Taxi, Fatal Fury - Wild Ambition, Giga Wing 2,
-Gradius IV, KOF Neowave, Lumines, Lumines II, NBA Play By Play, Pilotwings
-64, Plants vs. Zombies, Roads Edge, Samurai Shodown 64, Samurai Shodown 64 -
-Warriors Rage, Teraburst, Thrill Drive, Virtua Fighter 4 FT, Virtua Tennis
-2, Xtreme Rally, Zero Gunner 2 and Z-LOCK.
+Gradius IV, KOF Neowave, Lumines, Lumines II, NBA Play By Play, OutRun 2006
+Coast 2 Coast, Pilotwings 64, Plants vs. Zombies, Roads Edge, Samurai
+Shodown 64, Samurai Shodown 64 - Warriors Rage, Teraburst, Thrill Drive,
+Virtua Fighter 4 FT, Virtua Tennis 2, Xtreme Rally, Zero Gunner 2 and
+Z-LOCK.
 <!-- /titles -->
 
 Pinedra Collection's Settings, General, Processor clock sets how fast the

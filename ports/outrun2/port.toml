@@ -18,6 +18,7 @@ platform = ["PlayStation 2"]
 developers = ["Sumo Digital"]
 publishers = ["Sega"]
 year = 2006
+categories = ["Racing, flying & sports", "Arcade"]
 blurb = """
 Sega's driving game of 2006, with the arcade's OutRun2 and OutRun2 SP in it: choose a Ferrari and a way to the coast.
 This is ArkRetro's own engine for the Dreamcast, built to run natively on the MiSTer. It needs your own European PS2
