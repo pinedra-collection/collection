@@ -29,6 +29,7 @@ in a cpuset partition, `/tmp/hng64cg`. Everything else, the sound too, has CPU 1
 | Processor clock | Set by `start.sh` |
 | Performance overlay | On with Compact and with Detailed, the same overlay for both. F9 switches it |
 | Start animation | The program plays it, once after a core load. Off with the setting |
+| TV game mode | The program reads `all.cfg`'s `tv_game=` and asks the TV itself, as Pinedra's driver does, a second and a half after its start. Taken back when the game ends |
 | Quit to Pinedra Collection | The program ends by itself. `start.sh` waits for the daemon to load Pinedra Collection |
 | Aspect ratio, Analog video (on a game's page too), 15 kHz lines, 15 kHz refresh, VSync follows, CRT picture position, CRT flicker filter | The core takes them from the daemon, by its notes |
 | CRT visible area | Does not reach the core |
