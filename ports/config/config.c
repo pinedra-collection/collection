@@ -196,6 +196,10 @@ static int main_vr2(int g)
  * the data folder that say the version is there. Crazy Taxi: the arcade game's ROM set in arcade/; the Dreamcast
  * disc's image in dc/disc, its files in dc/ once they are made (prepare.sh) */
 static const struct { const char *id; const char *file[2][2]; const char *name[2], *need[2]; } VR2_VERS[] = {
+    { "hotd2", { { "arcade/hotd2.zip", NULL }, { "dc/disc", NULL } },
+      { "arcade", "Dreamcast" },
+      { "hotd2.zip and hod2bios.zip, as MAME names them, both",
+        "the image of your own US disc, a .gdi with its tracks" } },
     /* (name, need: a version as the install window calls it, and its files as a player has them, for the window's
      * text when the other version is there already, vr2_other) */
     { "daytonausa", { { "arcade/daytona.zip", NULL }, { "dc/disc", NULL } },
@@ -10236,6 +10240,7 @@ static const char *prep_text(int g, int from)
         { "powerstone2", "Unpacking the game's disc", "The files come from your disc image" },
         { "mw2", "Unpacking the game's CD", "The files come from your CD image" },
         { "crazytaxi", "Unpacking the game's files", "The files come from your ROM sets or disc image" },
+        { "hotd2", "Preparing the game's data", "It comes from hotd2.zip and hod2bios.zip" },
         { "celeste", "Converting the game's sound", "Done once, about an hour: the game runs faster with it" },
         { "pilotwings64", "Unpacking the game's data", "Graphics, levels and sound come from your cartridge dump" },
     };

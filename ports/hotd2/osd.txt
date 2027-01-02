@@ -1,0 +1,30 @@
+# The House of the Dead 2: its lines in MiSTer's OSD. New lines at the file's end, so that saved choices keep their meaning
+-
+stateto    = Savestates to SDCard: On, Off
+slot       = Savestate Slot: 1, 2, 3, 4
+savestate  = Save state (Alt-F1)
+loadstate  = Restore state (F1)
+-
+region     = Region (arcade): USA, Japan, Export, Australia, Korea
+fps        = FPS Counter: Off, On
+pause      = Pause: Off, On
+reset      = Reset
+-
+[Input]
+aim1       = Player 1: Auto, Pad, LightGun, Mouse
+crosshair1 = P1 Crosshair: Auto, On, Off
+calibrate1 = P1 Calibrate
+aim2       = Player 2: Auto, Pad, LightGun, Mouse
+crosshair2 = P2 Crosshair: Auto, On, Off
+calibrate2 = P2 Calibrate
+aimspeed   = Aiming Speed: Normal, Slower, Faster, Fastest
+[VMU (DC)]
+vmu        = VMU: This Game, Shared, My File
+vmufile    = My File: *.bin, *.vmu
+vmusave    = Save VMU
+[Cheats]
+blood      = Blood Colour: Original, Red
+chapter    = Start at Chapter: 1, 2, 3, 4, 5, 6
+invincible = Invincible: Off, On
+onehit     = One Hit Kills: Off, Some, All
+unlock     = Unlock All (DC): Off, On

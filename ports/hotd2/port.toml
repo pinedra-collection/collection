@@ -1,0 +1,105 @@
+#:schema ../config/ports/port.schema.json
+id = "hotd2"
+programs = ["hotd2arc.mister", "hotd2.mister"]
+
+[port]
+authors = ["230-v"]
+repo = ["https://github.com/230-v/hotd2-pinedra"]
+installed-file = "arcade/hotd2arc.mister"
+delivery = "download"
+
+[[game]]
+title = "The House of the Dead 2"
+platform = ["Arcade (NAOMI)", "Dreamcast"]
+developers = ["Sega"]
+publishers = ["Sega"]
+year = 1998
+categories = ["Lightgun", "Arcade"]
+blurb = """
+Sega's light gun game: the arcade game of 1998 and the Dreamcast version, which adds the Original, Training and Boss
+modes. One or two players aim with a pad, a mouse or a light gun. 230-v's port runs your own copy's program on the
+MiSTer's ARM, translated while you play, and the Pinedra SPEC VR2 core draws for it. The arcade game needs your own copy
+of MAME's hotd2.zip and hod2bios.zip. The Dreamcast game needs the image of your own US disc, a .gdi with its track
+files. With both installed, Version on this page chooses which one Launch starts. A shoots and B reloads. In the arcade
+game Y puts in a coin, then press Start. Save states, cheats and the aiming settings are in the OSD. It runs best with
+the Processor clock at 1000 MHz (Settings, General). To leave, open the OSD and choose Quit to Pinedra Collection.
+"""
+size-mb = 1600
+cores = [{ gpu = "vr2" }]
+
+[[game.source]]
+reference = ["developer", "publisher", "year"]
+url = "https://en.wikipedia.org/wiki/The_House_of_the_Dead_2"
+
+[game.data]
+missing-msg = "hotd2.zip and hod2bios.zip, or your US Dreamcast disc's image"
+editions = [
+  { edition = "Arcade (NAOMI)", file = "arcade/hotd2.zip" },
+  { edition = "Dreamcast", file = "dc/disc" },
+]
+
+[game.install]
+source = "copy-only"
+prerequisites = """
+The House of the Dead 2 needs the arcade game's ROM set with its BIOS set as MAME names them (hotd2.zip, the USA version,
+and hod2bios.zip, both), or the image of your own US Dreamcast disc (MK-51002, version 1.001), a .gdi with its track
+files. Either one is enough.
+"""
+prerequisites-short = "hotd2.zip and hod2bios.zip, or the US disc's image (.gdi with its tracks)"
+
+[[game.install.file]]
+match = "hotd2.zip"
+beside = "hod2bios.zip"
+target-folder = "arcade"
+case = "lower"
+
+[[game.install.file]]
+match = "hod2bios.zip"
+beside = "hotd2.zip"
+target-folder = "arcade"
+case = "lower"
+
+[[game.install.file]]
+match = "*.gdi"
+target-folder = "dc/disc"
+dreamcast-disc = { product = "MK-51002", version = "V1.001" }
+
+[[game.install.step]]
+do = "place-files"
+
+[[game.install.step]]
+do = "prepare"
+
+[game.artwork.thumbnail]
+url = "https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Naomi/master/Named_Titles/The%20House%20of%20the%20Dead%202%20%28USA%29.png"
+fit = "cover"
+
+[game.catalogue]
+description = "230-v's port of the arcade game and the Dreamcast game for the SPEC VR2 core"
+prerequisites = "your copy: the arcade's ROM set and its BIOS set (MAME's `hotd2.zip` and `hod2bios.zip`), or the US Dreamcast disc's image"
+
+[documents]
+guide-entry = """
+- The House of the Dead 2, the arcade game and the Dreamcast game in one entry
+  (drawn by the Pinedra SPEC VR2 core)
+"""
+guide = """
+The House of the Dead 2 is the arcade game of 1998 and the Dreamcast game in
+one entry, on the Pinedra SPEC VR2 core. The arcade game needs MAME's
+`hotd2.zip` (the USA version) and `hod2bios.zip`, both. The Dreamcast game
+needs the image of your own US disc (MK-51002, version 1.001), a `.gdi` with
+its track files. Other discs are refused. Either one is enough. With both
+installed, Version on the game's page chooses which one starts. The program is
+downloaded when you install the game, so the MiSTer has to be online then.
+Aim with a pad, a mouse or a light gun: A shoots, B reloads, and Y puts in a
+coin in the arcade game. Save states, cheats and the aiming settings are in
+the OSD. It runs best with the Processor clock at 1000 MHz (Settings,
+General). To leave, open the OSD and choose Quit to Pinedra Collection.
+"""
+
+[[documents.notice]]
+table = "port"
+for = "The House of the Dead 2"
+work = "230-v's port for the SPEC VR2 core"
+from = "github.com/230-v/hotd2-pinedra"
+licence = "as stated there"
