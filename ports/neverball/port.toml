@@ -40,6 +40,24 @@ editions = [{ edition = "Free game" }]
 url = "https://raw.githubusercontent.com/pinedra-collection/collection/main/ports/neverball/title.png"
 fit = "cover"
 
+# Neverball's eight pieces come with the program, in its data/bgm. They have no titles: the files carry no tags and
+# the game's documents name only who wrote them (Robert Kooima, and Ian Walker the sixth track). So each goes by
+# where the game plays it: the title screen, the menus, and the six backgrounds, each of which has one piece of its
+# own in the 183 levels (three levels aside)
+[game.music]
+sources = [{ format = "folder", at = "data/bgm", in-program = true }]
+tracks-ordered = true
+tracks = [
+  { file = "title", title = "Title screen" },
+  { file = "inter", title = "Menus" },
+  { file = "track1", title = "Clouds" },
+  { file = "track2", title = "Ocean" },
+  { file = "track3", title = "City" },
+  { file = "track4", title = "Jupiter" },
+  { file = "track5", title = "Alien" },
+  { file = "track6", title = "Volcano" },
+]
+
 [game.catalogue]
 linked = true
 description = """

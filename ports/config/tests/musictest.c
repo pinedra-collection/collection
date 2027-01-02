@@ -12,7 +12,8 @@
  *
  * OPLMUS=PATH plays Heretic's and Hexen's tracks through that OPL player (ports/hexen/oplmus.c), TYRMUS=PATH
  * Tyrian's through its port's tyrian-music (ports/tyrian/tyrian-music.c), HWMUS=PATH Homeworld's through its
- * port's homeworld-music (ports/homeworld/homeworld-music.c), which "wav" writes too.
+ * port's homeworld-music (ports/homeworld/homeworld-music.c), which "wav" writes too. PROGRAMS=DIR is the folder
+ * the games' programs lie in, for the music that comes with a title's program (Neverball's).
  * Built with music.c included (its own functions are static) and art.c (stb_image's inflate). */
 #define _GNU_SOURCE
 #include <math.h>
@@ -37,6 +38,7 @@ int main(int argc, char **argv)
     music_set_opl(getenv("OPLMUS"));    /* Heretic's and Hexen's tracks through oplmus */
     music_set_tyrian(getenv("TYRMUS"));  /* Tyrian's through tyrian-music */
     music_set_homeworld(getenv("HWMUS")); /* Homeworld's through homeworld-music */
+    music_set_programs(getenv("PROGRAMS")); /* the music that comes with a title's program */
     if (argc >= 4 && !strcmp(argv[1], "list")) {
         mtrack *t;
         int n = music_tracks(argv[2], argv[3], argc < 5, &t);

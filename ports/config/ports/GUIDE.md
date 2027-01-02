@@ -484,6 +484,8 @@ tracks = [
 - `tracks-only = true` where the folder holds sounds too: only the listed pieces are shown.
 - `{ format = "pcm", at = "media", rate = 48000 }` for a folder of `.pcm` files: 16-bit stereo sound without a header, which
   is why the rate is needed.
+- `{ format = "folder", at = "data/music", in-program = true }` where the music comes with the program: the place is
+  then in the program's folder, not in the data folder.
 - `unreadable = "My Game"` instead of `sources` where the music is in a format that can't be played.
 
 ## 9. The documents
@@ -995,6 +997,7 @@ A place.
 |---|---|---|
 | **`format`** | one of the names listed | How it is kept.<br>folder: Ogg, MP3 and WAV files<br>zip-folder: a folder's zip archives, their music/<br>adx: a disc folder's ADX files<br>afs: a CRI AFS archive of ADX pieces<br>doom-wad: a Doom WAD<br>heretic-wad: a Heretic WAD<br>hexen-wad: a Hexen WAD<br>duke3d-grp: Duke Nukem 3D's GRP<br>darkforces-gob: Dark Forces' GOB<br>blood-rff: Blood's RFF<br>gamemaker: a GameMaker data file<br>godot: a Godot .pck<br>organya: a folder of Cave Story's songs<br>mdk: MDK's .SNI files<br>pcm: a folder's .pcm files: sound without a header, 16-bit stereo, at the rate below<br>touhou7: thbgm.dat, with th07.dat behind a +<br>tyrian: played by the port's own music program<br>homeworld: played by the port's own music program<br>naomi-disc: played by the port's own music program |
 | **`at`** | text | The folder or file. "A+B": A's music, with what is missing taken from B. |
+| `in-program` | true or false | The place is in the program's folder, not in the data folder: music that comes with the program. |
 | `rate` | whole number | With pcm, and needed there: the sample rate in Hz. |
 
 ### `[[game.music.tracks]]`

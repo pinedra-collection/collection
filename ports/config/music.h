@@ -68,6 +68,9 @@ void music_set_tyrian(const char *exe);
 /* the program Homeworld's music plays through (ports/homeworld/homeworld-music.c, beside the engine), "" or
  * NULL none (no Homeworld music then). Set before music_tracks */
 void music_set_homeworld(const char *exe);
+/* the folder the games' programs lie in, "" or NULL none: where a place written "@FOLDER/..." is looked for (the
+ * music of a title whose data comes with its program). Set before music_tracks */
+void music_set_programs(const char *dir);
 
 /* the player: one track at a time, read and opened in a thread, then played once */
 enum { MS_IDLE, MS_LOADING, MS_PLAYING, MS_PAUSED, MS_FAILED };

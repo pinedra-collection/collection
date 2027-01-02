@@ -40,6 +40,10 @@ void music_set_tyrian(const char *exe) { snprintf(tyr_exe, sizeof tyr_exe, "%s",
 /* Homeworld's (ports/homeworld/homeworld-music.c), "" none: music_set_homeworld */
 static char hw_exe[600];
 void music_set_homeworld(const char *exe) { snprintf(hw_exe, sizeof hw_exe, "%s", exe ? exe : ""); }
+/* the folder the games' programs lie in, "" none: music_set_programs. A place written "@FOLDER/..." is looked
+ * for there */
+static char prog_dir[600];
+void music_set_programs(const char *dir) { snprintf(prog_dir, sizeof prog_dir, "%s", dir ? dir : ""); }
 
 /* stb_image's inflate (art.c holds stb_image), for a zip's deflated entries */
 extern int stbi_zlib_decode_noheader_buffer(char *obuffer, int olen, const char *ibuffer, int ilen);
@@ -1316,6 +1320,8 @@ static void scan_pck(const char *path, ilist *L)
  *   pcm:RATE a folder's .pcm files, sound without a header: 16-bit stereo at RATE Hz
  *   pck a Godot game's .pck (godotpck.h)
  * A place that is there but holds no music gives way to the next alternative.
+ * A place that begins with '@' lies in the programs' folder (music_set_programs), not in the data folder:
+ * "@neverball/data/bgm", the music of a title whose data comes with its program.
  * Not here: games whose music is no file but notes for a console's or an arcade board's sound chip with no
  * player of their own (Pilotwings 64, Animal Crossing, Giga Wing 2, Zero Gunner 2, Crazy Taxi's arcade
  * version) */
@@ -1461,9 +1467,13 @@ int music_tracks(const char *dir, const char *id, int midi_ok, mtrack **out)
         /* the first alternative that is there and holds music (a folder of music still being made is there
          * and empty: Abuse's music/fluidr3 before its first piece is done) */
         int first = L.n;
-        for (char *alt = strtok_r(place, "|", &s2); alt && L.n == first; alt = strtok_r(NULL, "|", &s2))
-            if (ci_path(dir, alt, p, sizeof p))
+        for (char *alt = strtok_r(place, "|", &s2); alt && L.n == first; alt = strtok_r(NULL, "|", &s2)) {
+            int prog = alt[0] == '@';
+            if (prog && !prog_dir[0])
+                continue;
+            if (ci_path(prog ? prog_dir : dir, alt + prog, p, sizeof p))
                 scan_source(kind, rate, p, base[0] ? bp : NULL, id, midi_ok, &L);
+        }
     }
     music_names(id, &L);
     if (!L.n) {

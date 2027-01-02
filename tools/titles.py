@@ -759,11 +759,20 @@ class Package:
             n.fail('rate = %d is not from 8000 to 48000' % rate)
         return 'pcm:%d' % rate
 
+    def music_place(self, n):
+        """a source's place: in the data folder, or with in-program in the program's folder ("@FOLDER/...")"""
+        at = n.need('at')
+        if not n.flag('in-program'):
+            return at
+        if '+' in at or '|' in at:
+            n.fail('in-program takes one folder or file')
+        return '@%s/%s' % (self.id, at)
+
     def music(self, out, key, node):
         sources = node.tables('sources')
         if sources:
             out.row('music_sources', '    { %s, %s },' % (
-                c(key), c(';'.join('%s %s' % (self.music_format(n), n.need('at')) for n in sources))))
+                c(key), c(';'.join('%s %s' % (self.music_format(n), self.music_place(n)) for n in sources))))
         tracks = node.tables('tracks')
         if tracks:
             rows = ['    { %s, %s },' % (c(t.need('file')), c(t.need('title'))) for t in tracks]
